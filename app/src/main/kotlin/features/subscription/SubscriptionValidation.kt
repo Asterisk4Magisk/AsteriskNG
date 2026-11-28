@@ -4,6 +4,7 @@
 package features.subscription
 
 import io.ktor.http.Url
+import java.util.regex.PatternSyntaxException
 
 internal fun String.isValidManualSubscriptionUrl(): Boolean {
     return isValidSubscriptionUrl(ManualSubscriptionUrlSchemes)
@@ -16,6 +17,15 @@ internal fun String.isPlainHttpSubscriptionUrl(): Boolean {
 
 internal fun String.isValidSubscriptionInstallUrl(): Boolean {
     return isValidSubscriptionUrl(HttpsSubscriptionUrlSchemes)
+}
+
+internal fun String.compileSubscriptionAliasFilter(): Regex? {
+    if (isBlank()) return null
+    return try {
+        Regex(this)
+    } catch (_: PatternSyntaxException) {
+        throw IllegalArgumentException("Invalid subscription alias filter")
+    }
 }
 
 private fun String.isValidSubscriptionUrl(schemes: Set<String>): Boolean {

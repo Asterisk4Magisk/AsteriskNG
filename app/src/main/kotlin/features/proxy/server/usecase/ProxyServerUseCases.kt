@@ -39,6 +39,7 @@ internal data class ProxyServerListSubscriptionUpdate(
 
 internal data class SubscriptionGroupFetchIdentity(
     val url: String,
+    val aliasFilter: String,
     val userAgent: String,
     val updateInterval: String,
     val requestHeaders: Map<String, String>?,
@@ -50,6 +51,7 @@ internal data class SubscriptionGroupFetchIdentity(
 internal fun SubscriptionGroupState.subscriptionFetchIdentity(): SubscriptionGroupFetchIdentity {
     return SubscriptionGroupFetchIdentity(
         url = url,
+        aliasFilter = aliasFilter,
         userAgent = userAgent,
         updateInterval = updateInterval,
         requestHeaders = requestHeaders,
@@ -235,7 +237,7 @@ internal fun AppState.withUpdatedSubscriptionServers(
         nextServers.any { server -> server.id == selectedProxyServerId } -> selectedProxyServerId
         else -> proxyServers.firstOrNull { server -> server.groupId !in updatedGroupIds }?.id
             ?: nextServers.firstOrNull()?.id
-            ?: selectedProxyServerId
+            ?: 0
     }
     val remoteNamesByGroupId = applicableUpdates.associate { update -> update.groupId to update.remoteName }
     val takenNames = subscriptionGroups.mapTo(mutableListOf()) { group -> group.name }

@@ -141,6 +141,9 @@ fun ProxyServer<*>.isCustomProxyServer(): Boolean {
     return this is Custom
 }
 
+internal fun ProxyServer<*>.isChainMember(): Boolean =
+    !isCompositeProxyServer() && !isCustomProxyServer()
+
 fun ProxyServer<*>.getUrlOrNull(): String? {
     return (this as? UrlProxyServer<*>)?.getUrl()
 }

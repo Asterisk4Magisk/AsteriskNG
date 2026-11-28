@@ -272,6 +272,11 @@
     <string name="subscription_group_name">Имя группы</string>
     <string name="subscription_group_name_duplicate">{name}({ordinal})</string>
     <string name="subscription_group_name_placeholder">Имя группы (оставьте пустым — будет задано при первой синхронизации)</string>
+    <string name="subscription_group_detour">Предварительный прокси</string>
+    <string name="subscription_group_landing_proxy">Выходной прокси</string>
+    <string name="subscription_group_proxy_not_specified">Не задано</string>
+    <string name="subscription_group_proxy_unavailable">Недоступно</string>
+    <string name="subscription_group_proxy_changes_pending">Настройки прокси вступят в силу после перезапуска службы.</string>
     <string name="subscription_http_warning_confirm">Все равно сохранить</string>
     <string name="subscription_http_warning_message">Данный URL использует незащищенную передачу данных по HTTP cleartext. Содержимое конфигураций может быть перехвачено или изменено злоумышленниками в процессе транспортировки. Сохраняйте подписку только в том случае, если полностью доверяете этому источнику.</string>
     <string name="subscription_http_warning_title">Предупреждение: незащищенный протокол HTTP</string>
@@ -294,6 +299,8 @@
     <string name="subscription_update_via_proxy">Обновлять через прокси</string>
     <string name="subscription_update_via_proxy_summary">Задействовать локальное ядро прокси для отправки запросов обновления подписок</string>
     <string name="subscription_url">URL подписки (оставьте пустым для ручных групп)</string>
+    <string name="subscription_alias_filter">Фильтр имён по регулярному выражению</string>
+    <string name="subscription_alias_filter_invalid">Недопустимое регулярное выражение.</string>
     <string name="subscription_user_agent">Идентификатор клиента (User-Agent)</string>
     <string name="subscription_user_agent_clash_meta">Clash Meta</string>
     <string name="subscription_user_agent_custom">Кастомный User-Agent</string>

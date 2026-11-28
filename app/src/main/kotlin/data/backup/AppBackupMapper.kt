@@ -197,6 +197,9 @@ private fun SubscriptionGroupState.toBackup(): AppBackupSubscriptionGroup {
         requestHeaders = requestHeaders,
         ageSecretKey = ageSecretKey,
         updateViaProxy = updateViaProxy,
+        detour = detour,
+        landing = landing,
+        aliasFilter = aliasFilter,
         enabled = enabled,
         builtIn = builtIn,
         lastUpdatedAtMillis = lastUpdatedAtMillis,
@@ -251,6 +254,7 @@ private fun AppBackupData.toAppState(): AppState {
             fallbackGroupId = fallbackGroupId,
         )
     }
+    val restoredProxyServerIds = restoredProxyServers.mapTo(mutableSetOf(), ProxyServerState::id)
     val restoredSelectedProxyServerId = settings.selectedProxyServerId
         .takeIf { serverId -> restoredProxyServers.any { server -> server.id == serverId } }
         ?: restoredProxyServers.firstOrNull()?.id
@@ -265,7 +269,12 @@ private fun AppBackupData.toAppState(): AppState {
         hideRecentTasks = settings.hideRecentTasks,
         allowScreenshots = settings.allowScreenshots,
         hideLauncherIcon = settings.hideLauncherIcon,
-        subscriptionGroups = restoredSubscriptionGroups,
+        subscriptionGroups = restoredSubscriptionGroups.map { group ->
+            group.copy(
+                detour = group.detour?.takeIf(restoredProxyServerIds::contains),
+                landing = group.landing?.takeIf(restoredProxyServerIds::contains),
+            )
+        },
         nextSubscriptionGroupId = nextId(
             defaultValue = defaults.nextSubscriptionGroupId,
             ids = restoredSubscriptionGroups.map { group -> group.id },
@@ -291,7 +300,7 @@ private fun AppBackupData.toAppState(): AppState {
         proxyServers = restoredProxyServers,
         nextProxyServerId = nextId(
             defaultValue = defaults.nextProxyServerId,
-            ids = restoredProxyServers.map { server -> server.id },
+            ids = restoredProxyServerIds,
         ),
         selectedProxyServerId = restoredSelectedProxyServerId,
         proxyServerListLayout = settings.proxyServerListLayout,
@@ -366,6 +375,9 @@ private fun AppBackupSubscriptionGroup.toState(): SubscriptionGroupState {
         requestHeaders = requestHeaders ?: legacySubscriptionRequestHeaders(hwid),
         ageSecretKey = ageSecretKey,
         updateViaProxy = updateViaProxy,
+        detour = detour,
+        landing = landing,
+        aliasFilter = aliasFilter,
         enabled = enabled,
         builtIn = builtIn,
         lastUpdatedAtMillis = lastUpdatedAtMillis,
@@ -424,6 +436,6 @@ private fun AppState.restoreWarnings(): List<AppBackupWarning> {
     }
 }
 
-private fun nextId(defaultValue: Int, ids: List<Int>): Int {
+private fun nextId(defaultValue: Int, ids: Iterable<Int>): Int {
     return maxOf(defaultValue, (ids.maxOrNull() ?: 0) + 1)
 }

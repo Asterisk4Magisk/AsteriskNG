@@ -3,9 +3,7 @@
 
 package app.effects
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalContext
+import android.content.Context
 import app.AppState
 import app.modes.isRootRunMode
 import data.AndroidAppStateStore
@@ -15,50 +13,43 @@ import features.logs.AndroidAppLogger
 import features.proxy.server.model.ProxyServer
 import features.routing.model.RouteRule
 import features.settings.usecase.RootBootScriptResult
-import features.settings.usecase.RootBootScriptUseCase
+import features.subscription.availableSubscriptionGroupIds
+import features.subscription.hasProxyChain
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 
-@Composable
-internal fun RootBootScriptSynchronizer(
+internal suspend fun synchronizeRootBootScript(
+    context: Context,
     stateStore: AndroidAppStateStore,
-    rootBootScriptUseCase: RootBootScriptUseCase,
+    refreshBootScript: suspend (AppState) -> RootBootScriptResult,
 ) {
-    val appContext = LocalContext.current.applicationContext
-    LaunchedEffect(stateStore, rootBootScriptUseCase, appContext) {
-        // The boot script bakes in the stats API port, so a port replaced by a start refreshes it.
-        combine(
-            stateStore.state,
-            ProxyTrafficStatsRuntimeStore.observePort(appContext),
-        ) { state, statsApiPort -> state.toRootBootScriptRefresh(statsApiPort) }
-            .distinctUntilChanged { previous, next -> previous.signature == next.signature }
-            .conflate()
-            .collect { refresh ->
-                val state = refresh.appState.withResolvedDynamicLocalProxyPort()
-                if (state != refresh.appState) {
-                    stateStore.update { currentState ->
-                        if (currentState == refresh.appState) state else currentState
-                    }
-                    return@collect
-                }
-                if (!state.enableRootBootScript || !state.runMode.isRootRunMode()) {
-                    return@collect
-                }
-                when (val result = rootBootScriptUseCase.refresh(state)) {
-                    RootBootScriptResult.Success -> Unit
-                    RootBootScriptResult.MissingServer -> AndroidAppLogger.warn(
-                        LogTag,
-                        "Skipped ROOT boot script refresh because no proxy server is selected",
-                    )
-                    RootBootScriptResult.RootUnavailable -> AndroidAppLogger.warn(
-                        LogTag,
-                        "Skipped ROOT boot script refresh because root access is unavailable",
-                    )
-                    is RootBootScriptResult.Failed -> Unit
-                }
+    // The boot script bakes in the stats API port, so a port replaced by a start refreshes it.
+    combine(
+        stateStore.state,
+        ProxyTrafficStatsRuntimeStore.observePort(context),
+    ) { state, statsApiPort -> state.toRootBootScriptRefresh(statsApiPort) }
+        .distinctUntilChanged { previous, next -> previous.signature == next.signature }
+        .conflate()
+        .collect { refresh ->
+            val current = refresh.appState
+            val state = current.withResolvedDynamicLocalProxyPort()
+            if (state != current) {
+                stateStore.update { latest -> if (latest == current) state else latest }
+                return@collect
             }
-    }
+            if (!state.enableRootBootScript || !state.runMode.isRootRunMode()) {
+                return@collect
+            }
+            when (refreshBootScript(state)) {
+                RootBootScriptResult.Success, RootBootScriptResult.MissingServer -> Unit
+                RootBootScriptResult.RootUnavailable -> AndroidAppLogger.warn(
+                    LogTag,
+                    "Skipped ROOT boot script refresh because root access is unavailable",
+                )
+                is RootBootScriptResult.Failed -> Unit
+            }
+        }
 }
 
 private data class RootBootScriptRefresh(
@@ -74,6 +65,8 @@ private data class RootBootScriptSignature(
     val runMode: Int,
     val selectedProxyServerId: Int,
     val proxyServers: List<RootBootScriptProxyServerState>,
+    val subscriptionProxyChains: Map<Int, Pair<Int?, Int?>>,
+    val availableSubscriptionGroupIds: Set<Int>,
     val enableResolveProxyServerDomain: Boolean,
     val routeDomainStrategy: Int,
     val defaultRouteOutboundTag: String,
@@ -124,6 +117,7 @@ private data class RootBootScriptProxyServerState(
 )
 
 private fun AppState.toRootBootScriptRefresh(statsApiPort: Int?): RootBootScriptRefresh {
+    val subscriptionProxyChains = subscriptionGroups.filter { it.hasProxyChain }.associate { it.id to (it.detour to it.landing) }
     return RootBootScriptRefresh(
         appState = this,
         signature = RootBootScriptSignature(
@@ -140,6 +134,8 @@ private fun AppState.toRootBootScriptRefresh(statsApiPort: Int?): RootBootScript
                     server = proxyServer.server,
                 )
             },
+            subscriptionProxyChains = subscriptionProxyChains,
+            availableSubscriptionGroupIds = availableSubscriptionGroupIds(),
             enableResolveProxyServerDomain = enableResolveProxyServerDomain,
             routeDomainStrategy = routeDomainStrategy,
             defaultRouteOutboundTag = defaultRouteOutboundTag,

@@ -100,6 +100,7 @@ fun SubscriptionGroupListPage(
         stringResource(R.string.proxy_server_list_subscription_update_result_with_failed)
     val duplicateNameTemplate = stringResource(R.string.subscription_group_name_duplicate)
     val invalidSubscriptionUrlMessage = stringResource(R.string.subscription_invalid_url)
+    val proxyChangesPendingMessage = stringResource(R.string.subscription_group_proxy_changes_pending)
     var editingGroupId by remember { mutableStateOf<Int?>(null) }
     var showGroupEditor by remember { mutableStateOf(false) }
     var editorSession by remember { mutableIntStateOf(0) }
@@ -205,6 +206,8 @@ fun SubscriptionGroupListPage(
     BackHandler(enabled = showInlineEditor, onBack = ::closeGroupEditor)
 
     fun saveGroup(group: SubscriptionGroupState, isNew: Boolean) {
+        val previous = appState.subscriptionGroups.firstOrNull { it.id == group.id }
+        val proxyChanged = previous?.detour != group.detour || previous?.landing != group.landing
         updateAppState { state ->
             if (isNew) {
                 val savedGroup = group.copy(id = state.nextSubscriptionGroupId)
@@ -219,6 +222,9 @@ fun SubscriptionGroupListPage(
                     },
                 )
             }
+        }
+        if (proxyChanged && appState.proxyRunning) {
+            scope.launch { services.tipNotifier.show(proxyChangesPendingMessage) }
         }
     }
 
@@ -385,7 +391,7 @@ fun SubscriptionGroupListPage(
                 show = showGroupEditor,
                 editorSession = editorSession,
                 group = editingGroup,
-                nextGroupId = appState.nextSubscriptionGroupId,
+                appState = appState,
                 onDismissRequest = ::closeGroupEditor,
                 onDirtyChanged = { groupEditorDirty = it },
                 inline = showInlineEditor,

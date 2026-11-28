@@ -5,6 +5,7 @@ package engine.xray
 
 import app.AppState
 import app.ProxyServerState
+import app.SubscriptionGroupState
 import app.effectiveLocalDnsEnabled
 import app.proxyServerOutboundTag
 import features.proxy.server.model.strategyGroupMembers
@@ -14,12 +15,22 @@ import features.proxy.server.model.Custom
 import features.proxy.server.model.StrategyGroup
 import features.proxy.server.model.StrategyGroupConstants
 import features.proxy.server.model.customXrayConfigProxyServerHosts
-import features.proxy.server.model.isCompositeProxyServer
+import features.proxy.server.model.isChainMember
 import features.proxy.server.model.isCustomProxyServer
 import features.proxy.server.model.serverHost
+import features.subscription.SubscriptionGroupProxyUnavailableException
+import features.subscription.hasProxyChain
+import features.subscription.subscriptionGroupProxyChoices
 
 internal fun AppState.buildXrayOutboundPlan(selectedServer: ProxyServerState): XrayOutboundPlan {
     return XrayOutboundPlanner(this).build(selectedServer)
+}
+
+internal fun AppState.hasChangedSubscriptionProxyChainPlan(previous: AppState, selected: ProxyServerState): Boolean {
+    if (selected.server.isCustomProxyServer() || subscriptionGroups.none { it.hasProxyChain }) return false
+    val currentPlan = runCatching { buildXrayOutboundPlan(selected) }.getOrNull()
+    val previousPlan = runCatching { previous.buildXrayOutboundPlan(selected) }.getOrNull()
+    return currentPlan != previousPlan
 }
 
 private class XrayOutboundPlanner(
@@ -34,6 +45,8 @@ private class XrayOutboundPlanner(
     private val routeTargets = linkedMapOf<String, XrayRouteTarget>()
     private val addedOutboundTags = mutableSetOf<String>()
     private val dnsHostServers = mutableListOf<String>()
+    private val groupProxyChains = appState.subscriptionGroups.filter { it.hasProxyChain }.associateBy { it.id }
+    private val groupProxyChoices by lazy { appState.subscriptionGroupProxyChoices().associateBy { it.id } }
 
     fun build(selectedServer: ProxyServerState): XrayOutboundPlan {
         addRouteTarget(XrayTags.PROXY, selectedServer)
@@ -73,12 +86,34 @@ private class XrayOutboundPlanner(
     }
 
     private fun addRouteTarget(tag: String, server: ProxyServerState) {
+        val group = groupProxyChains[server.groupId]
         when (val proxyServer = server.server) {
             is StrategyGroup -> addStrategyGroup(tag, proxyServer)
-            is ChainProxy -> addChainProxy(tag, proxyServer)
+            is ChainProxy -> addChainProxy(tag, proxyServer, group)
             is Custom -> addCustomDnsHosts(proxyServer)
-            else -> addNormalOutbound(tag, server)
+            else -> addGroupMember(tag, server, group)
         }
+    }
+
+    private fun addGroupMember(tag: String, server: ProxyServerState, group: SubscriptionGroupState?) {
+        if (group == null) {
+            addNormalOutbound(tag, server)
+            return
+        }
+        // Strategy selectors match tag prefixes. Only the final outbound belongs to that prefix.
+        addProxyChain(tag, listOf(server).withGroupProxies(group), hopTagPrefix = "group-chain-$tag-", allowEntryFragment = true)
+    }
+
+    private fun List<ProxyServerState>.withGroupProxies(group: SubscriptionGroupState): List<ProxyServerState> {
+        fun resolve(id: Int, role: String): ProxyServerState = groupProxyChoices[id]
+            ?: throw SubscriptionGroupProxyUnavailableException(
+                "$role for subscription group '${group.name.ifBlank { group.id.toString() }}' is unavailable",
+            )
+
+        // Fixed hops use their own node definition, so group references cannot recurse.
+        val detour = group.detour?.let { resolve(it, "Pre-proxy") }
+        val landing = group.landing?.let { resolve(it, "Exit proxy") }
+        return withGroupProxyHops(detour, landing)
     }
 
     private fun addCustomDnsHosts(proxyServer: Custom) {
@@ -112,14 +147,15 @@ private class XrayOutboundPlanner(
         }
         val isFailover = strategyGroup.strategy == StrategyGroupConstants.TYPE_FAILOVER
         if (isFailover && members.size == 1) {
-            addNormalOutbound(tag, members.single())
+            val member = members.single()
+            addGroupMember(tag, member, groupProxyChains[member.groupId])
             return
         }
         val selector = "$tag-policy-"
         val memberTags = members.map { member ->
             // The trailing separator keeps a singleton prefix selector from matching another member ID.
             val memberTag = "$selector${member.id}" + if (isFailover) "-" else ""
-            addNormalOutbound(tag = memberTag, server = member)
+            addGroupMember(memberTag, member, groupProxyChains[member.groupId])
             memberTag
         }
         if (isFailover) {
@@ -161,23 +197,46 @@ private class XrayOutboundPlanner(
         }
     }
 
-    private fun addChainProxy(tag: String, chainProxy: ChainProxy) {
+    private fun addChainProxy(tag: String, chainProxy: ChainProxy, group: SubscriptionGroupState?) {
         val members = appState.chainProxyMembers(chainProxy)
         if (members.size < 2) {
             error("Proxy chain '${chainProxy.remarks}' requires at least two available proxy servers")
         }
-        val chainOutbounds = members.reversed()
+        addProxyChain(tag, if (group == null) members else members.withGroupProxies(group))
+    }
+
+    private fun addProxyChain(
+        tag: String,
+        members: List<ProxyServerState>,
+        hopTagPrefix: String = "$tag-chain-",
+        allowEntryFragment: Boolean = false,
+    ) {
+        val chainOutbounds = members.asReversed()
         chainOutbounds.forEachIndexed { index, member ->
+            val hasNextHop = index < chainOutbounds.lastIndex
             addNormalOutbound(
-                tag = chainProxyOutboundTag(tag, index),
+                tag = if (index == 0) tag else "$hopTagPrefix$index",
                 server = member,
-                dialerProxyTag = if (index < chainOutbounds.lastIndex) chainProxyOutboundTag(tag, index + 1) else null,
-                allowFragment = false,
+                dialerProxyTag = if (hasNextHop) "$hopTagPrefix${index + 1}" else null,
+                allowFragment = allowEntryFragment && !hasNextHop,
             )
         }
-        routeTargets[tag] = XrayRouteTarget(tag, XrayRouteTargetKind.Outbound)
     }
 }
+
+private fun List<ProxyServerState>.withGroupProxyHops(
+    detour: ProxyServerState?,
+    landing: ProxyServerState?,
+): List<ProxyServerState> = buildList {
+    detour?.takeUnless { it.id == this@withGroupProxyHops.first().id }?.let(::add)
+    addAll(this@withGroupProxyHops)
+    landing?.takeUnless { it.id == this@withGroupProxyHops.last().id }?.let(::add)
+}
+
+private fun AppState.chainProxyMembers(chainProxy: ChainProxy): List<ProxyServerState> =
+    chainProxy.proxyServerIds.mapNotNull { id ->
+        proxyServers.firstOrNull { it.id == id && it.server.isChainMember() }
+    }
 
 private fun AppState.routeTargetServers(): List<ProxyServerState> {
     val routeOutboundTags = (routeRules
@@ -187,15 +246,4 @@ private fun AppState.routeTargetServers(): List<ProxyServerState> {
         .filter { tag -> tag.isNotEmpty() && tag !in XrayTags.FIXED_OUTBOUND_TAGS }
         .toSet()
     return proxyServers.filter { server -> server.proxyServerOutboundTag() in routeOutboundTags }
-}
-
-private fun AppState.chainProxyMembers(chainProxy: ChainProxy): List<ProxyServerState> {
-    return chainProxy.proxyServerIds.mapNotNull { memberId ->
-        proxyServers.firstOrNull { server -> server.id == memberId && !server.server.isCompositeProxyServer() }
-            ?.takeUnless { server -> server.server.isCustomProxyServer() }
-    }
-}
-
-private fun chainProxyOutboundTag(tag: String, index: Int): String {
-    return if (index == 0) tag else "$tag-chain-$index"
 }

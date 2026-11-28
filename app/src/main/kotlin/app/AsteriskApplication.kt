@@ -27,13 +27,16 @@ import engine.proxy.LocalProxyRuntime
 import engine.vpn.AsteriskVpnService
 import engine.vpn.VpnSession
 import app.effects.synchronizeProxyStatus
+import app.effects.synchronizeRootBootScript
 import app.effects.RunningConfigurationApplier
 import engine.proxy.ProxyServiceResult
 import engine.proxy.ProxyServiceUseCase
+import engine.xray.hasChangedSubscriptionProxyChainPlan
 import features.logs.AndroidAppLogger
 import features.proxy.server.model.isCompositeProxyServer
 import features.resources.ResourceFileUpdateResult
 import features.resources.isBusy
+import features.settings.usecase.RootBootScriptUseCase
 import ui.feedback.AndroidToastTipNotifier
 import system.AndroidRootShellGateway
 import features.subscription.runtime.AndroidSubscriptionFetcher
@@ -56,6 +59,13 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
         AndroidProxyEngine(
             context = applicationContext,
             rootAccess = AndroidRootShellGateway(),
+        )
+    }
+    internal val rootBootScriptUseCase: RootBootScriptUseCase by lazy {
+        RootBootScriptUseCase(
+            context = applicationContext,
+            rootAccess = AndroidRootShellGateway(),
+            lifecycleLock = proxyEngine,
         )
     }
     internal val subscriptionFetcher: AndroidSubscriptionFetcher by lazy {
@@ -130,14 +140,16 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
         }
     }
 
-    /** An explicit restart of a core that is still running; a stopped core is left alone. */
+    /** Apply changes to a running core, or stop it when the subscription leaves no nodes. */
     private suspend fun applyConfigurationToRunningCore() {
         val state = stateStore.state.value
-        val server = state.proxyServers.firstOrNull { it.id == state.selectedProxyServerId } ?: return
+        val server = state.proxyServers.firstOrNull { it.id == state.selectedProxyServerId }
+        if (server == null && state.proxyServers.isNotEmpty()) return
         val running = runCatching { proxyEngine.status(state.runMode, state).running }.getOrNull()
         if (running != true) return
         val useCase = ProxyServiceUseCase(proxyEngine)
-        when (val result = useCase.applyConfiguration(state, server)) {
+        val result = if (server == null) useCase.stop(state.runMode) else useCase.applyConfiguration(state, server)
+        when (result) {
             is ProxyServiceResult.Success -> {
                 AndroidAppLogger.info(RunningConfigurationLogTag, "Applied updated configuration")
                 stateStore.update { current ->
@@ -217,6 +229,9 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
         AndroidAccessLogRepository.initialize(applicationContext)
         AndroidAsteriskdLogRepository.initialize(applicationContext)
         appScope.launch {
+            synchronizeRootBootScript(applicationContext, stateStore) { state -> rootBootScriptUseCase.refresh(state) }
+        }
+        appScope.launch {
             stateStore.state
                 .map { state ->
                     state.enableAutoConnect && state.runMode == RunModeVpnService
@@ -274,7 +289,8 @@ private fun AppState.isSubscriptionCommitChangingRuntimeFrom(previous: AppState)
     val priorSelected = previous.proxyServers.firstOrNull { server -> server.id == selectedProxyServerId }
     if (selected != priorSelected) return true
     // Chains and strategy groups resolve their members from the whole server list.
-    return selected?.server?.isCompositeProxyServer() == true && proxyServers != previous.proxyServers
+    if (selected?.server?.isCompositeProxyServer() == true && proxyServers != previous.proxyServers) return true
+    return selected != null && hasChangedSubscriptionProxyChainPlan(previous, selected)
 }
 
 private const val RunningConfigurationLogTag = "RunningConfiguration"

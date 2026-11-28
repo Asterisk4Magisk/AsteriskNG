@@ -8,12 +8,15 @@ import app.AppState
 import app.SubscriptionGroupState
 import engine.proxy.toLocalProxyOptions
 import features.logs.AndroidAppLogger
+import features.proxy.server.model.ChainProxy
+import features.proxy.server.model.ProxyServer
 import features.proxy.server.usecase.ProxyServerImportSource
 import features.proxy.server.usecase.ProxyServerListSubscriptionFailure
 import features.proxy.server.usecase.ProxyServerListSubscriptionUpdate
 import features.proxy.server.usecase.ProxyServerListSubscriptionUpdateResult
 import features.proxy.server.usecase.importProxyServersFromText
 import features.proxy.server.usecase.subscriptionFetchIdentity
+import features.subscription.compileSubscriptionAliasFilter
 import features.subscription.runtime.AndroidSubscriptionFetchOptions
 import features.subscription.runtime.AndroidSubscriptionResponse
 import features.subscription.runtime.AndroidSubscriptionFetcher
@@ -77,6 +80,7 @@ private suspend fun updateSubscriptionGroup(
     fetchOptions: AndroidSubscriptionFetchOptions,
 ): Result<ProxyServerListSubscriptionUpdate> {
     return runCatching {
+        val aliasFilter = group.aliasFilter.compileSubscriptionAliasFilter()
         val response = fetchResponse(group.url, group.userAgent, fetchOptions)
         val text = response.text
         val importResult = importProxyServersFromText(
@@ -90,30 +94,41 @@ private suspend fun updateSubscriptionGroup(
                 ).text
             },
         )
+        require(importResult.servers.isNotEmpty()) {
+            "Subscription update imported no proxy servers " +
+                "parsedProxyServerCount=${importResult.urlCount} responseLength=${text.length}"
+        }
         ProxyServerListSubscriptionUpdate(
             groupId = group.id,
             sourceIdentity = group.subscriptionFetchIdentity(),
             urlCount = importResult.urlCount,
-            servers = importResult.servers,
+            servers = aliasFilter?.let(importResult.servers::filterSubscriptionAliases) ?: importResult.servers,
             remoteName = response.remoteName,
-        ).also { update ->
-            if (update.servers.isEmpty()) {
-                AndroidAppLogger.warn(
-                    LogTag,
-                    "Subscription update imported no proxy servers ${group.logIdentity()} " +
-                        "parsedProxyServerCount=${update.urlCount} responseLength=${text.length}",
-                )
-            }
-            require(update.servers.isNotEmpty()) {
-                "Subscription update imported no proxy servers"
-            }
-        }
+        )
     }.onFailure { error ->
         AndroidAppLogger.warn(
             LogTag,
             "Subscription update failed ${group.logIdentity()}",
             error,
         )
+    }
+}
+
+private fun List<ProxyServer<*>>.filterSubscriptionAliases(filter: Regex): List<ProxyServer<*>> {
+    val remaining = withIndex().filterNot { (_, server) -> filter.containsMatchIn(server.getInfo().remarks) }
+    if (remaining.size == size) return this
+    val remainingIndexes = remaining.mapTo(mutableSetOf()) { it.index }
+    val usable = remaining.filter { (_, server) ->
+        server !is ChainProxy || server.proxyServerIds.count { it >= 0 || -it - 1 in remainingIndexes } >= 2
+    }
+    val newIndexes = usable.mapIndexed { index, entry -> entry.index to index }.toMap()
+    return usable.map { (_, server) ->
+        if (server is ChainProxy) {
+            // Imported chains refer to batch-local indexes encoded as negative IDs.
+            server.copy(proxyServerIds = server.proxyServerIds.mapNotNull { id ->
+                if (id >= 0) id else newIndexes[-id - 1]?.let { -it - 1 }
+            })
+        } else server
     }
 }
 

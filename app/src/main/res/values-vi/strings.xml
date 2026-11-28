@@ -271,6 +271,11 @@
     <string name="subscription_group_name">Tên nhóm</string>
     <string name="subscription_group_name_duplicate">{name}({ordinal})</string>
     <string name="subscription_group_name_placeholder">Tên nhóm (để trống để tự đặt khi đồng bộ lần đầu)</string>
+    <string name="subscription_group_detour">Proxy đầu vào</string>
+    <string name="subscription_group_landing_proxy">Proxy đầu ra</string>
+    <string name="subscription_group_proxy_not_specified">Chưa chỉ định</string>
+    <string name="subscription_group_proxy_unavailable">Không khả dụng</string>
+    <string name="subscription_group_proxy_changes_pending">Thay đổi proxy có hiệu lực sau khi khởi động lại dịch vụ.</string>
     <string name="subscription_http_warning_confirm">Vẫn lưu</string>
     <string name="subscription_http_warning_message">URL đăng ký hiện tại sử dụng truyền tải HTTP dạng văn bản thuần, nội dung cấu hình có thể bị đọc hoặc giả mạo trong quá trình truyền tải. Chỉ tiếp tục lưu nếu bạn tin tưởng nguồn này.</string>
     <string name="subscription_http_warning_title">Cảnh báo đăng ký HTTP</string>
@@ -293,6 +298,8 @@
     <string name="subscription_update_via_proxy">Cập nhật qua proxy</string>
     <string name="subscription_update_via_proxy_summary">Yêu cầu địa chỉ đăng ký thông qua proxy cục bộ</string>
     <string name="subscription_url">Địa chỉ đăng ký, nhóm thủ công có thể để trống</string>
+    <string name="subscription_alias_filter">Lọc bí danh bằng biểu thức chính quy</string>
+    <string name="subscription_alias_filter_invalid">Biểu thức chính quy không hợp lệ.</string>
     <string name="subscription_user_agent">User-Agent</string>
     <string name="subscription_user_agent_clash_meta">Clash Meta</string>
     <string name="subscription_user_agent_custom">Tùy chỉnh</string>

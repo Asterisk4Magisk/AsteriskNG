@@ -19,9 +19,10 @@ internal const val AsteriskDatabaseName = "asteriskng.db"
         RouteRuleEntity::class,
         ProxyAppListSelectedAppEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
+
 internal abstract class AsteriskAppDatabase : RoomDatabase() {
     abstract fun appStateDao(): AppStateDao
 }
@@ -85,5 +86,13 @@ internal val Migration2To3 = object : Migration(2, 3) {
         db.execSQL("DROP TABLE subscription_groups")
         db.execSQL("ALTER TABLE subscription_groups_new RENAME TO subscription_groups")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_subscription_groups_position ON subscription_groups(position)")
+    }
+}
+
+internal val Migration3To4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE subscription_groups ADD COLUMN detour INTEGER")
+        db.execSQL("ALTER TABLE subscription_groups ADD COLUMN landing INTEGER")
+        db.execSQL("ALTER TABLE subscription_groups ADD COLUMN aliasFilter TEXT NOT NULL DEFAULT ''")
     }
 }

@@ -16,6 +16,7 @@ import engine.root.runtime.toAppLogMessage
 import engine.root.runtime.RootSupervisorController
 import engine.root.RootModeEngine
 import features.logs.AndroidAppLogger
+import features.subscription.SubscriptionGroupProxyUnavailableException
 import kotlinx.coroutines.CancellationException
 import system.AndroidRootShellGateway
 
@@ -48,13 +49,19 @@ internal class RootBootScriptUseCase(
 
     /** [refresh] for callers already inside [ProxyLifecycleLock.withLifecycleLock]. */
     suspend fun refreshWithinLifecycle(state: AppState): RootBootScriptResult {
-        if (!state.enableRootBootScript) {
+        if (!state.enableRootBootScript || !state.runMode.isRootRunMode()) {
             return RootBootScriptResult.Success
         }
         if (!rootAccess.hasRootAccess()) {
             return RootBootScriptResult.RootUnavailable
         }
-        return install(state)
+        val result = install(state)
+        if (result == RootBootScriptResult.MissingServer ||
+            (result is RootBootScriptResult.Failed && result.error is SubscriptionGroupProxyUnavailableException)
+        ) {
+            return uninstall(rootAccessVerified = true)
+        }
+        return result
     }
 
     suspend fun uninstall(rootAccessVerified: Boolean = false): RootBootScriptResult {

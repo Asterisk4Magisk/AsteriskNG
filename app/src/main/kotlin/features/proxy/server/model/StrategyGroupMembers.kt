@@ -5,16 +5,17 @@ package features.proxy.server.model
 
 import app.AppState
 import app.ProxyServerState
+import features.subscription.availableSubscriptionGroupIds
 
 /** The proxy servers a strategy group balances between, in list order. */
 internal fun AppState.strategyGroupMembers(strategyGroup: StrategyGroup): List<ProxyServerState> {
     val regex = strategyGroup.filter.takeIf(String::isNotBlank)?.let { filter ->
         runCatching { Regex(filter) }.getOrNull()
     }
+    val availableGroups = availableSubscriptionGroupIds()
     return proxyServers
         .asSequence()
-        .filter { server -> !server.server.isCompositeProxyServer() }
-        .filter { server -> !server.server.isCustomProxyServer() }
+        .filter { server -> server.groupId in availableGroups && server.server.isChainMember() }
         .filter { server ->
             strategyGroup.subscriptionGroupId == null || server.groupId == strategyGroup.subscriptionGroupId
         }

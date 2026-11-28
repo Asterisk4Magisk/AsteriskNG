@@ -17,7 +17,6 @@ import app.effects.EnhancementModuleUpgradeChecker
 import features.enhancement.AndroidEnhancementModuleBackend
 import features.enhancement.EnhancementModuleCoordinator
 import features.enhancement.EnhancementModulePrompt
-import app.effects.RootBootScriptSynchronizer
 import features.logs.AndroidAccessLogRepository
 import features.logs.AndroidAsteriskdLogRepository
 import features.logs.AndroidCoreLogRepository
@@ -31,7 +30,6 @@ import features.resources.ResourceFileUseCase
 import features.settings.locale.ProvideAppLanguage
 import features.settings.usecase.SwitchRunModeUseCase
 import features.settings.usecase.ApplyServiceControlUseCase
-import features.settings.usecase.RootBootScriptUseCase
 import features.settings.usecase.RootEbpfProbeUseCase
 import system.AndroidPackageProvider
 import system.AndroidRootShellGateway
@@ -99,13 +97,7 @@ fun App(
     val enhancementModuleCoordinator = remember(appContext) {
         EnhancementModuleCoordinator { AndroidEnhancementModuleBackend(appContext) }
     }
-    val rootBootScriptUseCase = remember(appContext, rootAccess, proxyEngine) {
-        RootBootScriptUseCase(
-            context = appContext,
-            rootAccess = rootAccess,
-            lifecycleLock = proxyEngine,
-        )
-    }
+    val rootBootScriptUseCase = remember(application) { application.rootBootScriptUseCase }
     val rootEbpfProbeUseCase = remember(appContext, rootAccess) {
         RootEbpfProbeUseCase(
             context = appContext,
@@ -191,10 +183,6 @@ fun App(
     ResourceFileSynchronizer(
         resourceFileUseCase = resourceFileUseCase,
         stateStore = stateStore,
-    )
-    RootBootScriptSynchronizer(
-        stateStore = stateStore,
-        rootBootScriptUseCase = rootBootScriptUseCase,
     )
 
     EnhancementModuleUpgradeChecker(stateStore, enhancementModuleCoordinator)

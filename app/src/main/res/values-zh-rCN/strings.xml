@@ -271,6 +271,11 @@
     <string name="subscription_group_name">分组名称</string>
     <string name="subscription_group_name_duplicate">{name}({ordinal})</string>
     <string name="subscription_group_name_placeholder">分组名称（留空则首次同步后自动命名）</string>
+    <string name="subscription_group_detour">前置代理</string>
+    <string name="subscription_group_landing_proxy">落地代理</string>
+    <string name="subscription_group_proxy_not_specified">未指定</string>
+    <string name="subscription_group_proxy_unavailable">不可用</string>
+    <string name="subscription_group_proxy_changes_pending">分组代理设置将在重启服务后生效。</string>
     <string name="subscription_http_warning_confirm">仍然保存</string>
     <string name="subscription_http_warning_message">当前订阅 URL 使用 HTTP 明文传输，配置内容可能在传输过程中被读取或篡改。仅在你信任该来源时继续保存。</string>
     <string name="subscription_http_warning_title">HTTP 订阅警告</string>
@@ -293,6 +298,8 @@
     <string name="subscription_update_via_proxy">通过代理更新</string>
     <string name="subscription_update_via_proxy_summary">通过本地代理请求订阅地址</string>
     <string name="subscription_url">订阅地址，手动分组可留空</string>
+    <string name="subscription_alias_filter">别名正则过滤</string>
+    <string name="subscription_alias_filter_invalid">正则表达式无效。</string>
     <string name="subscription_user_agent">User-Agent</string>
     <string name="subscription_user_agent_clash_meta">Clash Meta</string>
     <string name="subscription_user_agent_custom">自定义</string>

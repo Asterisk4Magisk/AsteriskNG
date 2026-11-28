@@ -80,8 +80,15 @@ internal fun buildXrayBalancers(plans: List<XrayBalancerPlan>): List<JsonObject>
     }
 }
 
-internal fun buildXrayObservatory(selectors: List<String>, hasFailover: Boolean): JsonObject? {
-    if (selectors.isEmpty()) return null
+internal fun buildXrayObservatory(
+    selectors: List<String>,
+    hasFailover: Boolean,
+    requiredByBalancer: Boolean,
+): JsonObject? {
+    if (selectors.isEmpty()) {
+        // Xray requires an Observatory for balancer fallbacks even when there are no probe targets.
+        return if (requiredByBalancer) buildJsonObject {} else null
+    }
     return buildJsonObject {
         put("subjectSelector", selectors.distinct().toJsonStringArray())
         put("probeURL", XrayObservatoryProbeUrl)
@@ -248,8 +255,31 @@ private fun buildMuxConfig(appState: AppState, requiresMux: Boolean): JsonObject
 }
 
 private fun JsonObject.withDialerProxyTag(tag: String): JsonObject {
-    return withSockopt {
+    val outbound = withSockopt {
         put("dialerProxy", tag)
+    }
+    val stream = outbound.objectValue("streamSettings") ?: return outbound
+    val xhttp = stream.objectValue("xhttpSettings") ?: return outbound
+    // Xray builds the separate XHTTP download stream from extra when it is present.
+    val extra = xhttp.objectValue("extra")
+    val options = extra ?: xhttp
+    val downloadKey = options.keys.lastOrNull { it.equals("downloadSettings", ignoreCase = true) }
+        ?: return outbound
+    val download = options.objectValue(downloadKey) ?: return outbound
+    val sockoptKey = download.keys.lastOrNull { it.equals("sockopt", ignoreCase = true) } ?: "sockopt"
+    val sockopt = download.objectValue(sockoptKey) ?: buildJsonObject {}
+    val updatedDownload = download.updated {
+        put(sockoptKey, buildJsonObject {
+            sockopt.forEach { (name, value) ->
+                if (!name.equals("dialerProxy", ignoreCase = true)) put(name, value)
+            }
+            put("dialerProxy", tag)
+        })
+    }
+    val updatedOptions = options.updated { put(downloadKey, updatedDownload) }
+    val updatedXhttp = if (extra == null) updatedOptions else xhttp.updated { put("extra", updatedOptions) }
+    return outbound.updated {
+        put("streamSettings", stream.updated { put("xhttpSettings", updatedXhttp) })
     }
 }
 

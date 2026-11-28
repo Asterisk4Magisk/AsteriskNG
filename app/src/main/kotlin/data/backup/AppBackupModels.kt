@@ -150,6 +150,7 @@ internal data class AppBackupSubscriptionGroup(
     val id: Int = 0,
     val name: String = "",
     val url: String = "",
+    val aliasFilter: String = "",
     val userAgent: String = "",
     val updateInterval: String = "",
     @EncodeDefault(EncodeDefault.Mode.NEVER)
@@ -157,6 +158,8 @@ internal data class AppBackupSubscriptionGroup(
     val requestHeaders: Map<String, String>? = null,
     val ageSecretKey: String = "",
     val updateViaProxy: Boolean = false,
+    val detour: Int? = null,
+    val landing: Int? = null,
     val enabled: Boolean = true,
     val builtIn: Boolean = false,
     val lastUpdatedAtMillis: Long = 0L,

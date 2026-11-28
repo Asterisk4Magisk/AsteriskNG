@@ -6,6 +6,7 @@ package features.subscription
 import androidx.compose.ui.platform.LocalContext
 import data.AppSettingsPreferences
 import androidx.compose.runtime.getValue
+import app.AppState
 import app.SubscriptionGroupState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -73,6 +74,8 @@ import top.yukonga.miuix.kmp.preference.WindowSpinnerPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
 import features.proxy.server.display.displayName
+import features.proxy.server.display.displayNameById
+import features.proxy.server.display.displayNameWithGroup
 import ui.components.AnimatedFoldDialog
 import ui.components.AsteriskNoWrapTextField
 import ui.components.IconDropdownMenu
@@ -89,7 +92,7 @@ internal fun SubscriptionGroupEditorDialog(
     show: Boolean,
     editorSession: Int,
     group: SubscriptionGroupState?,
-    nextGroupId: Int,
+    appState: AppState,
     onDismissRequest: () -> Unit,
     onSave: (SubscriptionGroupState, isNew: Boolean) -> Unit,
     onInvalidUrl: () -> Unit,
@@ -101,6 +104,19 @@ internal fun SubscriptionGroupEditorDialog(
     val builtIn = group?.builtIn == true
     val defaultGroupName = stringResource(R.string.subscription_default_group)
     val unnamedGroupName = stringResource(R.string.subscription_unnamed_group)
+    val unknownGroupName = stringResource(R.string.common_unknown_group)
+    val defaultProxyServerTemplate = stringResource(R.string.routing_default_proxy_server)
+    val groupProxyServers = remember(show, appState.proxyServers, appState.subscriptionGroups) {
+        if (show) appState.subscriptionGroupProxyChoices().associateBy { it.id } else emptyMap()
+    }
+    val proxyChoices = remember(
+        groupProxyServers, appState.subscriptionGroups, defaultGroupName, unknownGroupName, defaultProxyServerTemplate,
+    ) {
+        val groupNames = appState.subscriptionGroups.displayNameById(defaultGroupName)
+        groupProxyServers.mapValues { (_, server) ->
+            server.displayNameWithGroup(defaultProxyServerTemplate, groupNames, unknownGroupName)
+        }
+    }
 
     var name by remember(editorSession, group?.id, defaultGroupName, builtIn) {
         mutableStateOf(
@@ -111,6 +127,10 @@ internal fun SubscriptionGroupEditorDialog(
         )
     }
     var url by remember(editorSession, group?.id) { mutableStateOf(group?.url ?: "") }
+    val hasSubscription = url.isNotBlank()
+    var aliasFilter by remember(editorSession, group?.id) { mutableStateOf(group?.aliasFilter.orEmpty()) }
+    val validAliasFilter = remember(aliasFilter) { runCatching { aliasFilter.compileSubscriptionAliasFilter() }.isSuccess }
+    val savedAliasFilter = if (hasSubscription) aliasFilter.ifBlank { "" } else group?.aliasFilter.orEmpty()
     val context = LocalContext.current.applicationContext
     val defaultRequestHeaders = remember(context) {
         defaultSubscriptionRequestHeaders(AppSettingsPreferences(context).getOrCreateSubscriptionHwid())
@@ -138,6 +158,8 @@ internal fun SubscriptionGroupEditorDialog(
     var updateViaProxy by remember(editorSession, group?.id) {
         mutableStateOf(group?.updateViaProxy ?: false)
     }
+    var detour by remember(editorSession, group?.id) { mutableStateOf(group?.detour) }
+    var landing by remember(editorSession, group?.id) { mutableStateOf(group?.landing) }
     var showCustomUserAgentDialog by remember(editorSession, group?.id) { mutableStateOf(false) }
     var showHttpSubscriptionWarning by remember(editorSession, group?.id) { mutableStateOf(false) }
     val customUserAgentDraftState = rememberTextFieldState(initialText = customUserAgent)
@@ -155,15 +177,17 @@ internal fun SubscriptionGroupEditorDialog(
         .coerceAtLeast(0)
     val resolvedUserAgent = userAgentSelection.resolveUserAgent(customUserAgent)
     val dirty = (!builtIn && name != group?.name.orEmpty()) || url != group?.url.orEmpty() ||
+        savedAliasFilter != group?.aliasFilter.orEmpty() ||
         requestHeadersInput != initialRequestHeaders ||
         ageSecretKey != group?.ageSecretKey.orEmpty() ||
         resolvedUserAgent != initialUserAgent ||
         interval != sanitizeSubscriptionIntervalInput(group?.updateInterval.orEmpty()) ||
-        updateViaProxy != (group?.updateViaProxy ?: false)
+        updateViaProxy != (group?.updateViaProxy ?: false) ||
+        detour != group?.detour || landing != group?.landing
     SideEffect { onDirtyChanged(show && dirty) }
 
     fun saveGroup(allowPlainHttp: Boolean = false) {
-        if (!isValidSubscriptionIntervalInput(interval)) return
+        if ((hasSubscription && !validAliasFilter) || !isValidSubscriptionIntervalInput(interval)) return
         val savedUrl = url.trim()
         if (savedUrl.isNotBlank() && requestHeaders == null) return
         if (savedUrl.isNotBlank() && !savedUrl.isValidManualSubscriptionUrl()) {
@@ -187,20 +211,26 @@ internal fun SubscriptionGroupEditorDialog(
         val savedGroup = group?.copy(
             name = if (group.builtIn) group.name else savedName,
             url = savedUrl,
+            aliasFilter = savedAliasFilter,
             requestHeaders = storedRequestHeaders,
             ageSecretKey = ageSecretKey.trim(),
             userAgent = savedUserAgent,
             updateInterval = interval.trim().takeIf { savedUrl.isNotBlank() }.orEmpty(),
             updateViaProxy = updateViaProxy && savedUrl.isNotBlank(),
+            detour = detour,
+            landing = landing,
         ) ?: SubscriptionGroupState(
-                id = nextGroupId,
+                id = appState.nextSubscriptionGroupId,
                 name = savedName,
                 url = savedUrl,
+                aliasFilter = savedAliasFilter,
                 requestHeaders = storedRequestHeaders,
                 ageSecretKey = ageSecretKey.trim(),
                 userAgent = savedUserAgent,
                 updateInterval = interval.trim().takeIf { savedUrl.isNotBlank() }.orEmpty(),
                 updateViaProxy = updateViaProxy && savedUrl.isNotBlank(),
+                detour = detour,
+                landing = landing,
                 enabled = true,
             )
         onSave(savedGroup, group == null)
@@ -253,11 +283,29 @@ internal fun SubscriptionGroupEditorDialog(
                         modifier = Modifier.padding(bottom = 12.dp).keepSubscriptionFieldVisible(viewportHeight),
                     )
                     AnimatedVisibility(
-                        visible = url.isNotBlank(),
+                        visible = hasSubscription,
                         enter = fadeIn() + expandVertically(),
                         exit = shrinkVertically(),
                     ) {
                         Column {
+                            TextField(
+                                state = rememberTextFieldState(initialText = aliasFilter),
+                                inputTransformation = InputTransformation {
+                                    aliasFilter = asCharSequence().toString()
+                                },
+                                label = stringResource(R.string.subscription_alias_filter),
+                                lineLimits = TextFieldLineLimits.SingleLine,
+                                modifier = Modifier.padding(bottom = if (validAliasFilter) 12.dp else 4.dp)
+                                    .keepSubscriptionFieldVisible(viewportHeight),
+                            )
+                            if (!validAliasFilter) {
+                                Text(
+                                    text = stringResource(R.string.subscription_alias_filter_invalid),
+                                    color = MiuixTheme.colorScheme.error,
+                                    fontSize = 13.sp,
+                                    modifier = Modifier.padding(start = 12.dp, bottom = 12.dp),
+                                )
+                            }
                             TextField(
                                 state = rememberTextFieldState(initialText = ageSecretKey),
                                 inputTransformation = InputTransformation {
@@ -311,6 +359,26 @@ internal fun SubscriptionGroupEditorDialog(
                                     showCustomUserAgentDialog = false
                                 },
                             )
+                        }
+                    }
+                    SubscriptionGroupProxyPicker(
+                        title = stringResource(R.string.subscription_group_detour),
+                        choices = proxyChoices,
+                        selected = detour,
+                        onSelect = { detour = it },
+                    )
+                    SubscriptionGroupProxyPicker(
+                        title = stringResource(R.string.subscription_group_landing_proxy),
+                        choices = proxyChoices,
+                        selected = landing,
+                        onSelect = { landing = it },
+                    )
+                    AnimatedVisibility(
+                        visible = hasSubscription,
+                        enter = expandVertically(),
+                        exit = shrinkVertically(),
+                    ) {
+                        Column {
                             SwitchPreference(
                                 title = stringResource(R.string.subscription_update_via_proxy),
                                 summary = stringResource(R.string.subscription_update_via_proxy_summary),
@@ -345,7 +413,8 @@ internal fun SubscriptionGroupEditorDialog(
                     TextButton(
                         text = stringResource(R.string.common_save),
                         onClick = { saveGroup() },
-                        enabled = isValidSubscriptionIntervalInput(interval) && (url.isBlank() || requestHeaders != null),
+                        enabled = isValidSubscriptionIntervalInput(interval) &&
+                            (!hasSubscription || (validAliasFilter && requestHeaders != null)),
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -356,6 +425,27 @@ internal fun SubscriptionGroupEditorDialog(
         show = showHttpSubscriptionWarning,
         onDismissRequest = { showHttpSubscriptionWarning = false },
         onConfirm = { saveGroup(allowPlainHttp = true) },
+    )
+}
+
+@Composable
+private fun SubscriptionGroupProxyPicker(
+    title: String,
+    choices: Map<Int, String>,
+    selected: Int?,
+    onSelect: (Int?) -> Unit,
+) {
+    val unavailable = selected != null && selected !in choices
+    val ids = listOf(null) + choices.keys + listOfNotNull(selected.takeIf { unavailable })
+    val notSpecified = stringResource(R.string.subscription_group_proxy_not_specified)
+    val unavailableLabel = stringResource(R.string.subscription_group_proxy_unavailable)
+    WindowSpinnerPreference(
+        title = title,
+        items = ids.map { id ->
+            DropdownItem(text = if (id == null) notSpecified else choices[id] ?: unavailableLabel)
+        },
+        selectedIndex = ids.indexOf(selected),
+        onSelectedIndexChange = { index -> onSelect(ids[index]) },
     )
 }
 
