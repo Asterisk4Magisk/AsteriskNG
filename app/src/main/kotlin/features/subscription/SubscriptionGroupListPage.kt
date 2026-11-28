@@ -6,11 +6,8 @@
 package features.subscription
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -73,10 +70,10 @@ import ui.components.rememberReorderableLazyListContentPaddingWithoutTop
 import ui.components.rememberReorderableScrollThresholdPadding
 import ui.components.reorderByIds
 import ui.layout.AdaptiveTopAppBar
+import ui.layout.InlineEditorLayout
 import ui.layout.LocalAdaptiveWindow
 import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageListPadding
-import ui.layout.pageReadableWidth
 import ui.layout.pageScrollModifiers
 import ui.text.formatTemplate
 
@@ -102,6 +99,7 @@ fun SubscriptionGroupListPage(
     val invalidSubscriptionUrlMessage = stringResource(R.string.subscription_invalid_url)
     val proxyChangesPendingMessage = stringResource(R.string.subscription_group_proxy_changes_pending)
     var editingGroupId by remember { mutableStateOf<Int?>(null) }
+    var closingGroup by remember { mutableStateOf<SubscriptionGroupState?>(null) }
     var showGroupEditor by remember { mutableStateOf(false) }
     var editorSession by remember { mutableIntStateOf(0) }
     var groupEditorDirty by remember { mutableStateOf(false) }
@@ -180,8 +178,9 @@ fun SubscriptionGroupListPage(
         }
     }
 
-    fun openGroup(groupId: Int) {
+    fun openGroupEditor(groupId: Int?) {
         editingGroupId = groupId
+        closingGroup = null
         groupEditorDirty = false
         editorSession += 1
         showGroupEditor = true
@@ -189,17 +188,19 @@ fun SubscriptionGroupListPage(
 
     fun requestGroupSwitch(groupId: Int) {
         if (!showGroupEditor) {
-            openGroup(groupId)
+            openGroupEditor(groupId)
         } else if (useInlineEditor && groupId != editingGroupId) {
             if (groupEditorDirty) {
                 pendingGroupSwitchId = groupId
             } else {
-                openGroup(groupId)
+                openGroupEditor(groupId)
             }
         }
     }
 
     fun closeGroupEditor() {
+        if (!showGroupEditor) return
+        closingGroup = editingGroup
         showGroupEditor = false
     }
 
@@ -268,10 +269,7 @@ fun SubscriptionGroupListPage(
                     NavigationIcon(
                         onClick = {
                             if (!showInlineEditor || !groupEditorDirty) {
-                                editingGroupId = null
-                                groupEditorDirty = false
-                                editorSession += 1
-                                showGroupEditor = true
+                                openGroupEditor(null)
                             }
                         },
                         imageVector = MiuixIcons.Add,
@@ -306,12 +304,10 @@ fun SubscriptionGroupListPage(
             onMove = preview.onMove,
         )
 
-        Row(
-            modifier = Modifier
-                .pageReadableWidth(maxWidth = if (showInlineEditor) 1180.dp else 920.dp)
-                .fillMaxSize(),
-        ) {
-            Box(if (showInlineEditor) Modifier.weight(1f) else Modifier.fillMaxSize()) {
+        InlineEditorLayout(
+            expanded = showInlineEditor,
+            editorWeight = 1.12f,
+            list = {
                 LazyColumn(
                     state = lazyListState,
                     modifier = Modifier
@@ -386,30 +382,28 @@ fun SubscriptionGroupListPage(
                     modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
                     trackPadding = contentPadding,
                 )
-            }
-            SubscriptionGroupEditorDialog(
-                show = showGroupEditor,
-                editorSession = editorSession,
-                group = editingGroup,
-                appState = appState,
-                onDismissRequest = ::closeGroupEditor,
-                onDirtyChanged = { groupEditorDirty = it },
-                inline = showInlineEditor,
-                modifier = if (showInlineEditor) {
-                    Modifier.weight(1.12f).padding(
+            },
+            editor = { modifier ->
+                SubscriptionGroupEditorDialog(
+                    show = showGroupEditor,
+                    editorSession = editorSession,
+                    group = if (showGroupEditor) editingGroup else closingGroup,
+                    appState = appState,
+                    onDismissRequest = ::closeGroupEditor,
+                    onDirtyChanged = { groupEditorDirty = it },
+                    inline = useInlineEditor,
+                    modifier = modifier.padding(
                         top = listPadding.calculateTopPadding() + 12.dp,
                         end = 12.dp,
                         bottom = listPadding.calculateBottomPadding(),
-                    )
-                } else {
-                    Modifier
-                },
-                onSave = ::saveGroup,
-                onInvalidUrl = {
-                    scope.launch { services.tipNotifier.show(invalidSubscriptionUrlMessage) }
-                },
-            )
-        }
+                    ),
+                    onSave = ::saveGroup,
+                    onInvalidUrl = {
+                        scope.launch { services.tipNotifier.show(invalidSubscriptionUrlMessage) }
+                    },
+                )
+            },
+        )
         shareQrCodeState?.let { state ->
             ProxyServerQrCodeDialog(
                 title = state.title,
@@ -428,7 +422,7 @@ fun SubscriptionGroupListPage(
                 onConfirm = {
                     pendingGroupSwitchId = null
                     if (stateStore.state.value.subscriptionGroups.any { it.id == targetId }) {
-                        openGroup(targetId)
+                    openGroupEditor(targetId)
                     }
                 },
             )

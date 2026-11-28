@@ -6,14 +6,20 @@ package ui.layout
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -34,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.anim.folmeSpring
@@ -41,6 +48,46 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal data class EditorListItem(val id: Int, val title: String)
+
+@Composable
+internal fun InlineEditorLayout(
+    expanded: Boolean,
+    editorWeight: Float,
+    list: @Composable BoxScope.() -> Unit,
+    editor: @Composable (Modifier) -> Unit,
+) {
+    val widthMotion = remember { folmeSpring<Dp>(damping = 0.95f, response = 0.4f) }
+    val pageWidth by animateDpAsState(
+        targetValue = if (expanded) 1180.dp else 920.dp,
+        animationSpec = widthMotion,
+        label = "inlineEditorPageWidth",
+    )
+    BoxWithConstraints(Modifier.pageReadableWidth(pageWidth).fillMaxSize()) {
+        val editorWidth = maxWidth * (editorWeight / (1f + editorWeight))
+        Row(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f).fillMaxHeight(), content = list)
+            editor(Modifier.width(editorWidth))
+        }
+    }
+}
+
+@Composable
+internal fun InlineEditorPane(
+    show: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val sizeMotion = remember { folmeSpring<IntSize>(damping = 0.95f, response = 0.4f) }
+    val fadeMotion = remember { folmeSpring<Float>(damping = 0.95f, response = 0.4f) }
+    AnimatedVisibility(
+        visible = show,
+        enter = expandHorizontally(sizeMotion, expandFrom = Alignment.End) + fadeIn(fadeMotion),
+        exit = shrinkHorizontally(sizeMotion, shrinkTowards = Alignment.End) + fadeOut(fadeMotion),
+        label = "inlineEditorPane",
+    ) {
+        Box(modifier) { content() }
+    }
+}
 
 @Composable
 internal fun EditorListPane(

@@ -5,7 +5,6 @@ package features.routing
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -38,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,7 +55,6 @@ import features.proxy.app.AppPackagePickerAction
 import features.routing.model.RouteRule
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
-import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
@@ -72,6 +69,8 @@ import top.yukonga.miuix.kmp.icon.extended.Edit
 import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.components.AdaptiveBottomSheet
+import ui.layout.EditorEntryTransition
+import ui.layout.InlineEditorPane
 import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
 import ui.components.StringListEditor
@@ -246,7 +245,7 @@ internal fun RouteRuleEditor(
         pendingDomains || pendingIps || pendingProcess
     SideEffect { onDirtyChanged(show && dirty) }
     val saveRule = {
-        if (canSave) {
+        if (show && canSave) {
             onSave(
                 RouteRule(
                     id = initialRule?.id ?: nextRuleId,
@@ -264,7 +263,6 @@ internal fun RouteRuleEditor(
         }
     }
 
-    if (inline && !show) return
     val title = stringResource(if (initialRule == null) R.string.routing_add_rule else R.string.routing_edit_rule)
     val cancel: @Composable () -> Unit = {
         TextButton(text = stringResource(R.string.common_cancel), onClick = onDismissRequest)
@@ -321,20 +319,18 @@ internal fun RouteRuleEditor(
     }
     val form = remember(editorSession) { movableContentOf { formContent.value() } }
     if (inline) {
-        BackHandler(onBack = onDismissRequest)
-        val alpha = remember { Animatable(0f) }
-        LaunchedEffect(editorSession) {
-            alpha.snapTo(0f)
-            alpha.animateTo(1f, folmeSpring(damping = 0.95f, response = 0.4f))
-        }
-        Column(
-            modifier = modifier.fillMaxSize()
-                .graphicsLayer { this.alpha = alpha.value }
-                .clip(RoundedCornerShape(16.dp))
-                .background(MiuixTheme.colorScheme.surface),
-        ) {
-            RouteRuleEditorHeader(title = title, startAction = cancel, endAction = save)
-            Box(Modifier.weight(1f)) { form() }
+        BackHandler(enabled = show, onBack = onDismissRequest)
+        InlineEditorPane(show = show, modifier = modifier) {
+            EditorEntryTransition(selectedId = editorSession, animateChanges = show) {
+                Column(
+                    modifier = Modifier.fillMaxSize()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MiuixTheme.colorScheme.surface),
+                ) {
+                    RouteRuleEditorHeader(title = title, startAction = cancel, endAction = save)
+                    Box(Modifier.weight(1f)) { form() }
+                }
+            }
         }
     } else {
         AdaptiveBottomSheet(

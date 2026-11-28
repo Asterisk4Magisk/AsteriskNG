@@ -84,6 +84,7 @@ import ui.components.WarningConfirmDialog
 import ui.components.animateDraggedCardLift
 import ui.components.draggedCardLift
 import ui.layout.EditorEntryTransition
+import ui.layout.InlineEditorPane
 import ui.layout.LocalAdaptiveWindow
 import ui.text.formatTemplate
 
@@ -106,18 +107,6 @@ internal fun SubscriptionGroupEditorDialog(
     val unnamedGroupName = stringResource(R.string.subscription_unnamed_group)
     val unknownGroupName = stringResource(R.string.common_unknown_group)
     val defaultProxyServerTemplate = stringResource(R.string.routing_default_proxy_server)
-    val groupProxyServers = remember(show, appState.proxyServers, appState.subscriptionGroups) {
-        if (show) appState.subscriptionGroupProxyChoices().associateBy { it.id } else emptyMap()
-    }
-    val proxyChoices = remember(
-        groupProxyServers, appState.subscriptionGroups, defaultGroupName, unknownGroupName, defaultProxyServerTemplate,
-    ) {
-        val groupNames = appState.subscriptionGroups.displayNameById(defaultGroupName)
-        groupProxyServers.mapValues { (_, server) ->
-            server.displayNameWithGroup(defaultProxyServerTemplate, groupNames, unknownGroupName)
-        }
-    }
-
     var name by remember(editorSession, group?.id, defaultGroupName, builtIn) {
         mutableStateOf(
             when {
@@ -187,7 +176,7 @@ internal fun SubscriptionGroupEditorDialog(
     SideEffect { onDirtyChanged(show && dirty) }
 
     fun saveGroup(allowPlainHttp: Boolean = false) {
-        if ((hasSubscription && !validAliasFilter) || !isValidSubscriptionIntervalInput(interval)) return
+        if (!show || (hasSubscription && !validAliasFilter) || !isValidSubscriptionIntervalInput(interval)) return
         val savedUrl = url.trim()
         if (savedUrl.isNotBlank() && requestHeaders == null) return
         if (savedUrl.isNotBlank() && !savedUrl.isValidManualSubscriptionUrl()) {
@@ -245,6 +234,14 @@ internal fun SubscriptionGroupEditorDialog(
         selectedId = group?.id,
         modifier = modifier,
     ) {
+        val proxyChoices = remember(
+            appState.proxyServers, appState.subscriptionGroups, defaultGroupName, unknownGroupName, defaultProxyServerTemplate,
+        ) {
+            val groupNames = appState.subscriptionGroups.displayNameById(defaultGroupName)
+            appState.subscriptionGroupProxyChoices().associate { server ->
+                server.id to server.displayNameWithGroup(defaultProxyServerTemplate, groupNames, unknownGroupName)
+            }
+        }
         key(editorSession, group?.id, builtIn) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 val scrollState = rememberScrollState()
@@ -460,12 +457,10 @@ private fun SubscriptionEditorContainer(
     content: @Composable () -> Unit,
 ) {
     if (inline) {
-        EditorEntryTransition(
-            selectedId = selectedId,
-            animateChanges = true,
-            modifier = modifier,
-        ) {
-            SubscriptionEditorCard(title, Modifier.fillMaxWidth(), content)
+        InlineEditorPane(show = show, modifier = modifier) {
+            EditorEntryTransition(selectedId = selectedId, animateChanges = show) {
+                SubscriptionEditorCard(title, Modifier.fillMaxWidth(), content)
+            }
         }
         return
     }

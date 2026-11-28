@@ -5,11 +5,8 @@
 
 package features.routing
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -74,10 +71,10 @@ import ui.components.rememberReorderableLazyListContentPaddingWithoutTop
 import ui.components.rememberReorderableScrollThresholdPadding
 import ui.components.reorderByIds
 import ui.layout.AdaptiveTopAppBar
+import ui.layout.InlineEditorLayout
 import ui.layout.LocalAdaptiveWindow
 import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageListPadding
-import ui.layout.pageReadableWidth
 import ui.layout.pageScrollModifiers
 import ui.text.formatTemplate
 
@@ -322,8 +319,10 @@ fun RoutingPage(
         )
 
         val showInlineEditor = useInlineEditor && showRuleEditor
-        Row(Modifier.pageReadableWidth(maxWidth = if (showInlineEditor) 1180.dp else 920.dp).fillMaxSize()) {
-            Box(Modifier.weight(1f).fillMaxHeight()) {
+        InlineEditorLayout(
+            expanded = showInlineEditor,
+            editorWeight = 1.1f,
+            list = {
                 LazyColumn(
                     state = lazyListState,
                     modifier = Modifier
@@ -393,16 +392,17 @@ fun RoutingPage(
                     modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
                     trackPadding = contentPadding,
                 )
-            }
-            val editorModifier = if (showInlineEditor) {
-                Modifier.weight(1.1f).fillMaxHeight().padding(
-                    top = listPadding.calculateTopPadding(),
-                    bottom = listPadding.calculateBottomPadding(),
-                    end = 12.dp,
+            },
+            editor = { modifier ->
+                editor(
+                    modifier.fillMaxHeight().padding(
+                        top = listPadding.calculateTopPadding(),
+                        bottom = listPadding.calculateBottomPadding(),
+                        end = 12.dp,
+                    ),
                 )
-            } else Modifier
-            editor(editorModifier)
-        }
+            },
+        )
     }
 
     pendingRuleSwitchId?.let { targetId ->
