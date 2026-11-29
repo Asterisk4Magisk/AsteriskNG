@@ -53,6 +53,7 @@ import engine.xray.isValidXrayExternalDomainRule
 import engine.xray.isXrayExternalDomainRuleCandidate
 import features.proxy.app.AppPackagePickerAction
 import features.routing.model.RouteRule
+import features.routing.model.RouteRuleNetwork
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import top.yukonga.miuix.kmp.basic.Card
@@ -67,6 +68,7 @@ import top.yukonga.miuix.kmp.icon.basic.ArrowUpDown
 import top.yukonga.miuix.kmp.icon.extended.Delete
 import top.yukonga.miuix.kmp.icon.extended.Edit
 import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
+import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.components.AdaptiveBottomSheet
 import ui.layout.EditorEntryTransition
@@ -219,8 +221,9 @@ internal fun RouteRuleEditor(
     var ports by remember(editorSession, initialRule) { mutableStateOf(initialRule?.port ?: "") }
     var process by remember(editorSession, initialRule) { mutableStateOf(initialRule?.process ?: emptyList()) }
     var protocol by remember(editorSession, initialRule) { mutableStateOf(initialRule?.protocol ?: "") }
-    var network by remember(editorSession, initialRule) { mutableStateOf(initialRule?.network ?: "") }
-    val canSave = isPortList(ports) && isRouteNetworkList(network)
+    val initialNetwork = remember(initialRule) { RouteRuleNetwork.fromValue(initialRule?.network.orEmpty()) }
+    var network by remember(editorSession, initialRule) { mutableStateOf(initialNetwork) }
+    val canSave = isPortList(ports) && network != null
     val currentOutbound = initialRule?.outboundTag?.takeIf { it.isNotBlank() }
     val effectiveOutboundOptions = remember(outboundOptions, currentOutbound) {
         if (currentOutbound != null && outboundOptions.none { it.tag == currentOutbound }) {
@@ -241,11 +244,12 @@ internal fun RouteRuleEditor(
         domains != (initialRule?.domain ?: listOf("geosite:category")) ||
         ips != initialRule?.ip.orEmpty() || process != initialRule?.process.orEmpty() ||
         ports != initialRule?.port.orEmpty() || protocol != initialRule?.protocol.orEmpty() ||
-        network != initialRule?.network.orEmpty() || outbound.tag != (currentOutbound ?: DefaultRouteOutboundTag) ||
+        network != initialNetwork || outbound.tag != (currentOutbound ?: DefaultRouteOutboundTag) ||
         pendingDomains || pendingIps || pendingProcess
     SideEffect { onDirtyChanged(show && dirty) }
     val saveRule = {
-        if (show && canSave) {
+        val selectedNetwork = network
+        if (show && canSave && selectedNetwork != null) {
             onSave(
                 RouteRule(
                     id = initialRule?.id ?: nextRuleId,
@@ -256,7 +260,7 @@ internal fun RouteRuleEditor(
                     port = ports.trim(),
                     process = process.toTrimmedNonEmptyDistinctList(),
                     protocol = protocol.trim(),
-                    network = network.trim(),
+                    network = selectedNetwork.value,
                     enabled = initialRule?.enabled ?: true,
                 ),
             )
@@ -434,7 +438,7 @@ private fun RouteRuleEditorContent(
     process: List<String>,
     ports: String,
     protocol: String,
-    network: String,
+    network: RouteRuleNetwork?,
     effectiveOutboundOptions: List<RouteRuleOutboundOption>,
     outbound: RouteRuleOutboundOption,
     onRemarksChange: (String) -> Unit,
@@ -443,7 +447,7 @@ private fun RouteRuleEditorContent(
     onProcessChange: (List<String>) -> Unit,
     onPortsChange: (String) -> Unit,
     onProtocolChange: (String) -> Unit,
-    onNetworkChange: (String) -> Unit,
+    onNetworkChange: (RouteRuleNetwork) -> Unit,
     onOutboundChange: (RouteRuleOutboundOption) -> Unit,
     onPendingDomainsChange: (Boolean) -> Unit,
     onPendingIpsChange: (Boolean) -> Unit,
@@ -454,9 +458,7 @@ private fun RouteRuleEditorContent(
     val ipInvalidMessage = stringResource(R.string.routing_ip_invalid)
     val processInvalidMessage = stringResource(R.string.routing_process_invalid)
     val portInvalidMessage = stringResource(R.string.routing_port_invalid)
-    val networkInvalidMessage = stringResource(R.string.routing_network_invalid)
     val portError = if (ports.isBlank() || isPortList(ports)) null else portInvalidMessage
-    val networkError = if (network.isBlank() || isRouteNetworkList(network)) null else networkInvalidMessage
 
     key(editorKey) {
     Column {
@@ -537,20 +539,23 @@ private fun RouteRuleEditorContent(
                 .fillMaxWidth()
                 .padding(bottom = 12.dp),
         )
-        TextField(
-            state = rememberTextFieldState(initialText = network),
-            inputTransformation = InputTransformation {
-                onNetworkChange(asCharSequence().toString())
+        WindowDropdownPreference(
+            title = stringResource(R.string.routing_network_label),
+            items = RouteRuleNetwork.entries.map { option ->
+                when (option) {
+                    RouteRuleNetwork.Unrestricted -> stringResource(R.string.routing_network_unrestricted)
+                    RouteRuleNetwork.Tcp -> "TCP"
+                    RouteRuleNetwork.Udp -> "UDP"
+                    RouteRuleNetwork.TcpAndUdp -> "TCP + UDP"
+                }
             },
-            label = stringResource(R.string.routing_network_label),
-            lineLimits = TextFieldLineLimits.SingleLine,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = if (networkError == null) 12.dp else 4.dp),
+            selectedIndex = network?.ordinal ?: -1,
+            modifier = Modifier.padding(bottom = if (network != null) 12.dp else 4.dp),
+            onSelectedIndexChange = { onNetworkChange(RouteRuleNetwork.entries[it]) },
         )
-        networkError?.let {
+        if (network == null) {
             StringListStatusText(
-                text = it,
+                text = stringResource(R.string.routing_network_invalid),
                 error = true,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
@@ -635,14 +640,4 @@ private fun routeIpInputError(input: String, invalidMessage: String): String? {
 
 private fun routeProcessInputError(input: String, invalidMessage: String): String? {
     return if (input.any(Char::isWhitespace)) invalidMessage else null
-}
-
-private fun isRouteNetworkList(value: String): Boolean {
-    val trimmed = value.trim()
-    if (trimmed.isEmpty()) return true
-
-    val allowedNetworks = setOf("tcp", "udp")
-    return trimmed.split(",")
-        .map { it.trim().lowercase() }
-        .all { it in allowedNetworks }
 }

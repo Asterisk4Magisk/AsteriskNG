@@ -359,8 +359,9 @@
     <string name="routing_ip_invalid">Quy tắc IP không hợp lệ</string>
     <string name="routing_ip_label">Quy tắc IP</string>
     <string name="routing_list_empty">Chưa thêm mục nào</string>
-    <string name="routing_network_invalid">Loại mạng chỉ hỗ trợ tcp hoặc udp</string>
+    <string name="routing_network_invalid">Chọn loại mạng được hỗ trợ</string>
     <string name="routing_network_label">Loại mạng</string>
+    <string name="routing_network_unrestricted">Không giới hạn</string>
     <string name="routing_new_rule">Quy tắc định tuyến mới</string>
     <string name="routing_outbound_block">Chặn</string>
     <string name="routing_outbound_direct">Kết nối trực tiếp</string>

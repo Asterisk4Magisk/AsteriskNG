@@ -359,8 +359,9 @@
     <string name="routing_ip_invalid">Invalid IP rule</string>
     <string name="routing_ip_label">IP rules</string>
     <string name="routing_list_empty">No entries added</string>
-    <string name="routing_network_invalid">Network type only supports tcp or udp</string>
+    <string name="routing_network_invalid">Select a supported network type</string>
     <string name="routing_network_label">Network type</string>
+    <string name="routing_network_unrestricted">Any network</string>
     <string name="routing_new_rule">New routing rule</string>
     <string name="routing_outbound_block">Block</string>
     <string name="routing_outbound_direct">Direct</string>

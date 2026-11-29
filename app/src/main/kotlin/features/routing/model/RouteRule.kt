@@ -18,3 +18,23 @@ data class RouteRule(
     val network: String = "",
     val enabled: Boolean = true,
 )
+
+internal enum class RouteRuleNetwork(val value: String) {
+    Unrestricted(""),
+    Tcp("tcp"),
+    Udp("udp"),
+    TcpAndUdp("tcp,udp"),
+    ;
+
+    companion object {
+        fun fromValue(value: String): RouteRuleNetwork? {
+            if (value.isBlank()) return Unrestricted
+            val normalized = value.split(',')
+                .map { it.trim().lowercase() }
+                .distinct()
+                .sorted()
+                .joinToString(",")
+            return entries.firstOrNull { it != Unrestricted && it.value == normalized }
+        }
+    }
+}

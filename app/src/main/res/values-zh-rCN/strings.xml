@@ -359,8 +359,9 @@
     <string name="routing_ip_invalid">无效 IP 规则</string>
     <string name="routing_ip_label">IP 规则</string>
     <string name="routing_list_empty">还没有添加条目</string>
-    <string name="routing_network_invalid">网络类型仅支持 tcp 或 udp</string>
+    <string name="routing_network_invalid">请选择受支持的网络类型</string>
     <string name="routing_network_label">网络类型</string>
+    <string name="routing_network_unrestricted">不限</string>
     <string name="routing_new_rule">新路由规则</string>
     <string name="routing_outbound_block">阻止</string>
     <string name="routing_outbound_direct">直连</string>

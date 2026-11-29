@@ -360,8 +360,9 @@
     <string name="routing_ip_invalid">Недопустимое IP-правило</string>
     <string name="routing_ip_label">Правила IP</string>
     <string name="routing_list_empty">Записи не добавлены</string>
-    <string name="routing_network_invalid">Тип сети поддерживает работу только с tcp или udp</string>
+    <string name="routing_network_invalid">Выберите поддерживаемый тип сети</string>
     <string name="routing_network_label">Тип сети</string>
+    <string name="routing_network_unrestricted">Любая сеть</string>
     <string name="routing_new_rule">Новое правило</string>
     <string name="routing_outbound_block">Блокировать (Block)</string>
     <string name="routing_outbound_direct">Напрямую (Direct)</string>
