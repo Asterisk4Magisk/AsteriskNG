@@ -124,6 +124,7 @@ internal fun LocalProxySettingsBottomSheet(
                 SwitchPreference(
                     title = stringResource(R.string.settings_local_proxy_listen_all_interfaces),
                     summary = stringResource(R.string.settings_local_proxy_listen_all_interfaces_summary),
+                    modifier = Modifier.padding(bottom = SettingsSheetFieldSpacing),
                     checked = listenAllInterfaces,
                     onCheckedChange = onListenAllInterfacesChange,
                 )

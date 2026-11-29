@@ -30,6 +30,8 @@ import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
 import ui.components.StringListStatusText
 
+internal val SettingsSheetFieldSpacing = 12.dp
+
 @Composable
 internal fun SettingsSheetContent(
     modifier: Modifier = Modifier,
@@ -70,7 +72,7 @@ internal fun SettingsTextField(
         label = label,
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = if (statusText == null) 12.dp else 4.dp),
+            .padding(bottom = if (statusText == null) SettingsSheetFieldSpacing else 4.dp),
         keyboardOptions = keyboardOptions,
         sanitizeInput = sanitizeInput,
     )

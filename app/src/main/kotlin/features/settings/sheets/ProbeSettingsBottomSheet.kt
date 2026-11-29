@@ -3,9 +3,11 @@
 
 package features.settings.sheets
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import app.ConnectionTestConcurrentRange
@@ -104,6 +106,7 @@ internal fun ProbeSettingsBottomSheet(
                     title = stringResource(R.string.settings_observatory_least_load_method),
                     items = ObservatoryHttpMethods,
                     selectedIndex = ObservatoryHttpMethods.indexOf(observatory.leastLoadMethod),
+                    modifier = Modifier.padding(bottom = SettingsSheetFieldSpacing),
                     onSelectedIndexChange = {
                         onDraftChange(draft.copy(observatory = observatory.copy(leastLoadMethod = ObservatoryHttpMethods[it])))
                     },

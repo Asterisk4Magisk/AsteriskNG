@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -112,7 +113,7 @@ internal fun DnsSettingsBottomSheet(
                 enter = fadeIn() + expandVertically(),
                 exit = shrinkVertically() + fadeOut(),
             ) {
-                Column {
+                Column(Modifier.padding(top = SettingsSheetFieldSpacing)) {
                     SettingsTextField(
                         value = draft.fakeDnsIpv4Pool,
                         onValueChange = { onDraftChange(draft.copy(fakeDnsIpv4Pool = it)) },
