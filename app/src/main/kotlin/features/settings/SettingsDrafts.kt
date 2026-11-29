@@ -4,7 +4,10 @@
 package features.settings
 
 import app.AppState
+import app.DefaultConnectionTestConcurrent
+import app.DefaultConnectionTestUrl
 import app.effectiveFakeDnsEnabled
+import engine.xray.XrayObservatorySettings
 import features.settings.sheets.sanitizeMuxUdp443Index
 
 internal data class TunSettingsDraft(
@@ -56,6 +59,9 @@ internal data class DnsSettingsDraft(
     val directDns: List<String> = emptyList(),
     val directDnsDomains: List<String> = emptyList(),
     val enableDirectDnsForProxyServerDomains: Boolean = true,
+    val enableDnsParallelQuery: Boolean = false,
+    val enableDnsServeStale: Boolean = false,
+    val enableDnsValidateRegion: Boolean = true,
     val dnsHosts: List<String> = emptyList(),
 )
 
@@ -69,6 +75,9 @@ internal fun AppState.toDnsSettingsDraft(): DnsSettingsDraft {
         directDns = directDns,
         directDnsDomains = directDnsDomains,
         enableDirectDnsForProxyServerDomains = enableDirectDnsForProxyServerDomains,
+        enableDnsParallelQuery = enableDnsParallelQuery,
+        enableDnsServeStale = enableDnsServeStale,
+        enableDnsValidateRegion = enableDnsValidateRegion,
         dnsHosts = dnsHosts,
     )
 }
@@ -104,3 +113,15 @@ internal fun AppState.toFragmentSettingsDraft(): FragmentSettingsDraft {
         interval = fragmentInterval,
     )
 }
+
+internal data class TransportSettingsDraft(
+    val mux: MuxSettingsDraft = MuxSettingsDraft(),
+    val fragment: FragmentSettingsDraft = FragmentSettingsDraft(),
+)
+
+internal data class ProbeSettingsDraft(
+    val url: String = DefaultConnectionTestUrl,
+    val concurrent: String = DefaultConnectionTestConcurrent.toString(),
+    val observatory: XrayObservatorySettings = XrayObservatorySettings(),
+    val sampling: String = observatory.leastLoadSampling.toString(),
+)

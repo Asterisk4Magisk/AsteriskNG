@@ -9,7 +9,6 @@ import utils.stringValue
 import app.AppState
 import app.effectiveFakeDnsEnabled
 import app.effectiveLocalDnsEnabled
-import engine.network.NetworkDefaults
 import features.proxy.server.model.Hysteria2
 import features.proxy.server.model.ProxyServerConstants
 import features.proxy.server.model.V2RayTransportXdrive
@@ -81,6 +80,7 @@ internal fun buildXrayBalancers(plans: List<XrayBalancerPlan>): List<JsonObject>
 }
 
 internal fun buildXrayObservatory(
+    appState: AppState,
     selectors: List<String>,
     hasFailover: Boolean,
     requiredByBalancer: Boolean,
@@ -91,23 +91,25 @@ internal fun buildXrayObservatory(
     }
     return buildJsonObject {
         put("subjectSelector", selectors.distinct().toJsonStringArray())
-        put("probeURL", XrayObservatoryProbeUrl)
-        put("probeInterval", if (hasFailover) XrayFailoverProbeInterval else "3m")
+        put("probeURL", appState.connectionTestUrl)
+        put("probeInterval", if (hasFailover) XrayFailoverProbeInterval else appState.observatorySettings.leastPingInterval)
         put("enableConcurrency", true)
     }
 }
 
-internal fun buildXrayBurstObservatory(selectors: List<String>): JsonObject? {
+internal fun buildXrayBurstObservatory(appState: AppState, selectors: List<String>): JsonObject? {
     if (selectors.isEmpty()) return null
+    val settings = appState.observatorySettings.normalized()
     return buildJsonObject {
         put("subjectSelector", selectors.distinct().toJsonStringArray())
         put(
             "pingConfig",
             buildJsonObject {
-                put("destination", XrayObservatoryProbeUrl)
-                put("interval", "5m")
-                put("sampling", 2)
-                put("timeout", "30s")
+                put("destination", appState.connectionTestUrl)
+                put("interval", settings.leastLoadInterval)
+                put("httpMethod", settings.leastLoadMethod)
+                put("sampling", settings.leastLoadSampling)
+                put("timeout", settings.leastLoadTimeout)
             },
         )
     }
@@ -323,5 +325,4 @@ private fun Int.toMuxUdp443Mode(): String {
     return MuxUdp443Values.getOrElse(this) { MuxUdp443Values.first() }
 }
 
-private const val XrayObservatoryProbeUrl = NetworkDefaults.CONNECTIVITY_CHECK_URL
 private const val XrayFailoverProbeInterval = "10s"

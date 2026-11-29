@@ -41,7 +41,6 @@ import androidx.compose.ui.res.stringResource
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.ScrollBarDefaults
 import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
@@ -204,7 +203,7 @@ private fun LogViewerPage(
                     .fillMaxSize()
                     .padding(contentPadding),
             ) {
-                SmallTitle(text = stringResource(R.string.logs_output))
+                LogOutputTitle()
                 Box(modifier = Modifier.weight(1f)) {
                     PullToRefresh(
                         isRefreshing = refreshing,

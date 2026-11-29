@@ -28,7 +28,7 @@
     <string name="common_restore">恢复</string>
     <string name="common_save">保存</string>
     <string name="editor_switch_unsaved_title">有未保存的修改</string>
-    <string name="editor_switch_unsaved_message">切换到其他条目前，请保存或放弃当前修改。</string>
+    <string name="editor_switch_unsaved_message">切换到其他条目前，请保存或放弃当前修改</string>
     <string name="editor_switch_save">保存并切换</string>
     <string name="editor_switch_discard">放弃修改并切换</string>
     <string name="editor_switch_cancel">继续编辑</string>
@@ -38,7 +38,7 @@
     <string name="common_unknown_group">未知分组</string>
     <string name="common_unsupported">不支持</string>
     <string name="common_update">更新</string>
-    <string name="deletion_confirmation_summary">此操作无法撤销。</string>
+    <string name="deletion_confirmation_summary">此操作无法撤销</string>
     <string name="string_list_item_empty">条目不能为空</string>
     <string name="string_list_line_error">第 %1$d 行：%2$s</string>
     <string name="string_list_pending_value">请先完成当前值的添加或编辑，再保存</string>
@@ -145,7 +145,7 @@
     <string name="proxy_editor_encryption">加密方式</string>
     <string name="proxy_editor_final_mask">FinalMask 原始 JSON，格式：{ FinalMaskObject }</string>
     <string name="proxy_editor_flow">流控</string>
-    <string name="proxy_editor_full_validation_warning_summary">部分项目未通过完整校验。仍可继续保存，但配置可能无法正常使用。</string>
+    <string name="proxy_editor_full_validation_warning_summary">部分项目未通过完整校验。仍可继续保存，但配置可能无法正常使用</string>
     <string name="proxy_editor_full_validation_warning_title">配置存在问题</string>
     <string name="proxy_editor_grpc_mode">gRPC 传输模式</string>
     <string name="proxy_editor_header_type">伪装类型</string>
@@ -277,7 +277,7 @@
     <string name="subscription_group_proxy_unavailable">不可用</string>
     <string name="subscription_group_proxy_changes_pending">分组代理设置将在重启服务后生效。</string>
     <string name="subscription_http_warning_confirm">仍然保存</string>
-    <string name="subscription_http_warning_message">当前订阅 URL 使用 HTTP 明文传输，配置内容可能在传输过程中被读取或篡改。仅在你信任该来源时继续保存。</string>
+    <string name="subscription_http_warning_message">当前订阅 URL 使用 HTTP 明文传输，配置内容可能在传输过程中被读取或篡改。仅在你信任该来源时继续保存</string>
     <string name="subscription_http_warning_title">HTTP 订阅警告</string>
     <string name="subscription_request_headers">自定义请求头（JSON）</string>
     <string name="subscription_request_headers_invalid">请输入 JSON 对象，使用有效且不重复的请求头名称和字符串值。</string>
@@ -320,8 +320,14 @@
     <string name="settings_dns_hosts_empty">还没有添加 DNS hosts</string>
     <string name="settings_dns_hosts_format">格式：「域名:地址1,地址2,…」</string>
     <string name="settings_dns_hosts_invalid">无效 DNS hosts 条目</string>
+    <string name="settings_dns_parallel_query">DNS 并行查询</string>
+    <string name="settings_dns_parallel_query_summary">同时查询多个 DNS 服务器</string>
     <string name="settings_dns_server_invalid">无效 Xray DNS 服务器</string>
+    <string name="settings_dns_serve_stale">DNS 乐观缓存</string>
+    <string name="settings_dns_serve_stale_summary">返回过期缓存并在后台刷新</string>
     <string name="settings_dns_summary">FakeDNS、直连 DNS、代理 DNS、DNS hosts</string>
+    <string name="settings_dns_validate_region">校验地区</string>
+    <string name="settings_dns_validate_region_summary">直连解析结果不符合地区规则时，使用代理 DNS</string>
     <string name="settings_fake_dns_pool">FakeDNS 地址池</string>
     <string name="settings_fake_dns_summary">启用 FakeDNS</string>
     <string name="settings_fake_ip_pool_invalid">请输入前缀长度为 /1 至 /30 的 IPv4 CIDR</string>
@@ -498,7 +504,7 @@
     <string name="settings_ignored_interfaces_invalid">请使用 1–15 个字母、数字、_、. 或 -。+ 仅可出现一次且必须位于末尾。</string>
     <string name="settings_ignored_interfaces_none">未选择</string>
     <string name="settings_ignored_interfaces_selected">已选择：{interfaces}</string>
-    <string name="settings_ignored_interfaces_summary">每项输入一个接口名称。在末尾添加 + 可匹配前缀，例如 wlan+。</string>
+    <string name="settings_ignored_interfaces_summary">每项输入一个接口名称。在末尾添加 + 可匹配前缀，例如 wlan+</string>
 
     <!-- Private addresses -->
     <string name="settings_private_addresses">私有地址设置</string>
@@ -519,19 +525,18 @@
     <string name="settings_sniffing_route_only_summary">仅将嗅探到的域名用于路由</string>
     <string name="settings_sniffing_summary">识别 HTTP/TLS 等目标域名以辅助路由</string>
 
+    <!-- Transport settings -->
+    <string name="settings_transport">传输设置</string>
+    <string name="settings_transport_summary">Mux、Fragment</string>
+
     <!-- Multiplexing -->
     <string name="settings_mux">Mux</string>
     <string name="settings_mux_concurrency">TCP 并发</string>
     <string name="settings_mux_concurrency_error" tools:ignore="TypographyDashes">请输入 -1、0 或 1–128</string>
     <string name="settings_mux_concurrency_summary" tools:ignore="TypographyDashes">-1 关闭；0–128 均使用 128 并发</string>
     <string name="settings_mux_description">降低延迟，但可能会断流，谨慎使用</string>
-    <string name="settings_mux_display_default_128">默认 128</string>
-    <string name="settings_mux_display_disabled">已禁用</string>
-    <string name="settings_mux_display_same_as_tcp">同 TCP</string>
     <string name="settings_mux_enabled">启用 Mux</string>
     <string name="settings_mux_enabled_summary">使用连接复用</string>
-    <string name="settings_mux_none">未启用</string>
-    <string name="settings_mux_selected">已启用：TCP {tcp}，XUDP {xudp}，QUIC {udp443}</string>
     <string name="settings_mux_udp443">QUIC 流量处理方式</string>
     <string name="settings_mux_udp443_allow">多路复用</string>
     <string name="settings_mux_udp443_reject">拒绝</string>
@@ -548,9 +553,30 @@
     <string name="settings_fragment_interval_error">请输入 0、正数或有效范围</string>
     <string name="settings_fragment_length">分片包长</string>
     <string name="settings_fragment_length_error">请输入正数或有效范围</string>
-    <string name="settings_fragment_none">未启用</string>
     <string name="settings_fragment_packets">分片方式</string>
-    <string name="settings_fragment_selected">已启用：{packets}，{length}，{interval} ms</string>
+
+    <!-- Connection probing -->
+    <string name="settings_probe">连接探测</string>
+    <string name="settings_probe_summary">连接测试、连接观测</string>
+
+    <!-- Connection test -->
+    <string name="settings_connection_test">连接测试</string>
+    <string name="settings_connection_test_concurrent">真连接测试并发</string>
+    <string name="settings_connection_test_concurrent_invalid">请输入 %1$d 至 %2$d 之间的整数</string>
+    <string name="settings_connection_test_url">真连接测试 URL</string>
+    <string name="settings_connection_test_url_invalid">请输入有效的 HTTP 或 HTTPS URL</string>
+
+    <!-- Connection observatory -->
+    <string name="settings_observatory">连接观测</string>
+    <string name="settings_observatory_duration_invalid">请输入类似 3m 或 30s 的时长</string>
+    <string name="settings_observatory_least_load_interval">leastLoad 探测间隔</string>
+    <string name="settings_observatory_least_load_interval_invalid">请输入至少 %1$ds 的间隔，周期过长时请缩短间隔或减少采样数</string>
+    <string name="settings_observatory_least_load_method">leastLoad HTTP 方法</string>
+    <string name="settings_observatory_least_load_sampling">leastLoad 采样数量</string>
+    <string name="settings_observatory_least_load_timeout">leastLoad 探测超时</string>
+    <string name="settings_observatory_least_ping_interval">leastPing 探测间隔</string>
+    <string name="settings_observatory_least_ping_interval_summary">配置含 leastLoad 或故障转移时忽略此间隔</string>
+    <string name="settings_observatory_sampling_invalid">请输入 %1$d 至 %2$d 之间的整数</string>
 
     <!-- Service control -->
     <string name="settings_service_control">服务控制</string>
@@ -701,7 +727,7 @@
     <string name="settings_restore_backup_created_at">创建时间：{time}</string>
     <string name="settings_restore_backup_version">备份版本 {version}，应用版本 {appVersion}</string>
     <string name="settings_restore_completed">用户数据已还原</string>
-    <string name="settings_restore_confirm_summary">当前设置、代理节点、订阅分组、路由规则和应用代理数据将被覆盖。当前代理将停止，ROOT 开机脚本将禁用，运行模式将切换为 VPN Service。</string>
+    <string name="settings_restore_confirm_summary">当前设置、代理节点、订阅分组、路由规则和应用代理数据将被覆盖。当前代理将停止，ROOT 开机脚本将禁用，运行模式将切换为 VPN Service</string>
     <string name="settings_restore_confirm_title">还原用户数据？</string>
     <string name="settings_restore_failed">还原用户数据失败</string>
     <string name="settings_restore_read_failed">读取备份文件失败</string>
@@ -711,9 +737,9 @@
 
     <!-- Core migration -->
     <string name="shared_core_migration_keep">保留</string>
-    <string name="shared_core_migration_message">VPN 和 ROOT 现已共用内置 Core。是否移除自定义 Core 以节省空间？之后仍可上传自定义 Core。</string>
+    <string name="shared_core_migration_message">VPN 和 ROOT 现已共用内置 Core。是否移除自定义 Core 以节省空间？之后仍可上传自定义 Core</string>
     <string name="shared_core_migration_remove">移除</string>
-    <string name="shared_core_migration_stop_root">移除前将停止 ROOT 服务。</string>
+    <string name="shared_core_migration_stop_root">移除前将停止 ROOT 服务</string>
     <string name="shared_core_migration_title">应用已更新</string>
 
     <!-- QR scanner -->
@@ -768,7 +794,7 @@
     <!-- Hide launcher icon -->
     <string name="settings_hide_launcher_icon">隐藏桌面图标</string>
     <string name="settings_hide_launcher_icon_summary">拨号 %1$s 或长按快捷设置磁贴打开应用</string>
-    <string name="settings_hide_launcher_icon_confirm">应用将从桌面消失。在拨号界面输入 %1$s 可打开应用，部分 OEM 系统需要「允许自启动/后台运行」权限。</string>
+    <string name="settings_hide_launcher_icon_confirm">应用将从桌面消失。在拨号界面输入 %1$s 可打开应用，部分 OEM 系统需要「允许自启动/后台运行」权限</string>
 
     <!-- Logs -->
     <string name="access_logs_title">访问日志</string>

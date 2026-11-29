@@ -15,16 +15,15 @@ import features.logs.AndroidAppLogger
 import features.settings.servicecontrol.ServiceControlOperationState
 import features.settings.sheets.DnsSettingsBottomSheet
 import features.settings.sheets.ExternalInterfacesBottomSheet
-import features.settings.sheets.FragmentSettingsBottomSheet
 import features.settings.sheets.IgnoredInterfacesBottomSheet
 import features.settings.sheets.LocalProxySettingsBottomSheet
-import features.settings.sheets.MuxSettingsBottomSheet
 import features.settings.sheets.PrivateAddressBottomSheet
+import features.settings.sheets.ProbeSettingsBottomSheet
 import features.settings.sheets.ServiceControlBottomSheet
+import features.settings.sheets.TransportSettingsBottomSheet
 import features.settings.sheets.TunSettingsBottomSheet
 import features.settings.sheets.sanitizeExternalInterfaces
 import features.settings.sheets.sanitizeIgnoredInterfaceSelectors
-import features.settings.sheets.sanitizeMuxUdp443Index
 import features.settings.sheets.sanitizePrivateAddressCidrs
 import app.modes.RunModeBpf2Socks
 import app.modes.RunModeTun2Socks
@@ -165,119 +164,64 @@ internal fun SettingsBottomSheetsHost(
     )
     DnsSettingsBottomSheet(
         show = sheetState.showDnsSettings,
-        enableVpnLocalDns = sheetState.dnsSettingsDraft.enableVpnLocalDns,
-        enableFakeDns = sheetState.dnsSettingsDraft.enableFakeDns,
-        fakeDnsIpv4Pool = sheetState.dnsSettingsDraft.fakeDnsIpv4Pool,
-        enableResolveProxyServerDomain = sheetState.dnsSettingsDraft.enableResolveProxyServerDomain,
-        proxyDns = sheetState.dnsSettingsDraft.proxyDns,
-        directDns = sheetState.dnsSettingsDraft.directDns,
-        directDnsDomains = sheetState.dnsSettingsDraft.directDnsDomains,
-        enableDirectDnsForProxyServerDomains = sheetState.dnsSettingsDraft.enableDirectDnsForProxyServerDomains,
-        dnsHosts = sheetState.dnsSettingsDraft.dnsHosts,
-        onEnableVpnLocalDnsChange = { enabled ->
-            sheetState.dnsSettingsDraft = sheetState.dnsSettingsDraft.copy(
-                enableVpnLocalDns = enabled,
-                enableFakeDns = enabled && sheetState.dnsSettingsDraft.enableFakeDns,
-            )
-        },
-        onEnableFakeDnsChange = {
-            sheetState.dnsSettingsDraft = sheetState.dnsSettingsDraft.copy(enableFakeDns = it)
-        },
-        onFakeDnsIpv4PoolChange = {
-            sheetState.dnsSettingsDraft = sheetState.dnsSettingsDraft.copy(fakeDnsIpv4Pool = it)
-        },
-        onEnableResolveProxyServerDomainChange = {
-            sheetState.dnsSettingsDraft = sheetState.dnsSettingsDraft.copy(enableResolveProxyServerDomain = it)
-        },
-        onProxyDnsChange = { sheetState.dnsSettingsDraft = sheetState.dnsSettingsDraft.copy(proxyDns = it) },
-        onDirectDnsChange = { sheetState.dnsSettingsDraft = sheetState.dnsSettingsDraft.copy(directDns = it) },
-        onDirectDnsDomainsChange = {
-            sheetState.dnsSettingsDraft = sheetState.dnsSettingsDraft.copy(directDnsDomains = it)
-        },
-        onEnableDirectDnsForProxyServerDomainsChange = {
-            sheetState.dnsSettingsDraft = sheetState.dnsSettingsDraft.copy(
-                enableDirectDnsForProxyServerDomains = it,
-            )
-        },
-        onDnsHostsChange = { sheetState.dnsSettingsDraft = sheetState.dnsSettingsDraft.copy(dnsHosts = it) },
+        draft = sheetState.dnsSettingsDraft,
+        onDraftChange = { sheetState.dnsSettingsDraft = it },
         onDismissRequest = { sheetState.showDnsSettings = false },
-        onSave = { enableVpnLocalDns, enableFakeDns, fakeDnsIpv4Pool, enableResolveProxyServerDomain, proxyDns, directDns, directDnsDomains, enableDirectDnsForProxyServerDomains, dnsHosts ->
+        onSave = { draft ->
             updateAppState { state ->
                 state.copy(
-                    enableVpnLocalDns = enableVpnLocalDns,
-                    enableFakeDns = enableFakeDns,
-                    fakeDnsIpv4Pool = fakeDnsIpv4Pool,
-                    enableResolveProxyServerDomain = enableResolveProxyServerDomain,
-                    proxyDns = proxyDns,
-                    directDns = directDns,
-                    directDnsDomains = directDnsDomains,
-                    enableDirectDnsForProxyServerDomains = enableDirectDnsForProxyServerDomains,
-                    dnsHosts = dnsHosts,
+                    enableVpnLocalDns = draft.enableVpnLocalDns,
+                    enableFakeDns = draft.enableFakeDns,
+                    fakeDnsIpv4Pool = draft.fakeDnsIpv4Pool,
+                    enableResolveProxyServerDomain = draft.enableResolveProxyServerDomain,
+                    proxyDns = draft.proxyDns,
+                    directDns = draft.directDns,
+                    directDnsDomains = draft.directDnsDomains,
+                    enableDirectDnsForProxyServerDomains = draft.enableDirectDnsForProxyServerDomains,
+                    enableDnsParallelQuery = draft.enableDnsParallelQuery,
+                    enableDnsServeStale = draft.enableDnsServeStale,
+                    enableDnsValidateRegion = draft.enableDnsValidateRegion,
+                    dnsHosts = draft.dnsHosts,
                 )
             }
             sheetState.showDnsSettings = false
         },
     )
-    MuxSettingsBottomSheet(
-        show = sheetState.showMuxSettings,
-        enabled = sheetState.muxSettingsDraft.enabled,
-        concurrency = sheetState.muxSettingsDraft.concurrency,
-        xudpConcurrency = sheetState.muxSettingsDraft.xudpConcurrency,
-        xudpProxyUdp443 = sheetState.muxSettingsDraft.xudpProxyUdp443,
-        onEnabledChange = { sheetState.muxSettingsDraft = sheetState.muxSettingsDraft.copy(enabled = it) },
-        onConcurrencyChange = {
-            sheetState.muxSettingsDraft = sheetState.muxSettingsDraft.copy(concurrency = it)
-        },
-        onXudpConcurrencyChange = {
-            sheetState.muxSettingsDraft = sheetState.muxSettingsDraft.copy(xudpConcurrency = it)
-        },
-        onXudpProxyUdp443Change = {
-            sheetState.muxSettingsDraft = sheetState.muxSettingsDraft.copy(xudpProxyUdp443 = sanitizeMuxUdp443Index(it))
-        },
-        onDismissRequest = { sheetState.showMuxSettings = false },
-        onSave = { enabled, concurrency, xudpConcurrency, xudpProxyUdp443 ->
+    TransportSettingsBottomSheet(
+        show = sheetState.showTransportSettings,
+        draft = sheetState.transportSettingsDraft,
+        onDraftChange = { sheetState.transportSettingsDraft = it },
+        onDismissRequest = { sheetState.showTransportSettings = false },
+        onSave = { draft ->
             updateAppState { state ->
                 state.copy(
-                    enableMux = enabled,
-                    muxConcurrency = concurrency,
-                    muxXudpConcurrency = xudpConcurrency,
-                    muxXudpProxyUdp443 = xudpProxyUdp443,
+                    enableMux = draft.mux.enabled,
+                    muxConcurrency = draft.mux.concurrency,
+                    muxXudpConcurrency = draft.mux.xudpConcurrency,
+                    muxXudpProxyUdp443 = draft.mux.xudpProxyUdp443,
+                    enableFragment = draft.fragment.enabled,
+                    fragmentPackets = draft.fragment.packets,
+                    fragmentLength = draft.fragment.length,
+                    fragmentInterval = draft.fragment.interval,
                 )
             }
-            sheetState.showMuxSettings = false
+            sheetState.showTransportSettings = false
         },
     )
-    FragmentSettingsBottomSheet(
-        show = sheetState.showFragmentSettings,
-        enabled = sheetState.fragmentSettingsDraft.enabled,
-        packets = sheetState.fragmentSettingsDraft.packets,
-        length = sheetState.fragmentSettingsDraft.length,
-        interval = sheetState.fragmentSettingsDraft.interval,
-        onEnabledChange = {
-            sheetState.fragmentSettingsDraft = sheetState.fragmentSettingsDraft.copy(enabled = it)
-        },
-        onPacketsChange = { sheetState.fragmentSettingsDraft = sheetState.fragmentSettingsDraft.copy(packets = it) },
-        onLengthChange = {
-            sheetState.fragmentSettingsDraft = sheetState.fragmentSettingsDraft.copy(
-                length = it,
-            )
-        },
-        onIntervalChange = {
-            sheetState.fragmentSettingsDraft = sheetState.fragmentSettingsDraft.copy(
-                interval = it,
-            )
-        },
-        onDismissRequest = { sheetState.showFragmentSettings = false },
-        onSave = { enabled, packets, length, interval ->
+    ProbeSettingsBottomSheet(
+        show = sheetState.showProbeSettings,
+        draft = sheetState.probeSettingsDraft,
+        onDraftChange = { sheetState.probeSettingsDraft = it },
+        onDismissRequest = { sheetState.showProbeSettings = false },
+        onSave = { url, concurrent, observatory ->
             updateAppState { state ->
                 state.copy(
-                    enableFragment = enabled,
-                    fragmentPackets = packets,
-                    fragmentLength = length,
-                    fragmentInterval = interval,
+                    connectionTestUrl = url,
+                    connectionTestConcurrent = concurrent,
+                    observatorySettings = observatory,
                 )
             }
-            sheetState.showFragmentSettings = false
+            sheetState.showProbeSettings = false
         },
     )
     ExternalInterfacesBottomSheet(

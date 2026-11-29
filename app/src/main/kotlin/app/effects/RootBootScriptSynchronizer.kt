@@ -9,6 +9,7 @@ import app.modes.isRootRunMode
 import data.AndroidAppStateStore
 import engine.proxy.withResolvedDynamicLocalProxyPort
 import engine.stats.ProxyTrafficStatsRuntimeStore
+import engine.xray.XrayObservatorySettings
 import features.logs.AndroidAppLogger
 import features.proxy.server.model.ProxyServer
 import features.routing.model.RouteRule
@@ -83,6 +84,8 @@ private data class RootBootScriptSignature(
     val fragmentPackets: String,
     val fragmentLength: String,
     val fragmentInterval: String,
+    val connectionTestUrl: String,
+    val observatorySettings: XrayObservatorySettings,
     val enableIpv6: Boolean,
     val enableIpv6Prefer: Boolean,
     val enableFakeDns: Boolean,
@@ -91,6 +94,9 @@ private data class RootBootScriptSignature(
     val directDns: List<String>,
     val directDnsDomains: List<String>,
     val enableDirectDnsForProxyServerDomains: Boolean,
+    val enableDnsParallelQuery: Boolean,
+    val enableDnsServeStale: Boolean,
+    val enableDnsValidateRegion: Boolean,
     val dnsHosts: List<String>,
     val localProxyPort: String,
     val enableDynamicLocalProxyPort: Boolean,
@@ -152,6 +158,8 @@ private fun AppState.toRootBootScriptRefresh(statsApiPort: Int?): RootBootScript
             fragmentPackets = fragmentPackets,
             fragmentLength = fragmentLength,
             fragmentInterval = fragmentInterval,
+            connectionTestUrl = connectionTestUrl,
+            observatorySettings = observatorySettings,
             enableIpv6 = enableIpv6,
             enableIpv6Prefer = enableIpv6Prefer,
             enableFakeDns = enableFakeDns,
@@ -160,6 +168,9 @@ private fun AppState.toRootBootScriptRefresh(statsApiPort: Int?): RootBootScript
             directDns = directDns,
             directDnsDomains = directDnsDomains,
             enableDirectDnsForProxyServerDomains = enableDirectDnsForProxyServerDomains,
+            enableDnsParallelQuery = enableDnsParallelQuery,
+            enableDnsServeStale = enableDnsServeStale,
+            enableDnsValidateRegion = enableDnsValidateRegion,
             dnsHosts = dnsHosts,
             localProxyPort = localProxyPort,
             enableDynamicLocalProxyPort = enableDynamicLocalProxyPort,

@@ -5,6 +5,7 @@ package features.settings.sheets
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -24,7 +25,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import engine.network.toPortOrNull
+import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.basic.TextFieldDefaults
 import ui.components.StringListStatusText
 
 @Composable
@@ -42,29 +45,39 @@ internal fun SettingsSheetContent(
 }
 
 @Composable
+internal fun SettingsSheetSectionTitle(text: String) {
+    SmallTitle(
+        text = text,
+        insideMargin = PaddingValues(horizontal = TextFieldDefaults.InsideMargin.width, vertical = 8.dp),
+    )
+}
+
+@Composable
 internal fun SettingsTextField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
     errorText: String?,
     modifier: Modifier = Modifier,
+    summary: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
     sanitizeInput: (String) -> String = { it },
 ) {
+    val statusText = errorText ?: summary
     SheetTextField(
         value = value,
         onValueChange = onValueChange,
         label = label,
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = if (errorText == null) 12.dp else 4.dp),
+            .padding(bottom = if (statusText == null) 12.dp else 4.dp),
         keyboardOptions = keyboardOptions,
         sanitizeInput = sanitizeInput,
     )
-    errorText?.let {
+    statusText?.let {
         StringListStatusText(
             text = it,
-            error = true,
+            error = errorText != null,
             modifier = Modifier.padding(bottom = 8.dp),
         )
     }

@@ -5,6 +5,7 @@ package data.backup
 
 import features.subscription.legacySubscriptionRequestHeaders
 import app.withCompatibleProxyAppListMode
+import app.withNormalizedConnectionTestSettings
 import app.AppState
 import features.settings.servicecontrol.ServiceControlSchedule
 import features.settings.servicecontrol.ServiceControlKeyguard
@@ -104,6 +105,9 @@ private fun AppState.toBackupSettings(): AppBackupSettings {
         fragmentPackets = fragmentPackets,
         fragmentLength = fragmentLength,
         fragmentInterval = fragmentInterval,
+        connectionTestUrl = connectionTestUrl,
+        connectionTestConcurrent = connectionTestConcurrent,
+        observatorySettings = observatorySettings,
         enableTrafficStatsNotification = enableTrafficStatsNotification,
         enableBroadcastControl = enableBroadcastControl,
         enableIpv6 = enableIpv6,
@@ -114,6 +118,9 @@ private fun AppState.toBackupSettings(): AppBackupSettings {
         directDns = directDns,
         directDnsDomains = directDnsDomains,
         enableDirectDnsForProxyServerDomains = enableDirectDnsForProxyServerDomains,
+        enableDnsParallelQuery = enableDnsParallelQuery,
+        enableDnsServeStale = enableDnsServeStale,
+        enableDnsValidateRegion = enableDnsValidateRegion,
         dnsHosts = dnsHosts,
         transparentProxyPort = transparentProxyPort,
         enableRootEbpfRules = enableRootEbpfRules,
@@ -338,6 +345,9 @@ private fun AppBackupData.toAppState(): AppState {
         fragmentPackets = settings.fragmentPackets,
         fragmentLength = settings.fragmentLength,
         fragmentInterval = settings.fragmentInterval,
+        connectionTestUrl = settings.connectionTestUrl,
+        connectionTestConcurrent = settings.connectionTestConcurrent,
+        observatorySettings = settings.observatorySettings.normalized(),
         enableTrafficStatsNotification = settings.enableTrafficStatsNotification,
         enableBroadcastControl = settings.enableBroadcastControl,
         enableIpv6 = settings.enableIpv6,
@@ -348,6 +358,9 @@ private fun AppBackupData.toAppState(): AppState {
         directDns = settings.directDns,
         directDnsDomains = settings.directDnsDomains,
         enableDirectDnsForProxyServerDomains = settings.enableDirectDnsForProxyServerDomains,
+        enableDnsParallelQuery = settings.enableDnsParallelQuery,
+        enableDnsServeStale = settings.enableDnsServeStale,
+        enableDnsValidateRegion = settings.enableDnsValidateRegion,
         dnsHosts = settings.dnsHosts,
         transparentProxyPort = settings.transparentProxyPort,
         enableRootBootScript = false,
@@ -362,7 +375,7 @@ private fun AppBackupData.toAppState(): AppState {
         privateAddressCidrs = settings.privateAddressCidrs,
         proxyAppListMode = settings.proxyAppListMode,
         proxyAppListSelectedApps = proxyAppListSelectedApps,
-    ).withCompatibleProxyAppListMode()
+    ).withCompatibleProxyAppListMode().withNormalizedConnectionTestSettings()
 }
 
 private fun AppBackupSubscriptionGroup.toState(): SubscriptionGroupState {

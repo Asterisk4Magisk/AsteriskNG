@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -75,6 +78,8 @@ internal fun settingsResourceFileSourceOptions() = listOf(
     stringResource(R.string.settings_resource_files_source_custom),
 )
 
+internal val ResourceFileCardContentPadding = 16.dp
+
 @Composable
 internal fun ResourceFileSourceCard(
     sourceOptions: List<String>,
@@ -118,7 +123,6 @@ internal fun ResourceFileSourceCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
             .padding(bottom = 12.dp),
     ) {
         CustomResourceFileSourceDialog(
@@ -182,21 +186,17 @@ internal fun ResourceFileSourceCard(
                 },
             )
         }
+        val wideLayout = useWideResourceLayout()
         ResourceAutoUpdatePreferences(
             enabled = enableResourceAutoUpdate,
             interval = autoUpdateInterval,
+            reserveIntervalSpace = wideLayout,
             onEnabledChange = onEnableResourceAutoUpdateChange,
             onIntervalChange = onAutoUpdateIntervalChange,
         ) { autoUpdateToggle, updateInterval ->
-            if (useWideResourceLayout()) {
-                Row(Modifier.fillMaxWidth()) {
-                    Box(Modifier.weight(1f)) { sourcePreference() }
-                    Box(Modifier.weight(1f)) { autoUpdateToggle() }
-                }
-                Row(Modifier.fillMaxWidth()) {
-                    Box(Modifier.weight(1f).alignByBaseline()) { updateAction() }
-                    Box(Modifier.weight(1f).alignByBaseline()) { updateInterval() }
-                }
+            if (wideLayout) {
+                ResourceFilePreferenceRow(start = sourcePreference, end = autoUpdateToggle)
+                ResourceFilePreferenceRow(start = updateAction, end = updateInterval)
             } else {
                 sourcePreference()
                 autoUpdateToggle()
@@ -204,6 +204,17 @@ internal fun ResourceFileSourceCard(
                 updateAction()
             }
         }
+    }
+}
+
+@Composable
+private fun ResourceFilePreferenceRow(
+    start: @Composable () -> Unit,
+    end: @Composable () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        Box(Modifier.weight(1f).fillMaxHeight(), propagateMinConstraints = true) { start() }
+        Box(Modifier.weight(1f).fillMaxHeight(), propagateMinConstraints = true) { end() }
     }
 }
 
@@ -351,7 +362,7 @@ private fun ResourceFileCardSurface(
         modifier = modifier
             .fillMaxWidth()
             .then(if (inGrid) Modifier else Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)),
-        insideMargin = PaddingValues(16.dp),
+        insideMargin = PaddingValues(ResourceFileCardContentPadding),
     ) {
         val fileInfo: @Composable () -> Unit = {
             Text(

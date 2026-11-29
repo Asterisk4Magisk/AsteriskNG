@@ -56,18 +56,18 @@ private class XrayOutboundPlanner(
         addFixedRouteTargets()
         // Both observer types expose the same Xray feature. Reuse burst when leastLoad needs its samples.
         val hasFailover = failoverSelectors.isNotEmpty()
-        val useBurstForFailover = hasFailover && burstObservatorySelectors.isNotEmpty()
+        val useBurst = burstObservatorySelectors.isNotEmpty()
         val sharedSelectors = observatorySelectors + failoverSelectors
         return XrayOutboundPlan(
             proxyOutbounds = proxyOutbounds,
             balancers = balancers,
             failoverRoutes = failoverRoutes,
             hasFailover = hasFailover,
-            observatorySelectors = if (useBurstForFailover) emptyList() else sharedSelectors.distinct(),
-            burstObservatorySelectors = if (useBurstForFailover) {
+            observatorySelectors = if (useBurst) emptyList() else sharedSelectors.distinct(),
+            burstObservatorySelectors = if (useBurst) {
                 (burstObservatorySelectors + sharedSelectors).distinct()
             } else {
-                burstObservatorySelectors.distinct()
+                emptyList()
             },
             routeTargets = routeTargets,
             dnsHostServers = dnsHostServers.distinct(),

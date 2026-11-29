@@ -4,6 +4,7 @@
 package app
 
 import engine.network.DefaultFakeIpIpv4Pool
+import engine.network.NetworkDefaults
 import engine.network.withoutIpv6FakeIpPool
 import app.modes.ColorModeSystem
 import app.modes.LanguageModeSystem
@@ -22,6 +23,7 @@ import engine.xray.DefaultFragmentPackets
 import engine.xray.DefaultMuxConcurrency
 import engine.xray.DefaultMuxUdp443Mode
 import engine.xray.DefaultMuxXudpConcurrency
+import engine.xray.XrayObservatorySettings
 import features.resources.ResourceFileSourceLoyalsoldierGithub
 import features.resources.ResourceFileLoyalsoldierGeoIpUrl
 import features.resources.ResourceFileLoyalsoldierGeoSiteUrl
@@ -30,6 +32,11 @@ import features.resources.ResourceFileDirectCidrIpv6Url
 import features.resources.ResourceFileV2FlyGeoIpOnlyCnPrivateUrl
 import features.routing.model.RouteRule
 import features.settings.servicecontrol.ServiceControlSettings
+import java.net.URI
+
+const val DefaultConnectionTestUrl = NetworkDefaults.CONNECTIVITY_CHECK_URL
+const val DefaultConnectionTestConcurrent = 16
+internal val ConnectionTestConcurrentRange = 1..128
 
 data class AppState(
     val colorMode: Int = ColorModeSystem,
@@ -103,6 +110,10 @@ data class AppState(
     val fragmentLength: String = DefaultFragmentLength,
     val fragmentInterval: String = DefaultFragmentInterval,
 
+    val connectionTestUrl: String = DefaultConnectionTestUrl,
+    val connectionTestConcurrent: Int = DefaultConnectionTestConcurrent,
+    val observatorySettings: XrayObservatorySettings = XrayObservatorySettings(),
+
     val enableTrafficStatsNotification: Boolean = false,
     val enableBroadcastControl: Boolean = false,
     val enableIpv6: Boolean = false,
@@ -113,6 +124,9 @@ data class AppState(
     val directDns: List<String> = VpnDefaults.DIRECT_DNS_SERVERS,
     val directDnsDomains: List<String> = DefaultDirectDnsDomains,
     val enableDirectDnsForProxyServerDomains: Boolean = true,
+    val enableDnsParallelQuery: Boolean = false,
+    val enableDnsServeStale: Boolean = false,
+    val enableDnsValidateRegion: Boolean = true,
     val dnsHosts: List<String> = emptyList(),
 
     val transparentProxyPort: String = RootModeEngine.DefaultTproxyPort.toString(),
@@ -156,3 +170,13 @@ internal fun AppState.withCompatibleProxyAppListMode(): AppState {
         this
     }
 }
+
+internal fun isValidConnectionTestUrl(url: String): Boolean {
+    val uri = runCatching { URI(url.trim()) }.getOrNull() ?: return false
+    return uri.scheme?.lowercase() in setOf("http", "https") && !uri.host.isNullOrBlank()
+}
+
+internal fun AppState.withNormalizedConnectionTestSettings(): AppState = copy(
+    connectionTestUrl = connectionTestUrl.trim().takeIf(::isValidConnectionTestUrl) ?: DefaultConnectionTestUrl,
+    connectionTestConcurrent = connectionTestConcurrent.coerceIn(ConnectionTestConcurrentRange),
+)

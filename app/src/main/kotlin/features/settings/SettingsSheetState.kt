@@ -25,11 +25,11 @@ internal class SettingsSheetState(
     var showDnsSettings by mutableStateOf(false)
     var dnsSettingsDraft by mutableStateOf(DnsSettingsDraft())
 
-    var showMuxSettings by mutableStateOf(false)
-    var muxSettingsDraft by mutableStateOf(MuxSettingsDraft())
+    var showTransportSettings by mutableStateOf(false)
+    var transportSettingsDraft by mutableStateOf(TransportSettingsDraft())
 
-    var showFragmentSettings by mutableStateOf(false)
-    var fragmentSettingsDraft by mutableStateOf(FragmentSettingsDraft())
+    var showProbeSettings by mutableStateOf(false)
+    var probeSettingsDraft by mutableStateOf(ProbeSettingsDraft())
 
     var showExternalInterfaces by mutableStateOf(false)
     var externalInterfacesDraft by mutableStateOf(emptyList<String>())
@@ -58,14 +58,21 @@ internal class SettingsSheetState(
         showDnsSettings = true
     }
 
-    fun openMuxSettings(appState: AppState) {
-        muxSettingsDraft = appState.toMuxSettingsDraft()
-        showMuxSettings = true
+    fun openTransportSettings(appState: AppState) {
+        transportSettingsDraft = TransportSettingsDraft(
+            mux = appState.toMuxSettingsDraft(),
+            fragment = appState.toFragmentSettingsDraft(),
+        )
+        showTransportSettings = true
     }
 
-    fun openFragmentSettings(appState: AppState) {
-        fragmentSettingsDraft = appState.toFragmentSettingsDraft()
-        showFragmentSettings = true
+    fun openProbeSettings(appState: AppState) {
+        probeSettingsDraft = ProbeSettingsDraft(
+            url = appState.connectionTestUrl,
+            concurrent = appState.connectionTestConcurrent.toString(),
+            observatory = appState.observatorySettings,
+        )
+        showProbeSettings = true
     }
 
     fun openExternalInterfaces(appState: AppState) {

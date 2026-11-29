@@ -29,7 +29,7 @@
     <string name="common_restore">Восстановить</string>
     <string name="common_save">Сохранить</string>
     <string name="editor_switch_unsaved_title">Несохранённые изменения</string>
-    <string name="editor_switch_unsaved_message">Сохраните или отмените изменения перед переходом к другой записи.</string>
+    <string name="editor_switch_unsaved_message">Сохраните или отмените изменения перед переходом к другой записи</string>
     <string name="editor_switch_save">Сохранить и перейти</string>
     <string name="editor_switch_discard">Отменить изменения и перейти</string>
     <string name="editor_switch_cancel">Продолжить редактирование</string>
@@ -39,7 +39,7 @@
     <string name="common_unknown_group">Неизвестная группа</string>
     <string name="common_unsupported">Не поддерживается</string>
     <string name="common_update">Обновить</string>
-    <string name="deletion_confirmation_summary">Это действие нельзя отменить.</string>
+    <string name="deletion_confirmation_summary">Это действие нельзя отменить</string>
     <string name="string_list_item_empty">Запись не может быть пустой</string>
     <string name="string_list_line_error">Строка %1$d: %2$s</string>
     <string name="string_list_pending_value">Завершите добавление или редактирование значения перед сохранением</string>
@@ -146,7 +146,7 @@
     <string name="proxy_editor_encryption">Шифрование</string>
     <string name="proxy_editor_final_mask">Сырой JSON для FinalMask, формат: { FinalMaskObject }</string>
     <string name="proxy_editor_flow">Управление потоком (Flow)</string>
-    <string name="proxy_editor_full_validation_warning_summary">Некоторые проверки конфигурации не прошли. Вы можете принудительно сохранить ее, но корректная работа не гарантируется.</string>
+    <string name="proxy_editor_full_validation_warning_summary">Некоторые проверки конфигурации не прошли. Вы можете принудительно сохранить ее, но корректная работа не гарантируется</string>
     <string name="proxy_editor_full_validation_warning_title">Конфигурация содержит ошибки</string>
     <string name="proxy_editor_grpc_mode">Режим транспорта gRPC</string>
     <string name="proxy_editor_header_type">Тип заголовка (Header type)</string>
@@ -278,7 +278,7 @@
     <string name="subscription_group_proxy_unavailable">Недоступно</string>
     <string name="subscription_group_proxy_changes_pending">Настройки прокси вступят в силу после перезапуска службы.</string>
     <string name="subscription_http_warning_confirm">Все равно сохранить</string>
-    <string name="subscription_http_warning_message">Данный URL использует незащищенную передачу данных по HTTP cleartext. Содержимое конфигураций может быть перехвачено или изменено злоумышленниками в процессе транспортировки. Сохраняйте подписку только в том случае, если полностью доверяете этому источнику.</string>
+    <string name="subscription_http_warning_message">Данный URL использует незащищенную передачу данных по HTTP cleartext. Содержимое конфигураций может быть перехвачено или изменено злоумышленниками в процессе транспортировки. Сохраняйте подписку только в том случае, если полностью доверяете этому источнику</string>
     <string name="subscription_http_warning_title">Предупреждение: незащищенный протокол HTTP</string>
     <string name="subscription_request_headers">Пользовательские заголовки запроса (JSON)</string>
     <string name="subscription_request_headers_invalid">Введите объект JSON с уникальными допустимыми именами заголовков и строковыми значениями.</string>
@@ -321,8 +321,14 @@
     <string name="settings_dns_hosts_empty">Локальные записи DNS hosts не добавлены</string>
     <string name="settings_dns_hosts_format">Формат: domain:address1,address2,…</string>
     <string name="settings_dns_hosts_invalid">Некорректная запись DNS hosts</string>
+    <string name="settings_dns_parallel_query">Параллельные запросы DNS</string>
+    <string name="settings_dns_parallel_query_summary">Одновременно запрашивать несколько DNS-серверов</string>
     <string name="settings_dns_server_invalid">Недопустимый сервер DNS Xray</string>
+    <string name="settings_dns_serve_stale">Устаревшие ответы DNS</string>
+    <string name="settings_dns_serve_stale_summary">Возвращать просроченные ответы из кеша и обновлять их в фоне</string>
     <string name="settings_dns_summary">FakeDNS, прямой DNS, DNS для прокси, DNS hosts</string>
+    <string name="settings_dns_validate_region">Проверять регион</string>
+    <string name="settings_dns_validate_region_summary">Использовать DNS через прокси, если ответ прямого DNS не соответствует региональному правилу</string>
     <string name="settings_fake_dns_pool">Пул адресов FakeDNS</string>
     <string name="settings_fake_dns_summary">Включить подмену адресов FakeDNS</string>
     <string name="settings_fake_ip_pool_invalid">Введите IPv4 CIDR с длиной префикса от /1 до /30</string>
@@ -499,7 +505,7 @@
     <string name="settings_ignored_interfaces_invalid">Используйте 1–15 букв, цифр или символов _, . и -. Один знак + допускается только в конце.</string>
     <string name="settings_ignored_interfaces_none">Не выбрано</string>
     <string name="settings_ignored_interfaces_selected">Выбрано: {interfaces}</string>
-    <string name="settings_ignored_interfaces_summary">Введите по одному имени интерфейса в каждом элементе. Добавьте + в конце для сопоставления по префиксу, например wlan+.</string>
+    <string name="settings_ignored_interfaces_summary">Введите по одному имени интерфейса в каждом элементе. Добавьте + в конце для сопоставления по префиксу, например wlan+</string>
 
     <!-- Private addresses -->
     <string name="settings_private_addresses">Приватные адреса</string>
@@ -520,19 +526,18 @@
     <string name="settings_sniffing_route_only_summary">Использовать перехваченные домены исключительно для выбора маршрута</string>
     <string name="settings_sniffing_summary">Перехватывать и определять целевые домены HTTP/TLS для точной маршрутизации</string>
 
+    <!-- Transport settings -->
+    <string name="settings_transport">Настройки транспорта</string>
+    <string name="settings_transport_summary">Mux, Fragment</string>
+
     <!-- Multiplexing -->
     <string name="settings_mux">Мультиплексирование (Mux)</string>
     <string name="settings_mux_concurrency">Параллельность TCP (Concurrency)</string>
     <string name="settings_mux_concurrency_error" tools:ignore="TypographyDashes">Допустимые значения: -1, 0, или от 1 до 128</string>
     <string name="settings_mux_concurrency_summary" tools:ignore="TypographyDashes">-1 выкл; значения 0–128 используют 128 одновременных соединений</string>
     <string name="settings_mux_description">Может снизить задержку соединения, но способно вызывать прерывания в стриминговых потоках. Используйте с осторожностью.</string>
-    <string name="settings_mux_display_default_128">по умолчанию 128</string>
-    <string name="settings_mux_display_disabled">отключено</string>
-    <string name="settings_mux_display_same_as_tcp">как в TCP</string>
     <string name="settings_mux_enabled">Включить Mux</string>
     <string name="settings_mux_enabled_summary">Использовать мультиплексирование соединений</string>
-    <string name="settings_mux_none">Не включено</string>
-    <string name="settings_mux_selected">Включено: TCP {tcp}, XUDP {xudp}, QUIC {udp443}</string>
     <string name="settings_mux_udp443">Обработка QUIC (порт 443/UDP)</string>
     <string name="settings_mux_udp443_allow">Мультиплексировать</string>
     <string name="settings_mux_udp443_reject">Блокировать (Без прокси)</string>
@@ -549,9 +554,30 @@
     <string name="settings_fragment_interval_error">Укажите 0 или положительный диапазон</string>
     <string name="settings_fragment_length">Длина фрагментов</string>
     <string name="settings_fragment_length_error">Укажите положительное число или диапазон значений</string>
-    <string name="settings_fragment_none">Не включено</string>
     <string name="settings_fragment_packets">Режим фрагментации</string>
-    <string name="settings_fragment_selected">Включено: режим {packets}, длина {length}, интервал {interval} мс</string>
+
+    <!-- Connection probing -->
+    <string name="settings_probe">Проверки подключения</string>
+    <string name="settings_probe_summary">Проверка подключения, Наблюдение</string>
+
+    <!-- Connection test -->
+    <string name="settings_connection_test">Проверка подключения</string>
+    <string name="settings_connection_test_concurrent">Параллельные проверки реального подключения</string>
+    <string name="settings_connection_test_concurrent_invalid">Введите целое число от %1$d до %2$d</string>
+    <string name="settings_connection_test_url">URL проверки реального подключения</string>
+    <string name="settings_connection_test_url_invalid">Введите действительный URL HTTP или HTTPS</string>
+
+    <!-- Connection observatory -->
+    <string name="settings_observatory">Наблюдение за подключениями</string>
+    <string name="settings_observatory_duration_invalid">Введите длительность, например 3m или 30s</string>
+    <string name="settings_observatory_least_load_interval">Интервал проверки leastLoad</string>
+    <string name="settings_observatory_least_load_interval_invalid">Введите интервал не менее %1$d с. Если цикл слишком длинный, сократите интервал или число замеров</string>
+    <string name="settings_observatory_least_load_method">Метод HTTP для leastLoad</string>
+    <string name="settings_observatory_least_load_sampling">Число замеров leastLoad</string>
+    <string name="settings_observatory_least_load_timeout">Тайм-аут проверки leastLoad</string>
+    <string name="settings_observatory_least_ping_interval">Интервал проверки leastPing</string>
+    <string name="settings_observatory_least_ping_interval_summary">Игнорируется в конфигурациях с leastLoad или аварийным переключением</string>
+    <string name="settings_observatory_sampling_invalid">Введите целое число от %1$d до %2$d</string>
 
     <!-- Service control -->
     <string name="settings_service_control">Управление сервисом</string>
@@ -702,7 +728,7 @@
     <string name="settings_restore_backup_created_at">Создано: {time}</string>
     <string name="settings_restore_backup_version">Версия бэкапа: {version}, приложение: {appVersion}</string>
     <string name="settings_restore_completed">Данные пользователя успешно восстановлены</string>
-    <string name="settings_restore_confirm_summary">Текущие настройки, прокси-серверы, подписки, правила маршрутизации и привязки приложений будут полностью заменены. Активный прокси будет остановлен, скрипт автозапуска ROOT отключен, а режим работы переключен на стандартный VPN Service.</string>
+    <string name="settings_restore_confirm_summary">Текущие настройки, прокси-серверы, подписки, правила маршрутизации и привязки приложений будут полностью заменены. Активный прокси будет остановлен, скрипт автозапуска ROOT отключен, а режим работы переключен на стандартный VPN Service</string>
     <string name="settings_restore_confirm_title">Восстановить данные пользователя?</string>
     <string name="settings_restore_failed">Не удалось восстановить данные пользователя</string>
     <string name="settings_restore_read_failed">Не удалось прочитать файл резервной копии</string>
@@ -712,9 +738,9 @@
 
     <!-- Core migration -->
     <string name="shared_core_migration_keep">Сохранить</string>
-    <string name="shared_core_migration_message">VPN и ROOT теперь используют общее встроенное ядро. Удалить пользовательское ядро для экономии места? Позже его можно загрузить снова.</string>
+    <string name="shared_core_migration_message">VPN и ROOT теперь используют общее встроенное ядро. Удалить пользовательское ядро для экономии места? Позже его можно загрузить снова</string>
     <string name="shared_core_migration_remove">Удалить</string>
-    <string name="shared_core_migration_stop_root">Перед удалением служба ROOT будет остановлена.</string>
+    <string name="shared_core_migration_stop_root">Перед удалением служба ROOT будет остановлена</string>
     <string name="shared_core_migration_title">Приложение обновлено</string>
 
     <!-- QR scanner -->
@@ -769,7 +795,7 @@
     <!-- Hide launcher icon -->
     <string name="settings_hide_launcher_icon">Скрыть значок приложения</string>
     <string name="settings_hide_launcher_icon_summary">Наберите %1$s или удерживайте плитку быстрых настроек</string>
-    <string name="settings_hide_launcher_icon_confirm">Приложение исчезнет с рабочего стола. Наберите %1$s в приложении «Телефон», чтобы открыть его. На некоторых OEM-системах требуется разрешение на автозапуск/работу в фоне.</string>
+    <string name="settings_hide_launcher_icon_confirm">Приложение исчезнет с рабочего стола. Наберите %1$s в приложении «Телефон», чтобы открыть его. На некоторых OEM-системах требуется разрешение на автозапуск/работу в фоне</string>
 
     <!-- Logs -->
     <string name="access_logs_title">Логи доступа</string>

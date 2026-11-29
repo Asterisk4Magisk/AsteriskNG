@@ -20,8 +20,21 @@ import ui.layout.LocalAdaptiveWindow
 import app.R
 import androidx.compose.ui.res.stringResource
 import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+private val LogEntryCardOuterPadding = 12.dp
+private val LogEntryCardContentPadding = 14.dp
+
+@Composable
+internal fun LogOutputTitle() {
+    SmallTitle(
+        text = stringResource(R.string.logs_output),
+        modifier = Modifier.padding(horizontal = LogEntryCardOuterPadding),
+        insideMargin = PaddingValues(horizontal = LogEntryCardContentPadding, vertical = 8.dp),
+    )
+}
 
 @Composable
 internal fun LogEmptyCard(
@@ -53,9 +66,9 @@ internal fun LogEntryCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp)
+            .padding(horizontal = LogEntryCardOuterPadding)
             .padding(bottom = 8.dp),
-        insideMargin = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+        insideMargin = PaddingValues(horizontal = LogEntryCardContentPadding, vertical = 12.dp),
     ) {
         val aligned = showMetadata && LocalAdaptiveWindow.current.showTwoColumns &&
             LocalDensity.current.fontScale <= 1.3f

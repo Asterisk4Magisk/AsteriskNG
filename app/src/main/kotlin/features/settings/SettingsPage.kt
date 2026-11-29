@@ -49,9 +49,7 @@ import data.backup.AppBackupRestorePreview
 import engine.proxy.ProxyServiceResult
 import engine.proxy.withResolvedDynamicLocalProxyPort
 import features.settings.sheets.externalInterfacesSummary
-import features.settings.sheets.fragmentSettingsSummary
 import features.settings.sheets.ignoredInterfacesSummary
-import features.settings.sheets.muxSettingsSummary
 import features.settings.sheets.privateAddressCidrsSummary
 import features.settings.sheets.tunSettingsSummary
 import features.settings.usecase.RootBootScriptResult
@@ -194,18 +192,6 @@ private fun SettingsContent(
         ipv6Cidr = appState.tunIpv6Cidr,
         showVpnDns = appState.runMode == RunModeVpnService,
     )
-    val muxSettingsSummary = muxSettingsSummary(
-        enabled = appState.enableMux,
-        concurrency = appState.muxConcurrency,
-        xudpConcurrency = appState.muxXudpConcurrency,
-        xudpProxyUdp443 = appState.muxXudpProxyUdp443,
-    )
-    val fragmentSettingsSummary = fragmentSettingsSummary(
-        enabled = appState.enableFragment,
-        packets = appState.fragmentPackets,
-        length = appState.fragmentLength,
-        interval = appState.fragmentInterval,
-    )
     val sheetState = rememberSettingsSheetState(updateAppState)
 
     BoxWithConstraints(Modifier.pageReadableWidth()) {
@@ -262,8 +248,6 @@ private fun SettingsContent(
                 SettingsCoreSection(
                     enableSniffing = appState.enableSniffing,
                     enableSniffingRouteOnly = appState.enableSniffingRouteOnly,
-                    muxSettingsSummary = muxSettingsSummary,
-                    fragmentSettingsSummary = fragmentSettingsSummary,
                     coreLogLevel = appState.coreLogLevel,
                     enableAccessLog = appState.enableAccessLog,
                     onOpenDnsSettings = { sheetState.openDnsSettings(appState) },
@@ -273,8 +257,8 @@ private fun SettingsContent(
                     onEnableSniffingRouteOnlyChange = { enabled ->
                         updateAppState { state -> state.copy(enableSniffingRouteOnly = enabled) }
                     },
-                    onOpenMuxSettings = { sheetState.openMuxSettings(appState) },
-                    onOpenFragmentSettings = { sheetState.openFragmentSettings(appState) },
+                    onOpenTransportSettings = { sheetState.openTransportSettings(appState) },
+                    onOpenProbeSettings = { sheetState.openProbeSettings(appState) },
                     onCoreLogLevelChange = { index -> updateAppState { state -> state.copy(coreLogLevel = index) } },
                     onEnableAccessLogChange = { enabled ->
                         updateAppState { state -> state.copy(enableAccessLog = enabled) }

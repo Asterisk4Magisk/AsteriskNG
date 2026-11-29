@@ -4,6 +4,7 @@
 package data.backup
 
 import app.AppState
+import engine.xray.XrayObservatorySettings
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -83,6 +84,9 @@ internal data class AppBackupSettings(
     val fragmentPackets: String = BackupDefaults.fragmentPackets,
     val fragmentLength: String = BackupDefaults.fragmentLength,
     val fragmentInterval: String = BackupDefaults.fragmentInterval,
+    val connectionTestUrl: String = BackupDefaults.connectionTestUrl,
+    val connectionTestConcurrent: Int = BackupDefaults.connectionTestConcurrent,
+    val observatorySettings: XrayObservatorySettings = BackupDefaults.observatorySettings,
     val enableTrafficStatsNotification: Boolean = BackupDefaults.enableTrafficStatsNotification,
     val enableBroadcastControl: Boolean = BackupDefaults.enableBroadcastControl,
     val enableIpv6: Boolean = BackupDefaults.enableIpv6,
@@ -93,6 +97,9 @@ internal data class AppBackupSettings(
     val directDns: List<String> = BackupDefaults.directDns,
     val directDnsDomains: List<String> = BackupDefaults.directDnsDomains,
     val enableDirectDnsForProxyServerDomains: Boolean = BackupDefaults.enableDirectDnsForProxyServerDomains,
+    val enableDnsParallelQuery: Boolean = BackupDefaults.enableDnsParallelQuery,
+    val enableDnsServeStale: Boolean = BackupDefaults.enableDnsServeStale,
+    val enableDnsValidateRegion: Boolean = BackupDefaults.enableDnsValidateRegion,
     val dnsHosts: List<String> = BackupDefaults.dnsHosts,
     val transparentProxyPort: String = BackupDefaults.transparentProxyPort,
     val enableRootEbpfRules: Boolean = BackupDefaults.enableRootEbpfRules,

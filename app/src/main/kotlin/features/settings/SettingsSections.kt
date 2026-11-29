@@ -180,15 +180,13 @@ private fun HideLauncherIconPreference(
 internal fun SettingsCoreSection(
     enableSniffing: Boolean,
     enableSniffingRouteOnly: Boolean,
-    muxSettingsSummary: String,
-    fragmentSettingsSummary: String,
     coreLogLevel: Int,
     enableAccessLog: Boolean,
     onOpenDnsSettings: () -> Unit,
     onEnableSniffingChange: (Boolean) -> Unit,
     onEnableSniffingRouteOnlyChange: (Boolean) -> Unit,
-    onOpenMuxSettings: () -> Unit,
-    onOpenFragmentSettings: () -> Unit,
+    onOpenTransportSettings: () -> Unit,
+    onOpenProbeSettings: () -> Unit,
     onCoreLogLevelChange: (Int) -> Unit,
     onEnableAccessLogChange: (Boolean) -> Unit,
 ) {
@@ -218,14 +216,14 @@ internal fun SettingsCoreSection(
             )
         }
         ArrowPreference(
-            title = stringResource(R.string.settings_mux),
-            summary = muxSettingsSummary,
-            onClick = onOpenMuxSettings,
+            title = stringResource(R.string.settings_transport),
+            summary = stringResource(R.string.settings_transport_summary),
+            onClick = onOpenTransportSettings,
         )
         ArrowPreference(
-            title = stringResource(R.string.settings_fragment),
-            summary = fragmentSettingsSummary,
-            onClick = onOpenFragmentSettings,
+            title = stringResource(R.string.settings_probe),
+            summary = stringResource(R.string.settings_probe_summary),
+            onClick = onOpenProbeSettings,
         )
         OverlayDropdownPreference(
             title = stringResource(R.string.settings_log_level),

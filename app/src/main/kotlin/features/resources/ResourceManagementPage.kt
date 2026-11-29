@@ -428,6 +428,7 @@ fun ResourceManagementPage(
         @Composable
         fun SourceCard() {
             ResourceFileSourceCard(
+                modifier = if (useResourceGrid) Modifier else Modifier.padding(horizontal = 12.dp),
                 sourceOptions = sourceOptions,
                 selectedSource = appState.resourceFileSource,
                 enableResourceAutoUpdate = appState.enableResourceAutoUpdate,
@@ -488,7 +489,10 @@ fun ResourceManagementPage(
                     state = gridState,
                 ) {
                     resourceGridHeader("resource_files_title") {
-                        SmallTitle(text = stringResource(R.string.settings_resource_files_files))
+                        SmallTitle(
+                            text = stringResource(R.string.settings_resource_files_files),
+                            insideMargin = PaddingValues(horizontal = ResourceFileCardContentPadding, vertical = 8.dp),
+                        )
                     }
                     resourceGridHeader("resource_files_source") { SourceCard() }
                     items(builtInFiles.size, key = { builtInFiles[it].fileName }) { index ->

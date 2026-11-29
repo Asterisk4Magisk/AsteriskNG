@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import app.R
 import engine.network.isValidFakeIpIpv4Pool
 import engine.network.isIpAddress
+import features.settings.DnsSettingsDraft
 import top.yukonga.miuix.kmp.basic.TextButton
 import ui.components.AdaptiveBottomSheet
 import top.yukonga.miuix.kmp.preference.SwitchPreference
@@ -41,37 +42,21 @@ private val XrayDnsUrlSchemes = setOf(
 @Composable
 internal fun DnsSettingsBottomSheet(
     show: Boolean,
-    enableVpnLocalDns: Boolean,
-    enableFakeDns: Boolean,
-    fakeDnsIpv4Pool: String,
-    enableResolveProxyServerDomain: Boolean,
-    onEnableVpnLocalDnsChange: (Boolean) -> Unit,
-    proxyDns: List<String>,
-    directDns: List<String>,
-    directDnsDomains: List<String>,
-    enableDirectDnsForProxyServerDomains: Boolean,
-    dnsHosts: List<String>,
-    onEnableFakeDnsChange: (Boolean) -> Unit,
-    onFakeDnsIpv4PoolChange: (String) -> Unit,
-    onEnableResolveProxyServerDomainChange: (Boolean) -> Unit,
-    onProxyDnsChange: (List<String>) -> Unit,
-    onDirectDnsChange: (List<String>) -> Unit,
-    onDirectDnsDomainsChange: (List<String>) -> Unit,
-    onEnableDirectDnsForProxyServerDomainsChange: (Boolean) -> Unit,
-    onDnsHostsChange: (List<String>) -> Unit,
+    draft: DnsSettingsDraft,
+    onDraftChange: (DnsSettingsDraft) -> Unit,
     onDismissRequest: () -> Unit,
-    onSave: (Boolean, Boolean, String, Boolean, List<String>, List<String>, List<String>, Boolean, List<String>) -> Unit,
+    onSave: (DnsSettingsDraft) -> Unit,
 ) {
-    val proxyDnsEntries = proxyDns.toTrimmedNonEmptyDistinctList()
-    val directDnsEntries = directDns.toTrimmedNonEmptyDistinctList()
-    val directDnsDomainEntries = directDnsDomains.toTrimmedNonEmptyDistinctList()
+    val proxyDnsEntries = draft.proxyDns.toTrimmedNonEmptyDistinctList()
+    val directDnsEntries = draft.directDns.toTrimmedNonEmptyDistinctList()
+    val directDnsDomainEntries = draft.directDnsDomains.toTrimmedNonEmptyDistinctList()
     val dnsHostsInvalidMessage = stringResource(R.string.settings_dns_hosts_invalid)
-    val dnsHostEntries = dnsHosts.toTrimmedNonEmptyDistinctList()
+    val dnsHostEntries = draft.dnsHosts.toTrimmedNonEmptyDistinctList()
     val dnsServerInvalidMessage = stringResource(R.string.settings_dns_server_invalid)
     val dnsDomainInvalidMessage = stringResource(R.string.settings_dns_domain_invalid)
-    val effectiveFakeDnsEnabled = enableVpnLocalDns && enableFakeDns
+    val effectiveFakeDnsEnabled = draft.enableVpnLocalDns && draft.enableFakeDns
     val fakeDnsPoolError = stringResource(R.string.settings_fake_ip_pool_invalid)
-        .takeIf { effectiveFakeDnsEnabled && !isValidFakeIpIpv4Pool(fakeDnsIpv4Pool) }
+        .takeIf { effectiveFakeDnsEnabled && !isValidFakeIpIpv4Pool(draft.fakeDnsIpv4Pool) }
     AdaptiveBottomSheet(
         show = show,
         title = stringResource(R.string.settings_dns),
@@ -87,15 +72,14 @@ internal fun DnsSettingsBottomSheet(
                 enabled = fakeDnsPoolError == null,
                 onClick = {
                     onSave(
-                        enableVpnLocalDns,
-                        effectiveFakeDnsEnabled,
-                        fakeDnsIpv4Pool.trim(),
-                        enableResolveProxyServerDomain,
-                        proxyDnsEntries,
-                        directDnsEntries,
-                        directDnsDomainEntries,
-                        enableDirectDnsForProxyServerDomains,
-                        dnsHostEntries,
+                        draft.copy(
+                            enableFakeDns = effectiveFakeDnsEnabled,
+                            fakeDnsIpv4Pool = draft.fakeDnsIpv4Pool.trim(),
+                            proxyDns = proxyDnsEntries,
+                            directDns = directDnsEntries,
+                            directDnsDomains = directDnsDomainEntries,
+                            dnsHosts = dnsHostEntries,
+                        ),
                     )
                 },
             )
@@ -106,11 +90,13 @@ internal fun DnsSettingsBottomSheet(
             SwitchPreference(
                 title = stringResource(R.string.settings_vpn_local_dns),
                 summary = stringResource(R.string.settings_vpn_local_dns_summary),
-                checked = enableVpnLocalDns,
-                onCheckedChange = onEnableVpnLocalDnsChange,
+                checked = draft.enableVpnLocalDns,
+                onCheckedChange = { enabled ->
+                    onDraftChange(draft.copy(enableVpnLocalDns = enabled, enableFakeDns = enabled && draft.enableFakeDns))
+                },
             )
             AnimatedVisibility(
-                visible = enableVpnLocalDns,
+                visible = draft.enableVpnLocalDns,
                 enter = fadeIn() + expandVertically(),
                 exit = shrinkVertically() + fadeOut(),
             ) {
@@ -118,7 +104,7 @@ internal fun DnsSettingsBottomSheet(
                     title = "FakeDNS",
                     summary = stringResource(R.string.settings_fake_dns_summary),
                     checked = effectiveFakeDnsEnabled,
-                    onCheckedChange = onEnableFakeDnsChange,
+                    onCheckedChange = { onDraftChange(draft.copy(enableFakeDns = it)) },
                 )
             }
             AnimatedVisibility(
@@ -128,8 +114,8 @@ internal fun DnsSettingsBottomSheet(
             ) {
                 Column {
                     SettingsTextField(
-                        value = fakeDnsIpv4Pool,
-                        onValueChange = onFakeDnsIpv4PoolChange,
+                        value = draft.fakeDnsIpv4Pool,
+                        onValueChange = { onDraftChange(draft.copy(fakeDnsIpv4Pool = it)) },
                         label = stringResource(R.string.settings_fake_dns_pool),
                         errorText = fakeDnsPoolError,
                     )
@@ -138,21 +124,39 @@ internal fun DnsSettingsBottomSheet(
             SwitchPreference(
                 title = stringResource(R.string.settings_resolve_proxy_server_domain),
                 summary = stringResource(R.string.settings_resolve_proxy_server_domain_summary),
-                checked = enableResolveProxyServerDomain,
-                onCheckedChange = onEnableResolveProxyServerDomainChange,
+                checked = draft.enableResolveProxyServerDomain,
+                onCheckedChange = { onDraftChange(draft.copy(enableResolveProxyServerDomain = it)) },
             )
             SwitchPreference(
                 title = stringResource(R.string.settings_direct_dns_resolve_proxy_server_domains),
                 summary = stringResource(R.string.settings_direct_dns_resolve_proxy_server_domains_summary),
-                checked = enableDirectDnsForProxyServerDomains,
-                onCheckedChange = onEnableDirectDnsForProxyServerDomainsChange,
+                checked = draft.enableDirectDnsForProxyServerDomains,
+                onCheckedChange = { onDraftChange(draft.copy(enableDirectDnsForProxyServerDomains = it)) },
+            )
+            SwitchPreference(
+                title = stringResource(R.string.settings_dns_parallel_query),
+                summary = stringResource(R.string.settings_dns_parallel_query_summary),
+                checked = draft.enableDnsParallelQuery,
+                onCheckedChange = { onDraftChange(draft.copy(enableDnsParallelQuery = it)) },
+            )
+            SwitchPreference(
+                title = stringResource(R.string.settings_dns_serve_stale),
+                summary = stringResource(R.string.settings_dns_serve_stale_summary),
+                checked = draft.enableDnsServeStale,
+                onCheckedChange = { onDraftChange(draft.copy(enableDnsServeStale = it)) },
+            )
+            SwitchPreference(
+                title = stringResource(R.string.settings_dns_validate_region),
+                summary = stringResource(R.string.settings_dns_validate_region_summary),
+                checked = draft.enableDnsValidateRegion,
+                onCheckedChange = { onDraftChange(draft.copy(enableDnsValidateRegion = it)) },
             )
             Spacer(Modifier.height(12.dp))
             StringListEditor(
                 editorKey = "direct-dns:$show",
                 title = stringResource(R.string.settings_direct_dns),
                 values = directDnsEntries,
-                onValuesChange = { onDirectDnsChange(it.toTrimmedNonEmptyDistinctList()) },
+                onValuesChange = { onDraftChange(draft.copy(directDns = it.toTrimmedNonEmptyDistinctList())) },
                 emptyText = stringResource(R.string.settings_direct_dns_empty),
                 validateInput = { dnsServerInputError(it, dnsServerInvalidMessage) },
                 modifier = Modifier.fillMaxWidth(),
@@ -162,7 +166,7 @@ internal fun DnsSettingsBottomSheet(
                 editorKey = "direct-dns-domains:$show",
                 title = stringResource(R.string.settings_direct_dns_domains),
                 values = directDnsDomainEntries,
-                onValuesChange = { onDirectDnsDomainsChange(it.toTrimmedNonEmptyDistinctList()) },
+                onValuesChange = { onDraftChange(draft.copy(directDnsDomains = it.toTrimmedNonEmptyDistinctList())) },
                 emptyText = stringResource(R.string.settings_direct_dns_domains_empty),
                 validateInput = { dnsDomainInputError(it, dnsDomainInvalidMessage) },
                 modifier = Modifier.fillMaxWidth(),
@@ -172,7 +176,7 @@ internal fun DnsSettingsBottomSheet(
                 editorKey = "proxy-dns:$show",
                 title = stringResource(R.string.settings_proxy_dns),
                 values = proxyDnsEntries,
-                onValuesChange = { onProxyDnsChange(it.toTrimmedNonEmptyDistinctList()) },
+                onValuesChange = { onDraftChange(draft.copy(proxyDns = it.toTrimmedNonEmptyDistinctList())) },
                 emptyText = stringResource(R.string.settings_proxy_dns_empty),
                 validateInput = { dnsServerInputError(it, dnsServerInvalidMessage) },
                 modifier = Modifier.fillMaxWidth(),
@@ -183,7 +187,7 @@ internal fun DnsSettingsBottomSheet(
                 title = stringResource(R.string.settings_dns_hosts),
                 description = stringResource(R.string.settings_dns_hosts_format),
                 values = dnsHostEntries,
-                onValuesChange = { onDnsHostsChange(it.toTrimmedNonEmptyDistinctList()) },
+                onValuesChange = { onDraftChange(draft.copy(dnsHosts = it.toTrimmedNonEmptyDistinctList())) },
                 emptyText = stringResource(R.string.settings_dns_hosts_empty),
                 validateInput = { dnsHostInputError(it, dnsHostsInvalidMessage) },
                 modifier = Modifier.fillMaxWidth(),

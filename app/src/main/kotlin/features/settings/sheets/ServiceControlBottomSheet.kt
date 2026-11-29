@@ -36,7 +36,6 @@ import features.settings.servicecontrol.isValidServiceSsid
 import features.settings.servicecontrol.normalizeBssidOrNull
 import features.settings.servicecontrol.parseServiceCron
 import features.settings.servicecontrol.setWifiRuleEnabled
-import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.preference.SwitchPreference
@@ -273,7 +272,7 @@ private fun ServiceControlRuleEditor(
 @Composable
 private fun ServiceControlSection(title: String, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
-        SmallTitle(text = title)
+        SettingsSheetSectionTitle(text = title)
         content()
     }
 }

@@ -12,7 +12,6 @@ import engine.xray.XrayConfigRequest
 import engine.xray.XraySpeedTestConfigFactory
 import engine.xray.initializeAndroidXrayCoreEnvironment
 import features.resources.runtime.prepareXrayResourceFilePaths
-import engine.network.NetworkDefaults
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -128,7 +127,7 @@ internal class AndroidProxyLatencyTester(
                     inbounds = emptyList(),
                 ),
             )
-            Libv2ray.measureOutboundDelay(configJson, DelayTestUrl)
+            Libv2ray.measureOutboundDelay(configJson, appState.connectionTestUrl)
         }.onSuccess { millis ->
             AndroidAppLogger.debug(LogTag, "Real connection latency test serverId=${server.id} result=${millis}ms")
         }.onFailure { error ->
@@ -187,7 +186,6 @@ private fun Long.toLatencyTestResult(): ProxyServerLatencyTestResult {
 }
 
 private const val LogTag = "ProxyLatencyTest"
-private const val DelayTestUrl = NetworkDefaults.CONNECTIVITY_CHECK_URL
 private const val FailedDelayMillis = -1L
 private const val TcpConnectAttempts = 2
 private const val TcpConnectTimeoutMillis = 3_000

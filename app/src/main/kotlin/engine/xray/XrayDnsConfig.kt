@@ -13,6 +13,7 @@ import engine.vpn.VpnDefaults
 import features.proxy.server.model.normalizedServerHost
 import features.proxy.server.model.serverHost
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonArrayBuilder
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -29,6 +30,8 @@ internal data class XrayDnsPlan(
     val hosts: JsonObject,
     val fakeDns: JsonElement?,
     val routingOptions: XrayDnsRoutingOptions,
+    val enableParallelQuery: Boolean,
+    val serveStale: Boolean,
 )
 
 internal fun XrayConfigRequest.buildXrayDnsPlan(
@@ -50,29 +53,28 @@ private fun AppState.buildXrayDnsPlan(
     dnsHosts: List<String>,
     startupProxyServerDomains: List<String>,
 ): XrayDnsPlan {
-    val effectiveDirectDnsDomains = xrayDirectDnsDomains(
-        directDnsDomains,
-        startupProxyServerDomains
-    )
+    val directDomains = directDnsDomains.toTrimmedNonEmptyDistinctList()
+    val directServers = directDnsServers.toTrimmedNonEmptyDistinctList()
+        .takeIf { directDomains.isNotEmpty() || startupProxyServerDomains.isNotEmpty() }
+        .orEmpty()
+    val proxyServers = xrayProxyDnsServers(proxyDnsServers, hasDirectDns = directServers.isNotEmpty())
     return XrayDnsPlan(
         servers = xrayDnsServers(
-            proxyDnsServers = proxyDnsServers,
-            directDnsServers = directDnsServers,
-            effectiveDirectDnsDomains = effectiveDirectDnsDomains,
+            proxyServers = proxyServers,
+            directServers = directServers,
+            directDomains = directDomains,
+            startupProxyServerDomains = startupProxyServerDomains,
         ),
         queryStrategy = if (enableIpv6) "UseIP" else "UseIPv4",
         tag = XrayTags.PROXY_DNS,
         hosts = dnsHosts.toDnsHostsJson(),
         fakeDns = if (effectiveFakeDnsEnabled) buildXrayFakeDnsConfig() else null,
         routingOptions = XrayDnsRoutingOptions(
-            routeProxyDns = xrayProxyDnsServers(
-                proxyDnsServers = proxyDnsServers,
-                directDnsServers = directDnsServers,
-                directDnsDomains = effectiveDirectDnsDomains,
-            ).isNotEmpty(),
-            routeDirectDns = effectiveDirectDnsDomains.isNotEmpty() &&
-                xrayDirectDnsServers(directDnsServers).isNotEmpty(),
+            routeProxyDns = proxyServers.isNotEmpty(),
+            routeDirectDns = directServers.isNotEmpty(),
         ),
+        enableParallelQuery = enableDnsParallelQuery,
+        serveStale = enableDnsServeStale,
     )
 }
 
@@ -81,6 +83,9 @@ internal fun buildXrayDnsConfig(plan: XrayDnsPlan): JsonObject {
         put("servers", plan.servers)
         put("queryStrategy", plan.queryStrategy)
         put("tag", plan.tag)
+        put("disableFallbackIfMatch", true)
+        put("enableParallelQuery", plan.enableParallelQuery)
+        put("serveStale", plan.serveStale)
         putIfNotEmpty("hosts", plan.hosts)
     }
 }
@@ -101,37 +106,19 @@ internal data class XrayDnsRoutingOptions(
     val routeDirectDns: Boolean,
 )
 
-internal fun AppState.xrayProxyDnsServers(
+private fun AppState.xrayProxyDnsServers(
     proxyDnsServers: List<String>,
-    directDnsServers: List<String>,
-    directDnsDomains: List<String>? = null,
+    hasDirectDns: Boolean,
 ): List<String> {
     val sanitizedProxyDns = proxyDnsServers.toTrimmedNonEmptyDistinctList()
-    if (sanitizedProxyDns.isNotEmpty()) {
+    if (sanitizedProxyDns.isNotEmpty() || hasDirectDns) {
         return sanitizedProxyDns
     }
-    val hasDirectDns = directDnsServers.toTrimmedNonEmptyDistinctList().isNotEmpty() &&
-        (directDnsDomains == null || directDnsDomains.isNotEmpty())
-    return if (!hasDirectDns) {
-        listOf(
-            tunVpnDns.trim()
-                .takeIf(::isIpv4Address)
-                ?: VpnDefaults.IPV4_DNS,
-        )
-    } else {
-        emptyList()
-    }
-}
-
-internal fun xrayDirectDnsServers(directDnsServers: List<String>): List<String> {
-    return directDnsServers.toTrimmedNonEmptyDistinctList()
-}
-
-internal fun xrayDirectDnsDomains(
-    directDnsDomains: List<String>,
-    startupProxyServerDomains: List<String> = emptyList(),
-): List<String> {
-    return (directDnsDomains.toTrimmedNonEmptyDistinctList() + startupProxyServerDomains).distinct()
+    return listOf(
+        tunVpnDns.trim()
+            .takeIf(::isIpv4Address)
+            ?: VpnDefaults.IPV4_DNS,
+    )
 }
 
 internal fun Iterable<XrayProxyOutboundServer>.startupProxyServerDnsDomains(): List<String> {
@@ -143,41 +130,77 @@ internal fun Iterable<String>.startupProxyServerHostDnsDomains(): List<String> {
 }
 
 private fun AppState.xrayDnsServers(
-    proxyDnsServers: List<String>,
-    directDnsServers: List<String>,
-    effectiveDirectDnsDomains: List<String>,
+    proxyServers: List<String>,
+    directServers: List<String>,
+    directDomains: List<String>,
+    startupProxyServerDomains: List<String>,
 ): JsonArray {
-    val effectiveDirectDnsServers = xrayDirectDnsServers(directDnsServers)
-        .takeIf { effectiveDirectDnsDomains.isNotEmpty() }
-        .orEmpty()
+    val regions = if (enableDnsValidateRegion && directServers.isNotEmpty() && proxyServers.isNotEmpty()) {
+        routeRules.asSequence()
+            .filter { it.enabled && it.outboundTag == XrayTags.DIRECT }
+            .flatMap { it.ip.asSequence() }
+            .map { it.trim().lowercase() }
+            .filter(GeoIpRegionPattern::matches)
+            .map { it.substringAfter(':') }
+            .distinct()
+            .toList()
+    } else {
+        emptyList()
+    }
+    val domainsByRegion = directDomains.groupBy { domain ->
+        val lower = domain.lowercase()
+        if (!lower.startsWith("geosite:")) return@groupBy null
+        val geosite = lower.removePrefix("geosite:")
+        regions.firstOrNull { region ->
+            geosite == region || geosite.endsWith("-$region") || geosite.endsWith("@$region")
+        }
+    }
     return buildJsonArray {
         if (effectiveFakeDnsEnabled) {
             add(JsonPrimitive("fakedns"))
         }
-        effectiveDirectDnsServers.forEach { server ->
-            add(
-                buildJsonObject {
-                    put("address", server)
-                    put("domains", effectiveDirectDnsDomains.toJsonStringArray())
-                    put("skipFallback", true)
-                    put("tag", XrayTags.DIRECT_DNS)
-                },
-            )
+        // Node names use direct DNS only. Region rules stop after their explicit proxy fallback.
+        addMatchedDnsServers(directServers, startupProxyServerDomains, XrayTags.DIRECT_DNS, finalQuery = true)
+        domainsByRegion.forEach { (region, domains) ->
+            if (region != null) {
+                addMatchedDnsServers(directServers, domains, XrayTags.DIRECT_DNS, expectedIp = "geoip:$region")
+                addMatchedDnsServers(proxyServers, domains, XrayTags.PROXY_DNS, finalQuery = true)
+            }
         }
-        xrayProxyDnsServers(
-            proxyDnsServers = proxyDnsServers,
-            directDnsServers = directDnsServers,
-            directDnsDomains = effectiveDirectDnsDomains,
-        ).forEach { server -> add(JsonPrimitive(server)) }
+        addMatchedDnsServers(directServers, domainsByRegion[null].orEmpty(), XrayTags.DIRECT_DNS)
+        proxyServers.forEach { server -> add(JsonPrimitive(server)) }
     }
 }
 
+private fun JsonArrayBuilder.addMatchedDnsServers(
+    addresses: List<String>,
+    domains: List<String>,
+    tag: String,
+    expectedIp: String? = null,
+    finalQuery: Boolean = false,
+) {
+    if (domains.isEmpty()) return
+    val domainRules = domains.toJsonStringArray()
+    addresses.forEachIndexed { index, address ->
+        add(buildJsonObject {
+            put("address", address)
+            put("domains", domainRules)
+            put("skipFallback", true)
+            put("tag", tag)
+            if (expectedIp != null) put("expectIPs", listOf(expectedIp).toJsonStringArray())
+            if (finalQuery && index == addresses.lastIndex) put("finalQuery", true)
+        })
+    }
+}
+
+private val GeoIpRegionPattern = Regex("geoip:[a-z]{2}")
+
 private fun String.toXrayDnsDomainRule(): String? {
-    val host = normalizedServerHost()
+    val host = normalizedServerHost().removeSuffix(".")
     if (host.isBlank() || host.equals("localhost", ignoreCase = true) || isIpAddress(host)) {
         return null
     }
-    return "domain:$host"
+    return "full:$host"
 }
 
 private fun List<String>.toDnsHostsJson(): JsonObject {

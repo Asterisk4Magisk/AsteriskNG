@@ -28,7 +28,7 @@
     <string name="common_restore">Khôi phục</string>
     <string name="common_save">Lưu</string>
     <string name="editor_switch_unsaved_title">Thay đổi chưa lưu</string>
-    <string name="editor_switch_unsaved_message">Hãy lưu hoặc bỏ các thay đổi trước khi chuyển sang mục khác.</string>
+    <string name="editor_switch_unsaved_message">Hãy lưu hoặc bỏ các thay đổi trước khi chuyển sang mục khác</string>
     <string name="editor_switch_save">Lưu và chuyển</string>
     <string name="editor_switch_discard">Bỏ thay đổi và chuyển</string>
     <string name="editor_switch_cancel">Tiếp tục chỉnh sửa</string>
@@ -38,7 +38,7 @@
     <string name="common_unknown_group">Nhóm không xác định</string>
     <string name="common_unsupported">Không được hỗ trợ</string>
     <string name="common_update">Cập nhật</string>
-    <string name="deletion_confirmation_summary">Thao tác này không thể hoàn tác.</string>
+    <string name="deletion_confirmation_summary">Thao tác này không thể hoàn tác</string>
     <string name="string_list_item_empty">Mục không được để trống</string>
     <string name="string_list_line_error">Dòng %1$d: %2$s</string>
     <string name="string_list_pending_value">Vui lòng hoàn tất việc thêm hoặc sửa giá trị hiện tại trước khi lưu</string>
@@ -145,7 +145,7 @@
     <string name="proxy_editor_encryption">Phương thức mã hóa</string>
     <string name="proxy_editor_final_mask">JSON gốc FinalMask, định dạng: { FinalMaskObject }</string>
     <string name="proxy_editor_flow">Flow</string>
-    <string name="proxy_editor_full_validation_warning_summary">Một số mục không vượt qua kiểm tra đầy đủ. Vẫn có thể tiếp tục lưu, nhưng cấu hình có thể không hoạt động bình thường.</string>
+    <string name="proxy_editor_full_validation_warning_summary">Một số mục không vượt qua kiểm tra đầy đủ. Vẫn có thể tiếp tục lưu, nhưng cấu hình có thể không hoạt động bình thường</string>
     <string name="proxy_editor_full_validation_warning_title">Cấu hình có vấn đề</string>
     <string name="proxy_editor_grpc_mode">Chế độ truyền tải gRPC</string>
     <string name="proxy_editor_header_type">Loại ngụy trang</string>
@@ -277,7 +277,7 @@
     <string name="subscription_group_proxy_unavailable">Không khả dụng</string>
     <string name="subscription_group_proxy_changes_pending">Thay đổi proxy có hiệu lực sau khi khởi động lại dịch vụ.</string>
     <string name="subscription_http_warning_confirm">Vẫn lưu</string>
-    <string name="subscription_http_warning_message">URL đăng ký hiện tại sử dụng truyền tải HTTP dạng văn bản thuần, nội dung cấu hình có thể bị đọc hoặc giả mạo trong quá trình truyền tải. Chỉ tiếp tục lưu nếu bạn tin tưởng nguồn này.</string>
+    <string name="subscription_http_warning_message">URL đăng ký hiện tại sử dụng truyền tải HTTP dạng văn bản thuần, nội dung cấu hình có thể bị đọc hoặc giả mạo trong quá trình truyền tải. Chỉ tiếp tục lưu nếu bạn tin tưởng nguồn này</string>
     <string name="subscription_http_warning_title">Cảnh báo đăng ký HTTP</string>
     <string name="subscription_request_headers">Tiêu đề yêu cầu tùy chỉnh (JSON)</string>
     <string name="subscription_request_headers_invalid">Nhập một đối tượng JSON có tên tiêu đề hợp lệ, không trùng lặp và giá trị dạng chuỗi.</string>
@@ -320,8 +320,14 @@
     <string name="settings_dns_hosts_empty">Chưa thêm DNS hosts nào</string>
     <string name="settings_dns_hosts_format">Định dạng: tênmiền:địachỉ1,địachỉ2,…</string>
     <string name="settings_dns_hosts_invalid">Mục DNS hosts không hợp lệ</string>
+    <string name="settings_dns_parallel_query">Truy vấn DNS song song</string>
+    <string name="settings_dns_parallel_query_summary">Truy vấn nhiều máy chủ DNS cùng lúc</string>
     <string name="settings_dns_server_invalid">Máy chủ DNS Xray không hợp lệ</string>
+    <string name="settings_dns_serve_stale">Dùng bộ nhớ đệm DNS đã hết hạn</string>
+    <string name="settings_dns_serve_stale_summary">Trả về kết quả đã hết hạn trong bộ nhớ đệm và làm mới trong nền</string>
     <string name="settings_dns_summary">FakeDNS, DNS kết nối trực tiếp, DNS proxy, DNS hosts</string>
+    <string name="settings_dns_validate_region">Xác minh khu vực</string>
+    <string name="settings_dns_validate_region_summary">Dùng DNS qua proxy nếu kết quả DNS trực tiếp không khớp quy tắc khu vực</string>
     <string name="settings_fake_dns_pool">Dải địa chỉ FakeDNS</string>
     <string name="settings_fake_dns_summary">Bật FakeDNS</string>
     <string name="settings_fake_ip_pool_invalid">Nhập CIDR IPv4 có độ dài tiền tố từ /1 đến /30</string>
@@ -498,7 +504,7 @@
     <string name="settings_ignored_interfaces_invalid">Vui lòng dùng 1–15 chữ cái, số, _, . hoặc -. Dấu + chỉ được xuất hiện một lần và phải ở cuối.</string>
     <string name="settings_ignored_interfaces_none">Chưa chọn</string>
     <string name="settings_ignored_interfaces_selected">Đã chọn: {interfaces}</string>
-    <string name="settings_ignored_interfaces_summary">Nhập một tên giao diện cho mỗi mục. Thêm + ở cuối để khớp tiền tố, ví dụ wlan+.</string>
+    <string name="settings_ignored_interfaces_summary">Nhập một tên giao diện cho mỗi mục. Thêm + ở cuối để khớp tiền tố, ví dụ wlan+</string>
 
     <!-- Private addresses -->
     <string name="settings_private_addresses">Cài đặt địa chỉ riêng tư</string>
@@ -519,19 +525,18 @@
     <string name="settings_sniffing_route_only_summary">Chỉ dùng tên miền đã nhận diện cho việc định tuyến</string>
     <string name="settings_sniffing_summary">Nhận diện tên miền đích HTTP/TLS,… để hỗ trợ định tuyến</string>
 
+    <!-- Transport settings -->
+    <string name="settings_transport">Cài đặt truyền tải</string>
+    <string name="settings_transport_summary">Mux, Fragment</string>
+
     <!-- Multiplexing -->
     <string name="settings_mux">Mux</string>
     <string name="settings_mux_concurrency">Đồng thời TCP</string>
     <string name="settings_mux_concurrency_error" tools:ignore="TypographyDashes">Vui lòng nhập -1, 0 hoặc 1–128</string>
     <string name="settings_mux_concurrency_summary" tools:ignore="TypographyDashes">-1 tắt; 0–128 đều dùng 128 kết nối đồng thời</string>
     <string name="settings_mux_description">Giảm độ trễ, nhưng có thể gây ngắt kết nối, hãy thận trọng khi sử dụng</string>
-    <string name="settings_mux_display_default_128">Mặc định 128</string>
-    <string name="settings_mux_display_disabled">Đã tắt</string>
-    <string name="settings_mux_display_same_as_tcp">Giống TCP</string>
     <string name="settings_mux_enabled">Bật Mux</string>
     <string name="settings_mux_enabled_summary">Sử dụng ghép kênh kết nối</string>
-    <string name="settings_mux_none">Chưa bật</string>
-    <string name="settings_mux_selected">Đã bật: TCP {tcp}, XUDP {xudp}, QUIC {udp443}</string>
     <string name="settings_mux_udp443">Cách xử lý lưu lượng QUIC</string>
     <string name="settings_mux_udp443_allow">Ghép kênh</string>
     <string name="settings_mux_udp443_reject">Không dùng proxy</string>
@@ -548,9 +553,30 @@
     <string name="settings_fragment_interval_error">Vui lòng nhập 0, số dương hoặc phạm vi hợp lệ</string>
     <string name="settings_fragment_length">Độ dài gói phân mảnh</string>
     <string name="settings_fragment_length_error">Vui lòng nhập số dương hoặc phạm vi hợp lệ</string>
-    <string name="settings_fragment_none">Chưa bật</string>
     <string name="settings_fragment_packets">Cách phân mảnh</string>
-    <string name="settings_fragment_selected">Đã bật: {packets}, {length}, {interval} ms</string>
+
+    <!-- Connection probing -->
+    <string name="settings_probe">Thăm dò kết nối</string>
+    <string name="settings_probe_summary">Kiểm tra kết nối, Quan sát kết nối</string>
+
+    <!-- Connection test -->
+    <string name="settings_connection_test">Kiểm tra kết nối</string>
+    <string name="settings_connection_test_concurrent">Số phép kiểm tra kết nối thực đồng thời</string>
+    <string name="settings_connection_test_concurrent_invalid">Nhập số nguyên từ %1$d đến %2$d</string>
+    <string name="settings_connection_test_url">URL kiểm tra kết nối thực</string>
+    <string name="settings_connection_test_url_invalid">Nhập URL HTTP hoặc HTTPS hợp lệ</string>
+
+    <!-- Connection observatory -->
+    <string name="settings_observatory">Quan sát kết nối</string>
+    <string name="settings_observatory_duration_invalid">Nhập thời lượng như 3m hoặc 30s</string>
+    <string name="settings_observatory_least_load_interval">Khoảng cách giữa các lần thăm dò leastLoad</string>
+    <string name="settings_observatory_least_load_interval_invalid">Nhập khoảng thời gian ít nhất %1$d giây, giảm thời gian hoặc số mẫu nếu chu kỳ quá dài</string>
+    <string name="settings_observatory_least_load_method">Phương thức HTTP cho leastLoad</string>
+    <string name="settings_observatory_least_load_sampling">Số mẫu leastLoad</string>
+    <string name="settings_observatory_least_load_timeout">Thời gian chờ thăm dò leastLoad</string>
+    <string name="settings_observatory_least_ping_interval">Khoảng cách giữa các lần thăm dò leastPing</string>
+    <string name="settings_observatory_least_ping_interval_summary">Bỏ qua khi cấu hình dùng leastLoad hoặc chuyển đổi dự phòng</string>
+    <string name="settings_observatory_sampling_invalid">Nhập một số nguyên từ %1$d đến %2$d</string>
 
     <!-- Service control -->
     <string name="settings_service_control">Điều khiển dịch vụ</string>
@@ -701,7 +727,7 @@
     <string name="settings_restore_backup_created_at">Thời gian tạo: {time}</string>
     <string name="settings_restore_backup_version">Phiên bản sao lưu {version}, phiên bản ứng dụng {appVersion}</string>
     <string name="settings_restore_completed">Đã khôi phục dữ liệu người dùng</string>
-    <string name="settings_restore_confirm_summary">Cài đặt, nút proxy, nhóm đăng ký, quy tắc định tuyến và dữ liệu proxy ứng dụng hiện tại sẽ bị ghi đè. Proxy hiện tại sẽ dừng, script khởi động ROOT sẽ bị tắt, chế độ chạy sẽ chuyển sang VPN Service.</string>
+    <string name="settings_restore_confirm_summary">Cài đặt, nút proxy, nhóm đăng ký, quy tắc định tuyến và dữ liệu proxy ứng dụng hiện tại sẽ bị ghi đè. Proxy hiện tại sẽ dừng, script khởi động ROOT sẽ bị tắt, chế độ chạy sẽ chuyển sang VPN Service</string>
     <string name="settings_restore_confirm_title">Khôi phục dữ liệu người dùng?</string>
     <string name="settings_restore_failed">Khôi phục dữ liệu người dùng thất bại</string>
     <string name="settings_restore_read_failed">Đọc tệp sao lưu thất bại</string>
@@ -711,9 +737,9 @@
 
     <!-- Core migration -->
     <string name="shared_core_migration_keep">Giữ lại</string>
-    <string name="shared_core_migration_message">VPN và ROOT hiện dùng chung Core tích hợp. Xóa Core tùy chỉnh để tiết kiệm dung lượng? Bạn vẫn có thể tải lên Core tùy chỉnh sau.</string>
+    <string name="shared_core_migration_message">VPN và ROOT hiện dùng chung Core tích hợp. Xóa Core tùy chỉnh để tiết kiệm dung lượng? Bạn vẫn có thể tải lên Core tùy chỉnh sau</string>
     <string name="shared_core_migration_remove">Xóa</string>
-    <string name="shared_core_migration_stop_root">Dịch vụ ROOT sẽ dừng trước khi xóa.</string>
+    <string name="shared_core_migration_stop_root">Dịch vụ ROOT sẽ dừng trước khi xóa</string>
     <string name="shared_core_migration_title">Ứng dụng đã cập nhật</string>
 
     <!-- QR scanner -->
@@ -768,7 +794,7 @@
     <!-- Hide launcher icon -->
     <string name="settings_hide_launcher_icon">Ẩn biểu tượng ứng dụng</string>
     <string name="settings_hide_launcher_icon_summary">Quay số %1$s hoặc nhấn giữ ô Cài đặt nhanh để mở</string>
-    <string name="settings_hide_launcher_icon_confirm">Ứng dụng sẽ biến mất khỏi màn hình chính. Quay số %1$s trong ứng dụng Điện thoại để mở ứng dụng. Một số hệ thống OEM yêu cầu quyền tự khởi động/chạy nền.</string>
+    <string name="settings_hide_launcher_icon_confirm">Ứng dụng sẽ biến mất khỏi màn hình chính. Quay số %1$s trong ứng dụng Điện thoại để mở ứng dụng. Một số hệ thống OEM yêu cầu quyền tự khởi động/chạy nền</string>
 
     <!-- Logs -->
     <string name="access_logs_title">Nhật ký truy cập</string>

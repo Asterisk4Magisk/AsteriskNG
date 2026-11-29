@@ -28,7 +28,7 @@
     <string name="common_restore">Restore</string>
     <string name="common_save">Save</string>
     <string name="editor_switch_unsaved_title">Unsaved changes</string>
-    <string name="editor_switch_unsaved_message">Save or discard your changes before switching to another entry.</string>
+    <string name="editor_switch_unsaved_message">Save or discard your changes before switching to another entry</string>
     <string name="editor_switch_save">Save and switch</string>
     <string name="editor_switch_discard">Discard and switch</string>
     <string name="editor_switch_cancel">Keep editing</string>
@@ -38,7 +38,7 @@
     <string name="common_unknown_group">Unknown group</string>
     <string name="common_unsupported">Unsupported</string>
     <string name="common_update">Update</string>
-    <string name="deletion_confirmation_summary">This action cannot be undone.</string>
+    <string name="deletion_confirmation_summary">This action cannot be undone</string>
     <string name="string_list_item_empty">Entry cannot be empty</string>
     <string name="string_list_line_error">Line %1$d: %2$s</string>
     <string name="string_list_pending_value">Finish adding or editing this value before saving</string>
@@ -145,7 +145,7 @@
     <string name="proxy_editor_encryption">Encryption</string>
     <string name="proxy_editor_final_mask">FinalMask raw JSON, format: { FinalMaskObject }</string>
     <string name="proxy_editor_flow">Flow</string>
-    <string name="proxy_editor_full_validation_warning_summary">Some checks did not pass. You can continue saving, but the config may not work correctly.</string>
+    <string name="proxy_editor_full_validation_warning_summary">Some checks did not pass. You can continue saving, but the config may not work correctly</string>
     <string name="proxy_editor_full_validation_warning_title">Configuration has issues</string>
     <string name="proxy_editor_grpc_mode">gRPC transport mode</string>
     <string name="proxy_editor_header_type">Header type</string>
@@ -277,7 +277,7 @@
     <string name="subscription_group_proxy_unavailable">Unavailable</string>
     <string name="subscription_group_proxy_changes_pending">Proxy changes take effect when you restart the service.</string>
     <string name="subscription_http_warning_confirm">Save anyway</string>
-    <string name="subscription_http_warning_message">This subscription URL uses HTTP cleartext transport. The configuration content may be read or modified in transit. Save only if you trust this source.</string>
+    <string name="subscription_http_warning_message">This subscription URL uses HTTP cleartext transport. The configuration content may be read or modified in transit. Save only if you trust this source</string>
     <string name="subscription_http_warning_title">HTTP subscription warning</string>
     <string name="subscription_request_headers">Custom request headers (JSON)</string>
     <string name="subscription_request_headers_invalid">Enter a JSON object with unique, valid header names and string values.</string>
@@ -320,8 +320,14 @@
     <string name="settings_dns_hosts_empty">No DNS hosts added</string>
     <string name="settings_dns_hosts_format">Format: domain:address1,address2,…</string>
     <string name="settings_dns_hosts_invalid">Invalid DNS hosts entry</string>
+    <string name="settings_dns_parallel_query">DNS parallel queries</string>
+    <string name="settings_dns_parallel_query_summary">Query multiple DNS servers at once</string>
     <string name="settings_dns_server_invalid">Invalid Xray DNS server</string>
+    <string name="settings_dns_serve_stale">DNS serve stale</string>
+    <string name="settings_dns_serve_stale_summary">Return expired cached answers and refresh them in the background</string>
     <string name="settings_dns_summary">FakeDNS, direct DNS, proxy DNS, DNS hosts</string>
+    <string name="settings_dns_validate_region">Validate region</string>
+    <string name="settings_dns_validate_region_summary">Use proxy DNS if the direct DNS answer does not match the region rule</string>
     <string name="settings_fake_dns_pool">FakeDNS pool</string>
     <string name="settings_fake_dns_summary">Enable FakeDNS</string>
     <string name="settings_fake_ip_pool_invalid">Enter an IPv4 CIDR with a prefix from /1 to /30</string>
@@ -498,7 +504,7 @@
     <string name="settings_ignored_interfaces_invalid">Use 1–15 letters, digits, _, . or -. A single + is allowed only at the end.</string>
     <string name="settings_ignored_interfaces_none">Not selected</string>
     <string name="settings_ignored_interfaces_selected">Selected: {interfaces}</string>
-    <string name="settings_ignored_interfaces_summary">Enter one interface name per item. Add + at the end to match a prefix, for example wlan+.</string>
+    <string name="settings_ignored_interfaces_summary">Enter one interface name per item. Add + at the end to match a prefix, for example wlan+</string>
 
     <!-- Private addresses -->
     <string name="settings_private_addresses">Private addresses</string>
@@ -519,19 +525,18 @@
     <string name="settings_sniffing_route_only_summary">Use sniffed domains only for routing</string>
     <string name="settings_sniffing_summary">Detect HTTP/TLS target domains to assist routing</string>
 
+    <!-- Transport settings -->
+    <string name="settings_transport">Transport settings</string>
+    <string name="settings_transport_summary">Mux, Fragment</string>
+
     <!-- Multiplexing -->
     <string name="settings_mux">Mux</string>
     <string name="settings_mux_concurrency">TCP concurrency</string>
     <string name="settings_mux_concurrency_error" tools:ignore="TypographyDashes">Use -1, 0, or 1–128</string>
     <string name="settings_mux_concurrency_summary" tools:ignore="TypographyDashes">-1 off; 0–128 use 128 concurrent connections</string>
     <string name="settings_mux_description">May reduce latency, but can interrupt streams. Use with care.</string>
-    <string name="settings_mux_display_default_128">default 128</string>
-    <string name="settings_mux_display_disabled">disabled</string>
-    <string name="settings_mux_display_same_as_tcp">same as TCP</string>
     <string name="settings_mux_enabled">Enable Mux</string>
     <string name="settings_mux_enabled_summary">Use connection multiplexing</string>
-    <string name="settings_mux_none">Not enabled</string>
-    <string name="settings_mux_selected">Enabled: TCP {tcp}, XUDP {xudp}, QUIC {udp443}</string>
     <string name="settings_mux_udp443">QUIC handling</string>
     <string name="settings_mux_udp443_allow">Multiplex</string>
     <string name="settings_mux_udp443_reject">Reject</string>
@@ -548,9 +553,30 @@
     <string name="settings_fragment_interval_error">Use 0 or a positive range</string>
     <string name="settings_fragment_length">Fragment length</string>
     <string name="settings_fragment_length_error">Use a positive number or range</string>
-    <string name="settings_fragment_none">Not enabled</string>
     <string name="settings_fragment_packets">Fragment mode</string>
-    <string name="settings_fragment_selected">Enabled: {packets}, {length}, {interval} ms</string>
+
+    <!-- Connection probing -->
+    <string name="settings_probe">Connection probing</string>
+    <string name="settings_probe_summary">Connection tests, Observatory</string>
+
+    <!-- Connection test -->
+    <string name="settings_connection_test">Connection test</string>
+    <string name="settings_connection_test_concurrent">Real connection test concurrency</string>
+    <string name="settings_connection_test_concurrent_invalid">Enter an integer from %1$d to %2$d</string>
+    <string name="settings_connection_test_url">Real connection test URL</string>
+    <string name="settings_connection_test_url_invalid">Enter a valid HTTP or HTTPS URL</string>
+
+    <!-- Connection observatory -->
+    <string name="settings_observatory">Connection observatory</string>
+    <string name="settings_observatory_duration_invalid">Enter a duration like 3m or 30s</string>
+    <string name="settings_observatory_least_load_interval">leastLoad probe interval</string>
+    <string name="settings_observatory_least_load_interval_invalid">Enter at least %1$ds and shorten the interval or reduce samples if the cycle is too long</string>
+    <string name="settings_observatory_least_load_method">leastLoad HTTP method</string>
+    <string name="settings_observatory_least_load_sampling">leastLoad sample count</string>
+    <string name="settings_observatory_least_load_timeout">leastLoad probe timeout</string>
+    <string name="settings_observatory_least_ping_interval">leastPing probe interval</string>
+    <string name="settings_observatory_least_ping_interval_summary">Ignored when the configuration uses leastLoad or failover</string>
+    <string name="settings_observatory_sampling_invalid">Enter an integer from %1$d to %2$d</string>
 
     <!-- Service control -->
     <string name="settings_service_control">Service control</string>
@@ -701,7 +727,7 @@
     <string name="settings_restore_backup_created_at">Created: {time}</string>
     <string name="settings_restore_backup_version">Backup version {version}, app {appVersion}</string>
     <string name="settings_restore_completed">User data restored</string>
-    <string name="settings_restore_confirm_summary">Current settings, proxy servers, subscriptions, routing rules, and app proxy data will be replaced. The current proxy will be stopped, ROOT boot script will be disabled, and run mode will switch to VPN Service.</string>
+    <string name="settings_restore_confirm_summary">Current settings, proxy servers, subscriptions, routing rules, and app proxy data will be replaced. The current proxy will be stopped, ROOT boot script will be disabled, and run mode will switch to VPN Service</string>
     <string name="settings_restore_confirm_title">Restore user data?</string>
     <string name="settings_restore_failed">Failed to restore user data</string>
     <string name="settings_restore_read_failed">Failed to read backup file</string>
@@ -711,9 +737,9 @@
 
     <!-- Core migration -->
     <string name="shared_core_migration_keep">Keep</string>
-    <string name="shared_core_migration_message">VPN and ROOT now share the built-in Core. Remove the custom Core to save space? You can still upload a custom Core later.</string>
+    <string name="shared_core_migration_message">VPN and ROOT now share the built-in Core. Remove the custom Core to save space? You can still upload a custom Core later</string>
     <string name="shared_core_migration_remove">Remove</string>
-    <string name="shared_core_migration_stop_root">Any ROOT service will stop before removal.</string>
+    <string name="shared_core_migration_stop_root">Any ROOT service will stop before removal</string>
     <string name="shared_core_migration_title">App updated</string>
 
     <!-- QR scanner -->
@@ -768,7 +794,7 @@
     <!-- Hide launcher icon -->
     <string name="settings_hide_launcher_icon">Hide launcher icon</string>
     <string name="settings_hide_launcher_icon_summary">Open by dialing %1$s or long-pressing the QS tile</string>
-    <string name="settings_hide_launcher_icon_confirm">The app will disappear from the launcher. Dial %1$s in the phone app to open it. Some OEM systems require the auto-start/background activity permission.</string>
+    <string name="settings_hide_launcher_icon_confirm">The app will disappear from the launcher. Dial %1$s in the phone app to open it. Some OEM systems require the auto-start/background activity permission</string>
 
     <!-- Logs -->
     <string name="access_logs_title">Access logs</string>
