@@ -29,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 internal class RootQuickSettingsOperationService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -123,6 +124,8 @@ internal class RootQuickSettingsOperationService : Service() {
                 return
             }
             persistWidgetError(this, runMode, currentFailure, startedAt)
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: Exception) {
             AndroidAppLogger.warn(LogTag, "root_widget_toggle failed", error)
             persistWidgetError(
