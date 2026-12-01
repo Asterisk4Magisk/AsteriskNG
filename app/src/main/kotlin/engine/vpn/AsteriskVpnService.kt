@@ -24,7 +24,7 @@ import app.modes.ProxyAppListModeGlobal
 import app.modes.ProxyAppListModeWhitelist
 import androidx.core.app.NotificationCompat
 import features.boot.VpnResumeReceiver
-import features.widget.ProxyWidgetUpdater
+import features.quicksettings.QuickSettingsTileRefreshReceiver
 import engine.network.NetworkDefaults
 import engine.proxy.LocalProxyLoopbackAddress
 import engine.vpn.hevtun.HevTunRuntime
@@ -59,7 +59,6 @@ class AsteriskVpnService : VpnService() {
 
     @Volatile
     private var running = false
-    private var runningNodeName: String? = null
     private var session: Closeable? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -284,8 +283,6 @@ class AsteriskVpnService : VpnService() {
             AndroidAppLogger.info(LogTag, "Started Hev TUN with VPN file descriptor")
         }
         running = true
-        runningNodeName = config.nodeName
-        ProxyWidgetUpdater.updateFromService(this, running = true, nodeName = runningNodeName)
     }
 
     private fun establishTun(config: VpnServiceStartConfig): ParcelFileDescriptor {
@@ -408,16 +405,14 @@ class AsteriskVpnService : VpnService() {
         }
         tunFileDescriptor = null
         val wasRunning = running
-        val nodeName = runningNodeName
         running = false
-        runningNodeName = null
-        if (wasRunning) ProxyWidgetUpdater.updateFromService(this, running = false, nodeName = nodeName)
         runCatching {
             session?.close()
         }.onFailure { error ->
             AndroidAppLogger.warn(LogTag, "Failed to close the VPN session", error)
         }
         session = null
+        if (wasRunning) QuickSettingsTileRefreshReceiver.notifyVpnSessionEnded(this)
         if (removeForeground) stopForegroundNotification()
     }
 

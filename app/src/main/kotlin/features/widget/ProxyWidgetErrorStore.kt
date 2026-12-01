@@ -7,6 +7,9 @@ import android.content.Context
 import androidx.core.content.edit
 import engine.root.runtime.ProxyErrorExplanation
 import features.logs.AndroidAppLogger
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 /**
  * Persists the last error a launcher-widget toggle produced.
@@ -21,10 +24,19 @@ internal object ProxyWidgetErrorStore {
     private const val PreferencesName = "proxy_widget_state"
     private const val KeyExplanation = "last_error"
 
+    private val json = Json { ignoreUnknownKeys = true }
+
     fun save(context: Context, explanation: ProxyErrorExplanation) {
         runCatching {
+            val record = ErrorRecord(
+                mode = explanation.mode,
+                occurredAtEpochMillis = explanation.occurredAtEpochMillis,
+                rawMessage = explanation.rawMessage,
+                deviceInfo = explanation.deviceInfo,
+                serviceLog = explanation.serviceLog,
+            )
             preferences(context).edit {
-                putString(KeyExplanation, ProxyWidgetErrorCodec.encode(explanation))
+                putString(KeyExplanation, json.encodeToString(record))
             }
         }.onFailure { error ->
             AndroidAppLogger.warn(LogTag, "Failed to persist the widget error", error)
@@ -33,7 +45,17 @@ internal object ProxyWidgetErrorStore {
 
     fun load(context: Context): ProxyErrorExplanation? {
         val raw = preferences(context).getString(KeyExplanation, null) ?: return null
-        return runCatching { ProxyWidgetErrorCodec.decode(raw) }
+        return runCatching {
+            val record = json.decodeFromString<ErrorRecord>(raw)
+            ProxyErrorExplanation(
+                mode = record.mode,
+                occurredAtEpochMillis = record.occurredAtEpochMillis,
+                rawMessage = record.rawMessage,
+                diagnostics = emptyList(),
+                deviceInfo = record.deviceInfo,
+                serviceLog = record.serviceLog,
+            )
+        }
             .onFailure { error ->
                 AndroidAppLogger.warn(LogTag, "Failed to read the widget error", error)
             }
@@ -46,4 +68,14 @@ internal object ProxyWidgetErrorStore {
 
     private fun preferences(context: Context) =
         context.applicationContext.getSharedPreferences(PreferencesName, Context.MODE_PRIVATE)
+
+    // Resource IDs belong to one APK. Persist only the diagnostic text from the failed operation.
+    @Serializable
+    private data class ErrorRecord(
+        val mode: String,
+        val occurredAtEpochMillis: Long,
+        val rawMessage: String,
+        val deviceInfo: String = "",
+        val serviceLog: String = "",
+    )
 }

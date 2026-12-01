@@ -10,6 +10,7 @@ import android.widget.Toast
 import app.AppState
 import app.AsteriskApplication
 import app.R
+import app.activeProxyServerName
 import app.modes.RunModeVpnService
 import data.AndroidAppStateStore
 import engine.proxy.AndroidProxyEngine
@@ -24,18 +25,16 @@ import kotlin.coroutines.cancellation.CancellationException
 
 private const val LogTag = "ProxyToggleOperation"
 
-/** Why a widget or tile tap did not apply a proxy state. */
-internal enum class ProxyToggleFailureKind {
-    MissingVpnPermission,
-    MissingServer,
-    Failed,
-}
-
-internal data class ProxyToggleFailure(
-    val kind: ProxyToggleFailureKind,
-    val message: String,
-    val cause: Throwable? = null,
+/** State changes that can affect the proxy controls outside the app UI. */
+internal data class ProxyToggleState(
+    val runMode: Int,
+    val proxyRunning: Boolean,
+    val languageMode: Int,
+    val nodeName: String?,
 )
+
+internal fun AppState.proxyToggleState(): ProxyToggleState =
+    ProxyToggleState(runMode, proxyRunning, languageMode, activeProxyServerName())
 
 /**
  * Applies an explicit start or stop of the configured proxy mode and mirrors the result into the
@@ -50,12 +49,11 @@ internal suspend fun Context.applyProxyToggle(
     state: AppState,
     shouldRun: Boolean,
     openVpnPermission: (Intent) -> Unit,
-    onFailure: (ProxyToggleFailure) -> Unit = {},
+    onFailure: (Throwable, String) -> Unit = { _, _ -> },
 ): Boolean? {
     if (shouldRun && state.runMode == RunModeVpnService) {
         VpnService.prepare(this)?.let { intent ->
             val message = getString(R.string.quick_settings_tile_vpn_permission_required)
-            onFailure(ProxyToggleFailure(ProxyToggleFailureKind.MissingVpnPermission, message))
             showProxyToggleToast(message)
             openVpnPermission(intent)
             stateStore.update { currentState -> currentState.copy(proxyRunning = false) }
@@ -96,14 +94,13 @@ internal suspend fun Context.applyProxyToggle(
 
         ProxyServiceResult.MissingServer -> {
             val message = getString(R.string.proxy_server_list_select_first)
-            onFailure(ProxyToggleFailure(ProxyToggleFailureKind.MissingServer, message))
             showProxyToggleToast(message)
             null
         }
 
         is ProxyServiceResult.Failed -> {
             val message = result.error.proxyToggleErrorMessage(this)
-            onFailure(ProxyToggleFailure(ProxyToggleFailureKind.Failed, message, result.error))
+            onFailure(result.error, message)
             showProxyToggleToast(message)
             null
         }

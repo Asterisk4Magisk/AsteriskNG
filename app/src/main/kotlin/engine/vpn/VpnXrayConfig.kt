@@ -6,7 +6,6 @@ package engine.vpn
 import android.content.Context
 import android.os.Process
 import app.AppState
-import app.activeProxyServerName
 import app.effectiveLocalDnsEnabled
 import engine.hevtun.HevSocks5TunnelConfig
 import engine.hevtun.HevSocks5TunnelConfigFileName
@@ -35,7 +34,6 @@ import system.toAndroidUserId
 
 internal data class VpnServiceStartConfig(
     val sessionName: String,
-    val nodeName: String? = null,
     val mtu: Int = VpnDefaults.MTU,
     val ipv4Address: String = defaultIpv4TunAddress.address,
     val ipv4PrefixLength: Int = defaultIpv4TunAddress.prefixLength,
@@ -74,7 +72,6 @@ internal object VpnXrayConfigFactory {
 
         return VpnServiceStartConfig(
             sessionName = "AsteriskNG",
-            nodeName = appState.activeProxyServerName(),
             mtu = tunOptions.mtu,
             ipv4Address = tunOptions.ipv4Address.address,
             ipv4PrefixLength = tunOptions.ipv4Address.prefixLength,

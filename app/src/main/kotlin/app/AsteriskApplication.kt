@@ -33,6 +33,7 @@ import engine.proxy.ProxyServiceResult
 import engine.proxy.ProxyServiceUseCase
 import engine.xray.hasChangedSubscriptionProxyChainPlan
 import features.logs.AndroidAppLogger
+import features.proxy.toggle.proxyToggleState
 import features.proxy.server.model.isCompositeProxyServer
 import features.resources.ResourceFileUpdateResult
 import features.resources.isBusy
@@ -181,13 +182,7 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
     private fun observeProxyWidgetState() {
         appScope.launch {
             stateStore.state
-                .map { state ->
-                    ProxyWidgetState(
-                        runMode = state.runMode,
-                        proxyRunning = state.proxyRunning,
-                        selectedProxyServerId = state.selectedProxyServerId,
-                    )
-                }
+                .map { state -> state.proxyToggleState() }
                 .distinctUntilChanged()
                 .collect { ProxyWidgetUpdater.refresh(applicationContext) }
         }
@@ -204,6 +199,7 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
             VpnSession.ended.collect {
                 // Only the VPN mode is resynchronized: other modes are probed through ROOT.
                 if (stateStore.state.value.runMode != RunModeVpnService) return@collect
+                ProxyWidgetUpdater.refresh(applicationContext)
                 synchronizeProxyStatus(
                     currentState = { stateStore.state.value },
                     readStatus = { snapshot ->
@@ -289,12 +285,6 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
             }
             .build()
     }
-
-    private data class ProxyWidgetState(
-        val runMode: Int,
-        val proxyRunning: Boolean,
-        val selectedProxyServerId: Int,
-    )
 
     private data class SubscriptionScheduleKey(
         val id: Int,

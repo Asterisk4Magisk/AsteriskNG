@@ -16,9 +16,6 @@ import app.R
 import app.modes.RunModeVpnService
 import data.AndroidAppStateStore
 import features.logs.AndroidAppLogger
-import features.proxy.toggle.ProxyToggleFailure
-import features.proxy.toggle.ProxyToggleFailureKind
-import features.proxy.toggle.applyProxyToggle
 import features.proxy.toggle.proxyToggleErrorMessage
 import features.proxy.toggle.readLiveProxyRunning
 import features.proxy.toggle.showProxyToggleToast
@@ -27,7 +24,6 @@ import features.settings.locale.localizedFromSavedLanguage
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
 
@@ -44,7 +40,7 @@ import kotlin.coroutines.resume
 class ProxyWidgetToggleActivity : ComponentActivity() {
     private val stateStore by lazy { AndroidAppStateStore.get(applicationContext) }
     private var permissionContinuation: CancellableContinuation<Boolean>? = null
-    private var processingOwned = true
+    private var handedOffToService = false
 
     private val vpnPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -58,7 +54,7 @@ class ProxyWidgetToggleActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState != null || !toggleInProgress.compareAndSet(false, true)) {
+        if (savedInstanceState != null || !ProxyWidgetUpdater.tryBeginToggle()) {
             finishAndRemoveTask()
             return
         }
@@ -68,21 +64,12 @@ class ProxyWidgetToggleActivity : ComponentActivity() {
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                processingOwned = true
                 AndroidAppLogger.warn(LogTag, "Failed to toggle the proxy from the launcher widget", error)
-                val message = error.proxyToggleErrorMessage(applicationContext)
-                persistWidgetError(
-                    context = applicationContext,
-                    runMode = stateStore.state.value.runMode,
-                    failure = ProxyToggleFailure(ProxyToggleFailureKind.Failed, message, error),
-                    startedAt = System.currentTimeMillis(),
-                )
+                val message = error.proxyToggleErrorMessage(this@ProxyWidgetToggleActivity)
+                recordProxyWidgetFailure(stateStore.state.value.runMode, error, message)
                 showProxyToggleToast(message)
             } finally {
-                toggleInProgress.set(false)
-                // When the ROOT toggle was handed to the foreground service, that service owns
-                // the busy mark until it finishes.
-                if (processingOwned) ProxyWidgetUpdater.finishProcessing(applicationContext)
+                if (!handedOffToService) ProxyWidgetUpdater.finishToggle(applicationContext)
                 // The trampoline runs in its own task. Remove that task instead of leaving an
                 // empty entry behind, otherwise a recents quick-switch can relaunch this activity
                 // and toggle the proxy again while the user is only trying to leave the app.
@@ -96,31 +83,18 @@ class ProxyWidgetToggleActivity : ComponentActivity() {
         val state = stateStore.state.value
         val running = readLiveProxyRunning(applicationContext, state.runMode, app.proxyEngine)
         if (running == null) {
-            persistWidgetError(
-                context = applicationContext,
-                runMode = state.runMode,
-                failure = null,
-                startedAt = System.currentTimeMillis(),
-            )
+            recordProxyWidgetFailure(state.runMode)
             showProxyToggleToast(getString(R.string.quick_settings_tile_toggle_failed))
             return
         }
         if (state.runMode != RunModeVpnService) {
-            ProxyWidgetUpdater.renderProcessing(
+            ProxyWidgetUpdater.showProcessing(applicationContext, shouldRun = !running)
+            RootQuickSettingsOperationService.startFromWidget(
                 applicationContext,
-                if (running) ProxyWidgetProcessing.Disconnecting else ProxyWidgetProcessing.Connecting,
+                runMode = state.runMode,
+                shouldRun = !running,
             )
-            processingOwned = false
-            try {
-                RootQuickSettingsOperationService.startFromWidget(
-                    context = applicationContext,
-                    runMode = state.runMode,
-                    shouldRun = !running,
-                )
-            } catch (error: Exception) {
-                processingOwned = true
-                throw error
-            }
+            handedOffToService = true
             return
         }
         if (!running) {
@@ -132,31 +106,10 @@ class ProxyWidgetToggleActivity : ComponentActivity() {
                 return
             }
         }
-        ProxyWidgetUpdater.renderProcessing(
-            applicationContext,
-            if (running) ProxyWidgetProcessing.Disconnecting else ProxyWidgetProcessing.Connecting,
-        )
-        val startedAt = System.currentTimeMillis()
-        var failure: ProxyToggleFailure? = null
-        val result = applyProxyToggle(
-            stateStore = stateStore,
-            state = state,
-            shouldRun = !running,
-            openVpnPermission = {},
-        ) { failed ->
-            failure = failed
-        }
-        if (result != null) {
-            ProxyWidgetErrorStore.clear(applicationContext)
-            return
-        }
-        val currentFailure = failure
-        if (currentFailure?.kind == ProxyToggleFailureKind.MissingVpnPermission ||
-            currentFailure?.kind == ProxyToggleFailureKind.MissingServer
-        ) {
-            return
-        }
-        persistWidgetError(applicationContext, state.runMode, currentFailure, startedAt)
+        val currentState = stateStore.state.value
+        if (currentState.runMode != state.runMode) return
+        ProxyWidgetUpdater.showProcessing(applicationContext, shouldRun = !running)
+        applyProxyWidgetToggle(stateStore, currentState, shouldRun = !running)
     }
 
     private suspend fun awaitVpnPermission(intent: Intent): Boolean {
@@ -175,8 +128,5 @@ class ProxyWidgetToggleActivity : ComponentActivity() {
 
     private companion object {
         private const val LogTag = "ProxyWidgetToggle"
-
-        /** Guards against two instances applying the same tap twice. */
-        private val toggleInProgress = AtomicBoolean(false)
     }
 }
