@@ -826,4 +826,17 @@
     <string name="license_title">Giấy phép mã nguồn mở bên thứ ba</string>
     <string name="settings_about_project">Về dự án</string>
     <string name="settings_open_source_licenses">Giấy phép mã nguồn mở</string>
+
+    <string name="widget_toggle_description">Nhấn để bật hoặc tắt proxy.</string>
+    <string name="widget_toggle_running">Proxy đang chạy. Nhấn để dừng.</string>
+    <string name="widget_toggle_running_with_node">Proxy đang chạy: %1$s. Nhấn để dừng.</string>
+    <string name="widget_toggle_stopped">Proxy đã dừng. Nhấn để bắt đầu.</string>
+    <string name="widget_toggle_unknown">Không rõ trạng thái proxy.</string>
+    <string name="widget_toggle_connecting">Đang kết nối…</string>
+    <string name="widget_toggle_disconnecting">Đang ngắt kết nối…</string>
+    <string name="widget_toggle_error">Lỗi</string>
+    <string name="widget_toggle_error_badge">!</string>
+    <string name="widget_toggle_error_details">Xem chi tiết lỗi</string>
+    <string name="widget_toggle_error_description">Lỗi proxy. Nhấn biểu tượng để xem chi tiết.</string>
+    <string name="widget_toggle_no_server">Chưa chọn máy chủ</string>
 </resources>

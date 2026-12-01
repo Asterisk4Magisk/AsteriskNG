@@ -826,4 +826,17 @@
     <string name="license_title">第三方开源许可</string>
     <string name="settings_about_project">关于项目</string>
     <string name="settings_open_source_licenses">开源许可</string>
+
+    <string name="widget_toggle_description">点按以开启或关闭代理。</string>
+    <string name="widget_toggle_running">代理正在运行。点按以停止。</string>
+    <string name="widget_toggle_running_with_node">代理正在运行：%1$s。点按以停止。</string>
+    <string name="widget_toggle_stopped">代理已停止。点按以启动。</string>
+    <string name="widget_toggle_unknown">代理状态未知。</string>
+    <string name="widget_toggle_connecting">正在连接…</string>
+    <string name="widget_toggle_disconnecting">正在断开…</string>
+    <string name="widget_toggle_error">错误</string>
+    <string name="widget_toggle_error_badge">!</string>
+    <string name="widget_toggle_error_details">查看错误详情</string>
+    <string name="widget_toggle_error_description">代理出错。点按图标查看详情。</string>
+    <string name="widget_toggle_no_server">未选择服务器</string>
 </resources>

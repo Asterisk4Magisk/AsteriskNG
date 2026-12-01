@@ -204,6 +204,30 @@
             android:name="features.quicksettings.QuickSettingsTileRefreshReceiver"
             android:exported="false" />
 
+        <!-- Launcher toggle: one tap starts or stops the proxy. Its transparent activity is
+             launched through a PendingIntent so the app can show the VPN consent dialog even
+             when no UI is otherwise open. -->
+        <receiver
+            android:name="features.widget.ProxyWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/proxy_widget_provider" />
+        </receiver>
+
+        <activity
+            android:name="features.widget.ProxyWidgetToggleActivity"
+            android:autoRemoveFromRecents="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/AppTheme.WidgetToggle" />
+
         <!-- systemExempted is the documented type for a VPN app configured in the system VPN
              settings. Lint's ForegroundServicePermission check only models the exact-alarm
              criterion, so the documented VPN criterion is suppressed here instead of adding an

@@ -24,6 +24,7 @@ import app.modes.ProxyAppListModeGlobal
 import app.modes.ProxyAppListModeWhitelist
 import androidx.core.app.NotificationCompat
 import features.boot.VpnResumeReceiver
+import features.widget.ProxyWidgetUpdater
 import engine.network.NetworkDefaults
 import engine.proxy.LocalProxyLoopbackAddress
 import engine.vpn.hevtun.HevTunRuntime
@@ -282,6 +283,7 @@ class AsteriskVpnService : VpnService() {
             AndroidAppLogger.info(LogTag, "Started Hev TUN with VPN file descriptor")
         }
         running = true
+        ProxyWidgetUpdater.updateFromService(this, running = true)
     }
 
     private fun establishTun(config: VpnServiceStartConfig): ParcelFileDescriptor {
@@ -403,7 +405,9 @@ class AsteriskVpnService : VpnService() {
             AndroidAppLogger.warn(LogTag, "Failed to close VPN TUN file descriptor", error)
         }
         tunFileDescriptor = null
+        val wasRunning = running
         running = false
+        if (wasRunning) ProxyWidgetUpdater.updateFromService(this, running = false)
         runCatching {
             session?.close()
         }.onFailure { error ->

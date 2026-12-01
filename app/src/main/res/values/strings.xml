@@ -826,4 +826,17 @@
     <string name="license_title">Third Party Licenses</string>
     <string name="settings_about_project">About project</string>
     <string name="settings_open_source_licenses">Open source licenses</string>
+
+    <string name="widget_toggle_description">Tap to turn the proxy on or off.</string>
+    <string name="widget_toggle_running">Proxy is running. Tap to stop.</string>
+    <string name="widget_toggle_running_with_node">Proxy is running: %1$s. Tap to stop.</string>
+    <string name="widget_toggle_stopped">Proxy is stopped. Tap to start.</string>
+    <string name="widget_toggle_unknown">Proxy status is unknown.</string>
+    <string name="widget_toggle_connecting">Connecting…</string>
+    <string name="widget_toggle_disconnecting">Disconnecting…</string>
+    <string name="widget_toggle_error">Error</string>
+    <string name="widget_toggle_error_badge">!</string>
+    <string name="widget_toggle_error_details">Show error details</string>
+    <string name="widget_toggle_error_description">Proxy error. Tap the badge to see details.</string>
+    <string name="widget_toggle_no_server">No server</string>
 </resources>
