@@ -59,6 +59,7 @@ class AsteriskVpnService : VpnService() {
 
     @Volatile
     private var running = false
+    private var runningNodeName: String? = null
     private var session: Closeable? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -283,7 +284,8 @@ class AsteriskVpnService : VpnService() {
             AndroidAppLogger.info(LogTag, "Started Hev TUN with VPN file descriptor")
         }
         running = true
-        ProxyWidgetUpdater.updateFromService(this, running = true)
+        runningNodeName = config.nodeName
+        ProxyWidgetUpdater.updateFromService(this, running = true, nodeName = runningNodeName)
     }
 
     private fun establishTun(config: VpnServiceStartConfig): ParcelFileDescriptor {
@@ -406,8 +408,10 @@ class AsteriskVpnService : VpnService() {
         }
         tunFileDescriptor = null
         val wasRunning = running
+        val nodeName = runningNodeName
         running = false
-        if (wasRunning) ProxyWidgetUpdater.updateFromService(this, running = false)
+        runningNodeName = null
+        if (wasRunning) ProxyWidgetUpdater.updateFromService(this, running = false, nodeName = nodeName)
         runCatching {
             session?.close()
         }.onFailure { error ->

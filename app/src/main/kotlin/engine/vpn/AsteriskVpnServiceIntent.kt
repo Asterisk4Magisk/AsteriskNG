@@ -180,6 +180,7 @@ internal fun Intent.readVpnServiceStartConfig(): VpnServiceStartConfig? {
     val xrayConfigJson = getStringExtra(EXTRA_XRAY_CONFIG_JSON) ?: return null
     return VpnServiceStartConfig(
         sessionName = sessionName,
+        nodeName = getStringExtra(EXTRA_NODE_NAME),
         mtu = getIntExtra(EXTRA_MTU, VpnDefaults.MTU),
         ipv4Address = ipv4Address,
         ipv4PrefixLength = getIntExtra(EXTRA_IPV4_PREFIX_LENGTH, defaultIpv4TunAddress.prefixLength),
@@ -219,6 +220,7 @@ internal fun Intent.readVpnServiceStartConfig(): VpnServiceStartConfig? {
 
 private fun Intent.writeStartConfig(config: VpnServiceStartConfig) {
     putExtra(EXTRA_SESSION_NAME, config.sessionName)
+    putExtra(EXTRA_NODE_NAME, config.nodeName)
     putExtra(EXTRA_MTU, config.mtu)
     putExtra(EXTRA_IPV4_ADDRESS, config.ipv4Address)
     putExtra(EXTRA_IPV4_PREFIX_LENGTH, config.ipv4PrefixLength)
@@ -300,6 +302,7 @@ private fun Intent.writeHevSocks5TunnelConfig(config: HevSocks5TunnelConfig) {
 }
 
 private const val EXTRA_SESSION_NAME = "session_name"
+private const val EXTRA_NODE_NAME = "node_name"
 private const val EXTRA_MTU = "mtu"
 private const val EXTRA_IPV4_ADDRESS = "ipv4_address"
 private const val EXTRA_IPV4_PREFIX_LENGTH = "ipv4_prefix_length"

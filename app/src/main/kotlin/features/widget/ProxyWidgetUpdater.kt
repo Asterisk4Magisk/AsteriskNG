@@ -6,9 +6,9 @@ package features.widget
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
-import android.util.TypedValue
 import android.content.Context
 import android.content.Intent
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import app.AsteriskApplication
@@ -19,6 +19,7 @@ import data.AndroidAppStateStore
 import engine.root.runtime.ProxyErrorExplanation
 import features.logs.AndroidAppLogger
 import features.proxy.toggle.readLiveProxyRunning
+import features.settings.locale.localizedFromSavedLanguage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,6 +44,7 @@ internal enum class ProxyWidgetProcessing {
  */
 internal object ProxyWidgetUpdater {
     private const val LogTag = "ProxyWidgetUpdater"
+    private const val LabelTextSizeSp = 9f
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
@@ -50,26 +52,32 @@ internal object ProxyWidgetUpdater {
     @Volatile
     private var processing: ProxyWidgetProcessing? = null
 
-    fun refresh(context: Context, appWidgetIds: IntArray? = null, onFinished: (() -> Unit)? = null) {
+    fun refresh(context: Context, appWidgetIds: IntArray? = null) {
         val appContext = context.applicationContext
         scope.launch {
             try {
+                val ids = appWidgetIds ?: allWidgetIds(appContext)
+                if (ids.isEmpty()) return@launch
+                val busy = processing
+                if (busy != null) {
+                    renderBusy(appContext, ids, busy)
+                    return@launch
+                }
+                // The live read may block while a ROOT cycle is in flight, so keep it outside the
+                // render mutex. A busy mark set meanwhile wins when the read comes back.
+                val snapshot = readSnapshot(appContext)
                 mutex.withLock {
-                    val ids = appWidgetIds ?: allWidgetIds(appContext)
-                    if (ids.isEmpty()) return@withLock
-                    val busy = processing
-                    if (busy != null) {
-                        renderViews(appContext, ids, snapshot = null, processing = busy)
+                    val current = processing
+                    if (current != null) {
+                        renderViews(appContext, ids, snapshot = null, processing = current)
                     } else {
-                        renderViews(appContext, ids, snapshot = readSnapshot(appContext), processing = null)
+                        renderViews(appContext, ids, snapshot = snapshot, processing = null)
                     }
                 }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 AndroidAppLogger.warn(LogTag, "Failed to refresh the launcher widget", error)
-            } finally {
-                onFinished?.invoke()
             }
         }
     }
@@ -78,13 +86,14 @@ internal object ProxyWidgetUpdater {
     fun renderProcessing(context: Context, processing: ProxyWidgetProcessing) {
         val appContext = context.applicationContext
         this.processing = processing
-        runCatching {
-            val ids = allWidgetIds(appContext)
-            if (ids.isNotEmpty()) {
-                renderViews(appContext, ids, snapshot = null, processing = processing)
+        scope.launch {
+            try {
+                renderBusy(appContext, allWidgetIds(appContext), processing)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                AndroidAppLogger.warn(LogTag, "Failed to show the launcher widget as processing", error)
             }
-        }.onFailure { error ->
-            AndroidAppLogger.warn(LogTag, "Failed to show the launcher widget as processing", error)
         }
     }
 
@@ -95,23 +104,42 @@ internal object ProxyWidgetUpdater {
     }
 
     /**
-     * Called from the VPN service process, which must not read the app state store. The label is
-     * taken from [ProxyWidgetLabelStore], which the app process keeps up to date.
+     * Called from the VPN service process, which must not read the app state store. The node name
+     * rides the start configuration, an existing app-to-service contract, and the service keeps it
+     * for the stop render.
      */
-    fun updateFromService(context: Context, running: Boolean) {
+    fun updateFromService(context: Context, running: Boolean, nodeName: String?) {
         val appContext = context.applicationContext
-        runCatching {
-            val ids = allWidgetIds(appContext)
-            if (ids.isNotEmpty()) {
-                renderViews(
-                    appContext,
-                    ids,
-                    snapshot = Snapshot(running, ProxyWidgetLabelStore.load(appContext), null),
-                    processing = null,
-                )
+        scope.launch {
+            try {
+                mutex.withLock {
+                    if (processing != null) return@withLock
+                    val ids = allWidgetIds(appContext)
+                    if (ids.isEmpty()) return@withLock
+                    renderViews(
+                        appContext,
+                        ids,
+                        snapshot = Snapshot(running, nodeName, null),
+                        processing = null,
+                    )
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                AndroidAppLogger.warn(LogTag, "Failed to update the launcher widget from the service", error)
             }
-        }.onFailure { error ->
-            AndroidAppLogger.warn(LogTag, "Failed to update the launcher widget from the service", error)
+        }
+    }
+
+    private suspend fun renderBusy(
+        context: Context,
+        ids: IntArray,
+        processing: ProxyWidgetProcessing,
+    ) {
+        if (ids.isEmpty()) return
+        mutex.withLock {
+            if (this.processing != processing) return@withLock
+            renderViews(context, ids, snapshot = null, processing = processing)
         }
     }
 
@@ -122,11 +150,9 @@ internal object ProxyWidgetUpdater {
         if (running == true) {
             ProxyWidgetErrorStore.clear(context)
         }
-        val nodeName = state.activeProxyServerName()
-        ProxyWidgetLabelStore.save(context, nodeName)
         return Snapshot(
             running = running,
-            nodeName = nodeName,
+            nodeName = state.activeProxyServerName(),
             error = if (running == true) null else ProxyWidgetErrorStore.load(context),
         )
     }
@@ -137,7 +163,8 @@ internal object ProxyWidgetUpdater {
         snapshot: Snapshot?,
         processing: ProxyWidgetProcessing?,
     ) {
-        val views = RemoteViews(context.packageName, R.layout.widget_proxy_toggle)
+        val localized = context.localizedFromSavedLanguage()
+        val views = RemoteViews(localized.packageName, R.layout.widget_proxy_toggle)
         val running = snapshot?.running
         val error = snapshot?.error
         views.setInt(
@@ -155,27 +182,23 @@ internal object ProxyWidgetUpdater {
         views.setViewVisibility(R.id.widget_progress, if (busy) View.VISIBLE else View.GONE)
         val nodeName = snapshot?.nodeName
         val label = when {
-            processing == ProxyWidgetProcessing.Connecting -> context.getString(R.string.widget_toggle_connecting)
-            processing == ProxyWidgetProcessing.Disconnecting -> context.getString(R.string.widget_toggle_disconnecting)
-            error != null -> context.getString(R.string.widget_toggle_error)
+            processing == ProxyWidgetProcessing.Connecting -> localized.getString(R.string.widget_toggle_connecting)
+            processing == ProxyWidgetProcessing.Disconnecting -> localized.getString(R.string.widget_toggle_disconnecting)
+            error != null -> localized.getString(R.string.widget_toggle_error)
             nodeName != null -> nodeName
-            else -> context.getString(R.string.widget_toggle_no_server)
+            else -> localized.getString(R.string.widget_toggle_no_server)
         }
         views.setTextViewText(R.id.widget_label, label)
-        views.setTextViewTextSize(
-            R.id.widget_label,
-            TypedValue.COMPLEX_UNIT_SP,
-            if (processing != null || (nodeName?.length ?: 0) > 9) 9f else 11f,
-        )
+        views.setTextViewTextSize(R.id.widget_label, TypedValue.COMPLEX_UNIT_SP, LabelTextSizeSp)
         val description = when {
-            processing == ProxyWidgetProcessing.Connecting -> context.getString(R.string.widget_toggle_connecting)
-            processing == ProxyWidgetProcessing.Disconnecting -> context.getString(R.string.widget_toggle_disconnecting)
-            error != null -> context.getString(R.string.widget_toggle_error_description)
-            running == true -> snapshot?.nodeName?.let { node ->
-                context.getString(R.string.widget_toggle_running_with_node, node)
-            } ?: context.getString(R.string.widget_toggle_running)
-            running == false -> context.getString(R.string.widget_toggle_stopped)
-            else -> context.getString(R.string.widget_toggle_unknown)
+            processing == ProxyWidgetProcessing.Connecting -> localized.getString(R.string.widget_toggle_connecting)
+            processing == ProxyWidgetProcessing.Disconnecting -> localized.getString(R.string.widget_toggle_disconnecting)
+            error != null -> localized.getString(R.string.widget_toggle_error_description)
+            running == true -> nodeName?.let { node ->
+                localized.getString(R.string.widget_toggle_running_with_node, node)
+            } ?: localized.getString(R.string.widget_toggle_running)
+            running == false -> localized.getString(R.string.widget_toggle_stopped)
+            else -> localized.getString(R.string.widget_toggle_unknown)
         }
         views.setContentDescription(R.id.widget_root, description)
         views.setOnClickPendingIntent(R.id.widget_root, togglePendingIntent(context))
