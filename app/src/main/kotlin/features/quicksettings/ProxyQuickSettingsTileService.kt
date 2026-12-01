@@ -20,6 +20,7 @@ import engine.vpn.VpnSession
 import features.logs.AndroidAppLogger
 import features.proxy.toggle.applyProxyToggle
 import features.proxy.toggle.proxyToggleErrorMessage
+import features.proxy.toggle.proxyToggleState
 import features.proxy.toggle.readLiveProxyRunning
 import features.proxy.toggle.showProxyToggleToast
 import features.settings.locale.localizedFromSavedLanguage
@@ -66,7 +67,7 @@ class ProxyQuickSettingsTileService : TileService() {
                 }
             }
             stateStore.state
-                .map { state -> state.quickSettingsTileState() }
+                .map { state -> state.proxyToggleState() }
                 .distinctUntilChanged()
                 .collect { refreshTile() }
         }

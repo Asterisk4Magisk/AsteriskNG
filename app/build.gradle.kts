@@ -158,7 +158,6 @@ dependencies {
     implementation(libs.zxing.android.embedded)
     compileOnly(libs.javax.annotation.api)
     ksp(libs.androidx.room.compiler)
-    testImplementation(libs.junit)
 }
 
 ksp {

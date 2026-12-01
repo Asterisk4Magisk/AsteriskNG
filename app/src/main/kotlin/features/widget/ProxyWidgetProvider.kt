@@ -15,9 +15,7 @@ class ProxyWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
     ) {
-        // Rendering owns its coroutine; the receiver must not hold goAsync() while a live
-        // status read may block.
-        ProxyWidgetUpdater.refresh(context, appWidgetIds)
+        ProxyWidgetUpdater.refresh(context, goAsync())
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -26,6 +24,6 @@ class ProxyWidgetProvider : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle,
     ) {
-        ProxyWidgetUpdater.refresh(context, intArrayOf(appWidgetId))
+        ProxyWidgetUpdater.refresh(context, goAsync())
     }
 }

@@ -16,23 +16,23 @@ import app.R
 import app.modes.RunModeVpnService
 import data.AndroidAppStateStore
 import features.logs.AndroidAppLogger
-import features.proxy.toggle.ProxyToggleFailure
-import features.proxy.toggle.ProxyToggleFailureKind
-import features.proxy.toggle.applyProxyToggle
-import features.proxy.toggle.proxyToggleErrorMessage
 import features.settings.locale.localizedFromSavedLanguage
-import features.widget.ProxyWidgetErrorStore
 import features.widget.ProxyWidgetUpdater
-import features.widget.persistWidgetError
+import features.widget.applyProxyWidgetToggle
+import features.widget.recordProxyWidgetFailure
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.cancellation.CancellationException
 
 internal class RootQuickSettingsOperationService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val toggleMutex = Mutex()
+    private var foregroundStarted = false
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase.localizedFromSavedLanguage())
@@ -57,8 +57,10 @@ internal class RootQuickSettingsOperationService : Service() {
     }
 
     private fun promoteToForeground(request: ToggleRequest, startId: Int): Boolean {
+        if (foregroundStarted) return true
         return try {
             promoteToForeground()
+            foregroundStarted = true
             true
         } catch (error: Exception) {
             reportForegroundFailure(request, error, startId)
@@ -69,10 +71,10 @@ internal class RootQuickSettingsOperationService : Service() {
     private fun launchToggle(request: ToggleRequest, startId: Int) {
         scope.launch {
             try {
-                dispatchToggle(request)
+                toggleMutex.withLock { dispatchToggle(request) }
             } finally {
                 if (request.fromWidget) {
-                    ProxyWidgetUpdater.finishProcessing(this@RootQuickSettingsOperationService)
+                    ProxyWidgetUpdater.finishToggle(this@RootQuickSettingsOperationService)
                 }
                 stopSelf(startId)
             }
@@ -99,23 +101,17 @@ internal class RootQuickSettingsOperationService : Service() {
     private fun reportForegroundFailure(request: ToggleRequest, error: Exception, startId: Int) {
         try {
             if (request.fromWidget) {
-                persistWidgetError(
-                    this,
-                    request.runMode,
-                    ProxyToggleFailure(
-                        ProxyToggleFailureKind.Failed,
-                        error.proxyToggleErrorMessage(this),
-                        error,
-                    ),
-                    System.currentTimeMillis(),
-                )
-                ProxyWidgetUpdater.finishProcessing(this)
+                recordProxyWidgetFailure(request.runMode, error)
             } else {
                 ProxyQuickSettingsTileService.reportToggleFailure(this, error)
             }
         } finally {
             stopSelf(startId)
-            if (!request.fromWidget) ProxyQuickSettingsTileService.finishToggle()
+            if (request.fromWidget) {
+                ProxyWidgetUpdater.finishToggle(this)
+            } else {
+                ProxyQuickSettingsTileService.finishToggle()
+            }
         }
     }
 
@@ -128,43 +124,14 @@ internal class RootQuickSettingsOperationService : Service() {
         val stateStore = AndroidAppStateStore.get(this)
         val state = stateStore.state.value
         if (state.runMode != runMode) return
-        val startedAt = System.currentTimeMillis()
-        var failure: ProxyToggleFailure? = null
         try {
-            val result = applyProxyToggle(
-                stateStore = stateStore,
-                state = state,
-                shouldRun = shouldRun,
-                openVpnPermission = {},
-            ) { failed -> failure = failed }
-            if (result != null) {
-                ProxyWidgetErrorStore.clear(this)
-                return
-            }
-            persistWidgetFailure(runMode, failure, startedAt)
+            applyProxyWidgetToggle(stateStore, state, shouldRun)
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
             AndroidAppLogger.warn(LogTag, "root_widget_toggle failed", error)
-            persistWidgetFailure(
-                runMode,
-                ProxyToggleFailure(ProxyToggleFailureKind.Failed, error.proxyToggleErrorMessage(this), error),
-                startedAt,
-            )
+            recordProxyWidgetFailure(runMode, error)
         }
-    }
-
-    private fun persistWidgetFailure(
-        runMode: Int,
-        failure: ProxyToggleFailure?,
-        startedAt: Long,
-    ) {
-        if (failure?.kind == ProxyToggleFailureKind.MissingVpnPermission ||
-            failure?.kind == ProxyToggleFailureKind.MissingServer
-        ) {
-            return
-        }
-        persistWidgetError(this, runMode, failure, startedAt)
     }
 
     private fun promoteToForeground() {
