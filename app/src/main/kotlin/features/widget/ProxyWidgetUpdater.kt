@@ -167,44 +167,50 @@ internal object ProxyWidgetUpdater {
         val views = RemoteViews(localized.packageName, R.layout.widget_proxy_toggle)
         val running = snapshot?.running
         val error = snapshot?.error
+        val nodeName = snapshot?.nodeName
+        val content = proxyWidgetContent(
+            running = running,
+            nodeName = nodeName,
+            hasError = error != null,
+            processing = processing,
+        )
         views.setInt(
             R.id.widget_background,
             "setBackgroundResource",
-            when {
-                processing != null -> R.drawable.widget_toggle_background_processing
-                error != null -> R.drawable.widget_toggle_background_error
-                running == true -> R.drawable.widget_toggle_background_on
-                else -> R.drawable.widget_toggle_background_off
+            when (content.background) {
+                ProxyWidgetBackground.On -> R.drawable.widget_toggle_background_on
+                ProxyWidgetBackground.Off -> R.drawable.widget_toggle_background_off
+                ProxyWidgetBackground.Error -> R.drawable.widget_toggle_background_error
+                ProxyWidgetBackground.Processing -> R.drawable.widget_toggle_background_processing
             },
         )
-        val busy = processing != null
-        views.setViewVisibility(R.id.widget_icon, if (busy) View.GONE else View.VISIBLE)
-        views.setViewVisibility(R.id.widget_progress, if (busy) View.VISIBLE else View.GONE)
-        val nodeName = snapshot?.nodeName
-        val label = when {
-            processing == ProxyWidgetProcessing.Connecting -> localized.getString(R.string.widget_toggle_connecting)
-            processing == ProxyWidgetProcessing.Disconnecting -> localized.getString(R.string.widget_toggle_disconnecting)
-            error != null -> localized.getString(R.string.widget_toggle_error)
-            nodeName != null -> nodeName
-            else -> localized.getString(R.string.widget_toggle_no_server)
+        views.setViewVisibility(R.id.widget_icon, if (content.showProgress) View.GONE else View.VISIBLE)
+        views.setViewVisibility(R.id.widget_progress, if (content.showProgress) View.VISIBLE else View.GONE)
+        val label = when (content.label) {
+            ProxyWidgetLabel.Connecting -> localized.getString(R.string.widget_toggle_connecting)
+            ProxyWidgetLabel.Disconnecting -> localized.getString(R.string.widget_toggle_disconnecting)
+            ProxyWidgetLabel.Error -> localized.getString(R.string.widget_toggle_error)
+            ProxyWidgetLabel.Node -> nodeName ?: localized.getString(R.string.widget_toggle_no_server)
+            ProxyWidgetLabel.NoServer -> localized.getString(R.string.widget_toggle_no_server)
         }
         views.setTextViewText(R.id.widget_label, label)
         views.setTextViewTextSize(R.id.widget_label, TypedValue.COMPLEX_UNIT_SP, LabelTextSizeSp)
-        val description = when {
-            processing == ProxyWidgetProcessing.Connecting -> localized.getString(R.string.widget_toggle_connecting)
-            processing == ProxyWidgetProcessing.Disconnecting -> localized.getString(R.string.widget_toggle_disconnecting)
-            error != null -> localized.getString(R.string.widget_toggle_error_description)
-            running == true -> nodeName?.let { node ->
+        val description = when (content.description) {
+            ProxyWidgetDescription.Connecting -> localized.getString(R.string.widget_toggle_connecting)
+            ProxyWidgetDescription.Disconnecting -> localized.getString(R.string.widget_toggle_disconnecting)
+            ProxyWidgetDescription.Error -> localized.getString(R.string.widget_toggle_error_description)
+            ProxyWidgetDescription.RunningWithNode -> nodeName?.let { node ->
                 localized.getString(R.string.widget_toggle_running_with_node, node)
             } ?: localized.getString(R.string.widget_toggle_running)
-            running == false -> localized.getString(R.string.widget_toggle_stopped)
-            else -> localized.getString(R.string.widget_toggle_unknown)
+            ProxyWidgetDescription.Running -> localized.getString(R.string.widget_toggle_running)
+            ProxyWidgetDescription.Stopped -> localized.getString(R.string.widget_toggle_stopped)
+            ProxyWidgetDescription.Unknown -> localized.getString(R.string.widget_toggle_unknown)
         }
         views.setContentDescription(R.id.widget_root, description)
         views.setOnClickPendingIntent(R.id.widget_root, togglePendingIntent(context))
         views.setViewVisibility(
             R.id.widget_error_badge,
-            if (error != null && processing == null) View.VISIBLE else View.GONE,
+            if (content.showErrorBadge) View.VISIBLE else View.GONE,
         )
         views.setOnClickPendingIntent(R.id.widget_error_badge, errorDetailsPendingIntent(context))
         AppWidgetManager.getInstance(context).updateAppWidget(ids, views)
