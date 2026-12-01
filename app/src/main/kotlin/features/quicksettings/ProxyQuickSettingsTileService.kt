@@ -7,21 +7,21 @@ import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.net.VpnService
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import android.widget.Toast
-import app.AppState
 import app.AsteriskApplication
 import app.MainActivity
 import app.R
+import app.activeProxyServerName
 import app.modes.RunModeVpnService
 import data.AndroidAppStateStore
-import features.logs.AndroidAppLogger
-import engine.proxy.ProxyServiceResult
-import engine.proxy.ProxyServiceUseCase
 import engine.vpn.VpnSession
+import features.logs.AndroidAppLogger
+import features.proxy.toggle.applyProxyToggle
+import features.proxy.toggle.proxyToggleErrorMessage
+import features.proxy.toggle.readLiveProxyRunning
+import features.proxy.toggle.showProxyToggleToast
 import features.settings.locale.localizedFromSavedLanguage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,8 +31,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import ui.feedback.rootOperationTipMessageOrNull
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
@@ -134,27 +132,11 @@ class ProxyQuickSettingsTileService : TileService() {
     private suspend fun refreshTileState() {
         val sequence = operationSequence.get()
         if (operationInProgress.get()) return
-        val running = readProxyRunningState()
+        val running = readLiveProxyRunning(applicationContext, stateStore.state.value.runMode, proxyEngine)
         // A toggle that began while the status was read owns the tile; the status is stale.
         if (operationInProgress.get()) return
         if (operationSequence.get() != sequence) return
         updateTile(running = running)
-    }
-
-    private suspend fun readProxyRunningState(): Boolean? {
-        val runMode = stateStore.state.value.runMode
-        return try {
-            if (runMode == RunModeVpnService) {
-                withContext(Dispatchers.IO) { VpnSession.readRunning(applicationContext) }
-            } else {
-                proxyEngine.readRootStatus(runMode).running
-            }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            AndroidAppLogger.warn(LogTag, "Failed to read proxy status from quick settings tile", error)
-            null
-        }
     }
 
     private fun showProcessing() {
@@ -176,7 +158,7 @@ class ProxyQuickSettingsTileService : TileService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = when {
                 running == null -> null
-                running -> stateStore.state.value.quickSettingsActiveNodeName()
+                running -> stateStore.state.value.activeProxyServerName()
                     ?: getString(R.string.quick_settings_tile_running)
                 else -> getString(R.string.quick_settings_tile_stopped)
             }
@@ -224,7 +206,7 @@ class ProxyQuickSettingsTileService : TileService() {
                 if (state.runMode != runMode) return
 
                 activeService?.get()?.showProcessing()
-                finalRunning = context.setProxyRunning(stateStore, state, shouldRun, openVpnPermission)
+                finalRunning = context.applyProxyToggle(stateStore, state, shouldRun, openVpnPermission)
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
                 reportToggleFailure(context, error)
@@ -241,76 +223,9 @@ class ProxyQuickSettingsTileService : TileService() {
             return if (running == null) service.refreshTile() else null
         }
 
-        private suspend fun Context.setProxyRunning(
-            stateStore: AndroidAppStateStore,
-            state: AppState,
-            shouldRun: Boolean,
-            openVpnPermission: (Intent) -> Unit,
-        ): Boolean? {
-            if (shouldRun && state.runMode == RunModeVpnService) {
-                VpnService.prepare(this)?.let { intent ->
-                    showToast(getString(R.string.quick_settings_tile_vpn_permission_required))
-                    openVpnPermission(intent)
-                    stateStore.update { currentState -> currentState.copy(proxyRunning = false) }
-                    return null
-                }
-            }
-
-            val proxyServiceUseCase = ProxyServiceUseCase(
-                proxyEngine = (applicationContext as AsteriskApplication).proxyEngine,
-                requestVpnPermission = { intent ->
-                    openVpnPermission(intent)
-                    false
-                },
-            )
-            val result = if (shouldRun) {
-                val selectedServer = state.proxyServers.firstOrNull { server -> server.id == state.selectedProxyServerId }
-                proxyServiceUseCase.start(state, selectedServer)
-            } else {
-                proxyServiceUseCase.stop(state.runMode)
-            }
-            return when (result) {
-                is ProxyServiceResult.Success -> {
-                    stateStore.update { currentState ->
-                        currentState.copy(
-                            proxyRunning = result.proxyRunning,
-                            localProxyPort = result.appState?.localProxyPort ?: currentState.localProxyPort,
-                        )
-                    }
-                    showToast(
-                        if (result.proxyRunning) {
-                            getString(R.string.proxy_server_list_service_started)
-                        } else {
-                            getString(R.string.proxy_server_list_service_stopped)
-                        },
-                    )
-                    result.proxyRunning.takeIf { stateStore.state.value.runMode == state.runMode }
-                }
-
-                ProxyServiceResult.MissingServer -> {
-                    showToast(getString(R.string.proxy_server_list_select_first))
-                    null
-                }
-
-                is ProxyServiceResult.Failed -> {
-                    showToast(result.error.quickSettingsErrorMessage(this))
-                    null
-                }
-            }
-        }
-
         internal fun reportToggleFailure(context: Context, error: Exception) {
             AndroidAppLogger.warn(LogTag, "Failed to toggle proxy from quick settings tile", error)
-            context.showToast(error.quickSettingsErrorMessage(context))
-        }
-
-        private fun Throwable.quickSettingsErrorMessage(context: Context): String {
-            return rootOperationTipMessageOrNull(context) ?: message
-                ?: context.getString(R.string.quick_settings_tile_toggle_failed)
-        }
-
-        private fun Context.showToast(message: String) {
-            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            context.showProxyToggleToast(error.proxyToggleErrorMessage(context))
         }
 
         /** Runtime broadcasts only refresh a bound tile; the next panel opening reads the rest. */

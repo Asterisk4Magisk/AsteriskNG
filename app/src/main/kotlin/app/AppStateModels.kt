@@ -62,6 +62,14 @@ fun ProxyServerState.proxyServerOutboundTag(): String {
     return id.toString()
 }
 
+fun AppState.activeProxyServerName(): String? {
+    return proxyServers.firstOrNull { server -> server.id == selectedProxyServerId }
+        ?.server
+        ?.getInfo()
+        ?.remarks
+        ?.takeIf(String::isNotBlank)
+}
+
 enum class ResourceFileKind(
     val fileName: String,
 ) {

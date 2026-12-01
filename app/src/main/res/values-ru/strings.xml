@@ -827,4 +827,17 @@
     <string name="license_title">Сторонние лицензии</string>
     <string name="settings_about_project">О проекте</string>
     <string name="settings_open_source_licenses">Лицензии ПО с открытым исходным кодом</string>
+
+    <string name="widget_toggle_description">Нажмите, чтобы включить или выключить прокси.</string>
+    <string name="widget_toggle_running">Прокси работает. Нажмите, чтобы остановить.</string>
+    <string name="widget_toggle_running_with_node">Прокси работает: %1$s. Нажмите, чтобы остановить.</string>
+    <string name="widget_toggle_stopped">Прокси остановлен. Нажмите, чтобы запустить.</string>
+    <string name="widget_toggle_unknown">Статус прокси неизвестен.</string>
+    <string name="widget_toggle_connecting">Включаюсь…</string>
+    <string name="widget_toggle_disconnecting">Выключаюсь…</string>
+    <string name="widget_toggle_error">Ошибка</string>
+    <string name="widget_toggle_error_badge">!</string>
+    <string name="widget_toggle_error_details">Показать подробности ошибки</string>
+    <string name="widget_toggle_error_description">Ошибка прокси. Нажмите на значок, чтобы посмотреть подробности.</string>
+    <string name="widget_toggle_no_server">Нет сервера</string>
 </resources>

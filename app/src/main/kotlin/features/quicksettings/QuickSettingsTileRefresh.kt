@@ -4,6 +4,7 @@
 package features.quicksettings
 
 import app.AppState
+import app.activeProxyServerName
 
 /** The part of the app state the tile shows; the tile needs a refresh only when it changes. */
 internal data class QuickSettingsTileState(
@@ -14,11 +15,4 @@ internal data class QuickSettingsTileState(
 )
 
 internal fun AppState.quickSettingsTileState(): QuickSettingsTileState =
-    QuickSettingsTileState(runMode, proxyRunning, languageMode, quickSettingsActiveNodeName())
-
-internal fun AppState.quickSettingsActiveNodeName(): String? =
-    proxyServers.firstOrNull { server -> server.id == selectedProxyServerId }
-        ?.server
-        ?.getInfo()
-        ?.remarks
-        ?.takeIf(String::isNotBlank)
+    QuickSettingsTileState(runMode, proxyRunning, languageMode, activeProxyServerName())

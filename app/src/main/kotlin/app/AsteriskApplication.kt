@@ -42,6 +42,7 @@ import system.AndroidRootShellGateway
 import features.subscription.runtime.AndroidSubscriptionFetcher
 import features.subscription.runtime.AndroidSubscriptionScheduleGateway
 import features.subscription.runtime.SubscriptionScheduler
+import features.widget.ProxyWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -174,6 +175,25 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
     }
 
     /**
+     * Keeps the launcher toggle in line with the state the rest of the app sees. The widget
+     * itself reads the live status; this only decides when that status may have changed.
+     */
+    private fun observeProxyWidgetState() {
+        appScope.launch {
+            stateStore.state
+                .map { state ->
+                    ProxyWidgetState(
+                        runMode = state.runMode,
+                        proxyRunning = state.proxyRunning,
+                        selectedProxyServerId = state.selectedProxyServerId,
+                    )
+                }
+                .distinctUntilChanged()
+                .collect { ProxyWidgetUpdater.refresh(applicationContext) }
+        }
+    }
+
+    /**
      * Brings the app state in line when a tunnel ends in the service process, whether it was
      * stopped, revoked or its process died. The session watch reports the end, so this costs
      * nothing while the tunnel runs; a tunnel that is up when this process starts is watched
@@ -210,6 +230,7 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
         // HTTP fetches here go through the tunnel's local proxy, which the service publishes.
         LocalProxyRuntime.attachExternalSource { VpnSession.runningLocalProxyOptions(applicationContext) }
         synchronizeOnVpnSessionEnd()
+        observeProxyWidgetState()
         applySubscriptionUpdates()
         appScope.launch {
             resourceFileUpdateCoordinator.results.collect { result ->
@@ -268,6 +289,12 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
             }
             .build()
     }
+
+    private data class ProxyWidgetState(
+        val runMode: Int,
+        val proxyRunning: Boolean,
+        val selectedProxyServerId: Int,
+    )
 
     private data class SubscriptionScheduleKey(
         val id: Int,
