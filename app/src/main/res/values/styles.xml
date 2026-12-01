@@ -10,6 +10,7 @@
         <item name="android:windowBackground">@color/splash_background</item>
     </style>
 
+    <!-- The trampoline is invisible and floating so it never repaints the system bars. -->
     <style name="AppTheme.WidgetToggle" parent="@android:style/Theme.Translucent.NoTitleBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowIsFloating">true</item>
@@ -20,9 +21,5 @@
         <item name="android:windowDisablePreview">true</item>
         <item name="android:backgroundDimEnabled">false</item>
         <item name="android:windowAnimationStyle">@null</item>
-        <!-- The trampoline is invisible; it must not repaint the status/navigation bars. -->
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

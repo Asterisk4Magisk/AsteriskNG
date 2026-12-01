@@ -14,8 +14,16 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import app.R
 import app.modes.RunModeVpnService
+import data.AndroidAppStateStore
 import features.logs.AndroidAppLogger
+import features.proxy.toggle.ProxyToggleFailure
+import features.proxy.toggle.ProxyToggleFailureKind
+import features.proxy.toggle.applyProxyToggle
+import features.proxy.toggle.proxyToggleErrorMessage
 import features.settings.locale.localizedFromSavedLanguage
+import features.widget.ProxyWidgetErrorStore
+import features.widget.ProxyWidgetUpdater
+import features.widget.persistWidgetError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,28 +43,51 @@ internal class RootQuickSettingsOperationService : Service() {
         try {
             promoteToForeground()
         } catch (error: Exception) {
+            val fromWidget = intent?.getBooleanExtra(FromWidgetExtra, false) == true
             try {
-                ProxyQuickSettingsTileService.reportToggleFailure(this, error)
+                if (fromWidget) {
+                    persistWidgetError(
+                        this,
+                        intent.getIntExtra(RunModeExtra, RunModeVpnService),
+                        ProxyToggleFailure(
+                            ProxyToggleFailureKind.Failed,
+                            error.proxyToggleErrorMessage(this),
+                            error,
+                        ),
+                        System.currentTimeMillis(),
+                    )
+                    ProxyWidgetUpdater.finishProcessing(this)
+                } else {
+                    ProxyQuickSettingsTileService.reportToggleFailure(this, error)
+                }
             } finally {
                 stopSelf(startId)
-                ProxyQuickSettingsTileService.finishToggle()
+                if (!fromWidget) ProxyQuickSettingsTileService.finishToggle()
             }
             return START_NOT_STICKY
         }
 
         val runMode = intent?.getIntExtra(RunModeExtra, RunModeVpnService) ?: RunModeVpnService
+        val shouldRun = intent?.getBooleanExtra(ShouldRunExtra, false) ?: false
+        val fromWidget = intent?.getBooleanExtra(FromWidgetExtra, false) == true
         scope.launch {
             try {
-                if (intent != null && intent.hasExtra(ShouldRunExtra) && runMode != RunModeVpnService) {
-                    val shouldRun = intent.getBooleanExtra(ShouldRunExtra, false)
-                    runCatching {
-                        AndroidAppLogger.info(LogTag, "root_tile_foreground runMode=$runMode shouldRun=$shouldRun")
+                when {
+                    fromWidget -> runWidgetToggle(runMode, shouldRun)
+                    intent != null && intent.hasExtra(ShouldRunExtra) && runMode != RunModeVpnService -> {
+                        runCatching {
+                            AndroidAppLogger.info(LogTag, "root_tile_foreground runMode=$runMode shouldRun=$shouldRun")
+                        }
+                        ProxyQuickSettingsTileService.runToggle(
+                            this@RootQuickSettingsOperationService,
+                            runMode,
+                            shouldRun,
+                        )
                     }
-                    ProxyQuickSettingsTileService.runToggle(this@RootQuickSettingsOperationService, runMode, shouldRun)
-                } else {
-                    ProxyQuickSettingsTileService.finishToggle()
+                    else -> ProxyQuickSettingsTileService.finishToggle()
                 }
             } finally {
+                if (fromWidget) ProxyWidgetUpdater.finishProcessing(this@RootQuickSettingsOperationService)
                 stopSelf(startId)
             }
         }
@@ -66,6 +97,41 @@ internal class RootQuickSettingsOperationService : Service() {
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
+    }
+
+    private suspend fun runWidgetToggle(runMode: Int, shouldRun: Boolean) {
+        val stateStore = AndroidAppStateStore.get(this)
+        val state = stateStore.state.value
+        if (state.runMode != runMode) return
+        val startedAt = System.currentTimeMillis()
+        var failure: ProxyToggleFailure? = null
+        try {
+            val result = applyProxyToggle(
+                stateStore = stateStore,
+                state = state,
+                shouldRun = shouldRun,
+                openVpnPermission = {},
+            ) { failed -> failure = failed }
+            if (result != null) {
+                ProxyWidgetErrorStore.clear(this)
+                return
+            }
+            val currentFailure = failure
+            if (currentFailure?.kind == ProxyToggleFailureKind.MissingVpnPermission ||
+                currentFailure?.kind == ProxyToggleFailureKind.MissingServer
+            ) {
+                return
+            }
+            persistWidgetError(this, runMode, currentFailure, startedAt)
+        } catch (error: Exception) {
+            AndroidAppLogger.warn(LogTag, "root_widget_toggle failed", error)
+            persistWidgetError(
+                this,
+                runMode,
+                ProxyToggleFailure(ProxyToggleFailureKind.Failed, error.proxyToggleErrorMessage(this), error),
+                startedAt,
+            )
+        }
     }
 
     private fun promoteToForeground() {
@@ -93,11 +159,20 @@ internal class RootQuickSettingsOperationService : Service() {
         private const val NotificationId = 20819
         private const val RunModeExtra = "run_mode"
         private const val ShouldRunExtra = "should_run"
+        private const val FromWidgetExtra = "from_widget"
 
         fun start(context: Context, runMode: Int, shouldRun: Boolean) {
             val request = Intent(context, RootQuickSettingsOperationService::class.java)
                 .putExtra(RunModeExtra, runMode)
                 .putExtra(ShouldRunExtra, shouldRun)
+            ContextCompat.startForegroundService(context, request)
+        }
+
+        fun startFromWidget(context: Context, runMode: Int, shouldRun: Boolean) {
+            val request = Intent(context, RootQuickSettingsOperationService::class.java)
+                .putExtra(RunModeExtra, runMode)
+                .putExtra(ShouldRunExtra, shouldRun)
+                .putExtra(FromWidgetExtra, true)
             ContextCompat.startForegroundService(context, request)
         }
     }

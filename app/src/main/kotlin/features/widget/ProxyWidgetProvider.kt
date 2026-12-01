@@ -15,8 +15,9 @@ class ProxyWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
     ) {
-        val pendingResult = goAsync()
-        ProxyWidgetUpdater.refresh(context, appWidgetIds) { pendingResult.finish() }
+        // Rendering owns its coroutine; the receiver must not hold goAsync() while a live
+        // status read may block.
+        ProxyWidgetUpdater.refresh(context, appWidgetIds)
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -25,7 +26,6 @@ class ProxyWidgetProvider : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle,
     ) {
-        val pendingResult = goAsync()
-        ProxyWidgetUpdater.refresh(context, intArrayOf(appWidgetId)) { pendingResult.finish() }
+        ProxyWidgetUpdater.refresh(context, intArrayOf(appWidgetId))
     }
 }
