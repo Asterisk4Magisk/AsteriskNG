@@ -101,6 +101,10 @@ internal class AppSettingsPreferences(
                 KeyLocalProxyPassword,
                 defaults.localProxyPassword,
             ) ?: defaults.localProxyPassword,
+            enableVpnPrivateAddressBypass = preferences.getBoolean(
+                KeyEnableVpnPrivateAddressBypass,
+                defaults.enableVpnPrivateAddressBypass,
+            ),
             enableVpnAppendHttpProxy = preferences.getBoolean(
                 KeyEnableVpnAppendHttpProxy,
                 defaults.enableVpnAppendHttpProxy,
@@ -275,6 +279,7 @@ internal class AppSettingsPreferences(
             .putBoolean(KeyLocalProxyListenAllInterfaces, state.localProxyListenAllInterfaces)
             .putString(KeyLocalProxyUsername, state.localProxyUsername)
             .putString(KeyLocalProxyPassword, state.localProxyPassword)
+            .putBoolean(KeyEnableVpnPrivateAddressBypass, state.enableVpnPrivateAddressBypass)
             .putBoolean(KeyEnableVpnAppendHttpProxy, state.enableVpnAppendHttpProxy)
             .putBoolean(KeyEnableVpnHevTun, state.enableVpnHevTun)
             .putBoolean(KeyEnableAutoConnect, state.enableAutoConnect)
@@ -500,6 +505,7 @@ private const val KeyEnableDynamicLocalProxyPort = "enable_dynamic_local_proxy_p
 private const val KeyLocalProxyListenAllInterfaces = "local_proxy_listen_all_interfaces"
 private const val KeyLocalProxyUsername = "local_proxy_username"
 private const val KeyLocalProxyPassword = "local_proxy_password"
+private const val KeyEnableVpnPrivateAddressBypass = "enable_vpn_private_address_bypass"
 private const val KeyEnableVpnAppendHttpProxy = "enable_vpn_append_http_proxy"
 private const val KeyEnableVpnHevTun = "enable_vpn_hev_tun"
 private const val KeyEnableAutoConnect = "enable_auto_connect"

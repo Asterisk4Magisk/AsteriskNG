@@ -408,6 +408,8 @@
     <string name="error_vpn_tun_fd_unavailable">Дескриптор файла VPN TUN недоступен</string>
     <string name="error_vpn_session_unavailable">Не удалось опубликовать состояние VPN-сеанса; туннель не запущен</string>
     <string name="error_vpn_tunnel_establish_failed">Не удалось установить VPN-туннель</string>
+    <string name="settings_vpn_bypass_private_addresses">Обход приватных адресов</string>
+    <string name="settings_vpn_bypass_private_addresses_summary">Трафик к приватным адресам не проходит через ядро прокси</string>
     <string name="settings_vpn_append_http_proxy">Добавить HTTP-прокси</string>
     <string name="settings_vpn_append_http_proxy_summary">Поддерживаемые приложения будут использовать HTTP-прокси напрямую</string>
     <string name="settings_vpn_hev_tun">Использовать Hev TUN</string>

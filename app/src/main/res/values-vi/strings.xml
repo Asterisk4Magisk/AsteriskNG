@@ -407,6 +407,8 @@
     <string name="error_vpn_tun_fd_unavailable">File descriptor TUN của VPN không khả dụng</string>
     <string name="error_vpn_session_unavailable">Không thể công bố trạng thái phiên VPN; đường hầm chưa được khởi động</string>
     <string name="error_vpn_tunnel_establish_failed">Không thể thiết lập đường hầm VPN</string>
+    <string name="settings_vpn_bypass_private_addresses">Bỏ qua địa chỉ riêng tư</string>
+    <string name="settings_vpn_bypass_private_addresses_summary">Lưu lượng đến địa chỉ riêng tư không đi qua lõi proxy</string>
     <string name="settings_vpn_append_http_proxy">Thêm proxy HTTP</string>
     <string name="settings_vpn_append_http_proxy_summary">Cho phép ứng dụng được hỗ trợ sử dụng trực tiếp proxy HTTP</string>
     <string name="settings_vpn_hev_tun">Sử dụng Hev TUN</string>

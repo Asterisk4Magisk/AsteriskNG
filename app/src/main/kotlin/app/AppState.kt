@@ -60,6 +60,7 @@ data class AppState(
     val localProxyListenAllInterfaces: Boolean = false,
     val localProxyUsername: String = "",
     val localProxyPassword: String = "",
+    val enableVpnPrivateAddressBypass: Boolean = false,
     val enableVpnAppendHttpProxy: Boolean = false,
     val enableVpnHevTun: Boolean = false,
 
