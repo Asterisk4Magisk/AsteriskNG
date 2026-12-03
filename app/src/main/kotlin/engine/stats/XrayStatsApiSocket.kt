@@ -28,8 +28,9 @@ internal fun Context.prepareXrayStatsApiSocketDirectory() {
 }
 
 /**
- * A core killed with SIGKILL leaves the socket and its lock file behind, and Xray refuses to bind
- * an existing path. Both are removed before a new core is started; a running core keeps them.
+ * A core killed with SIGKILL can leave the socket path behind, and Xray refuses to bind an
+ * existing path. Remove it and any lock file before a new core starts; deleting a missing file is
+ * harmless, and a running core keeps its own socket.
  */
 internal fun Context.removeXrayStatsApiSocket() {
     val socket = xrayStatsApiSocketFile()
