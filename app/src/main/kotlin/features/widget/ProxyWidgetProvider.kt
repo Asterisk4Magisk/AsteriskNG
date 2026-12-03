@@ -24,7 +24,7 @@ class ProxyWidgetProvider : AppWidgetProvider() {
         // A package update replaces the APK under an existing launcher widget; refresh the
         // retained RemoteViews instead of leaving the launcher's placeholder until a resize.
         if (shouldRefreshWidgetAfterBroadcast(intent.action)) {
-            ProxyWidgetUpdater.refresh(context)
+            ProxyWidgetUpdater.refresh(context, goAsync())
         }
     }
 

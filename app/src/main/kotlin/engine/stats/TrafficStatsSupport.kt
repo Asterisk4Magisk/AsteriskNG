@@ -222,6 +222,7 @@ internal object ProxyTrafficStatsRuntimeStore {
 
     fun writePort(context: Context, port: Int) {
         context.preferences().edit {
+            remove(KeyLegacyListenAddress)
             remove(KeySocketPath)
             putInt(KeyPort, port)
         }
@@ -243,6 +244,7 @@ internal object ProxyTrafficStatsRuntimeStore {
         runtime: ProxyTrafficStatsRuntime,
     ) {
         context.preferences().edit {
+            remove(KeyLegacyListenAddress)
             if (runtime.socketPath != null) {
                 putString(KeySocketPath, runtime.socketPath)
             } else {
@@ -265,6 +267,7 @@ internal object ProxyTrafficStatsRuntimeStore {
 }
 
 private const val PreferencesName = "proxy_traffic_stats"
+private const val KeyLegacyListenAddress = "listen_address"
 private const val KeySocketPath = "socket_path"
 private const val KeyPort = "port"
 private const val KeyServerName = "server_name"
