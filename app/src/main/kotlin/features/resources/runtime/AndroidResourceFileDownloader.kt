@@ -3,7 +3,7 @@
 
 package features.resources.runtime
 
-import app.ProjectInfo
+import engine.network.NetworkDefaults
 import engine.network.ProxyCredentials
 import engine.network.toSocksProxy
 import engine.network.withProxyAuthenticator
@@ -115,7 +115,7 @@ private fun URI.toUrlConnection(proxy: AndroidResourceFileDownloadProxy?): HttpU
         readTimeout = 60_000
         instanceFollowRedirects = false
         requestMethod = "GET"
-        setRequestProperty("User-Agent", ResourceFileDefaultUserAgent)
+        setRequestProperty("User-Agent", NetworkDefaults.PROJECT_HTTP_USER_AGENT)
     }
 }
 
@@ -123,7 +123,6 @@ private fun URI.toUrlConnection(proxy: AndroidResourceFileDownloadProxy?): HttpU
 private const val MaxRedirects = 5
 private const val MaxRetries = 3
 private const val RetryBackoffMs = 1000L
-private const val ResourceFileDefaultUserAgent = "${ProjectInfo.PROJECT_NAME}/v${ProjectInfo.VERSION_NAME}"
 
 internal fun overallProgress(
     fileIndex: Int,
