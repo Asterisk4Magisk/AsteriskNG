@@ -44,6 +44,7 @@ internal fun RootConfigBuildContext.buildTproxyStartConfig(): RootModeStartConfi
                 transparentPort = tproxyPort,
                 tunnelName = null,
             ),
+            statsApiPort = statsApiConfig?.port,
         ),
     )
 }

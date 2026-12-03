@@ -188,20 +188,27 @@ private const val ExtraStartAcknowledgement = "start_acknowledgement"
 private const val StartAcknowledgementTimeoutMillis = 15_000L
 
 internal data class ProxyTrafficStatsRuntime(
-    val listenAddress: String,
-    val port: Int,
+    val socketPath: String? = null,
+    val port: Int? = null,
     val serverName: String,
     val apiTag: String = XrayStatsApiTag,
-)
+) {
+    init {
+        require((socketPath == null) != (port == null)) {
+            "The stats runtime needs exactly one of a socket path or a TCP port"
+        }
+    }
+}
 
 internal object ProxyTrafficStatsRuntimeStore {
     fun read(context: Context): ProxyTrafficStatsRuntime? {
         val preferences = context.preferences()
-        val port = preferences.getInt(KeyPort, 0).takeIf { value -> value > 0 } ?: return null
+        val socketPath = preferences.getString(KeySocketPath, null)
+            ?.takeIf(String::isNotBlank)
+        val port = preferences.getInt(KeyPort, 0).takeIf { it in 1..65_535 }
+        if ((socketPath == null) == (port == null)) return null
         return ProxyTrafficStatsRuntime(
-            listenAddress = preferences.getString(KeyListenAddress, XrayStatsApiListenAddress)
-                ?.takeIf(String::isNotBlank)
-                ?: XrayStatsApiListenAddress,
+            socketPath = socketPath,
             port = port,
             serverName = preferences.getString(KeyServerName, "").orEmpty(),
             apiTag = preferences.getString(KeyApiTag, XrayStatsApiTag)
@@ -210,12 +217,14 @@ internal object ProxyTrafficStatsRuntimeStore {
         )
     }
 
-    fun readPort(context: Context): Int? {
-        return context.preferences().getInt(KeyPort, 0).takeIf { value -> value > 0 }
-    }
+    fun readPort(context: Context): Int? =
+        context.preferences().getInt(KeyPort, 0).takeIf { it in 1..65_535 }
 
     fun writePort(context: Context, port: Int) {
-        context.preferences().edit { putInt(KeyPort, port) }
+        context.preferences().edit {
+            remove(KeySocketPath)
+            putInt(KeyPort, port)
+        }
     }
 
     /** Emits the stored stats API port now and whenever it changes. */
@@ -234,8 +243,16 @@ internal object ProxyTrafficStatsRuntimeStore {
         runtime: ProxyTrafficStatsRuntime,
     ) {
         context.preferences().edit {
-            putString(KeyListenAddress, runtime.listenAddress)
-            putInt(KeyPort, runtime.port)
+            if (runtime.socketPath != null) {
+                putString(KeySocketPath, runtime.socketPath)
+            } else {
+                remove(KeySocketPath)
+            }
+            if (runtime.port != null) {
+                putInt(KeyPort, runtime.port)
+            } else {
+                remove(KeyPort)
+            }
             putString(KeyServerName, runtime.serverName)
             putString(KeyApiTag, runtime.apiTag)
         }
@@ -248,7 +265,7 @@ internal object ProxyTrafficStatsRuntimeStore {
 }
 
 private const val PreferencesName = "proxy_traffic_stats"
-private const val KeyListenAddress = "listen_address"
+private const val KeySocketPath = "socket_path"
 private const val KeyPort = "port"
 private const val KeyServerName = "server_name"
 private const val KeyApiTag = "api_tag"

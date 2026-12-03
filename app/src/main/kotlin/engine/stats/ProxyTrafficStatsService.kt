@@ -139,7 +139,7 @@ class ProxyTrafficStatsService : Service() {
             // screen was off; they belong to the total, not to the current speed.
             var catchUp = true
             XrayStatsClient(
-                listenAddress = runtime.listenAddress,
+                socketPath = runtime.socketPath,
                 port = runtime.port,
                 apiTag = runtime.apiTag,
             ).use { client ->
@@ -274,11 +274,12 @@ class ProxyTrafficStatsService : Service() {
     }
 
     private fun Intent.readRuntime(): ProxyTrafficStatsRuntime? {
-        val listenAddress = getStringExtra(ExtraListenAddress)?.takeIf(String::isNotBlank) ?: return null
-        val port = getIntExtra(ExtraPort, 0).takeIf { value -> value > 0 } ?: return null
+        val socketPath = getStringExtra(ExtraSocketPath)?.takeIf(String::isNotBlank)
+        val port = getIntExtra(ExtraPort, 0).takeIf { it in 1..65_535 }
+        if ((socketPath == null) == (port == null)) return null
         val serverName = getStringExtra(ExtraServerName).orEmpty()
         return ProxyTrafficStatsRuntime(
-            listenAddress = listenAddress,
+            socketPath = socketPath,
             port = port,
             serverName = serverName,
             apiTag = getStringExtra(ExtraApiTag)
@@ -311,8 +312,10 @@ class ProxyTrafficStatsService : Service() {
                             appContext,
                             Intent(appContext, ProxyTrafficStatsService::class.java)
                                 .setAction(ActionStart)
-                                .putExtra(ExtraListenAddress, runtime.listenAddress)
-                                .putExtra(ExtraPort, runtime.port)
+                                .apply {
+                                    runtime.socketPath?.let { putExtra(ExtraSocketPath, it) }
+                                    runtime.port?.let { putExtra(ExtraPort, it) }
+                                }
                                 .putExtra(ExtraServerName, runtime.serverName)
                                 .putExtra(ExtraApiTag, runtime.apiTag)
                                 .putTrafficStatsStartAcknowledgement(acknowledgement),
@@ -337,7 +340,7 @@ class ProxyTrafficStatsService : Service() {
 private const val LogTag = "ProxyTrafficStats"
 private const val ActionStart = "app.action.START_PROXY_TRAFFIC_STATS"
 private const val ActionStop = "app.action.STOP_PROXY_TRAFFIC_STATS"
-private const val ExtraListenAddress = "listen_address"
+private const val ExtraSocketPath = "socket_path"
 private const val ExtraPort = "port"
 private const val ExtraServerName = "server_name"
 private const val ExtraApiTag = "api_tag"

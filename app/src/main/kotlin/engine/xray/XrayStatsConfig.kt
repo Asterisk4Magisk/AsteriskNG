@@ -3,6 +3,8 @@
 
 package engine.xray
 
+import engine.stats.XrayStatsApiListenAddress
+import engine.stats.XrayStatsApiSocketPermission
 import utils.arrayValue
 import utils.objectValue
 import utils.stringValue
@@ -19,10 +21,16 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 internal data class XrayStatsApiConfig(
-    val listenAddress: String,
-    val port: Int,
+    val socketPath: String? = null,
+    val port: Int? = null,
     val apiTag: String = XrayStatsApiTag,
-)
+) {
+    init {
+        require((socketPath == null) != (port == null)) {
+            "The stats API needs exactly one of a socket path or a TCP port"
+        }
+    }
+}
 
 internal fun ProxyServer<*>.xrayStatsApiTag(): String {
     val custom = this as? Custom ?: return XrayStatsApiTag
@@ -56,7 +64,7 @@ internal fun JsonObjectBuilder.putXrayStatsApiConfig(config: XrayStatsApiConfig?
         "api",
         buildJsonObject {
             put("tag", config.apiTag)
-            put("listen", "${config.listenAddress}:${config.port}")
+            put("listen", config.listenValue())
             putStatsApiServices(listOf(XrayStatsServiceName))
         },
     )
@@ -79,9 +87,14 @@ private fun JsonObject.withStatsApi(config: XrayStatsApiConfig): JsonObject {
 
     return updated {
         put("tag", tag)
-        put("listen", "${config.listenAddress}:${config.port}")
+        put("listen", config.listenValue())
         putStatsApiServices(services)
     }
+}
+
+private fun XrayStatsApiConfig.listenValue(): String {
+    val socket = socketPath ?: return "$XrayStatsApiListenAddress:$port"
+    return if (socket.startsWith("@")) socket else "$socket,${XrayStatsApiSocketPermission}"
 }
 
 private fun JsonObjectBuilder.putStatsPolicySystem() {

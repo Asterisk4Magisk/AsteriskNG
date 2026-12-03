@@ -47,6 +47,7 @@ internal fun RootConfigBuildContext.buildBpf2SocksStartConfig(): RootModeStartCo
             iptablesConfig = iptablesConfig,
             virtualInterfaces = emptyList(),
             modeOptions = AsteriskdModeOptions(transparentPort = null, tunnelName = null),
+            statsApiPort = statsApiConfig?.port,
             helper = AsteriskdBpf2SocksHelper(
                 executablePath = rootStartConfig.runtimePaths.bpf2SocksExecutablePath,
                 bridgeListenAddress = RootBpf2SocksListenAddress,

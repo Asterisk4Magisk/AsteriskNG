@@ -44,19 +44,16 @@ internal fun findAvailableXrayStatsApiPort(
 /**
  * The stats API port is allocated once and then kept, because every published configuration
  * (the running core and the ROOT boot script) bakes it in. It is replaced only when it collides
- * with a configured port, or when [verifyAvailability] finds it taken while no runtime of this
- * app can be the one holding it. Callers whose own core may be listening on it must pass
- * `verifyAvailability = false`, otherwise the port held by that core would be replaced.
+ * with a configured port. A foreign process holding the stored port is not probed: a resident
+ * boot-started core legitimately owns it, so a bind probe would re-allocate and desynchronize
+ * the published configuration. A real conflict fails visibly at core start instead.
  */
 internal fun resolveXrayStatsApiPort(
     preferredPort: Int?,
     excludedPorts: Set<Int>,
-    verifyAvailability: Boolean,
 ): Int {
     val port = preferredPort?.takeIf { value ->
-        value in ValidPortRange &&
-            value !in excludedPorts &&
-            (!verifyAvailability || isTcpPortAvailable(XrayStatsApiListenAddress, value))
+        value in ValidPortRange && value !in excludedPorts
     }
     return port ?: findAvailableXrayStatsApiPort(excludedPorts)
 }

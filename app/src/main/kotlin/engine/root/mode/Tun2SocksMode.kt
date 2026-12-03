@@ -47,6 +47,7 @@ internal fun RootConfigBuildContext.buildTun2SocksStartConfig(): RootModeStartCo
                 transparentPort = null,
                 tunnelName = null,
             ),
+            statsApiPort = statsApiConfig?.port,
             helper = AsteriskdHevSocks5TunnelHelper(
                 executablePath = rootStartConfig.runtimePaths.hevSocks5TunnelExecutablePath,
                 socksHost = Tun2SocksListenAddress,

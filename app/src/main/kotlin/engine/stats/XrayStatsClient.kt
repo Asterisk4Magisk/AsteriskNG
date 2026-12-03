@@ -11,14 +11,11 @@ import java.io.Closeable
 import java.util.concurrent.TimeUnit
 
 internal class XrayStatsClient(
-    listenAddress: String,
-    port: Int,
+    socketPath: String? = null,
+    port: Int? = null,
     apiTag: String,
 ) : Closeable {
-    private val channel: ManagedChannel = OkHttpChannelBuilder
-        .forAddress(listenAddress, port)
-        .usePlaintext()
-        .build()
+    private val channel: ManagedChannel = buildChannel(socketPath, port)
     private val stub = StatsServiceGrpc.newBlockingStub(channel)
     private val excludedInboundTags = xrayTrafficExcludedInboundTags(apiTag)
 
@@ -52,5 +49,21 @@ internal fun buildXrayInboundTrafficStatsRequest(reset: Boolean): QueryStatsRequ
         .build()
 }
 
+private fun buildChannel(socketPath: String?, port: Int?): ManagedChannel {
+    require((socketPath == null) != (port == null))
+    val builder = if (socketPath != null) {
+        // The channel only builds an authority and a route; the socket factory replaces the
+        // transport with the Unix domain socket, so this port is never connected to.
+        OkHttpChannelBuilder
+            .forTarget(LoopbackTarget)
+            .socketFactory(UnixDomainSocketFactory(socketPath))
+    } else {
+        OkHttpChannelBuilder.forAddress(XrayStatsApiListenAddress, checkNotNull(port))
+    }
+    return builder.usePlaintext().build()
+}
+
+// gRPC only needs a valid authority here; the numeric form avoids a resolver round-trip.
+private const val LoopbackTarget = "127.0.0.1:1"
 private const val XrayInboundTrafficStatsPattern = "inbound>>>"
 private const val QueryDeadlineSeconds = 2L
