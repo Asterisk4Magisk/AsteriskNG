@@ -193,7 +193,7 @@ class ProxyTrafficStatsService : Service() {
         monitor.cancel()
         activeRuntime = null
         accumulator = XrayTrafficSessionAccumulator()
-        runCatching {
+        val _ = runCatching {
             stopForeground(STOP_FOREGROUND_REMOVE)
         }
         foregroundStarted = false

@@ -71,7 +71,9 @@ internal object AndroidRootShell {
         val shellReference = AtomicReference<Shell?>()
         continuation.invokeOnCancellation {
             processLifetime.cancel()
-            shellReference.get()?.let { shell -> runCatching { shell.close() } }
+            shellReference.get()?.let { shell ->
+                val _ = runCatching { shell.close() }
+            }
         }
         Shell.EXECUTOR.execute {
             val callbackExecutor = Executors.newSingleThreadExecutor { runnable ->
@@ -138,7 +140,7 @@ internal object AndroidRootShell {
                 continuation.resumeWith(Result.failure(error))
             } finally {
                 shellReference.compareAndSet(shell, null)
-                runCatching { shell?.close() }
+                val _ = runCatching { shell?.close() }
                 callbackExecutor.shutdownNow()
             }
         }

@@ -173,7 +173,7 @@ internal class RootSupervisorController(
         // Only an actual ROOT launch may arm diagnostics; constructing engines also happens in VPN.
         RootFailureWatcher.ensureStarted(appContext, shell, runtimeLayout, explicitRootAction = true, running = false)
         var stage = "prepare_directories"
-        runCatching { AndroidAppLogger.info(LogTag, "root_start mode=${config.mode.wireValue} launch=$launchMode stage=$stage") }
+        val _ = runCatching { AndroidAppLogger.info(LogTag, "root_start mode=${config.mode.wireValue} launch=$launchMode stage=$stage") }
         try {
             preparePublication()
             stage = "encode_config"
@@ -196,7 +196,7 @@ internal class RootSupervisorController(
             }
             stage = "config_write"
             RootPublicationWriter.write(runtimeLayout, root.xrayConfigJson.toByteArray(Charsets.UTF_8), daemonConfigBytes)
-            runCatching { AndroidAppLogger.info(LogTag, "root_start stage=config_write result=ok") }
+            val _ = runCatching { AndroidAppLogger.info(LogTag, "root_start stage=config_write result=ok") }
             stage = "launch"
             val launchResult = shell.exec(
                 RootPublicationCommand.buildLaunch(publication),
@@ -206,7 +206,7 @@ internal class RootSupervisorController(
                 throw launchFailure(launchResult)
             }
             stage = "await_ready"
-            runCatching { AndroidAppLogger.info(LogTag, "root_start stage=launch result=sent") }
+            val _ = runCatching { AndroidAppLogger.info(LogTag, "root_start stage=launch result=sent") }
             val snapshot = withTimeoutOrNull(StartTimeoutMilliseconds.milliseconds) {
                 when (launchMode) {
                     RootPublicationLaunchMode.Service -> client.awaitRunning(runtimeLayout.asteriskdPath)
@@ -222,12 +222,12 @@ internal class RootSupervisorController(
                 // A resident supervisor waiting for a trigger has no running core to monitor.
                 RootFailureWatcher.stop()
             }
-            runCatching { AndroidAppLogger.info(LogTag, "root_start stage=ready phase=${snapshot.phase}") }
+            val _ = runCatching { AndroidAppLogger.info(LogTag, "root_start stage=ready phase=${snapshot.phase}") }
             return snapshot
         } catch (error: Exception) {
             withContext(NonCancellable) { RootFailureWatcher.stop() }
             val outcome = if (error is kotlinx.coroutines.CancellationException) "cancelled" else "failed"
-            runCatching { AndroidAppLogger.warn(LogTag, "root_start stage=$stage result=$outcome type=${error.javaClass.simpleName}") }
+            val _ = runCatching { AndroidAppLogger.warn(LogTag, "root_start stage=$stage result=$outcome type=${error.javaClass.simpleName}") }
             throw error
         }
     }
@@ -319,7 +319,7 @@ internal class RootSupervisorController(
     }
 
     private fun launchFailure(result: ShellExecResult): IllegalStateException {
-        runCatching { AndroidAppLogger.warn(LogTag, "root_launcher exit=${result.errno} stderr=${sanitizeLauncherStderr(result.stderr).take(512)}") }
+        val _ = runCatching { AndroidAppLogger.warn(LogTag, "root_launcher exit=${result.errno} stderr=${sanitizeLauncherStderr(result.stderr).take(512)}") }
         val controlResponse = result.controlResponseOrNull()
         controlResponse?.result?.snapshot?.rejectBound(AsteriskdOwner.AsteriskNg)
         val message = controlResponse?.result?.message ?: sanitizeLauncherStderr(result.stderr)
@@ -333,14 +333,16 @@ internal class RootSupervisorController(
 
     private fun clearInMemoryServiceLogs() {
         runCatching { clearServiceLogRepositories() }.onFailure { error ->
-            runCatching { AndroidAppLogger.warn(LogTag, "Failed to clear in-memory service logs", error) }
+            val _ = runCatching { AndroidAppLogger.warn(LogTag, "Failed to clear in-memory service logs", error) }
         }
     }
 
     private fun reportServiceLogCleanupFailures(stderr: String) {
         stderr.lineSequence()
             .filter { line -> line.startsWith(RootServiceLogCleanupWarningPrefix) }
-            .forEach { warning -> runCatching { AndroidAppLogger.warn(LogTag, warning) } }
+            .forEach { warning ->
+                val _ = runCatching { AndroidAppLogger.warn(LogTag, warning) }
+            }
     }
 
 }

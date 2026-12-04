@@ -176,7 +176,7 @@ private fun ProxyErrorDialog(
                     text = stringResource(R.string.proxy_error_dialog_copy),
                     onClick = {
                         copyToClipboard(context, copyPayload)
-                        runCatching {
+                        val _ = runCatching {
                             android.widget.Toast.makeText(context, copiedLabel, android.widget.Toast.LENGTH_SHORT).show()
                         }
                     },

@@ -69,13 +69,13 @@ internal object VpnSession {
             access.write(localProxyOptions.toSessionJson().toString().toByteArray(Charsets.UTF_8))
             ownedHere = true
             return Closeable {
-                runCatching { file.delete() }
-                runCatching { lock.release() }
-                runCatching { access.close() }
+                val _ = runCatching { file.delete() }
+                val _ = runCatching { lock.release() }
+                val _ = runCatching { access.close() }
                 ownedHere = false
             }
         } catch (error: Throwable) {
-            runCatching { access.close() }
+            val _ = runCatching { access.close() }
             throw error
         }
     }
@@ -131,7 +131,7 @@ internal object VpnSession {
             if (probe != null) {
                 // Nobody holds the session, so there is nothing to wait for.
                 probe.release()
-                runCatching { access.close() }
+                val _ = runCatching { access.close() }
                 return
             }
             watching = true
@@ -144,7 +144,7 @@ internal object VpnSession {
                 AndroidAppLogger.warn(LogTag, "Failed to watch the VPN session", error)
             }.isSuccess
             synchronized(probeLock) {
-                runCatching { access.close() }
+                val _ = runCatching { access.close() }
                 watching = false
             }
             // A failed wait reports nothing; the next status probe arms a new watch.
