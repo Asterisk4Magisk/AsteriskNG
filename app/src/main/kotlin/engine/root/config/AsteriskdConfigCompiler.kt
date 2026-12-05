@@ -4,7 +4,6 @@
 package engine.root.config
 
 import android.os.Process
-import engine.root.dns.rootDnsEnhancementConfig
 import app.modes.ProxyAppListModeBlacklist
 import app.modes.ProxyAppListModeGlobal
 import app.modes.ProxyAppListModeWhitelist
@@ -20,8 +19,9 @@ import engine.root.daemon.config.AsteriskdModeOptions
 import engine.root.daemon.config.AsteriskdNetworkConfig
 import engine.root.daemon.config.AsteriskdNgConfigFactory
 import engine.root.daemon.config.AsteriskdOwner
-import engine.root.daemon.config.AsteriskdStatsApi
+import engine.root.daemon.config.AsteriskdStatsApiConfig
 import engine.root.daemon.config.toAsteriskdServiceControlConfig
+import engine.root.dns.rootDnsEnhancementConfig
 
 private val RootStartConfig.disableSystemIpv6: Boolean
     get() = !enableIpv6 && enableRootIpv6Disabler
@@ -32,7 +32,6 @@ internal fun RootStartConfig.buildAsteriskdConfig(
     virtualInterfaces: List<String>,
     modeOptions: AsteriskdModeOptions,
     helper: AsteriskdHelper? = null,
-    statsApiPort: Int? = null,
 ): AsteriskdConfig {
     AsteriskdNgConfigFactory.requireRunnableMode(mode)
     val matcher = if (iptablesConfig.enableEbpfRules && mode != AsteriskdMode.Bpf2Socks) {
@@ -93,7 +92,7 @@ internal fun RootStartConfig.buildAsteriskdConfig(
         helper = helper,
         serviceControl = serviceControl.toAsteriskdServiceControlConfig(),
         statsApi = statsApiPort?.let { port ->
-            AsteriskdStatsApi(port = port, uid = Process.myUid())
+            AsteriskdStatsApiConfig(port = port, uid = Process.myUid())
         },
         dnsEnhancement = rootDnsEnhancementConfig(enableAppListEnhancement, mode, enableLocalDns, xrayConfigJson.toByteArray(Charsets.UTF_8)),
         runtimeEventReceiver = runtimeEventReceiver,

@@ -157,7 +157,6 @@ dependencies {
     implementation(libs.sora.editor)
     implementation(libs.zxing.android.embedded)
     compileOnly(libs.javax.annotation.api)
-    testImplementation(libs.junit)
     ksp(libs.androidx.room.compiler)
 }
 

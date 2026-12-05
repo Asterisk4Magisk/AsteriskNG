@@ -28,7 +28,7 @@ internal suspend fun synchronizeRootBootScript(
     // The boot script bakes in the stats API port, so a port replaced by a start refreshes it.
     combine(
         stateStore.state,
-        ProxyTrafficStatsRuntimeStore.observePort(context),
+        ProxyTrafficStatsRuntimeStore.observeRootPort(context),
     ) { state, statsApiPort -> state.toRootBootScriptRefresh(statsApiPort) }
         .distinctUntilChanged { previous, next -> previous.signature == next.signature }
         .conflate()

@@ -1,0 +1,61 @@
+diff --git a/src/hev-socks5-session-udp.h b/src/hev-socks5-session-udp.h
+--- a/src/hev-socks5-session-udp.h
++++ b/src/hev-socks5-session-udp.h
+@@ -31,4 +31,7 @@
+     struct udp_pcb *pcb;
+     HevTaskMutex *mutex;
++    uint64_t flow_cookie;
++    uint32_t flow_uid;
++    HevSocks5SessionUDP *flow_next;
+     int frames;
+     int addr;
+diff --git a/src/hev-socks5-session-udp.c b/src/hev-socks5-session-udp.c
+--- a/src/hev-socks5-session-udp.c
++++ b/src/hev-socks5-session-udp.c
+@@ -248,5 +248,5 @@
+
+         hev_task_mutex_lock (self->mutex);
+-        err = udp_sendfrom (self->pcb, b, &saddr, port);
++        err = self->flow_cookie == UINT64_MAX ? ERR_CLSD : udp_sendfrom (self->pcb, b, &saddr, port);
+         hev_task_mutex_unlock (self->mutex);
+
+@@ -519,4 +519,5 @@
+
+     LOG_D ("%p socks5 session udp destruct", self);
++    hev_flow_owner_detach (self);
+
+     node = hev_list_first (&self->frame_list);
+diff --git a/src/hev-socks5-tunnel.c b/src/hev-socks5-tunnel.c
+--- a/src/hev-socks5-tunnel.c
++++ b/src/hev-socks5-tunnel.c
+@@ -45,4 +45,5 @@
+ #include "hev-socks5-session-tcp.h"
+ #include "hev-socks5-session-udp.h"
++#include "hev-flow-metadata.h"
+
+ #include "hev-socks5-tunnel.h"
+@@ -362,4 +363,5 @@
+     }
+
++    hev_flow_owner_attach (udp);
+     hev_socks5_session_set_task (HEV_SOCKS5_SESSION (udp), task);
+     node = hev_socks5_session_get_node (HEV_SOCKS5_SESSION (udp));
+@@ -379,4 +381,5 @@
+     hev_task_add_fd (task_event, event_fds[0], POLLIN);
+
++    hev_flow_owner_wait (event_fds[0]);
+     hev_task_io_read (event_fds[0], &val, sizeof (val), NULL, NULL);
+
+@@ -836,4 +839,6 @@
+ #endif
+
++    if (tun_fd < 0 && hev_flow_enabled ())
++        hev_flow_owner_open ();
+     hev_task_mutex_init (&mutex);
+
+@@ -858,4 +863,5 @@
+     }
+
++    hev_flow_owner_close ();
+     mapped_dns_fini ();
+     lwip_timer_task_fini ();

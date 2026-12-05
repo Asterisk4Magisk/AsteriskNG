@@ -81,7 +81,11 @@ internal fun resolveV2rayNImportCandidates(candidates: List<ProxyUrlImportCandid
                         }
                         members.joinToString("|", "^(?:", ")$") { Regex.escape(it.server.getInfo().remarks) }
                     } else {
-                        extra.text("Filter").orEmpty().also { if (it.isNotBlank()) Regex(it) }
+                        val filter = extra.text("Filter").orEmpty()
+                        if (filter.isNotBlank()) {
+                            val _ = Regex(filter)
+                        }
+                        filter
                     }
                     candidate.copy(server = server.copy(
                         subscriptionGroupId = when {

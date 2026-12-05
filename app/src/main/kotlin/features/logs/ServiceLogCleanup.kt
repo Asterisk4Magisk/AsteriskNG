@@ -7,7 +7,7 @@ import java.io.File
 
 internal fun clearVpnServiceLogsAsApp(logDirectory: File, logTag: String) {
     runCatching { clearCoreLogRepositories() }.onFailure { error ->
-        runCatching { AndroidAppLogger.warn(logTag, "Failed to clear in-memory service logs", error) }
+        val _ = runCatching { AndroidAppLogger.warn(logTag, "Failed to clear in-memory service logs", error) }
     }
     clearServiceLogDirectoryBestEffort(logDirectory) { file, error ->
         AndroidAppLogger.warn(logTag, "Failed to clear service log: ${file.absolutePath}", error)
@@ -60,7 +60,7 @@ private fun reportCleanupFailure(
     error: Throwable,
     onFailure: (File, Throwable) -> Unit,
 ) {
-    runCatching { onFailure(file, error) }
+    val _ = runCatching { onFailure(file, error) }
 }
 
 private const val LogcatFileName = "logcat.log"

@@ -34,7 +34,6 @@ internal fun RootConfigBuildContext.buildTun2SocksStartConfig(): RootModeStartCo
     val rootStartConfig = buildRootStartConfig(
         inbounds = appState.buildTun2SocksInbounds(localProxyOptions, socks5ProxyPort),
         dnsHijackInboundTags = listOf(XrayTags.TUN2SOCKS_INBOUND),
-        statsApiConfig = statsApiConfig,
     )
     return RootModeStartConfig(
         root = rootStartConfig,
@@ -47,7 +46,6 @@ internal fun RootConfigBuildContext.buildTun2SocksStartConfig(): RootModeStartCo
                 transparentPort = null,
                 tunnelName = null,
             ),
-            statsApiPort = statsApiConfig?.port,
             helper = AsteriskdHevSocks5TunnelHelper(
                 executablePath = rootStartConfig.runtimePaths.hevSocks5TunnelExecutablePath,
                 socksHost = Tun2SocksListenAddress,

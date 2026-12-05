@@ -31,7 +31,6 @@ internal fun RootConfigBuildContext.buildTproxyStartConfig(): RootModeStartConfi
     val rootStartConfig = buildRootStartConfig(
             inbounds = appState.buildTproxyInbounds(appState.toLocalProxyOptions(), tproxyPort),
             dnsHijackInboundTags = listOf(XrayTags.TPROXY_INBOUND),
-            statsApiConfig = statsApiConfig,
         )
     return RootModeStartConfig(
         root = rootStartConfig,
@@ -44,7 +43,6 @@ internal fun RootConfigBuildContext.buildTproxyStartConfig(): RootModeStartConfi
                 transparentPort = tproxyPort,
                 tunnelName = null,
             ),
-            statsApiPort = statsApiConfig?.port,
         ),
     )
 }

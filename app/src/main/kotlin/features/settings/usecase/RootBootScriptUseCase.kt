@@ -80,9 +80,8 @@ internal class RootBootScriptUseCase(
         val selectedServer = state.proxyServers.firstOrNull { server -> server.id == state.selectedProxyServerId }
             ?: return RootBootScriptResult.MissingServer
         return runCatching {
-            val (request, _) = ProxyEngineStartRequest(state, selectedServer)
-                .withTrafficStatsConfig(appContext)
             if (state.runMode.isRootRunMode()) {
+                val request = ProxyEngineStartRequest(state, selectedServer).withTrafficStatsConfig(appContext)
                 installRootBootScript(state.runMode, request)
             }
         }.fold(

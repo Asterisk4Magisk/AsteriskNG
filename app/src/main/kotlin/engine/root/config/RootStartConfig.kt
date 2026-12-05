@@ -36,6 +36,7 @@ internal data class RootStartConfig(
     val enableBoot: Boolean,
     val serviceControl: ServiceControlSettings,
     val runtimeEventReceiver: String,
+    val statsApiPort: Int?,
 )
 
 internal data class RootModeStartConfig(

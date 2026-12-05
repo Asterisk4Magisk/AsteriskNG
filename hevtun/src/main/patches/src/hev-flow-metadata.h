@@ -5,6 +5,7 @@
 #define HEV_FLOW_METADATA_H
 
 #include "flow-metadata.h"
+#include <stdlib.h>
 #include "hev-config.h"
 #include "hev-utils.h"
 #include <hev-task-mutex.h>
@@ -35,18 +36,23 @@ static inline int hev_flow_sockaddr(const HevSocks5Addr *a, struct sockaddr_stor
 }
 
 static inline size_t hev_flow_header(
-    uint8_t *out, const ip_addr_t *ip, uint16_t port, const HevSocks5Addr *dst, int udp) {
+    uint8_t *out, const ip_addr_t *ip, uint16_t port, const HevSocks5Addr *dst, int udp, uint32_t uid) {
     HevSocks5Addr src;
     struct sockaddr_storage s, d;
     hev_socks5_addr_from_lwip(&src, ip, port);
     if (hev_flow_sockaddr(&src, &s) || hev_flow_sockaddr(dst, &d)) return 0;
     return flow_metadata_encode(out, FLOW_METADATA_MAX_HEADER, (void *)&s, (void *)&d, udp,
-        FLOW_METADATA_UNKNOWN_UID, hev_config_get_socks5_server()->pass);
+        uid, hev_config_get_socks5_server()->pass);
 }
 
 void hev_flow_run(HevSocks5Session *self);
+void hev_flow_owner_open(void);
+void hev_flow_owner_close(void);
+void hev_flow_owner_wait(int stop_fd);
+void hev_flow_owner_attach(HevSocks5SessionUDP *session);
+void hev_flow_owner_detach(HevSocks5SessionUDP *session);
 int hev_flow_sendmmsg(
     HevSocks5SessionUDP *self, HevSocks5UDPMsg *msgv, unsigned int count, HevTaskIOYielder yielder);
-int hev_flow_recvmmsg(HevSocks5SessionUDP *self, HevSocks5UDPMsg *msgv, unsigned int count);
+int hev_flow_recvmmsg(HevSocks5SessionUDP *self, HevSocks5UDPMsg *msgv, unsigned int count, void **large);
 
 #endif

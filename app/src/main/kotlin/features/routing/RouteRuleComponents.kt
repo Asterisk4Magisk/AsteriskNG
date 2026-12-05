@@ -216,7 +216,7 @@ internal fun RouteRuleEditor(
     val newRuleName = stringResource(R.string.routing_new_rule)
     val unnamedRuleName = stringResource(R.string.routing_unnamed_rule)
     var remarks by remember(editorSession, initialRule, newRuleName) { mutableStateOf(initialRule?.remarks ?: newRuleName) }
-    var domains by remember(editorSession, initialRule) { mutableStateOf(initialRule?.domain ?: listOf("geosite:category")) }
+    var domains by remember(editorSession, initialRule) { mutableStateOf(initialRule?.domain.orEmpty()) }
     var ips by remember(editorSession, initialRule) { mutableStateOf(initialRule?.ip ?: emptyList()) }
     var ports by remember(editorSession, initialRule) { mutableStateOf(initialRule?.port ?: "") }
     var process by remember(editorSession, initialRule) { mutableStateOf(initialRule?.process ?: emptyList()) }
@@ -241,7 +241,7 @@ internal fun RouteRuleEditor(
     var pendingIps by remember(editorSession) { mutableStateOf(false) }
     var pendingProcess by remember(editorSession) { mutableStateOf(false) }
     val dirty = remarks != (initialRule?.remarks ?: newRuleName) ||
-        domains != (initialRule?.domain ?: listOf("geosite:category")) ||
+        domains != initialRule?.domain.orEmpty() ||
         ips != initialRule?.ip.orEmpty() || process != initialRule?.process.orEmpty() ||
         ports != initialRule?.port.orEmpty() || protocol != initialRule?.protocol.orEmpty() ||
         network != initialNetwork || outbound.tag != (currentOutbound ?: DefaultRouteOutboundTag) ||

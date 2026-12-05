@@ -3,11 +3,7 @@
 
 package engine.xray
 
-import engine.stats.XrayStatsApiListenAddress
-import engine.stats.XrayStatsApiSocketPermission
-import utils.arrayValue
-import utils.objectValue
-import utils.stringValue
+import engine.network.isPort
 import features.proxy.server.model.Custom
 import features.proxy.server.model.ProxyServer
 import features.proxy.server.model.parseCustomXrayConfigJsonObject
@@ -19,15 +15,22 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import utils.arrayValue
+import utils.objectValue
+import utils.stringValue
 
-internal data class XrayStatsApiConfig(
-    val socketPath: String? = null,
-    val port: Int? = null,
-    val apiTag: String = XrayStatsApiTag,
+@ConsistentCopyVisibility
+internal data class XrayStatsApiConfig private constructor(
+    val socketPath: String?,
+    val port: Int?,
+    val apiTag: String,
 ) {
-    init {
-        require((socketPath == null) != (port == null)) {
-            "The stats API needs exactly one of a socket path or a TCP port"
+    companion object {
+        fun fromEndpoint(socketPath: String?, port: Int?, apiTag: String?): XrayStatsApiConfig? {
+            val path = socketPath?.takeIf(String::isNotBlank)
+            val tcpPort = port?.takeIf(Int::isPort)
+            if ((path == null) == (tcpPort == null)) return null
+            return XrayStatsApiConfig(path, tcpPort, apiTag?.ifBlank { XrayStatsApiTag } ?: XrayStatsApiTag)
         }
     }
 }
@@ -94,7 +97,7 @@ private fun JsonObject.withStatsApi(config: XrayStatsApiConfig): JsonObject {
 
 private fun XrayStatsApiConfig.listenValue(): String {
     val socket = socketPath ?: return "$XrayStatsApiListenAddress:$port"
-    return if (socket.startsWith("@")) socket else "$socket,${XrayStatsApiSocketPermission}"
+    return "$socket,0600"
 }
 
 private fun JsonObjectBuilder.putStatsPolicySystem() {
@@ -118,4 +121,5 @@ private fun JsonObjectBuilder.putStatsApiServices(services: List<String>) {
 }
 
 internal const val XrayStatsApiTag = "api"
+internal const val XrayStatsApiListenAddress = "127.0.0.1"
 private const val XrayStatsServiceName = "StatsService"

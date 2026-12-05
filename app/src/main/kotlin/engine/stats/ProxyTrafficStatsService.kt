@@ -16,7 +16,7 @@ import android.os.IBinder
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import app.R
-import engine.xray.XrayStatsApiTag
+import engine.xray.XrayStatsApiConfig
 import features.logs.AndroidAppLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -138,11 +138,7 @@ class ProxyTrafficStatsService : Service() {
             // The first query returns bytes counted before sampling (re)started, e.g. while the
             // screen was off; they belong to the total, not to the current speed.
             var catchUp = true
-            XrayStatsClient(
-                socketPath = runtime.socketPath,
-                port = runtime.port,
-                apiTag = runtime.apiTag,
-            ).use { client ->
+            XrayStatsClient(runtime.apiConfig).use { client ->
                 while (currentCoroutineContext().isActive) {
                     delay(PollIntervalMillis.milliseconds)
                     val now = SystemClock.elapsedRealtime()
@@ -193,7 +189,7 @@ class ProxyTrafficStatsService : Service() {
         monitor.cancel()
         activeRuntime = null
         accumulator = XrayTrafficSessionAccumulator()
-        runCatching {
+        val _ = runCatching {
             stopForeground(STOP_FOREGROUND_REMOVE)
         }
         foregroundStarted = false
@@ -274,17 +270,14 @@ class ProxyTrafficStatsService : Service() {
     }
 
     private fun Intent.readRuntime(): ProxyTrafficStatsRuntime? {
-        val socketPath = getStringExtra(ExtraSocketPath)?.takeIf(String::isNotBlank)
-        val port = getIntExtra(ExtraPort, 0).takeIf { it in 1..65_535 }
-        if ((socketPath == null) == (port == null)) return null
-        val serverName = getStringExtra(ExtraServerName).orEmpty()
+        val apiConfig = XrayStatsApiConfig.fromEndpoint(
+            socketPath = getStringExtra(ExtraSocketPath),
+            port = getIntExtra(ExtraPort, 0),
+            apiTag = getStringExtra(ExtraApiTag),
+        ) ?: return null
         return ProxyTrafficStatsRuntime(
-            socketPath = socketPath,
-            port = port,
-            serverName = serverName,
-            apiTag = getStringExtra(ExtraApiTag)
-                ?.takeIf(String::isNotBlank)
-                ?: XrayStatsApiTag,
+            apiConfig = apiConfig,
+            serverName = getStringExtra(ExtraServerName).orEmpty(),
         )
     }
 
@@ -313,11 +306,11 @@ class ProxyTrafficStatsService : Service() {
                             Intent(appContext, ProxyTrafficStatsService::class.java)
                                 .setAction(ActionStart)
                                 .apply {
-                                    runtime.socketPath?.let { putExtra(ExtraSocketPath, it) }
-                                    runtime.port?.let { putExtra(ExtraPort, it) }
+                                     runtime.apiConfig.socketPath?.let { putExtra(ExtraSocketPath, it) }
+                                     runtime.apiConfig.port?.let { putExtra(ExtraPort, it) }
                                 }
                                 .putExtra(ExtraServerName, runtime.serverName)
-                                .putExtra(ExtraApiTag, runtime.apiTag)
+                                 .putExtra(ExtraApiTag, runtime.apiConfig.apiTag)
                                 .putTrafficStatsStartAcknowledgement(acknowledgement),
                         )
                     },

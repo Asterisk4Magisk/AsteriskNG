@@ -8,6 +8,7 @@
 #include <lwip/tcp.h>
 #include <lwip/udp.h>
 #include <errno.h>
+#include <stdlib.h>
 
 void hev_flow_run(HevSocks5Session *self) {
     HevConfigServer *srv = hev_config_get_socks5_server();
@@ -22,7 +23,7 @@ void hev_flow_run(HevSocks5Session *self) {
         // Connecting yields; a client reset can clear the PCB while we wait.
         if (!tcp->pcb) return;
         hev_socks5_addr_from_lwip(&dst, &tcp->pcb->local_ip, tcp->pcb->local_port);
-        n = hev_flow_header(header, &tcp->pcb->remote_ip, tcp->pcb->remote_port, &dst, 0);
+        n = hev_flow_header(header, &tcp->pcb->remote_ip, tcp->pcb->remote_port, &dst, 0, FLOW_METADATA_UNKNOWN_UID);
         if (!n) return;
         while (sent < n) {
             int res = hev_task_io_socket_send(
@@ -31,6 +32,7 @@ void hev_flow_run(HevSocks5Session *self) {
             sent += res;
         }
     } else {
+        if (HEV_SOCKS5_SESSION_UDP(self)->flow_cookie == UINT64_MAX) return;
         struct sockaddr_in6 address;
         HevSocks5Addr dst;
         HevSocks5ClientClass *klass = HEV_OBJECT_GET_CLASS(client);
@@ -49,6 +51,10 @@ void hev_flow_run(HevSocks5Session *self) {
 
 int hev_flow_sendmmsg(HevSocks5SessionUDP *self, HevSocks5UDPMsg *msgv, unsigned int count,
     HevTaskIOYielder yielder) {
+    if (self->flow_cookie == UINT64_MAX) {
+        errno = ECANCELED;
+        return -1;
+    }
     unsigned int i;
     struct mmsghdr messages[count];
     struct iovec iov[count * 2];
@@ -56,7 +62,8 @@ int hev_flow_sendmmsg(HevSocks5SessionUDP *self, HevSocks5UDPMsg *msgv, unsigned
     memset(messages, 0, sizeof(messages));
     for (i = 0; i < count; i++) {
         size_t n = hev_flow_header(
-            headers[i], &self->pcb->remote_ip, self->pcb->remote_port, msgv[i].addr, 1);
+            headers[i], &self->pcb->remote_ip, self->pcb->remote_port, msgv[i].addr, 1,
+            self->flow_cookie ? self->flow_uid : FLOW_METADATA_UNKNOWN_UID);
         if (!n) return -1;
         iov[2 * i] = (struct iovec){headers[i], n};
         iov[2 * i + 1] = (struct iovec){msgv[i].buf, msgv[i].len};
@@ -66,26 +73,51 @@ int hev_flow_sendmmsg(HevSocks5SessionUDP *self, HevSocks5UDPMsg *msgv, unsigned
     return hev_task_io_socket_sendmmsg(self->base.fd, messages, count, MSG_WAITALL, yielder, self);
 }
 
-int hev_flow_recvmmsg(HevSocks5SessionUDP *self, HevSocks5UDPMsg *msgv, unsigned int count) {
+int hev_flow_recvmmsg(HevSocks5SessionUDP *self, HevSocks5UDPMsg *msgv, unsigned int count, void **large) {
+    if (self->flow_cookie == UINT64_MAX) {
+        errno = ECANCELED;
+        return -1;
+    }
+    /* One tunnel I/O thread. This function never yields while using these tails. */
+    static uint8_t tails[16][UINT16_MAX];
     int i;
     int res;
+    if (count > 16) count = 16;
     struct mmsghdr messages[count];
-    struct iovec iov[count];
+    struct iovec iov[count][2];
     memset(messages, 0, sizeof(messages));
     for (i = 0; i < count; i++) {
-        iov[i] = (struct iovec){msgv[i].buf, msgv[i].len};
-        messages[i].msg_hdr.msg_iov = &iov[i];
-        messages[i].msg_hdr.msg_iovlen = 1;
+        iov[i][0] = (struct iovec){msgv[i].buf, msgv[i].len};
+        iov[i][1] = (struct iovec){tails[i], sizeof(tails[i])};
+        messages[i].msg_hdr.msg_iov = iov[i];
+        messages[i].msg_hdr.msg_iovlen = 2;
     }
     res = recvmmsg(self->base.fd, messages, count, MSG_DONTWAIT, NULL);
+    size_t total = 0;
+    for (i = 0; i < res; i++) {
+        if (messages[i].msg_len > msgv[i].len) total += messages[i].msg_len;
+    }
+    uint8_t *next = NULL;
+    if (total) {
+        *large = malloc(total);
+        next = *large;
+    }
     for (i = 0; i < res; i++) {
         struct sockaddr_storage source, destination;
-        size_t n = flow_metadata_decode(msgv[i].buf, messages[i].msg_len, &source, &destination,
+        size_t size = messages[i].msg_len;
+        size_t head = msgv[i].len;
+        size_t n = flow_metadata_decode(msgv[i].buf, size < head ? size : head, &source, &destination,
             hev_config_get_socks5_server()->pass);
-        if (!n || (messages[i].msg_hdr.msg_flags & MSG_TRUNC)) {
+        if (!n || (messages[i].msg_hdr.msg_flags & MSG_TRUNC) || (size > head && !next)) {
             msgv[i].addr = NULL;
             msgv[i].len = 0;
             continue;
+        }
+        if (size > head) {
+            memcpy(next, msgv[i].buf, head);
+            memcpy(next + head, tails[i], size - head);
+            msgv[i].buf = next;
+            next += size;
         }
         msgv[i].addr = msgv[i].buf;
         if (source.ss_family == AF_INET) {

@@ -149,7 +149,7 @@ class AndroidProxyEngine(
                 activeEngine = null
                 return@withLock resolvedState.copy(proxyRunning = false)
             }
-            val (request, _) = ProxyEngineStartRequest(resolvedState, selectedServer)
+            val request = ProxyEngineStartRequest(resolvedState, selectedServer)
                 .withTrafficStatsConfig(appContext)
             val wasRunning = withContext(Dispatchers.Default) {
                 rootEngine.reconfigureServiceControl(request)
@@ -221,8 +221,10 @@ class AndroidProxyEngine(
         val resolvedBaseRequest = request.copy(appState = request.appState.withResolvedDynamicLocalProxyPort())
         val nextEngine = resolvedBaseRequest.appState.runMode.engine()
         val currentEngine = activeEngine ?: findEngineToStop(resolvedBaseRequest.appState.runMode)
-        val (resolvedRequest, trafficStatsRuntime) = resolvedBaseRequest
-            .withTrafficStatsConfig(appContext)
+        val resolvedRequest = resolvedBaseRequest.withTrafficStatsConfig(
+            context = appContext,
+            verifyPortAvailability = currentEngine !is RootModeEngine,
+        )
         val rootToRootRestart = explicitRestart && currentEngine is RootModeEngine && nextEngine is RootModeEngine
         if (currentEngine != null && currentEngine !== nextEngine && !rootToRootRestart) {
             if (currentEngine is RootModeEngine) currentEngine.shutdown() else currentEngine.stop()
@@ -241,7 +243,7 @@ class AndroidProxyEngine(
             }
                 .copy(appState = resolvedRequest.appState)
         }.onSuccess { status ->
-            val runtime = if (status.running) trafficStatsRuntime else null
+            val runtime = if (status.running) resolvedRequest.trafficStatsRuntime() else null
             ProxyTrafficStatsService.reconcile(appContext, runtime)
         }.onFailure {
             ProxyTrafficStatsService.reconcile(appContext, null)
@@ -395,7 +397,7 @@ class AndroidProxyEngine(
     /** Restores the traffic stats notification for a runtime the caller observed running. */
     internal fun restoreTrafficStats(appState: AppState) {
         if (!appState.enableTrafficStatsNotification) return
-        ProxyTrafficStatsRuntimeStore.read(appContext)?.let { runtime ->
+        ProxyTrafficStatsRuntimeStore.read(appContext, appState.runMode)?.let { runtime ->
             ProxyTrafficStatsService.reconcile(appContext, runtime)
         }
     }

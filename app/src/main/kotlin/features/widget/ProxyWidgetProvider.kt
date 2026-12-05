@@ -23,7 +23,7 @@ class ProxyWidgetProvider : AppWidgetProvider() {
         super.onReceive(context, intent)
         // A package update replaces the APK under an existing launcher widget; refresh the
         // retained RemoteViews instead of leaving the launcher's placeholder until a resize.
-        if (shouldRefreshWidgetAfterBroadcast(intent.action)) {
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             ProxyWidgetUpdater.refresh(context, goAsync())
         }
     }
@@ -37,7 +37,3 @@ class ProxyWidgetProvider : AppWidgetProvider() {
         ProxyWidgetUpdater.refresh(context, goAsync())
     }
 }
-
-/** A package update must repaint retained launcher views; other broadcasts have their own paths. */
-internal fun shouldRefreshWidgetAfterBroadcast(action: String?): Boolean =
-    action == Intent.ACTION_MY_PACKAGE_REPLACED
