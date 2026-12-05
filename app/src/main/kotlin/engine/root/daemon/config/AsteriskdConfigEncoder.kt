@@ -34,6 +34,12 @@ private fun AsteriskdConfig.toJsonObject(): JsonObject = buildJsonObject {
     put("matcher", matcher?.toJsonObject() ?: JsonNull)
     put("helper", helper?.toJsonObject() ?: JsonNull)
     put("serviceControl", serviceControl.toJsonObject())
+    statsApi?.let { stats ->
+        put("statsApi", buildJsonObject {
+            put("port", stats.port)
+            put("uid", stats.uid)
+        })
+    }
     put("dnsEnhancement", dnsEnhancement?.let { enhancement ->
         buildJsonObject {
             put("required", enhancement.required)

@@ -8,14 +8,15 @@ import android.content.Intent
 import app.AppState
 import app.ProxyServerState
 import app.displayTitle
+import app.modes.isRootRunMode
 import engine.root.runtime.model.RootRuntimeOwner
 import engine.root.runtime.model.RootRuntimeSnapshot
 import engine.stats.ProxyTrafficStatsRuntime
 import engine.stats.ProxyTrafficStatsRuntimeStore
-import engine.stats.XrayStatsApiListenAddress
 import engine.stats.resolveXrayStatsApiPort
 import engine.stats.xrayStatsApiExcludedPorts
 import engine.xray.XrayStatsApiConfig
+import engine.xray.xrayStatsApiSocketFile
 import engine.xray.xrayStatsApiTag
 
 /** Asks the user for VPN consent; returns whether it was granted. */
@@ -27,7 +28,7 @@ val DenyVpnPermission: VpnPermissionRequester = { false }
 data class ProxyEngineStartRequest(
     val appState: AppState,
     val selectedServer: ProxyServerState,
-    val xrayStatsApiListenAddress: String? = null,
+    val xrayStatsApiSocketPath: String? = null,
     val xrayStatsApiPort: Int? = null,
 )
 
@@ -51,46 +52,35 @@ data class ProxyEngineStatus(
 }
 
 internal fun ProxyEngineStartRequest.xrayStatsApiConfig(): XrayStatsApiConfig? {
-    val listenAddress = xrayStatsApiListenAddress?.takeIf(String::isNotBlank) ?: return null
-    val port = xrayStatsApiPort?.takeIf { value -> value > 0 } ?: return null
-    return XrayStatsApiConfig(
-        listenAddress = listenAddress,
-        port = port,
+    if (xrayStatsApiSocketPath == null && xrayStatsApiPort == null) return null
+    return XrayStatsApiConfig.fromEndpoint(
+        socketPath = xrayStatsApiSocketPath,
+        port = xrayStatsApiPort,
         apiTag = selectedServer.server.xrayStatsApiTag(),
     )
 }
 
-/**
- * Adds the stats API inbound to a configuration that is about to be published. The port is
- * persisted as soon as it is allocated, so the running core and the ROOT boot script always
- * share it; see [resolveXrayStatsApiPort] for when [verifyAvailability] must be off.
- */
+internal fun ProxyEngineStartRequest.trafficStatsRuntime(): ProxyTrafficStatsRuntime? =
+    xrayStatsApiConfig()?.let { config -> ProxyTrafficStatsRuntime(config, selectedServer.displayTitle()) }
+
 internal fun ProxyEngineStartRequest.withTrafficStatsConfig(
     context: Context,
-    verifyAvailability: Boolean,
-): Pair<ProxyEngineStartRequest, ProxyTrafficStatsRuntime?> {
+    verifyPortAvailability: Boolean = false,
+): ProxyEngineStartRequest {
     if (!appState.enableTrafficStatsNotification) {
-        return this to null
+        return this
     }
-    val storedPort = ProxyTrafficStatsRuntimeStore.readPort(context)
+    if (!appState.runMode.isRootRunMode()) {
+        return copy(xrayStatsApiSocketPath = context.xrayStatsApiSocketFile().absolutePath)
+    }
+    val storedPort = ProxyTrafficStatsRuntimeStore.readRootPort(context)
     val port = resolveXrayStatsApiPort(
         preferredPort = storedPort,
         excludedPorts = appState.xrayStatsApiExcludedPorts(),
-        verifyAvailability = verifyAvailability,
+        verifyAvailability = verifyPortAvailability,
     )
     if (port != storedPort) {
-        ProxyTrafficStatsRuntimeStore.writePort(context, port)
+        ProxyTrafficStatsRuntimeStore.writeRootPort(context, port)
     }
-    val request = copy(
-        xrayStatsApiListenAddress = XrayStatsApiListenAddress,
-        xrayStatsApiPort = port,
-    )
-    val statsApiConfig = checkNotNull(request.xrayStatsApiConfig())
-    val runtime = ProxyTrafficStatsRuntime(
-        listenAddress = statsApiConfig.listenAddress,
-        port = statsApiConfig.port,
-        serverName = selectedServer.displayTitle(),
-        apiTag = statsApiConfig.apiTag,
-    )
-    return request to runtime
+    return copy(xrayStatsApiPort = port)
 }

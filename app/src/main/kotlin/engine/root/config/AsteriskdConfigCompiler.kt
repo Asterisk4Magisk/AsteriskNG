@@ -3,7 +3,7 @@
 
 package engine.root.config
 
-import engine.root.dns.rootDnsEnhancementConfig
+import android.os.Process
 import app.modes.ProxyAppListModeBlacklist
 import app.modes.ProxyAppListModeGlobal
 import app.modes.ProxyAppListModeWhitelist
@@ -19,7 +19,9 @@ import engine.root.daemon.config.AsteriskdModeOptions
 import engine.root.daemon.config.AsteriskdNetworkConfig
 import engine.root.daemon.config.AsteriskdNgConfigFactory
 import engine.root.daemon.config.AsteriskdOwner
+import engine.root.daemon.config.AsteriskdStatsApiConfig
 import engine.root.daemon.config.toAsteriskdServiceControlConfig
+import engine.root.dns.rootDnsEnhancementConfig
 
 private val RootStartConfig.disableSystemIpv6: Boolean
     get() = !enableIpv6 && enableRootIpv6Disabler
@@ -89,6 +91,9 @@ internal fun RootStartConfig.buildAsteriskdConfig(
         matcher = matcher,
         helper = helper,
         serviceControl = serviceControl.toAsteriskdServiceControlConfig(),
+        statsApi = statsApiPort?.let { port ->
+            AsteriskdStatsApiConfig(port = port, uid = Process.myUid())
+        },
         dnsEnhancement = rootDnsEnhancementConfig(enableAppListEnhancement, mode, enableLocalDns, xrayConfigJson.toByteArray(Charsets.UTF_8)),
         runtimeEventReceiver = runtimeEventReceiver,
     )

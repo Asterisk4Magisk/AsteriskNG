@@ -55,6 +55,7 @@ internal data class AsteriskdConfig(
     val matcher: AsteriskdMatcher?,
     val helper: AsteriskdHelper?,
     val serviceControl: AsteriskdServiceControlConfig,
+    val statsApi: AsteriskdStatsApiConfig? = null,
     val dnsEnhancement: AsteriskdDnsEnhancementConfig? = null,
     val runtimeEventReceiver: String?,
 )
@@ -135,6 +136,11 @@ internal data class AsteriskdAppPolicy(
     val bypassUids: List<Int>,
     val directCidrPathV4: String?,
     val directCidrPathV6: String?,
+)
+
+internal data class AsteriskdStatsApiConfig(
+    val port: Int,
+    val uid: Int,
 )
 
 internal data class AsteriskdModeOptions(

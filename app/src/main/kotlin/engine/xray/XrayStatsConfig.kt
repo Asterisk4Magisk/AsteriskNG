@@ -3,9 +3,7 @@
 
 package engine.xray
 
-import utils.arrayValue
-import utils.objectValue
-import utils.stringValue
+import engine.network.isPort
 import features.proxy.server.model.Custom
 import features.proxy.server.model.ProxyServer
 import features.proxy.server.model.parseCustomXrayConfigJsonObject
@@ -17,12 +15,25 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import utils.arrayValue
+import utils.objectValue
+import utils.stringValue
 
-internal data class XrayStatsApiConfig(
-    val listenAddress: String,
-    val port: Int,
-    val apiTag: String = XrayStatsApiTag,
-)
+@ConsistentCopyVisibility
+internal data class XrayStatsApiConfig private constructor(
+    val socketPath: String?,
+    val port: Int?,
+    val apiTag: String,
+) {
+    companion object {
+        fun fromEndpoint(socketPath: String?, port: Int?, apiTag: String?): XrayStatsApiConfig? {
+            val path = socketPath?.takeIf(String::isNotBlank)
+            val tcpPort = port?.takeIf(Int::isPort)
+            if ((path == null) == (tcpPort == null)) return null
+            return XrayStatsApiConfig(path, tcpPort, apiTag?.ifBlank { XrayStatsApiTag } ?: XrayStatsApiTag)
+        }
+    }
+}
 
 internal fun ProxyServer<*>.xrayStatsApiTag(): String {
     val custom = this as? Custom ?: return XrayStatsApiTag
@@ -56,7 +67,7 @@ internal fun JsonObjectBuilder.putXrayStatsApiConfig(config: XrayStatsApiConfig?
         "api",
         buildJsonObject {
             put("tag", config.apiTag)
-            put("listen", "${config.listenAddress}:${config.port}")
+            put("listen", config.listenValue())
             putStatsApiServices(listOf(XrayStatsServiceName))
         },
     )
@@ -79,9 +90,14 @@ private fun JsonObject.withStatsApi(config: XrayStatsApiConfig): JsonObject {
 
     return updated {
         put("tag", tag)
-        put("listen", "${config.listenAddress}:${config.port}")
+        put("listen", config.listenValue())
         putStatsApiServices(services)
     }
+}
+
+private fun XrayStatsApiConfig.listenValue(): String {
+    val socket = socketPath ?: return "$XrayStatsApiListenAddress:$port"
+    return "$socket,0600"
 }
 
 private fun JsonObjectBuilder.putStatsPolicySystem() {
@@ -105,4 +121,5 @@ private fun JsonObjectBuilder.putStatsApiServices(services: List<String>) {
 }
 
 internal const val XrayStatsApiTag = "api"
+internal const val XrayStatsApiListenAddress = "127.0.0.1"
 private const val XrayStatsServiceName = "StatsService"

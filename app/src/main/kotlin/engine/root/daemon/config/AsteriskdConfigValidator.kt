@@ -19,6 +19,10 @@ internal object AsteriskdConfigValidator {
         require(network.appPolicy.uids == network.appPolicy.uids.distinct().sorted())
         require(network.appPolicy.bypassUids == network.appPolicy.bypassUids.distinct().sorted())
         require((network.appPolicy.directCidrPathV4 == null) == (network.appPolicy.directCidrPathV6 == null))
+        statsApi?.let { stats ->
+            require(stats.port in 1..65_535 && stats.uid > 0)
+            require(stats.uid in network.appPolicy.bypassUids)
+        }
         validateServiceControl(serviceControl)
         validateRuntimeEventReceiver(runtimeEventReceiver)
         dnsEnhancement?.let { enhancement ->

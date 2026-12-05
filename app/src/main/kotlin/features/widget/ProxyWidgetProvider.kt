@@ -6,6 +6,7 @@ package features.widget
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 
 /** Launcher toggle: one tap starts or stops the proxy without opening the app. */
@@ -16,6 +17,15 @@ class ProxyWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) {
         ProxyWidgetUpdater.refresh(context, goAsync())
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        // A package update replaces the APK under an existing launcher widget; refresh the
+        // retained RemoteViews instead of leaving the launcher's placeholder until a resize.
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            ProxyWidgetUpdater.refresh(context, goAsync())
+        }
     }
 
     override fun onAppWidgetOptionsChanged(

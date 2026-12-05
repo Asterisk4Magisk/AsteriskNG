@@ -38,7 +38,7 @@ internal class RootConfigBuildContext(
     val resourceFilePaths: XrayResourceFilePaths,
     private val coreLogPaths: XrayCoreLogPaths,
     private val dnsHosts: List<String>,
-    val statsApiConfig: XrayStatsApiConfig? = null,
+    private val statsApiConfig: XrayStatsApiConfig?,
 ) {
     val bridgeOptions by lazy {
         androidContext.flowMetadataOptions()
@@ -47,7 +47,6 @@ internal class RootConfigBuildContext(
     fun buildRootStartConfig(
         inbounds: List<JsonObject>,
         dnsHijackInboundTags: List<String>,
-        statsApiConfig: XrayStatsApiConfig? = this.statsApiConfig,
     ): RootStartConfig {
         val xrayConfigJson = XrayConfigFactory.buildXrayConfig(
             androidContext,
@@ -70,6 +69,7 @@ internal class RootConfigBuildContext(
                 .flattenToString(),
             xrayConfigJson = xrayConfigJson,
             resourceFilePaths = resourceFilePaths,
+            statsApiPort = statsApiConfig?.port,
         )
     }
 
@@ -105,6 +105,7 @@ private fun AppState.toRootStartConfig(
     runtimeEventReceiver: String,
     xrayConfigJson: String,
     resourceFilePaths: XrayResourceFilePaths,
+    statsApiPort: Int?,
 ): RootStartConfig {
     val dataDirectory = File(resourceFilePaths.dataDir)
     return RootStartConfig(
@@ -130,6 +131,7 @@ private fun AppState.toRootStartConfig(
         enableBoot = enableRootBootScript,
         serviceControl = serviceControl,
         runtimeEventReceiver = runtimeEventReceiver,
+        statsApiPort = statsApiPort,
     )
 }
 

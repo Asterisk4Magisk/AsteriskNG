@@ -11,7 +11,9 @@ import android.content.SharedPreferences
 import android.os.PowerManager
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
-import engine.xray.XrayStatsApiTag
+import app.modes.isRootRunMode
+import engine.network.isPort
+import engine.xray.XrayStatsApiConfig
 import java.util.concurrent.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -188,44 +190,41 @@ private const val ExtraStartAcknowledgement = "start_acknowledgement"
 private const val StartAcknowledgementTimeoutMillis = 15_000L
 
 internal data class ProxyTrafficStatsRuntime(
-    val listenAddress: String,
-    val port: Int,
+    val apiConfig: XrayStatsApiConfig,
     val serverName: String,
-    val apiTag: String = XrayStatsApiTag,
 )
 
 internal object ProxyTrafficStatsRuntimeStore {
-    fun read(context: Context): ProxyTrafficStatsRuntime? {
-        val preferences = context.preferences()
-        val port = preferences.getInt(KeyPort, 0).takeIf { value -> value > 0 } ?: return null
+    fun read(context: Context, runMode: Int): ProxyTrafficStatsRuntime? {
+        val preferences = context.preferences(root = runMode.isRootRunMode())
+        val apiConfig = XrayStatsApiConfig.fromEndpoint(
+            socketPath = preferences.getString(KeySocketPath, null),
+            port = preferences.getInt(KeyPort, 0),
+            apiTag = preferences.getString(KeyApiTag, null),
+        ) ?: return null
         return ProxyTrafficStatsRuntime(
-            listenAddress = preferences.getString(KeyListenAddress, XrayStatsApiListenAddress)
-                ?.takeIf(String::isNotBlank)
-                ?: XrayStatsApiListenAddress,
-            port = port,
+            apiConfig = apiConfig,
             serverName = preferences.getString(KeyServerName, "").orEmpty(),
-            apiTag = preferences.getString(KeyApiTag, XrayStatsApiTag)
-                ?.takeIf(String::isNotBlank)
-                ?: XrayStatsApiTag,
         )
     }
 
-    fun readPort(context: Context): Int? {
-        return context.preferences().getInt(KeyPort, 0).takeIf { value -> value > 0 }
-    }
+    fun readRootPort(context: Context): Int? =
+        context.preferences(root = true).getInt(KeyPort, 0).takeIf(Int::isPort)
 
-    fun writePort(context: Context, port: Int) {
-        context.preferences().edit { putInt(KeyPort, port) }
+    fun writeRootPort(context: Context, port: Int) {
+        context.preferences(root = true).edit {
+            putInt(KeyPort, port)
+        }
     }
 
     /** Emits the stored stats API port now and whenever it changes. */
-    fun observePort(context: Context): Flow<Int?> = callbackFlow {
-        val preferences = context.preferences()
+    fun observeRootPort(context: Context): Flow<Int?> = callbackFlow {
+        val preferences = context.preferences(root = true)
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == KeyPort) trySend(readPort(context))
+            if (key == KeyPort) trySend(readRootPort(context))
         }
         preferences.registerOnSharedPreferenceChangeListener(listener)
-        trySend(readPort(context))
+        trySend(readRootPort(context))
         awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }.distinctUntilChanged()
 
@@ -233,22 +232,24 @@ internal object ProxyTrafficStatsRuntimeStore {
         context: Context,
         runtime: ProxyTrafficStatsRuntime,
     ) {
-        context.preferences().edit {
-            putString(KeyListenAddress, runtime.listenAddress)
-            putInt(KeyPort, runtime.port)
+        val apiConfig = runtime.apiConfig
+        context.preferences(root = apiConfig.port != null).edit {
+            apiConfig.socketPath?.let { putString(KeySocketPath, it) }
+            apiConfig.port?.let { putInt(KeyPort, it) }
             putString(KeyServerName, runtime.serverName)
-            putString(KeyApiTag, runtime.apiTag)
+            putString(KeyApiTag, apiConfig.apiTag)
         }
     }
 
-    private fun Context.preferences() = applicationContext.getSharedPreferences(
-        PreferencesName,
+    private fun Context.preferences(root: Boolean) = applicationContext.getSharedPreferences(
+        if (root) RootPreferencesName else VpnPreferencesName,
         Context.MODE_PRIVATE,
     )
 }
 
-private const val PreferencesName = "proxy_traffic_stats"
-private const val KeyListenAddress = "listen_address"
+private const val RootPreferencesName = "proxy_traffic_stats"
+private const val VpnPreferencesName = "vpn_proxy_traffic_stats"
+private const val KeySocketPath = "socket_path"
 private const val KeyPort = "port"
 private const val KeyServerName = "server_name"
 private const val KeyApiTag = "api_tag"

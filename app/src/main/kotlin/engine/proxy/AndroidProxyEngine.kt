@@ -149,10 +149,8 @@ class AndroidProxyEngine(
                 activeEngine = null
                 return@withLock resolvedState.copy(proxyRunning = false)
             }
-            // The republished configuration may relaunch the core, so it keeps the stats API
-            // port the running core and the boot script already use.
-            val (request, _) = ProxyEngineStartRequest(resolvedState, selectedServer)
-                .withTrafficStatsConfig(appContext, verifyAvailability = false)
+            val request = ProxyEngineStartRequest(resolvedState, selectedServer)
+                .withTrafficStatsConfig(appContext)
             val wasRunning = withContext(Dispatchers.Default) {
                 rootEngine.reconfigureServiceControl(request)
             }
@@ -223,11 +221,9 @@ class AndroidProxyEngine(
         val resolvedBaseRequest = request.copy(appState = request.appState.withResolvedDynamicLocalProxyPort())
         val nextEngine = resolvedBaseRequest.appState.runMode.engine()
         val currentEngine = activeEngine ?: findEngineToStop(resolvedBaseRequest.appState.runMode)
-        // A runtime of this app may still hold the stats API port until it is replaced below,
-        // so the port is only checked for a foreign holder when no such runtime exists.
-        val (resolvedRequest, trafficStatsRuntime) = resolvedBaseRequest.withTrafficStatsConfig(
+        val resolvedRequest = resolvedBaseRequest.withTrafficStatsConfig(
             context = appContext,
-            verifyAvailability = currentEngine == null,
+            verifyPortAvailability = currentEngine !is RootModeEngine,
         )
         val rootToRootRestart = explicitRestart && currentEngine is RootModeEngine && nextEngine is RootModeEngine
         if (currentEngine != null && currentEngine !== nextEngine && !rootToRootRestart) {
@@ -247,7 +243,7 @@ class AndroidProxyEngine(
             }
                 .copy(appState = resolvedRequest.appState)
         }.onSuccess { status ->
-            val runtime = if (status.running) trafficStatsRuntime else null
+            val runtime = if (status.running) resolvedRequest.trafficStatsRuntime() else null
             ProxyTrafficStatsService.reconcile(appContext, runtime)
         }.onFailure {
             ProxyTrafficStatsService.reconcile(appContext, null)
@@ -401,7 +397,7 @@ class AndroidProxyEngine(
     /** Restores the traffic stats notification for a runtime the caller observed running. */
     internal fun restoreTrafficStats(appState: AppState) {
         if (!appState.enableTrafficStatsNotification) return
-        ProxyTrafficStatsRuntimeStore.read(appContext)?.let { runtime ->
+        ProxyTrafficStatsRuntimeStore.read(appContext, appState.runMode)?.let { runtime ->
             ProxyTrafficStatsService.reconcile(appContext, runtime)
         }
     }

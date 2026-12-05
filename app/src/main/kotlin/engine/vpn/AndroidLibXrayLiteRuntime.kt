@@ -5,8 +5,9 @@ package engine.vpn
 
 import android.content.Context
 import app.R
-import features.logs.AndroidAppLogger
 import engine.xray.initializeAndroidXrayCoreEnvironment
+import engine.xray.prepareXrayStatsApiSocket
+import features.logs.AndroidAppLogger
 import libv2ray.CoreCallbackHandler
 import libv2ray.CoreController
 import libv2ray.Libv2ray
@@ -29,6 +30,7 @@ internal object AndroidLibXrayLiteRuntime {
         val controller = Libv2ray.newCoreController(AndroidLibXrayLiteCallbackHandler())
         runCatching {
             synchronized(controllerLock) {
+                if (coreController == null) context.prepareXrayStatsApiSocket()
                 controller.registerProcessFinder(AndroidXrayProcessFinder(context))
                 processFinderOwner = controller
             }
