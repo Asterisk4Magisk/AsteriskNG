@@ -54,15 +54,44 @@ diff --git a/src/hev-socks5-session-udp.c b/src/hev-socks5-session-udp.c
          if (res <= 0) {
              LOG_D ("%p socks5 session udp fwd f send", self);
              return -1;
+@@ -180,8 +187,8 @@
+ }
+
+ static int
+-hev_socks5_session_udp_fwd_b (HevSocks5SessionUDP *self, char *buf,
+-                              unsigned int size, unsigned int num)
++hev_socks5_session_udp_fwd_batch (HevSocks5SessionUDP *self, char *buf,
++                                  unsigned int size, unsigned int num, void **large)
+ {
+     HevSocks5UDPMsg msgv[num];
+     int i, n, res, gso;
 @@ -190,7 +197,10 @@
          msgv[i].len = size;
      }
  
 -    res = hev_socks5_udp_recvmmsg (HEV_SOCKS5_UDP (self), msgv, num, 1);
 +    if (hev_flow_enabled ())
-+        res = hev_flow_recvmmsg (self, msgv, num);
++        res = hev_flow_recvmmsg (self, msgv, num, large);
 +    else
 +        res = hev_socks5_udp_recvmmsg (HEV_SOCKS5_UDP (self), msgv, num, 1);
      if (res <= 0) {
          if (res == -1 && errno == EAGAIN)
              return 0;
+@@ -259,6 +269,17 @@
+     return 1;
+ }
+
++static int
++hev_socks5_session_udp_fwd_b (HevSocks5SessionUDP *self, char *buf,
++                              unsigned int size, unsigned int num)
++{
++    void *large = NULL;
++    int res = hev_socks5_session_udp_fwd_batch (self, buf, size, num, &large);
++    if (large)
++        free (large);
++    return res;
++}
++
+ static void
+ udp_recv_handler (void *arg, struct udp_pcb *pcb, struct pbuf *p,
+                   const ip_addr_t *addr, u16_t port)
