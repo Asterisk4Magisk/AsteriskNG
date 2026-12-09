@@ -233,6 +233,7 @@ val aboutLibrariesJsonFile = layout.projectDirectory.file("src/main/assets/about
 val updateAboutLibrariesJson = tasks.register<GenerateAboutLibrariesJsonTask>("updateAboutLibrariesJson") {
     group = "documentation"
     description = "Update files/aboutlibraries.json from current app dependency metadata."
+    jsonContents.set(aboutLibrariesJson(project))
     outputFile.set(aboutLibrariesJsonFile)
 }
 

@@ -3,9 +3,13 @@
 
 import groovy.json.JsonOutput
 import org.gradle.api.DefaultTask
+import org.gradle.api.Project
 import org.gradle.api.artifacts.ExternalModuleDependency
 import org.gradle.api.artifacts.result.ResolvedArtifactResult
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 import org.gradle.maven.MavenModule
@@ -14,15 +18,23 @@ import org.w3c.dom.Element
 import javax.xml.parsers.DocumentBuilderFactory
 
 abstract class GenerateAboutLibrariesJsonTask : DefaultTask() {
+    @get:Input
+    abstract val jsonContents: Property<String>
+
     @get:OutputFile
     abstract val outputFile: RegularFileProperty
 
-    init {
-        notCompatibleWithConfigurationCache("Reads the live Gradle dependency model while generating license metadata.")
-    }
-
     @TaskAction
     fun generate() {
+        outputFile.get().asFile.apply {
+            parentFile.mkdirs()
+            writeText(jsonContents.get())
+        }
+    }
+}
+
+fun aboutLibrariesJson(project: Project): Provider<String> =
+    project.providers.provider {
         val library =
             { id: String, version: String?, name: String, description: String, website: String, scmUrl: String, licenses: List<String> ->
                 mapOf(
@@ -188,8 +200,10 @@ abstract class GenerateAboutLibrariesJsonTask : DefaultTask() {
                         .firstOrNull()
                         ?: return@runCatching null
 
-                    val pom =
-                        DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(artifact.file).documentElement
+                    val pomFile = project.layout.file(project.providers.provider { artifact.file })
+                    val pomContents = project.providers.fileContents(pomFile).asBytes.get()
+                    val pom = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                        .parse(pomContents.inputStream()).documentElement
                     val website = text(pom, "url") ?: fallbackUrl
                     val scmUrl =
                         (pom.getElementsByTagName("scm").item(0) as? Element)?.let { text(it, "url") } ?: website
@@ -218,9 +232,5 @@ abstract class GenerateAboutLibrariesJsonTask : DefaultTask() {
                     .thenBy { it["uniqueId"] as String },
             )
 
-        outputFile.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(JsonOutput.prettyPrint(JsonOutput.toJson(mapOf("libraries" to libraries))) + "\n")
-        }
+        JsonOutput.prettyPrint(JsonOutput.toJson(mapOf("libraries" to libraries))) + "\n"
     }
-}
