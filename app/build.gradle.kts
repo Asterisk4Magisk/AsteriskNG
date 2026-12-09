@@ -14,6 +14,9 @@ plugins {
 }
 
 val generatedSrcDir: Provider<Directory> = layout.buildDirectory.dir("generated/projectInfo")
+val isBuildingAppBundle = gradle.startParameter.taskNames.any { requestedTask ->
+    requestedTask.substringAfterLast(':').startsWith("bundle", ignoreCase = true)
+}
 val versionCatalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 val protobufVersion = versionCatalog.findVersion("protobuf").get().requiredVersion
 val grpcVersion = versionCatalog.findVersion("grpc").get().requiredVersion
@@ -58,10 +61,10 @@ android {
 
     splits {
         abi {
-            isEnable = true
+            isEnable = !isBuildingAppBundle
             reset()
             include(*ProjectConfig.SUPPORTED_ANDROID_ABIS.toTypedArray())
-            isUniversalApk = true
+            isUniversalApk = !isBuildingAppBundle
         }
     }
 
