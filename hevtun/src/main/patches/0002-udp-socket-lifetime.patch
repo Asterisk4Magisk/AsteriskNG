@@ -12,14 +12,14 @@ diff --git a/src/hev-socks5-session-udp.h b/src/hev-socks5-session-udp.h
 diff --git a/src/hev-socks5-session-udp.c b/src/hev-socks5-session-udp.c
 --- a/src/hev-socks5-session-udp.c
 +++ b/src/hev-socks5-session-udp.c
-@@ -248,5 +248,5 @@
+@@ -269,5 +269,5 @@
 
          hev_task_mutex_lock (self->mutex);
 -        err = udp_sendfrom (self->pcb, b, &saddr, port);
 +        err = self->flow_cookie == UINT64_MAX ? ERR_CLSD : udp_sendfrom (self->pcb, b, &saddr, port);
          hev_task_mutex_unlock (self->mutex);
 
-@@ -519,4 +519,5 @@
+@@ -570,4 +570,5 @@
 
      LOG_D ("%p socks5 session udp destruct", self);
 +    hev_flow_owner_detach (self);
