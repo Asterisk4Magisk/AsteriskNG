@@ -20,6 +20,7 @@ import engine.vpn.xrayDnsHosts
 import engine.xray.XrayConfigFactory
 import engine.xray.XrayConfigRequest
 import engine.xray.XrayCoreLogPaths
+import engine.xray.XrayOutboundPlan
 import engine.xray.XrayStatsApiConfig
 import engine.xray.buildXrayOutboundPlan
 import engine.xray.prepareXrayCoreLogPaths
@@ -37,7 +38,7 @@ internal class RootConfigBuildContext(
     private val selectedServer: ProxyServerState,
     val resourceFilePaths: XrayResourceFilePaths,
     private val coreLogPaths: XrayCoreLogPaths,
-    private val dnsHosts: List<String>,
+    private val outboundPlan: XrayOutboundPlan,
     private val statsApiConfig: XrayStatsApiConfig?,
 ) {
     val bridgeOptions by lazy {
@@ -54,7 +55,7 @@ internal class RootConfigBuildContext(
                 appState = appState,
                 selectedServer = selectedServer,
                 inbounds = inbounds,
-                dnsHosts = dnsHosts,
+                dnsHosts = appState.xrayDnsHosts(outboundPlan.dnsHostServers),
                 dnsHijackInboundTags = if (appState.usesFlowMetadata()) {
                     dnsHijackInboundTags + FlowMetadataInboundTag
                 } else {
@@ -63,6 +64,7 @@ internal class RootConfigBuildContext(
                 statsApiConfig = statsApiConfig,
             ),
             coreLogPaths = coreLogPaths,
+            outboundPlan = outboundPlan,
         )
         return appState.toRootStartConfig(
             runtimeEventReceiver = ComponentName(androidContext, QuickSettingsTileRefreshReceiver::class.java)
@@ -89,14 +91,13 @@ internal fun Context.prepareRootConfigBuildContext(request: ProxyEngineStartRequ
         appState.validateXrayExternalRoutingResources(resourceFilePaths.assetsDir)
     }
     val coreLogPaths = applicationContext.prepareXrayCoreLogPaths()
-    val outboundPlan = appState.buildXrayOutboundPlan(request.selectedServer)
     return RootConfigBuildContext(
         androidContext = applicationContext,
         appState = appState,
         selectedServer = request.selectedServer,
         resourceFilePaths = resourceFilePaths,
         coreLogPaths = coreLogPaths,
-        dnsHosts = appState.xrayDnsHosts(outboundPlan.dnsHostServers),
+        outboundPlan = appState.buildXrayOutboundPlan(request.selectedServer),
         statsApiConfig = request.xrayStatsApiConfig(),
     )
 }

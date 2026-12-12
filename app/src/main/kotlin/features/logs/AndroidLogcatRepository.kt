@@ -67,11 +67,12 @@ internal object AndroidLogcatRepository : InMemoryCoreLogRepository() {
         entries.value.forEach { entry ->
             persist(encodeLogLine(entry.time, entry.level, entry.message))
         }
+        clearInMemory()
     }
 
     override fun append(level: String, message: String, time: String) {
         persist(encodeLogLine(time, level, message))
-        super.append(level, message, time)
+        if (!serviceProcess) super.append(level, message, time)
     }
 
     override fun clear() {

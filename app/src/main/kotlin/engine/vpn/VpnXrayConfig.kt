@@ -98,6 +98,7 @@ internal object VpnXrayConfigFactory {
                     statsApiConfig = request.xrayStatsApiConfig(),
                 ),
                 coreLogPaths = coreLogPaths,
+                outboundPlan = outboundPlan,
             ),
             applicationPolicy = appState.toVpnApplicationPolicy(Process.myUid().toAndroidUserId()),
             localProxyOptions = localProxyOptions,

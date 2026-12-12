@@ -37,17 +37,18 @@ internal object XrayConfigFactory {
         context: Context,
         request: XrayConfigRequest,
         coreLogPaths: XrayCoreLogPaths,
+        outboundPlan: XrayOutboundPlan,
     ): String {
         val customServer = request.selectedServer.server as? Custom
         val config = if (customServer != null) {
             buildCustomXrayConfig(request, customServer)
         } else {
-            buildGeneratedXrayConfig(request, coreLogPaths).toJsonObject()
+            buildGeneratedXrayConfig(request, coreLogPaths, outboundPlan).toJsonObject()
         }
         if (request.appState.usesFlowMetadata()) {
             return config.withFlowMetadata(context, request.appState).toString()
         }
-        return XrayConfigPrettyJson.encodeToString(config).withSingleTrailingLf()
+        return config.toString()
     }
 }
 
@@ -89,8 +90,8 @@ internal object XraySpeedTestConfigFactory {
 private fun buildGeneratedXrayConfig(
     request: XrayConfigRequest,
     coreLogPaths: XrayCoreLogPaths,
+    outboundPlan: XrayOutboundPlan,
 ): GeneratedXrayConfig {
-    val outboundPlan = request.appState.buildXrayOutboundPlan(request.selectedServer)
     val startupProxyServerDomains = if (request.appState.enableDirectDnsForProxyServerDomains) {
         outboundPlan.proxyOutbounds.startupProxyServerDnsDomains()
     } else {
