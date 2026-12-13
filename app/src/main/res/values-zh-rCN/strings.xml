@@ -159,9 +159,12 @@
     <string name="proxy_editor_mkcp_mtu">mKCP MTU（可选，默认 1350）</string>
     <string name="proxy_editor_mkcp_tti">mKCP TTI（可选，默认 50）</string>
     <string name="proxy_editor_mport">跳跃端口（会覆盖服务器端口）</string>
-    <string name="proxy_editor_mport_hop_interval">端口跳跃间隔（秒）</string>
+    <string name="proxy_editor_mport_hop_interval">端口跳跃间隔（如 10s 或 5s-24s）</string>
     <string name="proxy_editor_mtu_optional">MTU（可选，默认 1420）</string>
+    <string name="proxy_editor_obfs_type">混淆类型</string>
     <string name="proxy_editor_obfs_password">混淆密码</string>
+    <string name="proxy_editor_gecko_min_packet_size">Gecko 最小数据包大小（字节）</string>
+    <string name="proxy_editor_gecko_max_packet_size">Gecko 最大数据包大小（字节）</string>
     <string name="proxy_editor_password">密码</string>
     <string name="proxy_editor_password_optional">密码（可选）</string>
     <string name="proxy_editor_port">服务器端口</string>
@@ -206,8 +209,9 @@
     <string name="proxy_editor_xdrive_extra">XDRIVE Extra 原始 JSON，格式：{ XDRIVEObject }</string>
     <string name="proxy_editor_xhttp_mode">XHTTP 模式</string>
     <string name="proxy_validation_chain_proxy_member_count_invalid">代理链至少需要两个成员</string>
-    <string name="proxy_validation_hysteria_obfs_type_required">设置混淆密码时必须填写混淆类型</string>
-    <string name="proxy_validation_hysteria_obfs_unsupported">Hysteria2 混淆仅支持 salamander</string>
+    <string name="proxy_validation_hysteria_gecko_packet_size_invalid">Gecko 数据包大小须在 1 到 2048 字节之间，最小值不能大于最大值</string>
+    <string name="proxy_validation_hysteria_obfs_password_too_short">混淆密码至少需要 4 个字节</string>
+    <string name="proxy_validation_hysteria_obfs_unsupported">Hysteria2 仅支持 Salamander 和 Gecko 混淆</string>
     <string name="proxy_validation_invalid_bandwidth_format">带宽格式无效</string>
     <string name="proxy_validation_invalid_local_address_cidr">本地地址 CIDR 无效</string>
     <string name="proxy_validation_invalid_port_hopping_format">端口跳跃格式无效</string>
@@ -221,7 +225,7 @@
     <string name="proxy_validation_number_required">请输入数字</string>
     <string name="proxy_validation_password_required_for_username">设置用户名时必须填写密码</string>
     <string name="proxy_validation_path_must_start_with_slash">路径必须以 / 开头</string>
-    <string name="proxy_validation_port_hopping_interval_number_required">端口跳跃间隔必须是数字</string>
+    <string name="proxy_validation_port_hopping_interval_number_required">请输入整数秒数或从小到大的区间，如 10s 或 5s-24s</string>
     <string name="proxy_validation_port_hopping_interval_too_small">端口跳跃间隔至少为 5 秒</string>
     <string name="proxy_validation_port_hopping_range_invalid">端口跳跃范围起始值不能大于结束值</string>
     <string name="proxy_validation_port_out_of_range">端口范围应为 {min}–{max}</string>

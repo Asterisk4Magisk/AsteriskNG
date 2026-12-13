@@ -43,7 +43,9 @@ internal fun parseHysteria2Url(value: String): Hysteria2Url {
     val firstPort = rawPorts?.substringBefore(',')?.substringBefore('-')?.trim()?.toInt()
         ?: DefaultHysteria2Port
     val hostAuthority = if (portSeparator < 0) authority else authority.substring(0, portSeparator)
-    val normalized = value.substring(0, authorityStart) + hostAuthority + ":" + firstPort + value.substring(authorityEnd)
+    // HY2 query values use literal '+' (including in passwords and ECH), unlike form data.
+    val suffix = value.substring(authorityEnd).replace("+", "%2B")
+    val normalized = value.substring(0, authorityStart) + hostAuthority + ":" + firstPort + suffix
     return Hysteria2Url(
         url = Url(normalized),
         authorityPorts = rawPorts?.takeIf { ',' in it || '-' in it },

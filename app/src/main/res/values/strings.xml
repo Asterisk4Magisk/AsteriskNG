@@ -159,9 +159,12 @@
     <string name="proxy_editor_mkcp_mtu">mKCP MTU (optional, default 1350)</string>
     <string name="proxy_editor_mkcp_tti">mKCP TTI (optional, default 50)</string>
     <string name="proxy_editor_mport">Hop ports (overrides server port)</string>
-    <string name="proxy_editor_mport_hop_interval">Port hop interval (seconds)</string>
+    <string name="proxy_editor_mport_hop_interval">Port hop interval (e.g. 10s or 5s-24s)</string>
     <string name="proxy_editor_mtu_optional">MTU (optional, default 1420)</string>
+    <string name="proxy_editor_obfs_type">Obfuscation</string>
     <string name="proxy_editor_obfs_password">Obfs password</string>
+    <string name="proxy_editor_gecko_min_packet_size">Gecko minimum packet size (bytes)</string>
+    <string name="proxy_editor_gecko_max_packet_size">Gecko maximum packet size (bytes)</string>
     <string name="proxy_editor_password">Password</string>
     <string name="proxy_editor_password_optional">Password (optional)</string>
     <string name="proxy_editor_port">Server port</string>
@@ -206,8 +209,9 @@
     <string name="proxy_editor_xdrive_extra">XDRIVE Extra raw JSON, format: { XDRIVEObject }</string>
     <string name="proxy_editor_xhttp_mode">XHTTP mode</string>
     <string name="proxy_validation_chain_proxy_member_count_invalid">Proxy chain requires at least two members</string>
-    <string name="proxy_validation_hysteria_obfs_type_required">Obfs type is required when obfs password is set</string>
-    <string name="proxy_validation_hysteria_obfs_unsupported">Hysteria2 obfs only supports salamander</string>
+    <string name="proxy_validation_hysteria_gecko_packet_size_invalid">Gecko packet sizes must be between 1 and 2048 bytes. The minimum cannot exceed the maximum.</string>
+    <string name="proxy_validation_hysteria_obfs_password_too_short">The obfuscation password must be at least 4 bytes long</string>
+    <string name="proxy_validation_hysteria_obfs_unsupported">Hysteria2 supports Salamander and Gecko obfuscation</string>
     <string name="proxy_validation_invalid_bandwidth_format">Invalid bandwidth format</string>
     <string name="proxy_validation_invalid_local_address_cidr">Invalid local address CIDR</string>
     <string name="proxy_validation_invalid_port_hopping_format">Invalid port hopping format</string>
@@ -221,7 +225,7 @@
     <string name="proxy_validation_number_required">Value must be a number</string>
     <string name="proxy_validation_password_required_for_username">Password is required when username is set</string>
     <string name="proxy_validation_path_must_start_with_slash">Path must start with /</string>
-    <string name="proxy_validation_port_hopping_interval_number_required">Port hopping interval must be a number</string>
+    <string name="proxy_validation_port_hopping_interval_number_required">Enter whole seconds or an ascending range, e.g. 10s or 5s-24s</string>
     <string name="proxy_validation_port_hopping_interval_too_small">Port hopping interval must be at least 5 seconds</string>
     <string name="proxy_validation_port_hopping_range_invalid">Port hopping range start must not be greater than end</string>
     <string name="proxy_validation_port_out_of_range">Port must be {min}–{max}</string>

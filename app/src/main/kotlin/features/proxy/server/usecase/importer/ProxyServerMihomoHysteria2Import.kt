@@ -12,9 +12,6 @@ internal fun MihomoYamlMap.toMihomoHysteria2ProxyServer(): Hysteria2 {
     }
     val multiPorts = string("ports").orEmpty()
     val hopInterval = string("hop-interval").orEmpty()
-    if ('-' in hopInterval) {
-        unsupported("Hysteria2 ranged hop-interval is not supported")
-    }
     if (boolean("skip-cert-verify") == true) {
         unsupported("skip-cert-verify is not supported")
     }
@@ -26,13 +23,18 @@ internal fun MihomoYamlMap.toMihomoHysteria2ProxyServer(): Hysteria2 {
         auth = requiredString("password", "auth", "auth-str"),
         obfs = string("obfs").orEmpty(),
         obfsPassword = string("obfs-password", "obfsPassword").orEmpty(),
+        minPacketSize = string("min-packet-size", "minPacketSize").orEmpty(),
+        maxPacketSize = string("max-packet-size", "maxPacketSize").orEmpty(),
         sni = string("sni", "servername").orEmpty(),
+        alpn = csvString("alpn").orEmpty(),
+        fp = string("client-fingerprint")?.lowercase().orEmpty(),
+        ech = map("ech-opts")?.takeIf { it.boolean("enable") == true }?.string("config").orEmpty(),
+        vcn = string("name-cert-verify").orEmpty(),
         pinSHA256 = string("pinSHA256", "pin-sha256", "fingerprint").orEmpty(),
         mport = multiPorts,
         mportHopInt = hopInterval,
         up = string("up").orEmpty(),
         down = string("down").orEmpty(),
-        security = if (hasTlsFields() || boolean("tls") == true) "tls" else "none",
     )
 }
 

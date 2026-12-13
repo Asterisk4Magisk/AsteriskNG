@@ -5,6 +5,7 @@ package features.proxy.server.usecase.importer
 
 import features.proxy.server.model.HTTP
 import features.proxy.server.model.Hysteria2
+import features.proxy.server.model.Hysteria2InsecureKeys
 import features.proxy.server.model.ProxyServer
 import features.proxy.server.model.Shadowsocks
 import features.proxy.server.model.Socks
@@ -56,6 +57,7 @@ internal class MihomoProviderOptions private constructor(
             is Trojan -> server.copy(remarks = name, parms = server.parms.copy(vcn = certName ?: server.parms.vcn))
             is Hysteria2 -> server.copy(
                 remarks = name,
+                vcn = certName ?: server.vcn,
                 up = overrides.string("up") ?: server.up,
                 down = overrides.string("down") ?: server.down,
             )
@@ -65,7 +67,9 @@ internal class MihomoProviderOptions private constructor(
     }
 
     private fun validateCertificateNameOverride(type: String) {
-        if (overrides.containsKey("name-cert-verify") && canonicalType(type) !in setOf("vmess", "vless", "trojan")) {
+        if (overrides.containsKey("name-cert-verify") &&
+            canonicalType(type) !in setOf("vmess", "vless", "trojan", "hysteria2")
+        ) {
             providerUnsupported("name-cert-verify override cannot be represented for proxy type ${canonicalType(type)}")
         }
     }
@@ -207,7 +211,8 @@ internal fun String.withMihomoProviderUrlOverrides(options: List<MihomoProviderO
     val queryIndex = indexOf('?').takeIf { it in 0 until fragmentIndex } ?: return this
     val query = substring(queryIndex + 1, fragmentIndex).split('&').filterNot { entry ->
         val key = entry.substringBefore('=')
-        key.decodeUrlComponentPreservingPlus() == "insecure"
+        val decoded = key.decodeUrlComponentPreservingPlus()
+        Hysteria2InsecureKeys.any { it.equals(decoded, ignoreCase = true) }
     }.joinToString("&")
     return substring(0, queryIndex) + (if (query.isEmpty()) "" else "?$query") + substring(fragmentIndex)
 }

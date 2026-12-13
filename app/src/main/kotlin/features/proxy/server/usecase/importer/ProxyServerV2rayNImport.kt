@@ -156,15 +156,15 @@ private fun JsonObject.toV2rayNProxyServer(index: Int): ProxyServer<*> {
         5 -> VLESS(remarks, password, server, port, extra.text("VlessEncryption") ?: "none", extra.text("Flow").orEmpty(), parameters)
         6 -> Trojan(remarks, password, server, port, parameters)
         7 -> {
-            require(listOf("Alpn", "Fingerprint", "EchConfigList", "VerifyPeerCertByName", "Finalmask")
-                .all { text(it).isNullOrBlank() }) { "Hysteria2 TLS options cannot be represented" }
+            require(parameters.fm.isNullOrBlank()) { "Hysteria2 custom FinalMask cannot be represented" }
             Hysteria2(
                 remarks = remarks, server = server, port = port, auth = password,
-                obfs = if (extra.text("SalamanderPass").isNullOrBlank()) "" else "salamander",
                 obfsPassword = extra.text("SalamanderPass").orEmpty(),
-                sni = text("Sni").orEmpty(), pinSHA256 = text("CertSha").orEmpty(),
+                sni = parameters.sni.orEmpty(), pinSHA256 = parameters.pcs.orEmpty(),
+                alpn = parameters.alpn.orEmpty(), fp = parameters.fp.orEmpty(),
+                ech = parameters.ech.orEmpty(), vcn = parameters.vcn.orEmpty(),
                 mport = extra.text("Ports").orEmpty(), mportHopInt = extra.text("HopInterval").orEmpty(),
-                up = extra.positiveBandwidth("UpMbps"), down = extra.positiveBandwidth("DownMbps"), security = "tls",
+                up = extra.positiveBandwidth("UpMbps"), down = extra.positiveBandwidth("DownMbps"),
             )
         }
         9 -> Wireguard(

@@ -160,9 +160,12 @@
     <string name="proxy_editor_mkcp_mtu">mKCP MTU (опционально, по умолчанию 1350)</string>
     <string name="proxy_editor_mkcp_tti">mKCP TTI (опционально, по умолчанию 50)</string>
     <string name="proxy_editor_mport">Порты перескока (Переопределяют порт сервера)</string>
-    <string name="proxy_editor_mport_hop_interval">Интервал перескока портов (в секундах)</string>
+    <string name="proxy_editor_mport_hop_interval">Интервал смены портов (10s или 5s-24s)</string>
     <string name="proxy_editor_mtu_optional">MTU (опционально, по умолчанию 1420)</string>
+    <string name="proxy_editor_obfs_type">Тип обфускации</string>
     <string name="proxy_editor_obfs_password">Пароль маскировки (Obfs password)</string>
+    <string name="proxy_editor_gecko_min_packet_size">Минимальный размер пакета Gecko (байт)</string>
+    <string name="proxy_editor_gecko_max_packet_size">Максимальный размер пакета Gecko (байт)</string>
     <string name="proxy_editor_password">Пароль</string>
     <string name="proxy_editor_password_optional">Пароль (опционально)</string>
     <string name="proxy_editor_port">Портр сервера</string>
@@ -207,8 +210,9 @@
     <string name="proxy_editor_xdrive_extra">Сырой JSON для XDRIVE Extra, формат: { XDRIVEObject }</string>
     <string name="proxy_editor_xhttp_mode">Режим XHTTP</string>
     <string name="proxy_validation_chain_proxy_member_count_invalid">Цепочка прокси должна состоять как минимум из двух участников</string>
-    <string name="proxy_validation_hysteria_obfs_type_required">Тип обфускации (obfs type) обязателен, если задан пароль маскировки</string>
-    <string name="proxy_validation_hysteria_obfs_unsupported">Обфускация Hysteria2 поддерживает только алгоритм salamander</string>
+    <string name="proxy_validation_hysteria_gecko_packet_size_invalid">Размер пакета Gecko должен составлять от 1 до 2048 байт. Минимум не может превышать максимум.</string>
+    <string name="proxy_validation_hysteria_obfs_password_too_short">Пароль обфускации должен содержать не менее 4 байт</string>
+    <string name="proxy_validation_hysteria_obfs_unsupported">Hysteria2 поддерживает только обфускацию Salamander и Gecko</string>
     <string name="proxy_validation_invalid_bandwidth_format">Неверный формат пропускной способности</string>
     <string name="proxy_validation_invalid_local_address_cidr">Недопустимый локальный адрес CIDR</string>
     <string name="proxy_validation_invalid_port_hopping_format">Неверный формат диапазона перескока портов (Port hopping)</string>
@@ -222,7 +226,7 @@
     <string name="proxy_validation_number_required">Значение должно быть числовым</string>
     <string name="proxy_validation_password_required_for_username">Пароль обязателен, если задано имя пользователя</string>
     <string name="proxy_validation_path_must_start_with_slash">Путь (Path) должен начинаться со знака косой черты /</string>
-    <string name="proxy_validation_port_hopping_interval_number_required">Интервал перескока портов должен быть числом</string>
+    <string name="proxy_validation_port_hopping_interval_number_required">Введите целое число секунд или диапазон по возрастанию, например 10s или 5s-24s</string>
     <string name="proxy_validation_port_hopping_interval_too_small">Интервал перескока портов должен составлять не менее 5 секунд</string>
     <string name="proxy_validation_port_hopping_range_invalid">Начальный порт диапазона перескока не может быть больше конечного</string>
     <string name="proxy_validation_port_out_of_range">Порт должен быть в диапазоне {min}–{max}</string>

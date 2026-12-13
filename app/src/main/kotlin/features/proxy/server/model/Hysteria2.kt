@@ -7,12 +7,15 @@ import utils.putIfNotBlank
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
+import io.ktor.http.encodeURLParameter
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import utils.proxyUrlRemarks
 import utils.userInfoOrNull
 
@@ -32,8 +35,34 @@ data class Hysteria2(
     var mportHopInt: String = "",
     var up: String = "",
     var down: String = "",
-    var security: String = "none",
+    var minPacketSize: String = "",
+    var maxPacketSize: String = "",
+    var alpn: String = "",
+    var fp: String = "",
+    var ech: String = "",
+    var vcn: String = "",
 ) : UrlProxyServer<Hysteria2> {
+    init {
+        configureObfs(obfs, minPacketSize, maxPacketSize)
+        mportHopInt = mportHopInt.normalizedHopInterval()
+    }
+
+    internal fun configureObfs(type: String, minSize: String = "", maxSize: String = "") {
+        val normalized = type.trim().lowercase()
+        obfs = when {
+            normalized == "none" -> ""
+            // v2rayNG also selects Gecko when a Salamander link specifies packet sizes.
+            (normalized.isEmpty() || normalized == "salamander") &&
+                (minSize.isNotBlank() || maxSize.isNotBlank()) -> "gecko"
+            normalized.isNotEmpty() -> normalized
+            obfsPassword.isNotBlank() -> "salamander"
+            else -> ""
+        }
+        if (obfs.isEmpty()) obfsPassword = ""
+        minPacketSize = if (obfs == "gecko") minSize.ifBlank { "512" } else ""
+        maxPacketSize = if (obfs == "gecko") maxSize.ifBlank { "1200" } else ""
+    }
+
     override fun getInfo(): ProxyServerInfo {
         return ProxyServerInfo(this.remarks, "${this.server}:${this.port}", "Hysteria2")
     }
@@ -56,6 +85,10 @@ data class Hysteria2(
                 put("security", "tls")
                 putJsonObject("tlsSettings") {
                     putIfNotBlank("serverName", sni)
+                    putJsonArrayIfNotBlank("alpn", alpn)
+                    putIfNotBlank("fingerprint", fp)
+                    putIfNotBlank("echConfigList", ech)
+                    putIfNotBlank("verifyPeerCertByName", vcn)
                     putIfNotBlank("pinnedPeerCertSha256", pinSHA256)
                 }
                 val finalMask = toXrayFinalMask()
@@ -76,52 +109,61 @@ data class Hysteria2(
         this.server = url.proxyUrlHost()
         this.port = url.port.toString()
         this.auth = url.userInfoOrNull().orEmpty()
-        this.obfs = url.parameters["obfs"] ?: ""
         this.obfsPassword = url.parameters["obfs-password"] ?: ""
+        configureObfs(
+            url.parameters["obfs"].orEmpty(),
+            url.parameters["minPacketSize"].orEmpty(),
+            url.parameters["maxPacketSize"].orEmpty(),
+        )
         this.sni = url.parameters["sni"] ?: ""
-        if (url.parameters["insecure"].isEnabledFlag()) {
-            throw IllegalArgumentException("Hysteria2 insecure is not supported")
+        // Xray requires TLS for HY2, including legacy links that specified security=none.
+        require(url.parameters["security"].orEmpty().lowercase() in setOf("", "none", "tls")) {
+            "Unsupported Hysteria2 security"
+        }
+        require(Hysteria2InsecureKeys.none { key -> url.parameters.getAll(key).orEmpty().any { it.isEnabledFlag() } }) {
+            "Hysteria2 insecure is not supported"
         }
         this.pinSHA256 = url.parameters["pinSHA256"] ?: ""
+        this.alpn = url.parameters["alpn"].orEmpty()
+        this.fp = url.parameters["fp"].orEmpty()
+        this.ech = url.parameters["ech"].orEmpty()
+        this.vcn = url.parameters["vcn"].orEmpty()
         //v2rayNg
         // Keep empty mport values authoritative too, matching existing links.
         this.mport = url.parameters["mport"] ?: url.parameters["ports"] ?: parsed.authorityPorts.orEmpty()
         requireValidHysteria2Ports(this.mport)
-        this.mportHopInt = url.parameters["mportHopInt"] ?: url.parameters["hop-interval"] ?: ""
+        this.mportHopInt = (url.parameters["mportHopInt"]?.takeIf(String::isNotBlank)
+            ?: url.parameters["hop-interval"].orEmpty()).normalizedHopInterval()
         this.up = url.parameters["up"] ?: ""
         this.down = url.parameters["down"] ?: ""
-        this.security = url.parameters["security"] ?: "tls"
         return this
     }
 
     override fun getUrl(): String {
+        val interval = mportHopInt.normalizedHopInterval()
         return URLBuilder().apply {
             protocol = URLProtocol.createOrDefault(ProxyServerConstants.PROTOCOL_HYSTERIA2)
             setProxyUrlHost(this@Hysteria2.server)
             this@Hysteria2.port.toIntOrNull()?.let { port = it }
             user = this@Hysteria2.auth
 
-            if (this@Hysteria2.obfs.isNotBlank()) {
-                parameters.append("obfs", this@Hysteria2.obfs)
-            }
-            if (this@Hysteria2.obfsPassword.isNotBlank()) {
-                parameters.append("obfs-password", this@Hysteria2.obfsPassword)
-            }
-            if (this@Hysteria2.sni.isNotBlank()) {
-                parameters.append("sni", this@Hysteria2.sni)
-            }
-            if (this@Hysteria2.pinSHA256.isNotBlank()) {
-                parameters.append("pinSHA256", this@Hysteria2.pinSHA256)
-            }
-
-            if (this@Hysteria2.mport.isNotBlank()) {
-                parameters.append("mport", this@Hysteria2.mport)
-            }
-            if (this@Hysteria2.mportHopInt.isNotBlank()) {
-                parameters.append("mportHopInt", this@Hysteria2.mportHopInt)
-            }
-            if (this@Hysteria2.security.isNotBlank() && this@Hysteria2.security != "none") {
-                parameters.append("security", this@Hysteria2.security)
+            // Bandwidth is local to the client and excluded from Hysteria share URIs.
+            mapOf(
+                "obfs" to obfs,
+                "obfs-password" to obfsPassword,
+                "minPacketSize" to minPacketSize,
+                "maxPacketSize" to maxPacketSize,
+                "sni" to sni,
+                "pinSHA256" to pinSHA256,
+                "alpn" to alpn,
+                "fp" to fp,
+                "ech" to ech,
+                "vcn" to vcn,
+                "mport" to mport,
+                (if ('-' in interval) "hop-interval" else "mportHopInt") to interval,
+                "security" to "tls",
+            ).forEach { (key, value) ->
+                if (value.isNotBlank()) encodedParameters.append(key, value.encodeURLParameter())
             }
 
             fragment = this@Hysteria2.remarks
@@ -137,45 +179,79 @@ data class Hysteria2(
             server = other.server
             port = other.port
             auth = other.auth
-            obfs = other.obfs
             obfsPassword = other.obfsPassword
+            configureObfs(other.obfs, other.minPacketSize, other.maxPacketSize)
             sni = other.sni
             pinSHA256 = other.pinSHA256
+            alpn = other.alpn
+            fp = other.fp
+            ech = other.ech
+            vcn = other.vcn
             mport = other.mport
             mportHopInt = other.mportHopInt
             up = other.up
             down = other.down
-            security = other.security
         }
     }
 
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
         validateRequired(auth, "password")
+        validateOptionalPositivePortInterval(mportHopInt)
+        if (obfs !in setOf("", "salamander", "gecko")) {
+            addIssue(ProxyServerValidationError.HysteriaObfsUnsupported)
+        }
+        if (obfs.isNotEmpty()) validateRequired(obfsPassword, "obfs password")
+        if (obfs == "gecko" && geckoPacketSize() == null) {
+            addIssue(ProxyServerValidationError.HysteriaGeckoPacketSizeInvalid)
+        }
     }
 
     override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
         addAll(validateBasic())
-        if (obfs.isBlank() && obfsPassword.isNotBlank()) {
-            addIssue(ProxyServerValidationError.HysteriaObfsTypeRequired)
-        }
-        if (obfs.isNotBlank() && obfs != "salamander") {
-            addIssue(ProxyServerValidationError.HysteriaObfsUnsupported)
+        if (obfsPassword.isNotBlank() && obfsPassword.encodeToByteArray().size < 4) {
+            addIssue(ProxyServerValidationError.HysteriaObfsPasswordTooShort)
         }
         validateHysteriaMultiPorts(mport)
-        validateOptionalPositivePortInterval(mportHopInt)
         validateOptionalBandwidth(up, "up bandwidth")
         validateOptionalBandwidth(down, "down bandwidth")
-        validateAllowed(security.ifBlank { "none" }, "transport security", setOf("none", "tls"))
+        validateOptionalAlpn(alpn)
+        validateOptionalFingerprint(fp)
         validateOptionalSha256(pinSHA256, "certificate fingerprint")
     }
 }
 
-private fun String?.isEnabledFlag(): Boolean {
-    return when (this?.trim()?.lowercase()) {
+internal val Hysteria2InsecureKeys = setOf("insecure", "allowInsecure", "allow_insecure")
+
+private fun String.isEnabledFlag(): Boolean {
+    return when (trim().lowercase()) {
         "1", "true", "yes", "on" -> true
         else -> false
     }
+}
+
+private fun Hysteria2.geckoPacketSize(): String? {
+    val min = minPacketSize.toIntOrNull() ?: return null
+    val max = maxPacketSize.toIntOrNull() ?: return null
+    return if (min in 1..max && max <= 2048) "$min-$max" else null
+}
+
+internal fun String.hysteria2HopRangeOrNull(): IntRange? {
+    val bounds = split('-', limit = 2).map { part ->
+        val value = part.trim()
+        val duration = Duration.parseOrNull(if (value.all(Char::isDigit)) "${value}s" else value) ?: return null
+        val wholeSeconds = duration.inWholeSeconds
+        if (wholeSeconds !in 0L..Int.MAX_VALUE.toLong() || duration != wholeSeconds.seconds) return null
+        wholeSeconds.toInt()
+    }
+    return (bounds.first()..bounds.last()).takeUnless { it.isEmpty() }
+}
+
+private fun String.normalizedHopInterval(): String {
+    if (isBlank()) return ""
+    // Keep invalid drafts intact so validation can report them instead of resetting to the default.
+    val range = hysteria2HopRangeOrNull() ?: return this
+    return if (range.first == range.last) range.first.toString() else "${range.first}-${range.last}"
 }
 
 private fun Hysteria2.toXrayFinalMask(): JsonObject {
@@ -187,14 +263,19 @@ private fun Hysteria2.toXrayFinalMask(): JsonObject {
                 putIfNotBlank("brutalDown", down)
             }
         }
-        val useSalamander = obfs == "salamander" && obfsPassword.isNotBlank()
-        if (useSalamander || mport.isNotBlank()) {
+        if (obfs.isNotEmpty() || mport.isNotBlank()) {
             putJsonArray("udp") {
-                if (useSalamander) {
+                if (obfs.isNotEmpty()) {
+                    require(obfs == "salamander" || obfs == "gecko") { "Unsupported Hysteria2 obfuscation" }
+                    require(obfsPassword.isNotBlank()) { "Missing Hysteria2 obfuscation password" }
                     add(buildJsonObject {
+                        // Xray enables Gecko on the Salamander mask when packetSize is set.
                         put("type", "salamander")
                         putJsonObject("settings") {
                             put("password", obfsPassword)
+                            if (obfs == "gecko") {
+                                put("packetSize", requireNotNull(geckoPacketSize()) { "Invalid Gecko packet size" })
+                            }
                         }
                     })
                 }
@@ -205,7 +286,14 @@ private fun Hysteria2.toXrayFinalMask(): JsonObject {
                         putJsonObject("settings") {
                             put("mode", "intervalLocal,intervalRemote")
                             put("remotePorts", mport)
-                            put("interval", mportHopInt.toIntOrNull() ?: DefaultHopIntervalSeconds)
+                            val interval = mportHopInt.ifBlank { DefaultHopIntervalSeconds.toString() }
+                                .hysteria2HopRangeOrNull()
+                            require(interval != null && interval.first >= 5) { "Invalid Hysteria2 hop interval" }
+                            if (interval.first == interval.last) {
+                                put("interval", interval.first)
+                            } else {
+                                put("interval", "${interval.first}-${interval.last}")
+                            }
                         }
                     })
                 }

@@ -21,6 +21,7 @@ internal fun rememberProxyServerValidationMessageResolver(): (ProxyServerValidat
             "server port" to stringResource(R.string.proxy_editor_port),
             "user ID" to stringResource(R.string.proxy_editor_user_id),
             "password" to stringResource(R.string.proxy_editor_password),
+            "obfs password" to stringResource(R.string.proxy_editor_obfs_password),
             "transport protocol" to stringResource(R.string.proxy_editor_transport_type),
             "transport security" to stringResource(R.string.proxy_editor_security),
             "header type" to stringResource(R.string.proxy_editor_header_type),
@@ -73,7 +74,8 @@ internal fun rememberProxyServerValidationMessageResolver(): (ProxyServerValidat
         pathMustStartWithSlash = stringResource(R.string.proxy_validation_path_must_start_with_slash),
         unsupportedAlpn = stringResource(R.string.proxy_validation_unsupported_alpn),
         chainProxyMemberCountInvalid = stringResource(R.string.proxy_validation_chain_proxy_member_count_invalid),
-        hysteriaObfsTypeRequired = stringResource(R.string.proxy_validation_hysteria_obfs_type_required),
+        hysteriaGeckoPacketSizeInvalid = stringResource(R.string.proxy_validation_hysteria_gecko_packet_size_invalid),
+        hysteriaObfsPasswordTooShort = stringResource(R.string.proxy_validation_hysteria_obfs_password_too_short),
         hysteriaObfsUnsupported = stringResource(R.string.proxy_validation_hysteria_obfs_unsupported),
         portHoppingIntervalNumberRequired =
             stringResource(R.string.proxy_validation_port_hopping_interval_number_required),
@@ -131,7 +133,8 @@ private data class ProxyServerValidationMessages(
     val pathMustStartWithSlash: String,
     val unsupportedAlpn: String,
     val chainProxyMemberCountInvalid: String,
-    val hysteriaObfsTypeRequired: String,
+    val hysteriaGeckoPacketSizeInvalid: String,
+    val hysteriaObfsPasswordTooShort: String,
     val hysteriaObfsUnsupported: String,
     val portHoppingIntervalNumberRequired: String,
     val portHoppingIntervalTooSmall: String,
@@ -184,7 +187,8 @@ private data class ProxyServerValidationMessages(
             ProxyServerValidationError.PathMustStartWithSlash -> pathMustStartWithSlash
             ProxyServerValidationError.UnsupportedAlpn -> unsupportedAlpn.formatTemplate("value" to values.valueAt(0))
             ProxyServerValidationError.ChainProxyMemberCountInvalid -> chainProxyMemberCountInvalid
-            ProxyServerValidationError.HysteriaObfsTypeRequired -> hysteriaObfsTypeRequired
+            ProxyServerValidationError.HysteriaGeckoPacketSizeInvalid -> hysteriaGeckoPacketSizeInvalid
+            ProxyServerValidationError.HysteriaObfsPasswordTooShort -> hysteriaObfsPasswordTooShort
             ProxyServerValidationError.HysteriaObfsUnsupported -> hysteriaObfsUnsupported
             ProxyServerValidationError.PortHoppingIntervalNumberRequired -> portHoppingIntervalNumberRequired
             ProxyServerValidationError.PortHoppingIntervalTooSmall -> portHoppingIntervalTooSmall

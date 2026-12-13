@@ -367,12 +367,12 @@ internal fun MutableList<ProxyServerValidationIssue>.validateVlessEncryption(val
 
 internal fun MutableList<ProxyServerValidationIssue>.validateOptionalPositivePortInterval(value: String) {
     if (value.isBlank()) return
-    val seconds = value.toIntOrNull()
-    if (seconds == null) {
+    val range = value.hysteria2HopRangeOrNull()
+    if (range == null) {
         addIssue(ProxyServerValidationError.PortHoppingIntervalNumberRequired)
         return
     }
-    if (seconds < 5) {
+    if (range.first < 5) {
         addIssue(ProxyServerValidationError.PortHoppingIntervalTooSmall)
     }
 }
@@ -453,7 +453,7 @@ internal fun MutableList<ProxyServerValidationIssue>.validateOptionalFingerprint
     )
 }
 
-private fun MutableList<ProxyServerValidationIssue>.validateOptionalAlpn(value: String?) {
+internal fun MutableList<ProxyServerValidationIssue>.validateOptionalAlpn(value: String?) {
     if (value.isNullOrBlank()) return
     val allowed = setOf("h3", "h2", "http/1.1")
     value.split(",").forEach { item ->

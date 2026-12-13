@@ -26,7 +26,7 @@ import utils.toCsvValues
 /**
  * How the handshake latency test reaches a proxy server: a TCP connect, a QUIC handshake or a
  * WireGuard handshake initiation sent straight to the server. Servers whose UDP packets are
- * masked (Salamander obfuscation, finalmask), connectionless transports (mKCP) and servers
+ * masked (Salamander, Gecko, finalmask), connectionless transports (mKCP) and servers
  * without a single endpoint (strategy groups, chains) cannot be probed this way.
  */
 internal sealed interface HandshakeLatencyTarget {
@@ -66,7 +66,7 @@ internal fun ProxyServer<*>.handshakeLatencyTarget(): HandshakeLatencyTarget {
 }
 
 private fun Hysteria2.hysteria2Target(): HandshakeLatencyTarget {
-    if (obfs == "salamander" && obfsPassword.isNotBlank()) return HandshakeLatencyTarget.UdpMasked
+    if (obfs.isNotEmpty()) return HandshakeLatencyTarget.UdpMasked
     return quicEndpointTarget(server, port, sni)
 }
 
