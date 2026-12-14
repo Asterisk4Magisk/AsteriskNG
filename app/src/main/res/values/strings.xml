@@ -508,7 +508,7 @@
     <string name="settings_ignored_interfaces">Ignored interfaces</string>
     <string name="settings_ignored_interfaces_empty">No ignored interfaces configured</string>
     <string name="settings_ignored_interfaces_input">Interface selectors</string>
-    <string name="settings_ignored_interfaces_invalid">Use 1–15 letters, digits, _, . or -. A single + is allowed only at the end.</string>
+    <string name="settings_ignored_interfaces_invalid">Use 1–15 UTF-8 bytes. Avoid spaces, control characters, slashes, quotes and backslashes. Enter a name before +.</string>
     <string name="settings_ignored_interfaces_none">Not selected</string>
     <string name="settings_ignored_interfaces_selected">Selected: {interfaces}</string>
     <string name="settings_ignored_interfaces_summary">Enter one interface name per item. Add + at the end to match a prefix, for example wlan+</string>

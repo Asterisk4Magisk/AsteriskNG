@@ -508,7 +508,7 @@
     <string name="settings_ignored_interfaces">忽略接口设置</string>
     <string name="settings_ignored_interfaces_empty">尚未配置忽略接口</string>
     <string name="settings_ignored_interfaces_input">接口名称</string>
-    <string name="settings_ignored_interfaces_invalid">请使用 1–15 个字母、数字、_、. 或 -。+ 仅可出现一次且必须位于末尾。</string>
+    <string name="settings_ignored_interfaces_invalid">请输入 1–15 个 UTF-8 字节，不能包含空格、控制字符、斜杠、引号或反斜杠。使用 + 匹配前缀时，前面需要有名称。</string>
     <string name="settings_ignored_interfaces_none">未选择</string>
     <string name="settings_ignored_interfaces_selected">已选择：{interfaces}</string>
     <string name="settings_ignored_interfaces_summary">每项输入一个接口名称。在末尾添加 + 可匹配前缀，例如 wlan+</string>

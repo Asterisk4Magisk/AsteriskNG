@@ -37,8 +37,8 @@ internal fun IgnoredInterfacesBottomSheet(
         endAction = {
             TextButton(
                 text = stringResource(R.string.common_save),
-                onClick = { onSave(selectedInterfaces.sanitizeIgnoredInterfaceSelectors()) },
-                enabled = !editorPending,
+                onClick = { onSave(selectedInterfaces) },
+                enabled = !editorPending && selectedInterfaces.all(::isIgnoredInterfaceSelector),
             )
         },
         onDismissRequest = onDismissRequest,
@@ -48,10 +48,8 @@ internal fun IgnoredInterfacesBottomSheet(
                 editorKey = "ignored-interfaces:$show",
                 title = stringResource(R.string.settings_ignored_interfaces_input),
                 description = stringResource(R.string.settings_ignored_interfaces_summary),
-                values = selectedInterfaces.sanitizeIgnoredInterfaceSelectors(),
-                onValuesChange = {
-                    onSelectedInterfacesChange(it.sanitizeIgnoredInterfaceSelectors())
-                },
+                values = selectedInterfaces,
+                onValuesChange = onSelectedInterfacesChange,
                 emptyText = stringResource(R.string.settings_ignored_interfaces_empty),
                 validateInput = { value ->
                     if (isIgnoredInterfaceSelector(value)) null else invalidMessage

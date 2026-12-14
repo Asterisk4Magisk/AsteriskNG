@@ -287,7 +287,7 @@ internal fun SettingsBottomSheetsHost(
         onDismissRequest = { sheetState.closeIgnoredInterfaces() },
         onSave = { interfaces ->
             updateAppState { state ->
-                state.copy(ignoredInterfaces = interfaces.sanitizeIgnoredInterfaceSelectors())
+                state.copy(ignoredInterfaces = interfaces)
             }
             sheetState.closeIgnoredInterfaces()
         },

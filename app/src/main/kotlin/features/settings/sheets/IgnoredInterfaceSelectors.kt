@@ -3,23 +3,16 @@
 
 package features.settings.sheets
 
-private const val MaxIgnoredInterfaceSelectorLength = 15
+import utils.toTrimmedNonEmptyDistinctList
+
+// The xtables limit includes the optional prefix marker. Count UTF-8 bytes, not UTF-16 units.
+private const val MaxIgnoredInterfaceSelectorBytes = 15
 private const val MaxIgnoredInterfaceSelectors = 64
 
-internal fun isIgnoredInterfaceSelector(value: String): Boolean {
-    if (value.isEmpty() || value.length > MaxIgnoredInterfaceSelectorLength) return false
-    val prefix = value.endsWith('+')
-    val name = if (prefix) value.dropLast(1) else value
-    return name.isNotEmpty() && name.all { character ->
-        character in 'A'..'Z' || character in 'a'..'z' || character in '0'..'9' ||
-            character == '_' || character == '.' || character == '-'
-    }
-}
+internal fun isIgnoredInterfaceSelector(value: String): Boolean =
+    value.isNotEmpty() && value != "." && value != ".." && value != "+" &&
+        value.encodeToByteArray().size <= MaxIgnoredInterfaceSelectorBytes &&
+        value.none { it <= ' ' || it == '\u007f' || it in "/\"'\\" }
 
 internal fun List<String>.sanitizeIgnoredInterfaceSelectors(): List<String> =
-    asSequence()
-        .map(String::trim)
-        .filter(String::isNotEmpty)
-        .distinct()
-        .take(MaxIgnoredInterfaceSelectors)
-        .toList()
+    toTrimmedNonEmptyDistinctList().take(MaxIgnoredInterfaceSelectors)
