@@ -22,6 +22,10 @@ internal fun MihomoYamlMap.toMihomoWireguardProxyServer(): Wireguard {
         preSharedKey = endpoint.string("pre-shared-key", "presharedkey", "preSharedKey").orEmpty(),
         reserved = endpoint.wireguardReservedString(),
         address = wireguardAddressString(),
+        allowedIPs = endpoint.csvString("allowed-ips").orEmpty(),
+        keepAlive = endpoint.string("persistent-keepalive", "keepalive")
+            ?: string("persistent-keepalive", "keepalive").orEmpty(),
+        remoteDNS = if (boolean("remote-dns-resolve") == false) "" else csvString("dns").orEmpty(),
         mtu = string("mtu") ?: "1420",
     )
 }

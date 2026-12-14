@@ -15,19 +15,21 @@ import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.R
 import features.proxy.server.display.strategyGroupLabels
 import features.proxy.server.model.ChainProxy
 import features.proxy.server.model.StrategyGroup
-import androidx.compose.ui.res.stringResource
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -38,12 +40,6 @@ import top.yukonga.miuix.kmp.icon.extended.Delete
 import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import ui.components.AsteriskNoWrapTextField
 import ui.text.formatTemplate
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-
-internal fun CharSequence.isDigitsOnly(): Boolean {
-    return isEmpty() || all { char -> char.isDigit() }
-}
 
 internal data class ProxyServerEditorGroupOption(
     val id: Int?,
@@ -193,7 +189,7 @@ internal fun ProxyEditorTextField(
     val keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done)
     val onKeyboardAction = KeyboardActionHandler { focusManager.clearFocus() }
     val inputTransformation = InputTransformation {
-        if (digitsOnly && !asCharSequence().isDigitsOnly()) {
+        if (digitsOnly && asCharSequence().any { !it.isDigit() }) {
             revertAllChanges()
             return@InputTransformation
         }

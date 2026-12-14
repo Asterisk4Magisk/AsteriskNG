@@ -5,8 +5,8 @@ package features.proxy.server.usecase.importer
 
 import features.proxy.server.model.HTTP
 import features.proxy.server.model.Hysteria2
-import features.proxy.server.model.Hysteria2InsecureKeys
 import features.proxy.server.model.ProxyServer
+import features.proxy.server.model.ProxyUrlInsecureKeys
 import features.proxy.server.model.Shadowsocks
 import features.proxy.server.model.Socks
 import features.proxy.server.model.Trojan
@@ -14,6 +14,7 @@ import features.proxy.server.model.VLESS
 import features.proxy.server.model.VMess
 import features.proxy.server.model.Wireguard
 import utils.decodeUrlComponentPreservingPlus
+import utils.isHttpHeaderName
 
 /** The subset of provider overrides represented by NG's structured Xray nodes. */
 internal class MihomoProviderOptions private constructor(
@@ -212,7 +213,7 @@ internal fun String.withMihomoProviderUrlOverrides(options: List<MihomoProviderO
     val query = substring(queryIndex + 1, fragmentIndex).split('&').filterNot { entry ->
         val key = entry.substringBefore('=')
         val decoded = key.decodeUrlComponentPreservingPlus()
-        Hysteria2InsecureKeys.any { it.equals(decoded, ignoreCase = true) }
+        ProxyUrlInsecureKeys.any { it.equals(decoded, ignoreCase = true) }
     }.joinToString("&")
     return substring(0, queryIndex) + (if (query.isEmpty()) "" else "?$query") + substring(fragmentIndex)
 }
@@ -222,7 +223,7 @@ internal fun MihomoYamlMap.mihomoProviderHeaders(): Map<String, List<String>> {
         providerUnsupported("provider header must be an object")
     }
     return header.mapValues { (name, value) ->
-        if (!HttpHeaderName.matches(name)) providerUnsupported("invalid provider header name")
+        if (!name.isHttpHeaderName()) providerUnsupported("invalid provider header name")
         val values = if (value is Iterable<*>) value.toList() else listOf(value)
         values.map { item ->
             val text = item.rawProviderString() ?: providerUnsupported("provider header values must be strings")
@@ -251,8 +252,6 @@ private fun providerRegex(value: String, field: String): Regex = try {
 } catch (_: IllegalArgumentException) {
     providerUnsupported("invalid provider $field regex")
 }
-
-private val HttpHeaderName = Regex("[!#$%&'*+.^_`|~0-9A-Za-z-]+")
 
 internal class UnsupportedMihomoProviderException(message: String) : IllegalArgumentException(message)
 

@@ -78,7 +78,7 @@ private fun MihomoYamlMap.toXrayDownloadSettings(
     return buildJsonObject {
         putIfNotBlank("address", downloadSettings.string("server", "address") ?: string("server", "address"))
         putXrayPort("port", downloadSettings.string("port") ?: string("port"))
-        put("network", "xhttp")
+        put("method", "xhttp")
 
         val security = downloadSettings.v2raySecurityOrInherited(this@toXrayDownloadSettings)
         if (security != "none") {

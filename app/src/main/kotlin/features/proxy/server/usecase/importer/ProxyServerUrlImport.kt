@@ -20,6 +20,22 @@ internal suspend fun parseProxyServersFromUrls(
     var urlCount = 0
 
     fun importCandidate(url: String): Boolean {
+        // Do not consume HTTPS subscription or web links as proxy nodes.
+        if (url.startsWith("https://", ignoreCase = true)) {
+            val address = url.substringBefore('#')
+            val authority = address.substringAfter("://").substringBefore('?').removeSuffix("/")
+            val options = address.substringAfter('?', "")
+            val proxyOption = options.split('&').any {
+                it.equals("security=tls", true) || it.equals("tls=1", true) ||
+                    it.equals("tls=true", true) || it.equals("tls=tls", true) ||
+                    it.substringBefore('=').lowercase() in HttpsProxyOptions && it.substringAfter('=', "").isNotBlank()
+            }
+            // A tagged endpoint alone is ambiguous in a downloaded subscription response.
+            val taggedPort = source != ProxyServerImportSource.SubscriptionUrl &&
+                source != ProxyServerImportSource.MihomoProxyProviderUrl &&
+                options.isEmpty() && '#' in url && authority.substringAfterLast(':', "").toIntOrNull() in 1..65535
+            if ('/' in authority || ('@' !in authority && !proxyOption && !taggedPort)) return false
+        }
         if (!seenUrls.add(url)) return false
         if (url.startsWith(V2rayNSharePrefix, ignoreCase = true)) {
             val candidate = runCatching { parseV2rayNImportCandidate(url, urlCount) }.getOrElse {
@@ -41,7 +57,7 @@ internal suspend fun parseProxyServersFromUrls(
         return server != null
     }
 
-    text.lineSequence().forEach { rawLine ->
+    text.lineSequence().flatMap { NextUrlBoundary.splitToSequence(it) }.forEach { rawLine ->
         val line = rawLine.trim().trimStart(ImportByteOrderMark)
         if (line.isBlank()) return@forEach
 
@@ -76,12 +92,12 @@ private fun parseProxyServerUrlOrNull(
         }
         server
     }
-        .onFailure { error ->
+        .onFailure {
             AndroidAppLogger.warn(
                 ProxyServerImportLogTag,
                 url.importFailureMessage(index = index, source = source),
-                // URL parser errors can include the WARP private key or authentication headers.
-                error.takeUnless { url.startsWith("${ProxyServerConstants.PROTOCOL_MASQUE}://", ignoreCase = true) },
+                // URI exceptions can include credentials and private keys.
+                null,
             )
         }
         .getOrNull()
@@ -108,6 +124,8 @@ private fun String.startsWithProxyServerScheme(): Boolean {
 private val ProxyServerUrlPrefixes = listOf(
     V2rayNSharePrefix,
     "${ProxyServerConstants.PROTOCOL_HTTP}://",
+    "https://",
+    "socks5h://",
     "${ProxyServerConstants.PROTOCOL_SOCKS}://",
     "${ProxyServerConstants.PROTOCOL_SOCKS4}://",
     "${ProxyServerConstants.PROTOCOL_SOCKS5}://",
@@ -117,12 +135,16 @@ private val ProxyServerUrlPrefixes = listOf(
     "${ProxyServerConstants.PROTOCOL_TROJAN}://",
     "${ProxyServerConstants.PROTOCOL_HY2}://",
     "${ProxyServerConstants.PROTOCOL_HYSTERIA2}://",
+    "wg://",
     "${ProxyServerConstants.PROTOCOL_WIREGUARD}://",
     "${ProxyServerConstants.PROTOCOL_MASQUE}://",
 )
 
+private val HttpsProxyOptions = setOf("sni", "peer", "fp", "alpn", "ech", "pcs", "vcn")
+private val NextUrlBoundary = Regex("""(?<!\s)\s+(?=[a-zA-Z][a-zA-Z0-9+.-]*://)""")
+
 private val ProxyServerUrlRegex = Regex(
-    "(?i)\\b(?:http|socks|socks4|socks5|ss|vmess|vless|v2rayn|trojan|hy2|hysteria2|wireguard|masque)://[^\\s<>\"']+",
+    "(?i)(?<![a-z0-9+._-])(?:https?|socks|socks4|socks5h?|ss|vmess|vless|v2rayn|trojan|hy2|hysteria2|wg|wireguard|masque)://[^\\s<>\"']+",
 )
 
 private const val ProxyServerImportLogTag = "ProxyServerImport"

@@ -6,13 +6,20 @@ package features.proxy.server.model
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
+import io.ktor.http.encodeURLParameter
+import io.ktor.http.encodedPath
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import utils.decodeFlexibleBase64OrNull
 import utils.decodeFlexibleBase64ToStringOrRaw
 import utils.encodeBase64
+import utils.encodeUrlSafeBase64NoPadding
+import utils.isEnabledFlag
+import utils.parseHostPort
+import utils.proxyUrlHost
 import utils.proxyUrlRemarks
+import utils.setProxyUrlHost
 import utils.userInfoOrNull
 
 @Serializable
@@ -48,7 +55,7 @@ data class Shadowsocks(
         this.port = url.port.toString()
         if (url.port == 0) {
             val full =
-                url.host.decodeProxyUrlBase64().decodeToString()
+                url.host.decodeProxyUrlBase64()
             parseLegacy(full, this.remarks)
         } else {
             val info = url.userInfoOrNull()?.decodeFlexibleBase64ToStringOrRaw().orEmpty()
@@ -57,6 +64,9 @@ data class Shadowsocks(
                 this.method = info.substring(0, pos)
                 this.password = info.substring(pos + 1)
             }
+            require(listOf("uot", "udp-over-tcp", "udp_over_tcp").none {
+                url.parameters[it]?.isEnabledFlag() == true
+            }) { "Shadowsocks UoT is not supported by Xray" }
             applyXrayRawHttpObfs(url.parameters["plugin"])
         }
         return this
@@ -64,14 +74,13 @@ data class Shadowsocks(
 
     internal fun parseLegacy(value: String, remarks: String): Shadowsocks {
         this.remarks = remarks
-        val infoAndServer = value.trimEnd('/').split('@', limit = 2)
-        if (infoAndServer.size == 2) {
-            val methodAndPassword = infoAndServer[0].split(':', limit = 2)
+        if ('@' in value) {
+            val methodAndPassword = value.substringBeforeLast('@').split(':', limit = 2)
             if (methodAndPassword.size == 2) {
                 this.method = methodAndPassword[0].lowercase()
                 this.password = methodAndPassword[1]
             }
-            parseLegacyEndpoint(infoAndServer[1])?.let { (server, port) ->
+            parseHostPort(value.substringAfterLast('@'))?.let { (server, port) ->
                 this.server = server
                 this.port = port
             }
@@ -89,7 +98,10 @@ data class Shadowsocks(
                 pair.substring(0, index).lowercase() to pair.substring(index + 1)
             }
             .toMap()
-        if (!queryPairs["obfs"].equals("http", ignoreCase = true)) return
+        require(plugin.substringBefore(';').lowercase() in setOf("obfs-local", "simple-obfs", "obfs") &&
+            queryPairs["obfs"].equals("http", ignoreCase = true) &&
+            queryPairs.keys.all { it in setOf("obfs", "obfs-host", "path") }
+        ) { "Unsupported Shadowsocks plugin" }
         this.parms = this.parms.copy(
             type = "raw",
             headerType = "http",
@@ -98,14 +110,25 @@ data class Shadowsocks(
         )
     }
 
+    internal fun canShareAsUrl(): Boolean = parms.type in setOf("", "raw", "tcp") &&
+        parms.security in setOf("", "none") && parms.fm.isNullOrBlank() &&
+        parms.headerType.orEmpty() in setOf("", "none", "http") &&
+        (parms.headerType != "http" || listOf(parms.host, parms.path).none { ';' in it.orEmpty() })
+
     override fun getUrl(): String {
         return URLBuilder().apply {
             protocol = URLProtocol.createOrDefault(ProxyServerConstants.PROTOCOL_SS)
             setProxyUrlHost(this@Shadowsocks.server)
             this@Shadowsocks.port.toIntOrNull()?.let { port = it }
-            user = "${this@Shadowsocks.method}:${this@Shadowsocks.password}".encodeToByteArray().encodeProxyUrlBase64()
+            if (this@Shadowsocks.method.isShadowsocks2022Method()) {
+                user = this@Shadowsocks.method
+                encodedPassword = this@Shadowsocks.password.encodeURLParameter()
+            } else {
+                user = "${this@Shadowsocks.method}:${this@Shadowsocks.password}".encodeUrlSafeBase64NoPadding()
+            }
             this@Shadowsocks.parms.toSip002HttpObfsPluginOrNull()?.let { plugin ->
-                parameters.append("plugin", plugin)
+                encodedPath = "/"
+                encodedParameters.append("plugin", plugin.encodeURLParameter())
             }
             fragment = this@Shadowsocks.remarks
         }.build().toString()
@@ -127,6 +150,7 @@ data class Shadowsocks(
 
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
+        validateTransportHeaders(parms)
         validateRequired(method, "encryption method")
         validateRequired(password, "password")
     }
@@ -171,8 +195,7 @@ private fun String.shadowsocks2022KeyLengths(): Set<Int> {
 }
 
 private fun normalizeShadowsocks2022Key(key: String, validLengths: Set<Int>): String {
-    val trimmed = key.trim()
-    val decodedKey = decodeShadowsocks2022Key(trimmed)
+    val decodedKey = key.decodeFlexibleBase64OrNull()
         ?: error("Invalid Shadowsocks 2022 key base64")
     if (decodedKey.size !in validLengths) {
         error("Invalid Shadowsocks 2022 key length")
@@ -182,39 +205,19 @@ private fun normalizeShadowsocks2022Key(key: String, validLengths: Set<Int>): St
 
 private fun MutableList<ProxyServerValidationIssue>.validateShadowsocks2022Password(method: String, password: String) {
     if (!method.isShadowsocks2022Method() || password.isBlank()) return
+    val validLengths = method.shadowsocks2022KeyLengths()
     password.split(':').forEach { key ->
-        val decodedKey = decodeShadowsocks2022Key(key.trim())
+        val decodedKey = key.decodeFlexibleBase64OrNull()
         if (decodedKey == null) {
             addIssue(ProxyServerValidationError.Shadowsocks2022KeyBase64Invalid)
             return@forEach
         }
-        val validLengths = method.shadowsocks2022KeyLengths()
         if (decodedKey.size !in validLengths) {
             addIssue(
                 ProxyServerValidationError.Shadowsocks2022KeyLengthInvalid,
                 validLengths.joinToString(" or "),
             )
         }
-    }
-}
-
-private fun decodeShadowsocks2022Key(key: String): ByteArray? {
-    if (key.isBlank()) {
-        return null
-    }
-    return key.decodeFlexibleBase64OrNull()
-}
-
-private fun parseLegacyEndpoint(value: String): Pair<String, String>? {
-    val endpoint = value.trimEnd('/')
-    return if (endpoint.startsWith('[')) {
-        val end = endpoint.indexOf("]:")
-        if (end <= 0) return null
-        endpoint.substring(1, end) to endpoint.substring(end + 2)
-    } else {
-        val separator = endpoint.lastIndexOf(':')
-        if (separator <= 0 || separator == endpoint.lastIndex) return null
-        endpoint.substring(0, separator) to endpoint.substring(separator + 1)
     }
 }
 
@@ -235,4 +238,3 @@ private val Shadowsocks2022KeyLengths = mapOf(
     "2022-blake3-aes-256-gcm" to setOf(32),
     "2022-blake3-chacha20-poly1305" to setOf(32),
 )
-

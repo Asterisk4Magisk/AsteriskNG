@@ -11,8 +11,8 @@ import kotlinx.serialization.encoding.CompositeDecoder
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.decodeStructure
 import kotlinx.serialization.json.Json
+import utils.isHttpHeaderName
 
-private val requestHeaderName = Regex("[!#$%&'*+.^_~|`0-9A-Za-z-]+")
 private val managedRequestHeaderNames = setOf(
     "host", "connection", "content-length", "accept-encoding", "transfer-encoding", "trailer",
     "te", "upgrade", "keep-alive", "proxy-connection", "proxy-authenticate", "proxy-authorization",
@@ -71,7 +71,7 @@ private fun Map<String, String>.validatedSubscriptionRequestHeaders(): Map<Strin
     val headers = linkedMapOf<String, String>()
     for ((name, value) in this) {
         val key = name.lowercase()
-        require(requestHeaderName.matches(name) && key !in managedRequestHeaderNames && key !in headers) {
+        require(name.isHttpHeaderName() && key !in managedRequestHeaderNames && key !in headers) {
             "Invalid or duplicate subscription request header name"
         }
         require(value.all { it in ' '..'~' || it == '\t' } && (key != "x-hwid" || value.isNotBlank())) {

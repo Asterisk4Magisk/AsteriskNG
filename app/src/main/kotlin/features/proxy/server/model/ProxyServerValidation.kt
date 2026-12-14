@@ -51,7 +51,7 @@ internal fun MutableList<ProxyServerValidationIssue>.validateRemarks(remarks: St
     validateRequired(remarks, "remarks")
 }
 
-internal fun MutableList<ProxyServerValidationIssue>.validateServer(server: String) {
+private fun MutableList<ProxyServerValidationIssue>.validateServer(server: String) {
     val value = server.trim()
     if (!validateRequired(value, "server address")) return
     if (
@@ -73,7 +73,7 @@ internal fun MutableList<ProxyServerValidationIssue>.validateServer(server: Stri
     }
 }
 
-internal fun MutableList<ProxyServerValidationIssue>.validatePort(
+private fun MutableList<ProxyServerValidationIssue>.validatePort(
     port: String,
     fieldName: String = "server port",
 ) {
@@ -128,8 +128,13 @@ internal fun MutableList<ProxyServerValidationIssue>.validateOptionalUserPasswor
     if (user.isNullOrBlank() && !password.isNullOrBlank()) {
         addIssue(ProxyServerValidationError.UsernameRequiredForPassword)
     }
-    if (!user.isNullOrBlank() && password.isNullOrBlank()) {
-        addIssue(ProxyServerValidationError.PasswordRequiredForUsername)
+}
+
+internal fun MutableList<ProxyServerValidationIssue>.validateTransportHeaders(params: V2RayParameters) {
+    if (params.type in setOf("ws", "websocket", "httpupgrade") &&
+        runCatching { params.headers.toXrayHttpHeaders("headers") }.isFailure
+    ) {
+        addIssue(ProxyServerValidationError.InvalidTransportHeaders)
     }
 }
 
@@ -158,9 +163,6 @@ internal fun MutableList<ProxyServerValidationIssue>.validateV2RayParameters(
         "ws", "websocket", "httpupgrade", "xhttp", "splithttp" -> validateOptionalPath(params.path, "$type path")
         "grpc" -> validateAllowed(params.mode ?: "gun", "gRPC mode", setOf("gun", "multi"))
         "xdrive" -> validateOptionalJsonObject(params.xdriveExtra, "XDRIVE Extra")
-    }
-    if (type in setOf("ws", "websocket", "httpupgrade")) {
-        validateOptionalJsonObject(params.headers, "$type headers")
     }
     if (type in setOf("xhttp", "splithttp")) {
         validateAllowed(params.mode ?: "auto", "XHTTP mode", setOf("auto", "packet-up", "stream-up", "stream-one"))
@@ -318,7 +320,7 @@ internal fun MutableList<ProxyServerValidationIssue>.validateOptionalJsonObject(
     }
 }
 
-internal fun MutableList<ProxyServerValidationIssue>.validateRealityPublicKey(value: String) {
+private fun MutableList<ProxyServerValidationIssue>.validateRealityPublicKey(value: String) {
     val key = value.trim()
     if (!validateRequired(key, "Reality PublicKey")) return
     val decoded = if (UrlSafeBase64Regex.matches(key)) {
@@ -407,7 +409,7 @@ private fun MutableList<ProxyServerValidationIssue>.validateVlessPaddingBlock(
     }
 }
 
-private fun MutableList<ProxyServerValidationIssue>.validateOptionalIntRange(
+internal fun MutableList<ProxyServerValidationIssue>.validateOptionalIntRange(
     value: String?,
     fieldName: String,
     min: Int,

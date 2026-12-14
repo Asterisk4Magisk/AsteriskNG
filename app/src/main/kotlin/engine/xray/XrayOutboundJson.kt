@@ -144,7 +144,8 @@ private fun buildProxyOutbound(appState: AppState, outboundServer: XrayProxyOutb
         }
     }
     // A MASQUE outbound relays flows through its own CONNECT-IP tunnel; Mux.Cool cannot ride on it.
-    val requiresMux = outbound.objectValue("streamSettings")?.stringValue("network") == V2RayTransportXdrive
+    val stream = outbound.objectValue("streamSettings")
+    val requiresMux = (stream?.stringValue("method") ?: stream?.stringValue("network")) == V2RayTransportXdrive
     if (appState.enableMux && outbound.stringValue("protocol") != ProxyServerConstants.PROTOCOL_MASQUE) {
         outbound = outbound.updated {
             put("mux", buildMuxConfig(appState, requiresMux))

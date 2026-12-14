@@ -31,7 +31,7 @@ internal fun ProxyServer<*>.editableCopy(): ProxyServer<*> {
         is StrategyGroup -> copy()
         is ChainProxy -> copy()
         is Custom -> copy()
-        is HTTP -> copy()
+        is HTTP -> copy(parms = parms.copy())
         is Socks -> copy()
         is Shadowsocks -> copy(parms = parms.copy())
         is VMess -> copy(parms = parms.copy())

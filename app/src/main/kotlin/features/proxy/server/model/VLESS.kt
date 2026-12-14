@@ -9,8 +9,10 @@ import io.ktor.http.Url
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import utils.proxyUrlHost
 import utils.proxyUrlRemarks
 import utils.putIfNotBlank
+import utils.setProxyUrlHost
 
 @Serializable
 data class VLESS(
@@ -22,9 +24,6 @@ data class VLESS(
     var flow: String = "",
     var parms: V2RayParameters = V2RayParameters(),
 ) : UrlProxyServer<VLESS> {
-    internal val usesXdrive: Boolean
-        get() = parms.type.toCanonicalV2RayTransportType() == V2RayTransportXdrive
-
     override fun getInfo(): ProxyServerInfo {
         return ProxyServerInfo(this.remarks, "${this.server}:${this.port}", "VLESS")
     }
@@ -71,9 +70,7 @@ data class VLESS(
             if (this@VLESS.flow.isNotBlank()) {
                 parameters.append("flow", this@VLESS.flow)
             }
-            this@VLESS.parms.let {
-                parameters.appendAll(it.get())
-            }
+            appendProxyParameters(this@VLESS.parms)
             fragment = this@VLESS.remarks
         }.buildString()
     }
@@ -95,6 +92,7 @@ data class VLESS(
 
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
+        validateTransportHeaders(parms)
         validateRequired(id, "user ID")
     }
 

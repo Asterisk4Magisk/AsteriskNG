@@ -3,7 +3,6 @@
 
 package features.proxy.server.model
 
-import utils.putIfNotBlank
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
@@ -14,10 +13,13 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import utils.proxyUrlHost
+import utils.proxyUrlRemarks
+import utils.putIfNotBlank
+import utils.setProxyUrlHost
+import utils.userInfoOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-import utils.proxyUrlRemarks
-import utils.userInfoOrNull
 
 @Serializable
 data class Hysteria2(
@@ -77,7 +79,7 @@ data class Hysteria2(
                 put("port", port.toXrayPort())
             },
             streamSettings = buildJsonObject {
-                put("network", "hysteria")
+                put("method", "hysteria")
                 putJsonObject("hysteriaSettings") {
                     put("version", 2)
                     put("auth", auth)
@@ -120,13 +122,13 @@ data class Hysteria2(
         require(url.parameters["security"].orEmpty().lowercase() in setOf("", "none", "tls")) {
             "Unsupported Hysteria2 security"
         }
-        require(Hysteria2InsecureKeys.none { key -> url.parameters.getAll(key).orEmpty().any { it.isEnabledFlag() } }) {
+        require(!url.hasInsecureTlsFlag()) {
             "Hysteria2 insecure is not supported"
         }
         this.pinSHA256 = url.parameters["pinSHA256"] ?: ""
         this.alpn = url.parameters["alpn"].orEmpty()
         this.fp = url.parameters["fp"].orEmpty()
-        this.ech = url.parameters["ech"].orEmpty()
+        this.ech = url.parameters["ech"].orEmpty().replace(' ', '+')
         this.vcn = url.parameters["vcn"].orEmpty()
         //v2rayNg
         // Keep empty mport values authoritative too, matching existing links.
@@ -218,15 +220,6 @@ data class Hysteria2(
         validateOptionalAlpn(alpn)
         validateOptionalFingerprint(fp)
         validateOptionalSha256(pinSHA256, "certificate fingerprint")
-    }
-}
-
-internal val Hysteria2InsecureKeys = setOf("insecure", "allowInsecure", "allow_insecure")
-
-private fun String.isEnabledFlag(): Boolean {
-    return when (trim().lowercase()) {
-        "1", "true", "yes", "on" -> true
-        else -> false
     }
 }
 

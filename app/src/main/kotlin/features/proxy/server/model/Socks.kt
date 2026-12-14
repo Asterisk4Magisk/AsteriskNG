@@ -6,6 +6,7 @@ package features.proxy.server.model
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import kotlinx.serialization.Serializable
+import utils.proxyUrlHost
 import utils.proxyUrlRemarks
 
 @Serializable
@@ -29,9 +30,11 @@ data class Socks(
     }
 
     override fun parse(url: Url): Socks {
+        require(url.parameters["security"].orEmpty() in setOf("", "none") &&
+            url.parameters["tls"].orEmpty().lowercase() in setOf("", "false", "0", "none"))
         this.remarks = url.proxyUrlRemarks()
         this.server = url.proxyUrlHost()
-        this.port = url.port.toString()
+        this.port = url.port.takeIf { it > 0 }?.toString() ?: "1080"
         url.userPasswordOrNull()?.let { (user, password) ->
             this.user = user
             this.password = password
@@ -41,7 +44,7 @@ data class Socks(
 
     override fun getUrl(): String =
         userPasswordProxyUrl(
-            URLProtocol.createOrDefault(ProxyServerConstants.PROTOCOL_SOCKS),
+            URLProtocol(ProxyServerConstants.PROTOCOL_SOCKS, 0),
             server,
             port,
             user,

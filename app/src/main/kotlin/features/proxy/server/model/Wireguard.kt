@@ -3,19 +3,22 @@
 
 package features.proxy.server.model
 
-import utils.putIfNotBlank
 import engine.network.isIpv4Address
 import engine.network.isIpv6Address
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
+import io.ktor.http.encodeURLParameter
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import utils.toCsvValues
+import utils.proxyUrlHost
 import utils.proxyUrlRemarks
+import utils.putIfNotBlank
+import utils.setProxyUrlHost
+import utils.toCsvValues
 
 @Serializable
 data class Wireguard(
@@ -30,6 +33,8 @@ data class Wireguard(
     var mtu: String = "1420",
     var finalMask: String = "",
     var remoteDNS: String = "",
+    var allowedIPs: String = "",
+    var keepAlive: String = "",
 ) : UrlProxyServer<Wireguard> {
     override fun getInfo(): ProxyServerInfo {
         return ProxyServerInfo(this.remarks, "${this.server}:${this.port}", "Wireguard")
@@ -56,6 +61,10 @@ data class Wireguard(
                             put("endpoint", toWireguardEndpoint())
                             put("publicKey", publicKey)
                             putIfNotBlank("preSharedKey", preSharedKey)
+                            if (allowedIPs.isNotBlank()) {
+                                putJsonArray("allowedIPs") { allowedIPs.toCsvValues().forEach { add(it) } }
+                            }
+                            keepAlive.toIntOrNull()?.let { put("keepAlive", it) }
                         },
                     )
                 }
@@ -80,13 +89,21 @@ data class Wireguard(
         this.remarks = url.proxyUrlRemarks()
         this.server = url.proxyUrlHost()
         this.port = url.port.toString()
-        this.secretKey = url.user ?: ""
-        this.publicKey = url.parameters["publickey"] ?: ""
-        this.preSharedKey = url.parameters["presharedkey"] ?: ""
+        fun values(vararg keys: String): String? = keys.firstNotNullOfOrNull { key ->
+            url.parameters.getAll(key)?.joinToString(",")
+        }
+        fun key(vararg names: String): String? = values(*names)?.replace(' ', '+')
+        require(listOf("workers", "listenport", "listen-port", "jc", "jmin", "jmax", "s1", "s2", "h1", "h2", "h3", "h4")
+            .none { !url.parameters[it].isNullOrBlank() }) { "Unsupported WireGuard options" }
+        this.secretKey = key("privatekey", "private-key", "pk") ?: url.user.orEmpty()
+        this.publicKey = key("publickey", "public-key", "peerpublickey", "peerpub", "pub").orEmpty()
+        this.preSharedKey = key("presharedkey", "pre-shared-key", "psk").orEmpty()
         this.reserved = url.parameters["reserved"] ?: "0,0,0"
-        this.address = url.parameters["address"] ?: "172.16.0.2/32"
+        this.address = values("address", "ip") ?: "172.16.0.2/32"
+        this.allowedIPs = values("allowedips", "allowed-ips", "allowed_ips", "localaddress").orEmpty()
+        this.keepAlive = values("keepalive", "persistentkeepalive", "persistent-keepalive").orEmpty()
         this.mtu = url.parameters["mtu"] ?: "1420"
-        this.remoteDNS = url.parameters["dns"].orEmpty()
+        this.remoteDNS = url.parameters.getAll("dns")?.joinToString(",").orEmpty()
         this.finalMask = (url.parameters["fm"] ?: url.parameters["finalmask"] ?: url.parameters["finalMask"])
             ?.takeIf { it.isNotBlank() }.orEmpty()
         return this
@@ -106,17 +123,25 @@ data class Wireguard(
                 parameters.append("presharedkey", this@Wireguard.preSharedKey)
             }
             if (this@Wireguard.reserved.isNotBlank()) {
-                parameters.append("reserved", this@Wireguard.reserved)
+                parameters.append("reserved", this@Wireguard.reserved.toCsvValues().joinToString(","))
             }
             if (this@Wireguard.address.isNotBlank()) {
-                parameters.append("address", this@Wireguard.address)
+                parameters.append("address", this@Wireguard.address.toCsvValues().joinToString(","))
             }
-            parameters.append("mtu", this@Wireguard.mtu)
+            if (this@Wireguard.allowedIPs.isNotBlank()) {
+                parameters.append("allowedips", this@Wireguard.allowedIPs.toCsvValues().joinToString(","))
+            }
+            if (this@Wireguard.keepAlive.isNotBlank()) {
+                parameters.append("keepalive", this@Wireguard.keepAlive)
+            }
+            if (this@Wireguard.mtu.isNotBlank()) {
+                parameters.append("mtu", this@Wireguard.mtu)
+            }
             if (this@Wireguard.remoteDNS.isNotBlank()) {
                 parameters.append("dns", this@Wireguard.remoteDNS.toCsvValues().joinToString(","))
             }
             if (this@Wireguard.finalMask.isNotBlank()) {
-                parameters.append("fm", this@Wireguard.finalMask)
+                encodedParameters.append("fm", this@Wireguard.finalMask.encodeURLParameter())
             }
 
             fragment = this@Wireguard.remarks
@@ -139,6 +164,8 @@ data class Wireguard(
             mtu = other.mtu
             finalMask = other.finalMask
             remoteDNS = other.remoteDNS
+            allowedIPs = other.allowedIPs
+            keepAlive = other.keepAlive
         }
     }
 
@@ -146,6 +173,11 @@ data class Wireguard(
         validateCommonServerFields(remarks, server, port)
         validateRequired(secretKey, "SecretKey")
         validateRequired(publicKey, "PublicKey")
+        validateWireguardAddresses(allowedIPs)
+        validateOptionalIntRange(keepAlive, "PersistentKeepalive", 0, 65535)
+        if (!remoteDNS.toCsvValues().all(::isStrictRemoteDnsAddress)) {
+            add(proxyValidationIssue(ProxyServerValidationError.WireguardRemoteDnsInvalid))
+        }
     }
 
     override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
@@ -156,9 +188,6 @@ data class Wireguard(
         validateWireguardReserved(reserved)
         validateWireguardAddresses(address)
         validateMtu(mtu)
-        if (!remoteDNS.toCsvValues().isValidRemoteDns()) {
-            add(proxyValidationIssue(ProxyServerValidationError.WireguardRemoteDnsInvalid))
-        }
         validateOptionalJsonObject(finalMask, "FinalMask")
     }
 
@@ -166,8 +195,8 @@ data class Wireguard(
         val defaults = listOf("1.1.1.1", "1.0.0.1", "2606:4700:4700::1111", "2606:4700:4700::1001")
         val addresses = remoteDNS.toCsvValues().ifEmpty { defaults }
         // Xray uses MustParseAddr here; reject malformed input before handing it to the core.
-        require(addresses.isValidRemoteDns()) { "WireGuard remote DNS must contain IP addresses or only local" }
-        if (addresses == listOf("local") || enableIpv6) return addresses
+        require(addresses.all(::isStrictRemoteDnsAddress)) { "WireGuard remote DNS must contain IP addresses" }
+        if (enableIpv6) return addresses
         return addresses.filterNot { ':' in it }
             .ifEmpty { defaults.filterNot { ':' in it } }
     }
@@ -181,8 +210,6 @@ data class Wireguard(
         return "$host:$port"
     }
 }
-
-private fun List<String>.isValidRemoteDns(): Boolean = this == listOf("local") || all(::isStrictRemoteDnsAddress)
 
 /** An IP literal Go's netip.ParseAddr accepts, as Xray parses remote DNS servers with it. */
 internal fun isStrictRemoteDnsAddress(address: String): Boolean = when {

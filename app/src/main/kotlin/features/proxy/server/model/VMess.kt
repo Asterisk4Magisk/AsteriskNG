@@ -14,10 +14,35 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import utils.encodeUrlSafeBase64OptionalPadding
+import utils.encodeUrlSafeBase64NoPadding
+import utils.isEnabledFlag
+import utils.proxyUrlHost
 import utils.proxyUrlRemarks
+import utils.setProxyUrlHost
+
+internal val VmessUrlCiphers = setOf("auto", "aes-128-gcm", "chacha20-poly1305")
+
+internal fun decodeLegacyVMess(payload: String): LegacyVMess {
+    val json = ProxyServer.json
+    val fields = json.parseToJsonElement(payload).jsonObject
+    require(ProxyUrlInsecureKeys.none { fields[it]?.jsonPrimitive?.content?.isEnabledFlag() == true })
+    return json.decodeFromJsonElement(buildJsonObject {
+        fields.forEach { (key, value) ->
+            when (key) {
+                "v", "port", "aid" -> put(key, value.jsonPrimitive.content)
+                "headers" -> if (value !is JsonNull) put(key, if (value is JsonPrimitive) value.content else value.toString())
+                else -> put(key, value)
+            }
+        }
+    })
+}
 
 @Serializable
 data class LegacyVMess(
@@ -35,6 +60,14 @@ data class LegacyVMess(
     @SerialName("sni") var sni: String = "",
     @SerialName("fp") var fingerprint: String = "",
     @SerialName("alpn") var alpn: String = "",
+    var pcs: String? = null,
+    var vcn: String? = null,
+    var ech: String? = null,
+    var headers: String? = null,
+    var pbk: String? = null,
+    var sid: String? = null,
+    var pqv: String? = null,
+    var spx: String? = null,
     @SerialName("v") @Serializable(with = IntAsStringSerializer::class) var version: Int = 2,
 ) : UrlProxyServer<LegacyVMess> {
     private class IntAsStringSerializer : KSerializer<Int> {
@@ -59,14 +92,14 @@ data class LegacyVMess(
     }
 
     override fun parse(url: Url): LegacyVMess {
-        val originJson = url.host.decodeProxyUrlBase64().decodeToString()
-        ProxyServer.json.decodeFromString<LegacyVMess>(originJson).let { this.update(it) }
+        val originJson = url.host.decodeProxyUrlBase64()
+        decodeLegacyVMess(originJson).let { this.update(it) }
         return this
     }
 
     override fun getUrl(): String {
         return "${ProxyServerConstants.PROTOCOL_VMESS}://${
-            ProxyServer.json.encodeToString(this).encodeToByteArray().encodeUrlSafeBase64OptionalPadding()
+            ProxyServer.json.encodeToString(this).encodeUrlSafeBase64NoPadding()
         }"
     }
 
@@ -89,6 +122,14 @@ data class LegacyVMess(
             sni = other.sni
             fingerprint = other.fingerprint
             alpn = other.alpn
+            pcs = other.pcs
+            vcn = other.vcn
+            ech = other.ech
+            headers = other.headers
+            pbk = other.pbk
+            sid = other.sid
+            pqv = other.pqv
+            spx = other.spx
             version = other.version
         }
     }
@@ -106,30 +147,47 @@ data class LegacyVMess(
     }
 
     fun convertToAEAD(): VMess {
-        val alterId = this.alterId.trim().toIntOrNull() ?: 0
+        val alterId = this.alterId.trim().ifBlank { "0" }.toIntOrNull()
         if (alterId != 0) {
             throw IllegalArgumentException("VMess legacy alterId is not supported")
         }
-        val isKcp = network == "kcp" || network == "mkcp"
+        val transport = network.toCanonicalV2RayTransportType()
+        val isKcp = transport == V2RayTransportMkcp
+        val tls = security.lowercase().ifBlank { if (pbk.isNullOrBlank()) "none" else "reality" }
+        require(tls in setOf("none", "tls", "reality"))
+        require(tls == "reality" || listOf(pbk, sid, pqv, spx).all { it.isNullOrBlank() })
+        require(tls == "tls" || listOf(pcs, vcn, ech).all { it.isNullOrBlank() })
         return VMess(
             remarks = this.remarks.ifBlank { "none" },
             id = this.id,
             server = this.server,
             port = this.port.toString(),
-            encryption = this.encryption,
+            encryption = this.encryption.ifBlank { "auto" },
             parms = V2RayParameters(
-                type = this.network,
-                security = this.security,
+                type = transport,
+                security = tls,
+                pbk = pbk,
+                sid = sid,
+                pqv = pqv,
+                spx = spx,
                 path = this.path.takeUnless { isKcp },
                 host = this.host,
                 seed = this.path.takeIf { isKcp },
                 serviceName = this.path,
-                mode = this.type,
+                mode = when (transport) {
+                    V2RayTransportGrpc -> this.type.takeUnless { it.isBlank() || it == "none" } ?: "gun"
+                    V2RayTransportXhttp -> this.type.takeUnless { it.isBlank() || it == "none" } ?: "auto"
+                    else -> null
+                },
                 authority = this.host,
-                fp = this.fingerprint,
+                fp = this.fingerprint.ifBlank { if (tls == "reality") "chrome" else "" },
                 sni = this.sni,
                 alpn = this.alpn,
-                headerType = this.type,
+                pcs = pcs,
+                vcn = vcn,
+                ech = ech,
+                headers = headers,
+                headerType = this.type.ifBlank { "none" },
             )
         )
     }
@@ -167,7 +225,11 @@ data class VMess(
         this.id = url.user ?: ""
         this.server = url.proxyUrlHost()
         this.port = url.port.toString()
-        this.encryption = url.parameters["encryption"] ?: "auto"
+        require(listOf("aid", "alterId", "alter-id").all { key ->
+            url.parameters[key].isNullOrBlank() || url.parameters[key]?.toIntOrNull() == 0
+        }) { "VMess legacy alterId is not supported" }
+        this.encryption = url.parameters["encryption"] ?: url.parameters["scy"]
+            ?: url.parameters["security"]?.lowercase()?.takeIf { it in VmessUrlCiphers } ?: "auto"
         this.parms = this.parms.parse(url, "raw", "none")
         return this
     }
@@ -178,10 +240,8 @@ data class VMess(
             setProxyUrlHost(this@VMess.server)
             this@VMess.port.toIntOrNull()?.let { port = it }
             user = this@VMess.id
-            parameters.append("encryption", this@VMess.encryption)
-            this@VMess.parms.let {
-                parameters.appendAll(it.get())
-            }
+            parameters.append("encryption", this@VMess.encryption.ifBlank { "auto" })
+            appendProxyParameters(this@VMess.parms)
             fragment = this@VMess.remarks
         }.buildString()
     }
@@ -202,6 +262,7 @@ data class VMess(
 
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
+        validateTransportHeaders(parms)
         validateRequired(id, "user ID")
     }
 
@@ -211,7 +272,7 @@ data class VMess(
         validateAllowed(
             encryption.ifBlank { "auto" },
             "encryption method",
-            setOf("auto", "aes-128-gcm", "chacha20-poly1305"),
+            VmessUrlCiphers,
         )
         validateV2RayParameters(parms)
     }

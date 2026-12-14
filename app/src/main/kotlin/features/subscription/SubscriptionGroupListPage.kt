@@ -114,6 +114,8 @@ fun SubscriptionGroupListPage(
     val copiedMessage = stringResource(R.string.common_copied)
     val unsupportedMessage = stringResource(R.string.common_unsupported)
     val configInvalidMessage = stringResource(R.string.proxy_server_config_invalid)
+    val shareSummaryTemplate = stringResource(R.string.proxy_server_share_summary)
+    val xdriveNotice = stringResource(R.string.proxy_server_share_xdrive_notice)
     val shareExportedMessage = stringResource(R.string.subscription_share_exported)
     val shareExportFailedMessage = stringResource(R.string.subscription_share_export_failed)
     // The subscription QR code is shown from the page, not the card, so it survives the menu
@@ -130,14 +132,20 @@ fun SubscriptionGroupListPage(
         scope.launch {
             val urls = proxyServerShareUrls(servers)
             if (urls.text.isBlank()) {
-                services.tipNotifier.show(urls.emptyMessage(unsupportedMessage, configInvalidMessage))
+                services.tipNotifier.show(
+                    urls.message(
+                        status = urls.emptyMessage(unsupportedMessage, configInvalidMessage),
+                        template = shareSummaryTemplate,
+                        xdriveNotice = xdriveNotice,
+                    ),
+                )
                 return@launch
             }
             try {
                 val fileName = subscriptionGroupShareFileName(group.displayName(defaultGroupName))
                 val uri = services.logFileCreator(fileName) ?: return@launch
                 appContext.writeSubscriptionGroupShareDocument(uri, urls.text)
-                services.tipNotifier.show(shareExportedMessage)
+                services.tipNotifier.show(urls.message(shareExportedMessage, shareSummaryTemplate, xdriveNotice))
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {
@@ -168,6 +176,8 @@ fun SubscriptionGroupListPage(
                         clipboard = clipboard,
                         tipNotifier = services.tipNotifier,
                         copiedMessage = copiedMessage,
+                        summaryTemplate = shareSummaryTemplate,
+                        xdriveNotice = xdriveNotice,
                         unsupportedMessage = unsupportedMessage,
                         configInvalidMessage = configInvalidMessage,
                     )

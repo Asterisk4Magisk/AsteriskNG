@@ -39,20 +39,15 @@ internal fun String?.toCanonicalV2RayTransportType(defaultType: String = V2RayTr
         "tcp", V2RayTransportRaw -> V2RayTransportRaw
         "kcp", V2RayTransportMkcp -> V2RayTransportMkcp
         "ws", V2RayTransportWebSocket -> V2RayTransportWebSocket
-        V2RayTransportHttpUpgrade -> V2RayTransportHttpUpgrade
+        "http-upgrade", "http_upgrade", V2RayTransportHttpUpgrade -> V2RayTransportHttpUpgrade
         "splithttp", V2RayTransportXhttp -> V2RayTransportXhttp
         V2RayTransportGrpc -> V2RayTransportGrpc
         else -> normalized
     }
 }
 
-internal fun String.toV2RayTransportUrlType(): String {
-    return when (val canonicalType = toCanonicalV2RayTransportType()) {
-        V2RayTransportMkcp -> "kcp"
-        V2RayTransportWebSocket -> "ws"
-        else -> canonicalType
-    }
-}
+internal fun String.toCanonicalKcpHeader(): String =
+    if (equals("wechat-video", ignoreCase = true)) "wechat" else this
 
 /** The handshake a client performs with the server before relaying traffic. */
 internal enum class ProxyTransportHandshake {

@@ -122,6 +122,8 @@
     <string name="proxy_server_list_title">Proxy servers</string>
     <string name="proxy_server_list_update_subscriptions">Update subscriptions</string>
     <string name="proxy_server_qr_generate_failed">Unable to generate QR code</string>
+    <string name="proxy_server_share_summary">{status} · Links {count} · Skipped {skipped}</string>
+    <string name="proxy_server_share_xdrive_notice">XDRIVE links omit storage settings and secrets. Complete them after import.</string>
     <string name="settings_enable_all_proxy_group">Enable "All" group</string>
     <string name="settings_enable_all_proxy_group_summary">Show the "All" group when multiple groups are enabled</string>
 
@@ -172,7 +174,7 @@
     <string name="proxy_editor_properties">Properties</string>
     <string name="proxy_editor_reality_settings">Reality settings</string>
     <string name="proxy_editor_remarks">Remarks</string>
-    <string name="proxy_editor_remote_dns_optional">Remote DNS (optional, comma-separated IPv4/IPv6, or local for device DNS; default Cloudflare)</string>
+    <string name="proxy_editor_remote_dns_optional">Remote DNS (optional, comma-separated IPv4/IPv6; default Cloudflare)</string>
     <string name="proxy_editor_reserved_optional">Reserved (optional, comma-separated)</string>
     <string name="proxy_editor_return_edit">Return to edit</string>
     <string name="proxy_editor_security">Transport security</string>
@@ -216,6 +218,7 @@
     <string name="proxy_validation_invalid_local_address_cidr">Invalid local address CIDR</string>
     <string name="proxy_validation_invalid_port_hopping_format">Invalid port hopping format</string>
     <string name="proxy_validation_invalid_server_address">Invalid server address</string>
+    <string name="proxy_validation_invalid_transport_headers">WS and HTTPUpgrade headers must be a JSON object with one string value per header</string>
     <string name="proxy_validation_invalid_vless_encryption">Invalid VLESS encryption format</string>
     <string name="proxy_validation_json_object_required">{field} must be a JSON object</string>
     <string name="proxy_validation_local_address_cidr_required">Local address must use CIDR format</string>
@@ -223,7 +226,6 @@
     <string name="proxy_validation_mtu_number_required">MTU must be a number</string>
     <string name="proxy_validation_mtu_out_of_range">MTU must be {min}–{max}</string>
     <string name="proxy_validation_number_required">Value must be a number</string>
-    <string name="proxy_validation_password_required_for_username">Password is required when username is set</string>
     <string name="proxy_validation_path_must_start_with_slash">Path must start with /</string>
     <string name="proxy_validation_port_hopping_interval_number_required">Enter whole seconds or an ascending range, e.g. 10s or 5s-24s</string>
     <string name="proxy_validation_port_hopping_interval_too_small">Port hopping interval must be at least 5 seconds</string>
@@ -252,7 +254,7 @@
     <string name="proxy_validation_masque_warp_address_family_duplicate">WARP device address takes at most one IPv4 and one IPv6 address</string>
     <string name="proxy_validation_masque_warp_credentials_conflict">Username and password cannot be used with WARP</string>
     <string name="proxy_validation_wireguard_key_invalid">WireGuard key must be a valid base64 key</string>
-    <string name="proxy_validation_wireguard_remote_dns_invalid">Remote DNS must contain comma-separated IPv4/IPv6 addresses or only local</string>
+    <string name="proxy_validation_wireguard_remote_dns_invalid">Remote DNS must contain comma-separated IPv4/IPv6 addresses</string>
     <string name="proxy_validation_wireguard_reserved_count_invalid">Reserved must contain three comma-separated numbers</string>
     <string name="proxy_validation_wireguard_reserved_value_invalid">Each reserved value must be {min}–{max}</string>
     <string name="proxy_validation_xray_user_id_invalid">User ID must be a UUID or shorter than {max} bytes</string>

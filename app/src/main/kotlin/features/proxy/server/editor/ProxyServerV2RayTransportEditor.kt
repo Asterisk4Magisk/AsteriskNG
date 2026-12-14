@@ -47,16 +47,9 @@ internal fun LazyListScope.v2rayServerTransport(params: V2RayParameters, allowXd
         val typeLabels = remember(typeOptions) {
             typeOptions.map { option -> option.label }
         }
-        val securityOptions = remember { listOf("none", "tls", "reality") }
-
         val type = remember(typeOptions) {
             val canonicalType = params.type.toCanonicalV2RayTransportType()
             mutableIntStateOf(typeOptions.indexOfFirst { it.value == canonicalType }.coerceAtLeast(0))
-        }
-        val security = remember {
-            mutableIntStateOf(
-                if (securityOptions.indexOf(params.security) > -1) securityOptions.indexOf(params.security) else 0
-            )
         }
         val selectedTransportType = typeOptions.getOrElse(type.intValue) { typeOptions.first() }.value
 
@@ -115,6 +108,9 @@ internal fun LazyListScope.v2rayServerTransport(params: V2RayParameters, allowXd
                     onKeyboardAction = { focusManager.clearFocus() },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 )
+                if (headerType.intValue != 0) {
+                    ProxyEditorTextField("http path", params.path.orEmpty()) { params.path = it }
+                }
             }
         }
         //kcp
@@ -139,6 +135,7 @@ internal fun LazyListScope.v2rayServerTransport(params: V2RayParameters, allowXd
                 SmallTitle(text = stringResource(R.string.proxy_editor_transport_ws))
                 ProxyEditorTextField("ws host", params.host ?: "") { params.host = it }
                 ProxyEditorTextField("ws path", params.path ?: "") { params.path = it }
+                ProxyEditorTextField("Headers (JSON)", params.headers.orEmpty(), multiLine = true) { params.headers = it }
             }
         }
         //httpupgrade
@@ -151,6 +148,7 @@ internal fun LazyListScope.v2rayServerTransport(params: V2RayParameters, allowXd
                 SmallTitle(text = stringResource(R.string.proxy_editor_transport_httpupgrade))
                 ProxyEditorTextField("httpupgrade host", params.host ?: "") { params.host = it }
                 ProxyEditorTextField("httpupgrade path", params.path ?: "") { params.path = it }
+                ProxyEditorTextField("Headers (JSON)", params.headers.orEmpty(), multiLine = true) { params.headers = it }
             }
         }
         //xhttp
@@ -252,7 +250,14 @@ internal fun LazyListScope.v2rayServerTransport(params: V2RayParameters, allowXd
             }
         }
         ProxyEditorTextField(stringResource(R.string.proxy_editor_final_mask), params.fm ?: "", multiLine = true) { params.fm = it }
+    }
+    proxySecurity(params, allowReality = true)
+}
 
+internal fun LazyListScope.proxySecurity(params: V2RayParameters, allowReality: Boolean) {
+    item(key = "security") {
+        val securityOptions = if (allowReality) listOf("none", "tls", "reality") else listOf("none", "tls")
+        val security = remember { mutableIntStateOf(securityOptions.indexOf(params.security).coerceAtLeast(0)) }
         val fingerprintOptions = remember {
             listOf(
                 "",

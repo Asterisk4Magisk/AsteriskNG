@@ -27,6 +27,7 @@ internal fun LazyListScope.httpProxyServer(httpEdit: HTTP) {
         ProxyEditorTextField(stringResource(R.string.proxy_editor_username_optional), httpEdit.user ?: "") { httpEdit.user = it }
         ProxyEditorTextField(stringResource(R.string.proxy_editor_password_optional), httpEdit.password ?: "") { httpEdit.password = it }
     }
+    proxySecurity(httpEdit.parms, allowReality = false)
 }
 
 internal fun LazyListScope.socksProxyServer(socksEdit: Socks) {

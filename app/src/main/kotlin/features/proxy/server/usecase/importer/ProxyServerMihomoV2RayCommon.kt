@@ -23,7 +23,7 @@ internal fun MihomoYamlMap.toMihomoV2RayParameters(
         "", "tcp", "raw" -> "raw"
         "ws", "websocket" -> if (wsOpts?.boolean("v2ray-http-upgrade") == true) "httpupgrade" else "websocket"
         "grpc" -> "grpc"
-        "httpupgrade" -> "httpupgrade"
+        "http-upgrade", "http_upgrade", "httpupgrade" -> "httpupgrade"
         "xhttp", "splithttp" -> if (xhttpSupported) "xhttp" else unsupported("xhttp transport is only supported for VLESS")
         "kcp", "mkcp" -> "mkcp"
         "http", "h2", "h3" -> unsupported("transport $network is not supported")

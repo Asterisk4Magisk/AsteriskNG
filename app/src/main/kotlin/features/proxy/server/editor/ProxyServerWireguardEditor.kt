@@ -21,6 +21,8 @@ internal fun LazyListScope.wireguardProxyServer(wgEdit: Wireguard) {
         ProxyEditorTextField(stringResource(R.string.proxy_editor_preshared_key_optional), wgEdit.preSharedKey) { wgEdit.preSharedKey = it }
         ProxyEditorTextField(stringResource(R.string.proxy_editor_reserved_optional), wgEdit.reserved) { wgEdit.reserved = it }
         ProxyEditorTextField(stringResource(R.string.proxy_editor_local_address_optional), wgEdit.address) { wgEdit.address = it }
+        ProxyEditorTextField("AllowedIPs", wgEdit.allowedIPs) { wgEdit.allowedIPs = it }
+        ProxyEditorTextField("PersistentKeepalive", wgEdit.keepAlive, digitsOnly = true) { wgEdit.keepAlive = it }
         ProxyEditorTextField(stringResource(R.string.proxy_editor_mtu_optional), wgEdit.mtu, digitsOnly = true) { wgEdit.mtu = it }
         ProxyEditorTextField(stringResource(R.string.proxy_editor_remote_dns_optional), wgEdit.remoteDNS) { wgEdit.remoteDNS = it }
         ProxyEditorTextField(stringResource(R.string.proxy_editor_final_mask), wgEdit.finalMask, multiLine = true) { wgEdit.finalMask = it }

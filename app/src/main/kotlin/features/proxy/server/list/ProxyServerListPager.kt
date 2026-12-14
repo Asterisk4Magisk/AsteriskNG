@@ -42,7 +42,9 @@ import app.collectProxyServerLatency
 import app.navigation.Navigator
 import app.navigation.Route
 import data.AndroidAppStateStore
+import features.proxy.server.model.Shadowsocks
 import features.proxy.server.model.UrlProxyServer
+import features.proxy.server.model.usesXdrive
 import features.proxy.server.validation.rememberProxyServerValidationMessageResolver
 import features.proxy.server.usecase.ProxyServerCopyTextResult
 import features.proxy.server.usecase.ProxyServerCopyTextType
@@ -321,7 +323,8 @@ private fun ProxyServerListItem(
     ).value
     val validationMessageOf = rememberProxyServerValidationMessageResolver()
     val displayText = itemTextFormatter.displayOf(server, servers)
-    val copyActions = if (server.server is UrlProxyServer<*>) {
+    val node = server.server
+    val copyActions = if (node is UrlProxyServer<*> && (node !is Shadowsocks || node.canShareAsUrl())) {
         listOf(
             ProxyServerListCopyAction.QrCode,
             ProxyServerListCopyAction.Url,
@@ -376,11 +379,18 @@ private fun ProxyServerListItem(
                     )
                 ) {
                     is ProxyServerCopyTextResult.Success -> {
+                        val partial = copyTextType == ProxyServerCopyTextType.Url && server.server.usesXdrive
                         if (action == ProxyServerListCopyAction.QrCode) {
+                            if (partial) tipNotifier.show(messages.xdriveNotice)
                             onShowQrCode(displayText.title, result.text)
                         } else {
                             clipboard.setPlainText(result.text)
-                            tipNotifier.show(messages.copied)
+                            val message = if (partial) {
+                                "${messages.copied}\n${messages.xdriveNotice}"
+                            } else {
+                                messages.copied
+                            }
+                            tipNotifier.show(message)
                         }
                     }
 

@@ -3,9 +3,6 @@
 
 package features.proxy.server.model
 
-import utils.arrayValue
-import utils.objectValue
-import utils.stringValue
 import engine.network.toPortOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -15,6 +12,10 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
+import utils.arrayValue
+import utils.objectValue
+import utils.stringValue
+import utils.toProxyUrlHost
 import utils.toTrimmedNonEmptyDistinctList
 
 @Serializable

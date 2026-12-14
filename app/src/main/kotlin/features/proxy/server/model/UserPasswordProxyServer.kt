@@ -6,12 +6,14 @@ package features.proxy.server.model
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
+import io.ktor.http.encodeURLParameter
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import utils.decodeFlexibleBase64ToStringOrRaw
+import utils.encodeUrlSafeBase64NoPadding
 import utils.putIfNotBlank
-import utils.userInfoOrNull
+import utils.setProxyUrlHost
 
 // Shared by the HTTP and SOCKS servers, which carry the same address and optional credentials.
 
@@ -30,15 +32,17 @@ internal fun userPasswordOutboundSettings(
     }
 }
 
-/** The `user:password` pair in a share URL's user info, Base64-encoded or plain; null without a colon. */
+/** Split before percent decoding so encoded colons in the username remain data. */
 internal fun Url.userPasswordOrNull(): Pair<String, String>? {
-    val info = userInfoOrNull()?.decodeFlexibleBase64ToStringOrRaw() ?: return null
-    val pos = info.indexOf(':')
-    if (pos < 0) return null
-    return info.substring(0, pos) to info.substring(pos + 1)
+    val username = user ?: return null
+    require(username.isNotBlank()) { "Proxy username is required" }
+    password?.let { return username to it }
+    val decoded = username.decodeFlexibleBase64ToStringOrRaw()
+    if (decoded == username || ':' !in decoded) return username to ""
+    return decoded.substringBefore(':').also { require(it.isNotBlank()) } to decoded.substringAfter(':')
 }
 
-/** A share URL carrying `user:password` Base64-encoded in its user info when a user is set. */
+/** Base64 cannot distinguish a colon in the username from the credential separator. */
 internal fun userPasswordProxyUrl(
     protocol: URLProtocol,
     server: String,
@@ -46,12 +50,19 @@ internal fun userPasswordProxyUrl(
     user: String?,
     password: String?,
     remarks: String,
+    tls: V2RayParameters? = null,
 ): String = URLBuilder().apply {
     this.protocol = protocol
     setProxyUrlHost(server)
     port.toIntOrNull()?.let { this.port = it }
     if (!user.isNullOrBlank()) {
-        this.user = "$user:${password.orEmpty()}".encodeToByteArray().encodeProxyUrlBase64()
+        if (':' in user) {
+            encodedUser = user.encodeURLParameter()
+            encodedPassword = password.orEmpty().encodeURLParameter()
+        } else {
+            this.user = "$user:${password.orEmpty()}".encodeUrlSafeBase64NoPadding()
+        }
     }
+    tls?.let { appendProxyParameters(it) }
     fragment = remarks
 }.buildString()

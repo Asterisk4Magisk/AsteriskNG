@@ -29,11 +29,8 @@ internal fun ByteArray.encodeUrlSafeBase64NoPadding(): String {
         .encode(this)
 }
 
-internal fun ByteArray.encodeUrlSafeBase64OptionalPadding(): String {
-    return Base64.UrlSafe
-        .withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
-        .encode(this)
-}
+internal fun String.encodeUrlSafeBase64NoPadding(): String =
+    encodeToByteArray().encodeUrlSafeBase64NoPadding()
 
 internal fun String.decodeUrlSafeBase64OptionalPaddingOrNull(): ByteArray? {
     return runCatching {
@@ -62,6 +59,12 @@ internal fun String.decodeFlexibleBase64OrNull(): ByteArray? {
         }
     }
 }
+
+internal fun String.decodeFlexibleBase64StringOrNull(): String? =
+    decodeFlexibleBase64OrNull()?.decodeToString()
+
+internal fun String.decodeFlexibleBase64ToStringOrRaw(): String =
+    decodeFlexibleBase64StringOrNull() ?: this
 
 private val FlexibleBase64Decoders = listOf(
     Base64.Default,

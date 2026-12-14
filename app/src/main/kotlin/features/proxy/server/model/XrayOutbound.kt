@@ -7,6 +7,7 @@ import utils.putIfNotBlank
 import engine.network.toPortOrNull
 import engine.network.NetworkLimits
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -54,7 +55,7 @@ internal fun JsonObjectBuilder.putJsonArrayIfNotBlank(name: String, value: Strin
 internal fun V2RayParameters.toXrayStreamSettings(): JsonObject {
     val network = type.toXrayNetwork()
     return buildJsonObject {
-        put("network", network)
+        put("method", network)
         when (security) {
             "tls" -> {
                 put("security", "tls")
@@ -206,7 +207,7 @@ private fun JsonObjectBuilder.putKcpFinalMask(params: V2RayParameters) {
             if (headerType.isNotBlank() && headerType != "none") {
                 add(
                     buildKcpLegacyMask(
-                        header = headerType.toKcpLegacyHeader(),
+                        header = headerType.toCanonicalKcpHeader(),
                         value = params.host.takeIf { headerType == "dns" },
                     ),
                 )
@@ -228,10 +229,6 @@ private fun buildKcpLegacyMask(header: String?, value: String?): JsonObject {
     }
 }
 
-private fun String.toKcpLegacyHeader(): String {
-    return if (this == "wechat-video") "wechat" else this
-}
-
 private const val KcpLegacyMaskType = "mkcp-legacy"
 
 internal fun String?.toXrayJsonObjectOrNull(fieldName: String): JsonObject? {
@@ -246,6 +243,18 @@ internal fun String?.toXrayJsonObjectOrNull(fieldName: String): JsonObject? {
         ?: throw IllegalArgumentException("$fieldName must be a JSON object")
 }
 
+// Xray uses map[string]string for WS and HTTPUpgrade. sing-box also permits lists.
+internal fun String?.toXrayHttpHeaders(fieldName: String): JsonObject? {
+    val headers = toXrayJsonObjectOrNull(fieldName) ?: return null
+    return JsonObject(headers.mapValues { (name, value) ->
+        val item = if (value is JsonArray) value.singleOrNull() else value
+        require(name.isNotBlank() && item is JsonPrimitive && item.isString) {
+            "$fieldName must contain one string per header"
+        }
+        item
+    })
+}
+
 private data class XrayHttpTransportHeaders(
     val host: String?,
     val headers: JsonObject?,
@@ -253,7 +262,7 @@ private data class XrayHttpTransportHeaders(
 
 private fun V2RayParameters.httpTransportHeaders(fieldName: String): XrayHttpTransportHeaders {
     val explicitHost = host?.trim()?.takeIf(String::isNotEmpty)
-    val parsedHeaders = headers.toXrayJsonObjectOrNull(fieldName)
+    val parsedHeaders = headers.toXrayHttpHeaders(fieldName)
         ?: return XrayHttpTransportHeaders(host = explicitHost, headers = null)
     var hostHeader: String? = null
     val filteredHeaders = buildJsonObject {

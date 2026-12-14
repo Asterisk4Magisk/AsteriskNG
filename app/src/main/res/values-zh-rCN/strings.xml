@@ -122,6 +122,8 @@
     <string name="proxy_server_list_title">代理节点</string>
     <string name="proxy_server_list_update_subscriptions">更新订阅</string>
     <string name="proxy_server_qr_generate_failed">二维码生成失败</string>
+    <string name="proxy_server_share_summary">{status} · {count} 条链接，跳过 {skipped} 项</string>
+    <string name="proxy_server_share_xdrive_notice">XDRIVE 链接不含存储设置和密钥，导入后需补全。</string>
     <string name="settings_enable_all_proxy_group">启用「全部」分组</string>
     <string name="settings_enable_all_proxy_group_summary">多分组时显示「全部」分组</string>
 
@@ -172,7 +174,7 @@
     <string name="proxy_editor_properties">配置项</string>
     <string name="proxy_editor_reality_settings">传输层加密配置（realitySettings）</string>
     <string name="proxy_editor_remarks">别名</string>
-    <string name="proxy_editor_remote_dns_optional">远程 DNS（可选，IPv4/IPv6 用逗号分隔，local 使用设备 DNS，默认 Cloudflare）</string>
+    <string name="proxy_editor_remote_dns_optional">远程 DNS（可选，IPv4/IPv6 用逗号分隔，默认 Cloudflare）</string>
     <string name="proxy_editor_reserved_optional">Reserved（可选，逗号分隔）</string>
     <string name="proxy_editor_return_edit">返回修改</string>
     <string name="proxy_editor_security">传输层安全</string>
@@ -216,6 +218,7 @@
     <string name="proxy_validation_invalid_local_address_cidr">本地地址 CIDR 无效</string>
     <string name="proxy_validation_invalid_port_hopping_format">端口跳跃格式无效</string>
     <string name="proxy_validation_invalid_server_address">服务器地址无效</string>
+    <string name="proxy_validation_invalid_transport_headers">WS 和 HTTPUpgrade 请求头必须为 JSON 对象，每个请求头只能有一个字符串值</string>
     <string name="proxy_validation_invalid_vless_encryption">VLESS 加密方式无效</string>
     <string name="proxy_validation_json_object_required">{field} 必须是 JSON 对象</string>
     <string name="proxy_validation_local_address_cidr_required">本地地址必须使用 CIDR 格式</string>
@@ -223,7 +226,6 @@
     <string name="proxy_validation_mtu_number_required">MTU 必须是数字</string>
     <string name="proxy_validation_mtu_out_of_range">MTU 范围应为 {min}–{max}</string>
     <string name="proxy_validation_number_required">请输入数字</string>
-    <string name="proxy_validation_password_required_for_username">设置用户名时必须填写密码</string>
     <string name="proxy_validation_path_must_start_with_slash">路径必须以 / 开头</string>
     <string name="proxy_validation_port_hopping_interval_number_required">请输入整数秒数或从小到大的区间，如 10s 或 5s-24s</string>
     <string name="proxy_validation_port_hopping_interval_too_small">端口跳跃间隔至少为 5 秒</string>
@@ -252,7 +254,7 @@
     <string name="proxy_validation_masque_warp_address_family_duplicate">WARP 设备地址最多包含一个 IPv4 和一个 IPv6 地址</string>
     <string name="proxy_validation_masque_warp_credentials_conflict">WARP 不能与用户名和密码同时使用</string>
     <string name="proxy_validation_wireguard_key_invalid">WireGuard 密钥必须是有效的 base64 密钥</string>
-    <string name="proxy_validation_wireguard_remote_dns_invalid">远程 DNS 必须是逗号分隔的 IPv4/IPv6 地址，或仅填写 local</string>
+    <string name="proxy_validation_wireguard_remote_dns_invalid">远程 DNS 必须是逗号分隔的 IPv4/IPv6 地址</string>
     <string name="proxy_validation_wireguard_reserved_count_invalid">Reserved 必须包含三个逗号分隔的数字</string>
     <string name="proxy_validation_wireguard_reserved_value_invalid">每个 Reserved 值范围应为 {min}–{max}</string>
     <string name="proxy_validation_xray_user_id_invalid">用户 ID 必须是 UUID 或小于 {max} 字节的字符串</string>

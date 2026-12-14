@@ -23,6 +23,7 @@ import features.proxy.server.model.VMess
 import features.proxy.server.model.Wireguard
 import features.proxy.server.model.getUrlOrNull
 import features.proxy.server.model.isCompositeProxyServer
+import features.proxy.server.model.usesXdrive
 import features.proxy.server.usecase.importer.ImportedSubscriptionGroup
 import features.proxy.server.usecase.importer.ImportedExplicitGroup
 import ui.text.formatTemplate
