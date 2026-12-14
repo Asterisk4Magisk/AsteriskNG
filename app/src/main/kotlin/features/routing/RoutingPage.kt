@@ -157,7 +157,7 @@ fun RoutingPage(
     var pendingRouteDeletion by remember { mutableStateOf<RouteRule?>(null) }
     val rules = appState.routeRules
 
-    fun openRule(rule: RouteRule) {
+    fun openRule(rule: RouteRule?) {
         editingRule = rule
         ruleEditorDirty = false
         editorSession += 1
@@ -247,16 +247,11 @@ fun RoutingPage(
                             updateAppState { state -> state.copy(defaultRouteOutboundTag = tag) }
                         },
                     )
-                    if (!showRuleEditor) {
-                        NavigationIcon(
-                            onClick = {
-                                editingRule = null
-                                editorSession += 1
-                                showRuleEditor = true
-                            },
-                            imageVector = MiuixIcons.Add,
-                        )
-                    }
+                    NavigationIcon(
+                        onClick = { if (!showRuleEditor) openRule(null) },
+                        imageVector = MiuixIcons.Add,
+                        contentDescription = stringResource(R.string.routing_add_rule),
+                    )
                     RoutingClipboardMenu { action ->
                         when (action) {
                             RoutingClipboardAction.Import -> {
