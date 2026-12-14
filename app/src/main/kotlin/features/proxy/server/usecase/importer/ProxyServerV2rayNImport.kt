@@ -44,7 +44,7 @@ internal fun parseV2rayNImportCandidate(url: String, index: Int): ProxyUrlImport
     val item = ProxyServer.json.parseToJsonElement(payload) as? JsonObject
         ?: error("v2rayN share must be an object")
     val server = item.toV2rayNProxyServer(index)
-    require(server.validateFull().isEmpty()) { "Invalid v2rayN proxy settings" }
+    require(server.validateBasic().isEmpty()) { "Invalid v2rayN proxy settings" }
     return ProxyUrlImportCandidate(server, item)
 }
 
@@ -200,7 +200,7 @@ private fun JsonObject.v2rayNParameters(defaultSecurity: String): V2RayParameter
         type = network,
         security = text("StreamSecurity")?.takeIf(String::isNotBlank) ?: defaultSecurity,
         path = transport.text("Path"), host = transport.text("Host"),
-        headerType = if (network == "mkcp") transport.text("KcpHeaderType") ?: "none"
+        headerType = if (network == "mkcp") transport.text("KcpHeaderType")
             else transport.text("RawHeaderType") ?: "none",
         mtu = transport.number("KcpMtu")?.toString(), seed = transport.text("KcpSeed"),
         serviceName = transport.text("GrpcServiceName"), authority = transport.text("GrpcAuthority"),

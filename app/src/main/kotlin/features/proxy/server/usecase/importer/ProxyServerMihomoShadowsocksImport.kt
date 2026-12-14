@@ -6,7 +6,7 @@ package features.proxy.server.usecase.importer
 import features.proxy.server.model.Shadowsocks
 
 internal fun MihomoYamlMap.toMihomoShadowsocksProxyServer(): Shadowsocks {
-    if (!string("plugin").isNullOrBlank() || map("plugin-opts")?.isNotEmpty() == true) {
+    if (!string("plugin").isNullOrBlank()) {
         unsupported("Shadowsocks plugin options are not supported")
     }
     return Shadowsocks(

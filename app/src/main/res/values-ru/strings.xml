@@ -152,6 +152,8 @@
     <string name="proxy_editor_full_validation_warning_title">Конфигурация содержит ошибки</string>
     <string name="proxy_editor_grpc_mode">Режим транспорта gRPC</string>
     <string name="proxy_editor_header_type">Тип заголовка (Header type)</string>
+    <string name="proxy_editor_http_headers">Заголовки (JSON)</string>
+    <string name="proxy_editor_http_method">Метод HTTP</string>
     <string name="proxy_editor_local_address_optional">Локальный адрес (опционально IPv4/IPv6, через запятую)</string>
     <string name="proxy_editor_masque_host_optional">Host (необязательно)</string>
     <string name="proxy_editor_masque_path_optional">Путь (необязательно, по умолчанию /.well-known/masque/ip/{target}/{ipproto}/)</string>
@@ -204,6 +206,7 @@
     <string name="proxy_editor_up_bandwidth">Исходящая пропускная способность (поддерживает k/m/g/t)</string>
     <string name="proxy_editor_user_id">ID пользователя (UUID)</string>
     <string name="proxy_editor_username_optional">Имя пользователя (опционально)</string>
+    <string name="proxy_editor_wireguard_peer">Пир {index}</string>
     <string name="proxy_editor_xhttp_extra">Дополнительный сырой JSON для XHTTP, формат: { XHTTPObject }</string>
     <string name="proxy_editor_xdrive_service">Сервис хранения</string>
     <string name="proxy_editor_xdrive_service_default">По умолчанию</string>
@@ -219,7 +222,7 @@
     <string name="proxy_validation_invalid_local_address_cidr">Недопустимый локальный адрес CIDR</string>
     <string name="proxy_validation_invalid_port_hopping_format">Неверный формат диапазона перескока портов (Port hopping)</string>
     <string name="proxy_validation_invalid_server_address">Недопустимый адрес сервера</string>
-    <string name="proxy_validation_invalid_transport_headers">Заголовки WS и HTTPUpgrade должны быть объектом JSON с одной строкой для каждого заголовка</string>
+    <string name="proxy_validation_invalid_transport_headers">Проверьте метод HTTP и заголовки. Укажите заголовки в виде объекта JSON со строковыми значениями. RAW HTTP также поддерживает массивы строк.</string>
     <string name="proxy_validation_invalid_vless_encryption">Недопустимый формат шифрования VLESS</string>
     <string name="proxy_validation_json_object_required">Поле {field} должно быть валидным JSON-объектом</string>
     <string name="proxy_validation_local_address_cidr_required">Локальный адрес должен быть указан в формате CIDR</string>

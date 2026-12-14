@@ -33,9 +33,11 @@ internal fun Url.userInfoOrNull(): String? {
     return if (password == null) username else "$username:${password.orEmpty()}"
 }
 
+internal fun String.toHostPortAddress(): String =
+    if (':' in this && !startsWith('[')) "[$this]" else this
+
 internal fun URLBuilder.setProxyUrlHost(value: String) {
-    val normalized = value.toProxyUrlHost()
-    host = if (normalized.contains(':')) "[$normalized]" else normalized
+    host = value.toProxyUrlHost().toHostPortAddress()
 }
 
 internal fun Url.proxyUrlHost(): String {

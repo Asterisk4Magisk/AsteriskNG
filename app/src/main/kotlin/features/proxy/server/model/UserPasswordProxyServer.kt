@@ -23,9 +23,11 @@ internal fun userPasswordOutboundSettings(
     port: String,
     user: String?,
     password: String?,
+    headers: JsonObject? = null,
 ): JsonObject = buildJsonObject {
     put("address", server)
     put("port", port.toXrayPort())
+    headers?.let { put("headers", it) }
     putIfNotBlank("user", user)
     if (!user.isNullOrBlank()) {
         put("pass", password.orEmpty())

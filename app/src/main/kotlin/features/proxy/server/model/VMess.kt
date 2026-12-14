@@ -27,7 +27,7 @@ import utils.proxyUrlHost
 import utils.proxyUrlRemarks
 import utils.setProxyUrlHost
 
-internal val VmessUrlCiphers = setOf("auto", "aes-128-gcm", "chacha20-poly1305")
+internal val VmessUrlCiphers = listOf("auto", "aes-128-gcm", "chacha20-poly1305")
 
 internal fun decodeLegacyVMess(payload: String): LegacyVMess {
     val json = ProxyServer.json
@@ -262,7 +262,7 @@ data class VMess(
 
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
-        validateTransportHeaders(parms)
+        validateBasicV2RayParameters(parms)
         validateRequired(id, "user ID")
     }
 

@@ -91,6 +91,7 @@ These rules apply to AsteriskEnhance integration. See `enhance/src/main/module/R
 - Read the existing implementation and tests first, then make the smallest change that satisfies the requirement. Do not rewrite unrelated code opportunistically.
 - Follow the existing Kotlin, Compose, Gradle Kotlin DSL, and C styles. Keep names explicit, functions focused, and dependency direction clear.
 - Model shared behavior behind consistent interfaces instead of copying large blocks with small app-specific differences.
+- Use the current format for new proxy configurations and exports, including share links. Map legacy formats to their current equivalents on import without migrating stored profiles. Do not reintroduce editor controls for features the core has removed.
 - Errors must remain diagnosable, but logs, state, and control responses must not expose configuration content, keys, AGE secrets, or private command-line arguments.
 - Check `git status --short` before and after work. Preserve existing user changes and submodule state; do not use destructive reset or checkout operations.
 - Do not commit, push, or open a PR unless the user explicitly asks.

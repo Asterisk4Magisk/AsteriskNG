@@ -14,6 +14,8 @@ import utils.proxyUrlRemarks
 import utils.putIfNotBlank
 import utils.setProxyUrlHost
 
+internal val VlessFlows = listOf("", "xtls-rprx-vision", "xtls-rprx-vision-udp443")
+
 @Serializable
 data class VLESS(
     var remarks: String = "",
@@ -92,7 +94,7 @@ data class VLESS(
 
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
-        validateTransportHeaders(parms)
+        validateBasicV2RayParameters(parms)
         validateRequired(id, "user ID")
     }
 
@@ -113,7 +115,7 @@ data class VLESS(
                     addIssue(ProxyServerValidationError.VlessVisionFlowUnsupported)
                 }
             }
-            validateAllowed(flow, "flow", setOf("xtls-rprx-vision", "xtls-rprx-vision-udp443"), allowBlank = true)
+            validateAllowed(flow, "flow", VlessFlows, allowBlank = true)
         }
         validateV2RayParameters(parms, allowXdrive = true)
     }

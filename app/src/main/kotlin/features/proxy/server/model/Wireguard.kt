@@ -19,6 +19,25 @@ import utils.proxyUrlRemarks
 import utils.putIfNotBlank
 import utils.setProxyUrlHost
 import utils.toCsvValues
+import utils.toHostPortAddress
+
+@Serializable
+data class WireguardPeer(
+    var server: String,
+    var port: String,
+    var publicKey: String,
+    var preSharedKey: String,
+    var allowedIPs: String,
+    var keepAlive: String,
+) {
+    fun toXrayPeer() = buildJsonObject {
+        put("endpoint", "${server.toHostPortAddress()}:$port")
+        put("publicKey", publicKey)
+        putIfNotBlank("preSharedKey", preSharedKey)
+        putJsonArrayIfNotBlank("allowedIPs", allowedIPs)
+        keepAlive.toIntOrNull()?.let { put("keepAlive", it) }
+    }
+}
 
 @Serializable
 data class Wireguard(
@@ -35,7 +54,13 @@ data class Wireguard(
     var remoteDNS: String = "",
     var allowedIPs: String = "",
     var keepAlive: String = "",
+    // The first peer stays in the original fields for persisted nodes and single-peer URLs.
+    var additionalPeers: List<WireguardPeer> = emptyList(),
 ) : UrlProxyServer<Wireguard> {
+    private fun peers() = listOf(
+        WireguardPeer(server, port, publicKey, preSharedKey, allowedIPs, keepAlive),
+    ) + additionalPeers
+
     override fun getInfo(): ProxyServerInfo {
         return ProxyServerInfo(this.remarks, "${this.server}:${this.port}", "Wireguard")
     }
@@ -49,24 +74,9 @@ data class Wireguard(
                 putJsonArray("remoteDNS") {
                     remoteDnsAddresses().forEach { add(it) }
                 }
-                val addresses = address.toCsvValues()
-                if (addresses.isNotEmpty()) {
-                    putJsonArray("address") {
-                        addresses.forEach { add(it) }
-                    }
-                }
+                putJsonArrayIfNotBlank("address", address)
                 putJsonArray("peers") {
-                    add(
-                        buildJsonObject {
-                            put("endpoint", toWireguardEndpoint())
-                            put("publicKey", publicKey)
-                            putIfNotBlank("preSharedKey", preSharedKey)
-                            if (allowedIPs.isNotBlank()) {
-                                putJsonArray("allowedIPs") { allowedIPs.toCsvValues().forEach { add(it) } }
-                            }
-                            keepAlive.toIntOrNull()?.let { put("keepAlive", it) }
-                        },
-                    )
+                    peers().forEach { add(it.toXrayPeer()) }
                 }
                 mtu.toIntOrNull()?.let { put("mtu", it) }
                 val reservedBytes = reserved.toCsvValues()
@@ -166,15 +176,20 @@ data class Wireguard(
             remoteDNS = other.remoteDNS
             allowedIPs = other.allowedIPs
             keepAlive = other.keepAlive
+            additionalPeers = other.additionalPeers.map { it.copy() }
         }
     }
 
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
-        validateCommonServerFields(remarks, server, port)
         validateRequired(secretKey, "SecretKey")
-        validateRequired(publicKey, "PublicKey")
-        validateWireguardAddresses(allowedIPs)
-        validateOptionalIntRange(keepAlive, "PersistentKeepalive", 0, 65535)
+        validateRemarks(remarks)
+        peers().forEach { peer ->
+            validateServerAddress(peer.server, peer.port)
+            validateRequired(peer.publicKey, "PublicKey")
+            if (additionalPeers.isNotEmpty()) validateRequired(peer.allowedIPs, "AllowedIPs")
+            validateWireguardAddresses(peer.allowedIPs)
+            validateOptionalIntRange(peer.keepAlive, "PersistentKeepalive", 0, 65535)
+        }
         if (!remoteDNS.toCsvValues().all(::isStrictRemoteDnsAddress)) {
             add(proxyValidationIssue(ProxyServerValidationError.WireguardRemoteDnsInvalid))
         }
@@ -183,8 +198,10 @@ data class Wireguard(
     override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
         addAll(validateBasic())
         validateWireguardKey(secretKey, "SecretKey", required = false)
-        validateWireguardKey(publicKey, "PublicKey", required = false)
-        validateWireguardKey(preSharedKey, "PreSharedKey", required = false)
+        peers().forEach { peer ->
+            validateWireguardKey(peer.publicKey, "PublicKey", required = false)
+            validateWireguardKey(peer.preSharedKey, "PreSharedKey", required = false)
+        }
         validateWireguardReserved(reserved)
         validateWireguardAddresses(address)
         validateMtu(mtu)
@@ -199,15 +216,6 @@ data class Wireguard(
         if (enableIpv6) return addresses
         return addresses.filterNot { ':' in it }
             .ifEmpty { defaults.filterNot { ':' in it } }
-    }
-
-    private fun toWireguardEndpoint(): String {
-        val host = if (server.contains(':') && !server.startsWith('[')) {
-            "[$server]"
-        } else {
-            server
-        }
-        return "$host:$port"
     }
 }
 

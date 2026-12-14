@@ -134,15 +134,17 @@ data class Hysteria2(
         // Keep empty mport values authoritative too, matching existing links.
         this.mport = url.parameters["mport"] ?: url.parameters["ports"] ?: parsed.authorityPorts.orEmpty()
         requireValidHysteria2Ports(this.mport)
-        this.mportHopInt = (url.parameters["mportHopInt"]?.takeIf(String::isNotBlank)
-            ?: url.parameters["hop-interval"].orEmpty()).normalizedHopInterval()
+        this.mportHopInt = if (mport.isBlank()) "" else {
+            (url.parameters["mportHopInt"]?.takeIf(String::isNotBlank)
+                ?: url.parameters["hop-interval"].orEmpty()).normalizedHopInterval()
+        }
         this.up = url.parameters["up"] ?: ""
         this.down = url.parameters["down"] ?: ""
         return this
     }
 
     override fun getUrl(): String {
-        val interval = mportHopInt.normalizedHopInterval()
+        val interval = if (mport.isBlank()) "" else mportHopInt.normalizedHopInterval()
         return URLBuilder().apply {
             protocol = URLProtocol.createOrDefault(ProxyServerConstants.PROTOCOL_HYSTERIA2)
             setProxyUrlHost(this@Hysteria2.server)
@@ -198,8 +200,9 @@ data class Hysteria2(
 
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
+        validateOptionalFingerprint(fp)
         validateRequired(auth, "password")
-        validateOptionalPositivePortInterval(mportHopInt)
+        if (mport.isNotBlank()) validateOptionalPositivePortInterval(mportHopInt)
         if (obfs !in setOf("", "salamander", "gecko")) {
             addIssue(ProxyServerValidationError.HysteriaObfsUnsupported)
         }
@@ -218,7 +221,6 @@ data class Hysteria2(
         validateOptionalBandwidth(up, "up bandwidth")
         validateOptionalBandwidth(down, "down bandwidth")
         validateOptionalAlpn(alpn)
-        validateOptionalFingerprint(fp)
         validateOptionalSha256(pinSHA256, "certificate fingerprint")
     }
 }

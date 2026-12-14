@@ -15,6 +15,7 @@ import kotlinx.serialization.json.intOrNull
 import utils.arrayValue
 import utils.objectValue
 import utils.stringValue
+import utils.toHostPortAddress
 import utils.toProxyUrlHost
 import utils.toTrimmedNonEmptyDistinctList
 
@@ -275,10 +276,6 @@ private fun JsonArray.firstObject(): JsonObject? {
 
 private fun CustomProxyOutboundEndpoint.toDisplayAddress(): String {
     return "${host.toHostPortAddress()}:$port"
-}
-
-private fun String.toHostPortAddress(): String {
-    return if (contains(':') && !startsWith("[")) "[$this]" else this
 }
 
 private val CustomXrayConfigJson = Json {

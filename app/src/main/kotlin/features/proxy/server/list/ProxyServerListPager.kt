@@ -42,8 +42,7 @@ import app.collectProxyServerLatency
 import app.navigation.Navigator
 import app.navigation.Route
 import data.AndroidAppStateStore
-import features.proxy.server.model.Shadowsocks
-import features.proxy.server.model.UrlProxyServer
+import features.proxy.server.model.supportsShareUrl
 import features.proxy.server.model.usesXdrive
 import features.proxy.server.validation.rememberProxyServerValidationMessageResolver
 import features.proxy.server.usecase.ProxyServerCopyTextResult
@@ -324,7 +323,7 @@ private fun ProxyServerListItem(
     val validationMessageOf = rememberProxyServerValidationMessageResolver()
     val displayText = itemTextFormatter.displayOf(server, servers)
     val node = server.server
-    val copyActions = if (node is UrlProxyServer<*> && (node !is Shadowsocks || node.canShareAsUrl())) {
+    val copyActions = if (node.supportsShareUrl()) {
         listOf(
             ProxyServerListCopyAction.QrCode,
             ProxyServerListCopyAction.Url,

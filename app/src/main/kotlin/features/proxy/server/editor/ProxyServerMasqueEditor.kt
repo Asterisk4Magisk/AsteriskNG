@@ -3,18 +3,12 @@
 
 package features.proxy.server.editor
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.R
 import features.proxy.server.model.Masque
 import features.proxy.server.model.MasqueAlpnOptions
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 
 internal fun LazyListScope.masqueProxyServer(masqueEdit: Masque) {
     item(key = "properties") {
@@ -48,43 +42,12 @@ internal fun LazyListScope.masqueProxyServer(masqueEdit: Masque) {
         }
     }
     item(key = "tls") {
-        val fingerprintOptions = remember {
-            listOf("", "chrome", "firefox", "safari", "ios", "android", "edge", "360", "qq", "random", "randomized")
-        }
-        val fingerprint = remember {
-            mutableIntStateOf(fingerprintOptions.indexOf(masqueEdit.fingerprint).coerceAtLeast(0))
-        }
-        val alpn = remember {
-            mutableIntStateOf(MasqueAlpnOptions.indexOf(masqueEdit.alpn).coerceAtLeast(0))
-        }
         SmallTitle(text = stringResource(R.string.proxy_editor_tls_settings))
         ProxyEditorTextField("SNI", masqueEdit.sni) {
             masqueEdit.sni = it
         }
-        OverlayDropdownPreference(
-            title = "ALPN",
-            items = MasqueAlpnOptions,
-            selectedIndex = alpn.intValue,
-            modifier = Modifier
-                .padding(horizontal = 12.dp)
-                .padding(bottom = 12.dp),
-            onSelectedIndexChange = { newAlpn ->
-                alpn.intValue = newAlpn
-                masqueEdit.alpn = MasqueAlpnOptions[newAlpn]
-            },
-        )
-        OverlayDropdownPreference(
-            title = stringResource(R.string.proxy_editor_tls_fingerprint),
-            items = fingerprintOptions,
-            selectedIndex = fingerprint.intValue,
-            modifier = Modifier
-                .padding(horizontal = 12.dp)
-                .padding(bottom = 12.dp),
-            onSelectedIndexChange = { newFingerprint ->
-                fingerprint.intValue = newFingerprint
-                masqueEdit.fingerprint = fingerprintOptions[newFingerprint]
-            },
-        )
+        proxyEditorSelectField("ALPN", MasqueAlpnOptions, masqueEdit.alpn) { masqueEdit.alpn = it }
+        ProxyEditorFingerprintField(masqueEdit.fingerprint) { masqueEdit.fingerprint = it }
         ProxyEditorTextField(stringResource(R.string.proxy_editor_certificate_fingerprint), masqueEdit.pinSHA256) {
             masqueEdit.pinSHA256 = it
         }

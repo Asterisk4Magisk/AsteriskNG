@@ -74,7 +74,7 @@ data class Trojan(
 
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
-        validateTransportHeaders(parms)
+        validateBasicV2RayParameters(parms)
         validateRequired(password, "password")
     }
 

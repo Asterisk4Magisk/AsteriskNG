@@ -192,6 +192,7 @@ data class Masque(
 
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
+        validateOptionalFingerprint(fingerprint)
         if (isWarp()) {
             validateRequired(warpPrivateKey, "WARP PrivateKey")
             validateRequired(warpPublicKey, "WARP PublicKey")
@@ -209,7 +210,6 @@ data class Masque(
         }
         validateOptionalPath(path, "path")
         validateAllowed(alpn, "ALPN", MasqueAlpnOptions.toSet() - "", allowBlank = true)
-        validateOptionalFingerprint(fingerprint)
         validateOptionalSha256(pinSHA256, "certificate fingerprint")
         if (!remoteDNS.toCsvValues().all(::isStrictRemoteDnsAddress)) {
             addIssue(ProxyServerValidationError.MasqueRemoteDnsInvalid)

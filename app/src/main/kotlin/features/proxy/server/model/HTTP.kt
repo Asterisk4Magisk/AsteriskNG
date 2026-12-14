@@ -23,6 +23,7 @@ data class HTTP(
     var user: String? = null,
     var password: String? = null,
     var parms: V2RayParameters = V2RayParameters(),
+    var headers: String = "",
 ) : UrlProxyServer<HTTP> {
     override fun getInfo(): ProxyServerInfo {
         return ProxyServerInfo(this.remarks, "${this.server}:${this.port}", if (parms.security == "tls") "HTTPS" else "HTTP")
@@ -32,7 +33,7 @@ data class HTTP(
         return OutboundObject(
             tag = tag,
             protocol = ProxyServerConstants.PROTOCOL_HTTP,
-            settings = userPasswordOutboundSettings(server, port, user, password),
+            settings = userPasswordOutboundSettings(server, port, user, password, headers.toXrayHttpHeaders("HTTP headers")),
             streamSettings = parms.takeIf { it.security == "tls" }?.toXrayStreamSettings(),
         )
     }
@@ -74,12 +75,16 @@ data class HTTP(
             user = other.user
             password = other.password
             parms = other.parms.copy()
+            headers = other.headers
         }
     }
 
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
-        validateTransportHeaders(parms)
+        validateBasicV2RayParameters(parms)
+        if (runCatching { headers.toXrayHttpHeaders("HTTP headers") }.isFailure) {
+            addIssue(ProxyServerValidationError.InvalidTransportHeaders)
+        }
     }
 
     override fun validateFull(): List<ProxyServerValidationIssue> = buildList {

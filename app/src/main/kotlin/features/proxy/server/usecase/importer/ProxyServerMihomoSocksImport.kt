@@ -6,8 +6,8 @@ package features.proxy.server.usecase.importer
 import features.proxy.server.model.Socks
 
 internal fun MihomoYamlMap.toMihomoSocksProxyServer(): Socks {
-    ensureNoMihomoTlsOptions("TLS for SOCKS Proxy Servers is not supported")
     return Socks(
+        parms = toMihomoUserPasswordParameters("SOCKS"),
         remarks = requiredString("name"),
         server = requiredString("server"),
         port = requiredString("port"),

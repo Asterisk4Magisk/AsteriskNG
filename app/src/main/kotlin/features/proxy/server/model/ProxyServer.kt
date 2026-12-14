@@ -172,10 +172,29 @@ internal fun ProxyServer<*>.isChainMember(): Boolean =
 internal val ProxyServer<*>.usesXdrive: Boolean
     get() = this is VLESS && parms.type.toCanonicalV2RayTransportType() == V2RayTransportXdrive
 
-fun ProxyServer<*>.getUrlOrNull(): String? {
-    if (this is Shadowsocks && !canShareAsUrl()) return null
-    return (this as? UrlProxyServer<*>)?.getUrl()
+internal fun ProxyServer<*>.supportsShareUrl(): Boolean = when (this) {
+    is Shadowsocks -> canShareAsUrl()
+    is Wireguard -> additionalPeers.isEmpty()
+    is Hysteria2 -> fp.isValidTlsFingerprint()
+    is Masque -> fingerprint.isValidTlsFingerprint()
+    is HTTP -> headers.isBlank() && parms.activeFingerprint.isValidTlsFingerprint()
+    is Socks -> parms.security == "none"
+    is VMess -> parms.canShareAsUrl()
+    is VLESS -> parms.canShareAsUrl()
+    is Trojan -> parms.canShareAsUrl()
+    else -> this is UrlProxyServer<*>
 }
+
+internal val V2RayParameters.activeFingerprint: String?
+    get() = fp.takeUnless { security == "none" }
+
+private fun V2RayParameters.canShareAsUrl(): Boolean =
+    activeFingerprint.isValidTlsFingerprint() &&
+        (type.toCanonicalV2RayTransportType() != V2RayTransportRaw || headerType != "http" ||
+            (httpMethod.isNullOrBlank() && headers.isNullOrBlank()))
+
+fun ProxyServer<*>.getUrlOrNull(): String? =
+    if (this is UrlProxyServer<*> && supportsShareUrl()) getUrl() else null
 
 fun ProxyServer<*>.getCopyTextOrNull(): String? {
     return when (this) {
@@ -224,6 +243,7 @@ data class V2RayParameters(
     var spx: String? = null,
     // v2rayN
     var headerType: String? = "none",
+    var httpMethod: String? = null,
     // XDRIVE
     var xdriveService: String? = null,
     var xdriveRemoteFolder: String? = null,
@@ -262,11 +282,15 @@ data class V2RayParameters(
             }
 
             V2RayTransportMkcp -> {
-                this.headerType = (url.parameters["headerType"] ?: url.parameters["header_type"] ?: "none").toCanonicalKcpHeader()
+                this.headerType = url.parameters["headerType"] ?: url.parameters["header_type"]
                 this.host = url.parameters["host"]
                 this.mtu = url.parameters["mtu"]
                 this.tti = url.parameters["tti"]
                 this.seed = url.parameters["seed"]
+                this.fm = finalMaskText()
+                this.headerType = "none"
+                this.seed = null
+                this.host = null
             }
 
             V2RayTransportWebSocket -> {
@@ -331,7 +355,7 @@ data class V2RayParameters(
         return ParametersBuilder().apply {
             appendIfNotBlank("type", transportType)
             appendIfNotBlank("security", securityType)
-            appendIfNotBlank("fm", this@V2RayParameters.fm)
+            appendIfNotBlank("fm", this@V2RayParameters.finalMaskText())
             when (transportType) {
                 V2RayTransportRaw -> {
                     appendIfNotBlank("headerType", this@V2RayParameters.headerType)
@@ -342,11 +366,8 @@ data class V2RayParameters(
                 }
 
                 V2RayTransportMkcp -> {
-                    appendIfNotBlank("headerType", this@V2RayParameters.headerType?.toCanonicalKcpHeader())
-                    appendIfNotBlank("host", this@V2RayParameters.host)
                     appendIfNotBlank("mtu", this@V2RayParameters.mtu)
                     appendIfNotBlank("tti", this@V2RayParameters.tti)
-                    appendIfNotBlank("seed", this@V2RayParameters.seed)
                 }
 
                 V2RayTransportWebSocket, V2RayTransportHttpUpgrade -> {
@@ -401,7 +422,7 @@ private fun ParametersBuilder.appendIfNotBlank(name: String, value: String?) {
     value?.takeIf(String::isNotBlank)?.let { append(name, it) }
 }
 
-private fun String?.appendWebSocketEarlyData(ed: String?, eh: String?): String? {
+internal fun String?.appendWebSocketEarlyData(ed: String?, eh: String?): String? {
     val rawEarlyData = ed?.trim()?.takeIf(String::isNotBlank) ?: return this
     val earlyData = rawEarlyData.toIntOrNull()
         ?: throw IllegalArgumentException("WebSocket early data must be integer")

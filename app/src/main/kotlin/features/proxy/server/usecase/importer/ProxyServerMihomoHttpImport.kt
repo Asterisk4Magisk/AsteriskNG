@@ -4,18 +4,19 @@
 package features.proxy.server.usecase.importer
 
 import features.proxy.server.model.HTTP
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 internal fun MihomoYamlMap.toMihomoHttpProxyServer(): HTTP {
-    val parameters = toMihomoV2RayParameters(defaultSecurity = "none")
-    if (parameters.type != "raw" || parameters.security !in setOf("none", "tls")) {
-        unsupported("Unsupported HTTP transport")
-    }
-    if (boolean("tls") == false) parameters.security = "none"
-    if (map("headers")?.isNotEmpty() == true) {
-        unsupported("HTTP proxy custom headers are not supported")
+    val headers = buildJsonObject {
+        map("headers")?.forEach { (name, value) ->
+            val header = if (value is List<*>) value.singleOrNull() else value
+            put(name, header.scalarString() ?: unsupported("HTTP headers must be scalar"))
+        }
     }
     return HTTP(
-        parms = parameters,
+        parms = toMihomoUserPasswordParameters("HTTP"),
+        headers = headers.takeIf { it.isNotEmpty() }?.toString().orEmpty(),
         remarks = requiredString("name"),
         server = requiredString("server"),
         port = requiredString("port"),

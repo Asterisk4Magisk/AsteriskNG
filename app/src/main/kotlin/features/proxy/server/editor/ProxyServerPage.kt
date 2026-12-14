@@ -50,6 +50,7 @@ import features.proxy.server.display.displayNameWithGroup
 import features.proxy.server.model.Custom
 import features.proxy.server.model.ProxyServer
 import features.proxy.server.model.ProxyServerValidationIssue
+import features.proxy.server.model.V2RayParameters
 import features.proxy.server.model.isChainMember
 import features.proxy.server.model.usesXdrive
 import features.proxy.server.usecase.ProxyServerCopyTextResult
@@ -247,10 +248,12 @@ fun ProxyServerPage(
                 )
             }
     }
-    val editorOptions = remember(groupOptions, memberOptions) {
+    val transportDrafts = remember(activeServerId) { mutableMapOf<String, V2RayParameters>() }
+    val editorOptions = remember(activeServerId, groupOptions, memberOptions) {
         ProxyServerEditorOptions(
             groupOptions = groupOptions,
             memberOptions = memberOptions,
+            transportDrafts = transportDrafts,
         )
     }
     val title = serverDraft.editorTitle()

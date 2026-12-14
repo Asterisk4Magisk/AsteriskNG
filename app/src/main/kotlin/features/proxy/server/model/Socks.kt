@@ -16,6 +16,7 @@ data class Socks(
     var port: String = "443",
     var user: String? = null,
     var password: String? = null,
+    var parms: V2RayParameters = V2RayParameters(),
 ) : UrlProxyServer<Socks> {
     override fun getInfo(): ProxyServerInfo {
         return ProxyServerInfo(this.remarks, "${this.server}:${this.port}", "Socks")
@@ -26,6 +27,7 @@ data class Socks(
             tag = tag,
             protocol = ProxyServerConstants.PROTOCOL_SOCKS,
             settings = userPasswordOutboundSettings(server, port, user, password),
+            streamSettings = parms.takeIf { it.security == "tls" }?.toXrayStreamSettings(),
         )
     }
 
@@ -62,15 +64,18 @@ data class Socks(
             port = other.port
             user = other.user
             password = other.password
+            parms = other.parms.copy()
         }
     }
 
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
+        validateOptionalFingerprint(parms.activeFingerprint)
     }
 
     override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
         addAll(validateBasic())
         validateOptionalUserPassword(user, password)
+        validateV2RayParameters(parms)
     }
 }

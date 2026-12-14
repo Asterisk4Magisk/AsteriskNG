@@ -3,8 +3,6 @@
 
 package features.proxy.server.usecase.importer
 
-import utils.putIfNotBlank
-import utils.toJsonStringArray
 import engine.network.toPortOrNull
 import features.proxy.server.model.VLESS
 import kotlinx.serialization.json.JsonElement
@@ -14,6 +12,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
+import utils.putIfNotBlank
+import utils.toJsonStringArray
 
 internal fun MihomoYamlMap.toMihomoVlessProxyServer(): VLESS {
     return VLESS(
@@ -23,24 +23,19 @@ internal fun MihomoYamlMap.toMihomoVlessProxyServer(): VLESS {
         id = requiredString("uuid", "id"),
         encryption = string("encryption").orEmpty(),
         flow = string("flow").orEmpty(),
-        parms = toMihomoV2RayParameters(
-            defaultSecurity = "none",
-            xhttpHost = { xhttpOpts -> xhttpOpts.xhttpHost() },
-            xhttpExtra = { xhttpOpts, parentNode -> xhttpOpts.toXrayXhttpExtraString(parentNode) },
-        ),
+        parms = toMihomoV2RayParameters(defaultSecurity = "none"),
     )
 }
 
-private fun MihomoYamlMap.xhttpHost(fallback: MihomoYamlMap? = null): String? {
+internal fun MihomoYamlMap.xhttpHost(fallback: MihomoYamlMap? = null): String? {
     return string("host")
         ?: map("headers")?.headerString("Host")
         ?: fallback?.string("host")
         ?: fallback?.map("headers")?.headerString("Host")
 }
 
-private fun MihomoYamlMap.toXrayXhttpExtraString(parentNode: MihomoYamlMap): String? {
-    return toXrayXhttpExtra(parentNode).toCompactJsonStringOrNull()
-}
+internal fun MihomoYamlMap.toXrayXhttpExtraString(parentNode: MihomoYamlMap): String? =
+    toXrayXhttpExtra(parentNode).takeIf { it.isNotEmpty() }?.toString()
 
 private fun MihomoYamlMap.toXrayXhttpExtra(
     parentNode: MihomoYamlMap,
@@ -48,18 +43,20 @@ private fun MihomoYamlMap.toXrayXhttpExtra(
     includeDownloadSettings: Boolean = true,
 ): JsonObject {
     return buildJsonObject {
-        putXrayXhttpHeaders(primary = this@toXrayXhttpExtra, fallback = fallback)
-        putXrayXhttpMappedFields(primary = this@toXrayXhttpExtra, fallback = fallback)
-        val xmux = buildXrayXhttpXmux(
-            primary = map("reuse-settings") ?: map("xmux"),
-            fallback = fallback?.map("reuse-settings") ?: fallback?.map("xmux"),
-        )
+        val headers = map("headers") ?: fallback?.map("headers")
+        headers?.transportHeaders()?.let { put("headers", it) }
+        XrayXhttpFields.forEach { putXrayXhttpMappedField(it, this@toXrayXhttpExtra, fallback) }
+        val reuse = map("reuse-settings") ?: map("xmux") ?: fallback?.map("reuse-settings") ?: fallback?.map("xmux")
+        val xmux = buildJsonObject {
+            XrayXhttpXmuxFields.forEach { putXrayXhttpMappedField(it, reuse.orEmpty(), null) }
+        }
         if (xmux.isNotEmpty()) {
             put("xmux", xmux)
         }
         if (includeDownloadSettings) {
             val downloadSettings = map("download-settings")
             if (downloadSettings != null) {
+                if (string("mode") == "stream-one") unsupported("stream-one cannot use download-settings")
                 put("downloadSettings", parentNode.toXrayDownloadSettings(this@toXrayXhttpExtra, downloadSettings))
             }
         }
@@ -70,6 +67,7 @@ private fun MihomoYamlMap.toXrayDownloadSettings(
     uploadXhttpOpts: MihomoYamlMap,
     downloadSettings: MihomoYamlMap,
 ): JsonObject {
+    downloadSettings.ensureNoUnsupportedSecurityLayers()
     val network = downloadSettings.string("network")?.lowercase()
     if (network != null && network !in setOf("xhttp", "splithttp")) {
         unsupported("XHTTP download-settings network must be xhttp")
@@ -80,7 +78,7 @@ private fun MihomoYamlMap.toXrayDownloadSettings(
         putXrayPort("port", downloadSettings.string("port") ?: string("port"))
         put("method", "xhttp")
 
-        val security = downloadSettings.v2raySecurityOrInherited(this@toXrayDownloadSettings)
+        val security = (this@toXrayDownloadSettings + downloadSettings).v2raySecurity(defaultSecurity = "none")
         if (security != "none") {
             put("security", security)
         }
@@ -110,75 +108,21 @@ private fun MihomoYamlMap.toXrayDownloadSettings(
     }
 }
 
-private fun JsonObjectBuilder.putXrayXhttpMappedFields(
-    primary: MihomoYamlMap,
-    fallback: MihomoYamlMap?,
-) {
-    XrayXhttpFields.forEach { field ->
-        putXrayXhttpMappedField(field, primary, fallback)
-    }
-}
-
-private fun buildXrayXhttpXmux(
-    primary: MihomoYamlMap?,
-    fallback: MihomoYamlMap?,
-): JsonObject {
-    val source: MihomoYamlMap = primary ?: emptyMap()
-    return buildJsonObject {
-        XrayXhttpXmuxFields.forEach { field ->
-            putXrayXhttpMappedField(field, source, fallback)
-        }
-    }
-}
-
 private fun JsonObjectBuilder.putXrayXhttpMappedField(
     field: XrayXhttpField,
     primary: MihomoYamlMap,
     fallback: MihomoYamlMap?,
 ) {
-    val sourceNames = field.sourceNames.toTypedArray()
-    val value = primary.firstRaw(*sourceNames) ?: fallback?.firstRaw(*sourceNames) ?: return
+    val value = field.sourceNames.firstNotNullOfOrNull { primary[it] }
+        ?: field.sourceNames.firstNotNullOfOrNull { fallback?.get(it) }
+        ?: return
+    val fieldName = "XHTTP ${field.sourceNames.first()}"
     val element = when (field.valueType) {
-        XrayXhttpValueType.Scalar -> value.scalarJsonElement("XHTTP ${field.sourceNames.first()}")
-        XrayXhttpValueType.Boolean -> value.booleanJsonElement("XHTTP ${field.sourceNames.first()}")
-        XrayXhttpValueType.Integer -> value.integerJsonElement("XHTTP ${field.sourceNames.first()}")
+        XrayXhttpValueType.Scalar -> value.scalarJsonElement(fieldName)
+        XrayXhttpValueType.Boolean -> value.booleanJsonElement(fieldName)
+        XrayXhttpValueType.Integer -> value.integerJsonElement(fieldName)
     }
-    if (element != null) {
-        put(field.targetName, element)
-    }
-}
-
-private fun JsonObjectBuilder.putXrayXhttpHeaders(
-    primary: MihomoYamlMap,
-    fallback: MihomoYamlMap?,
-) {
-    val headers = buildJsonObject {
-        fallback?.map("headers")?.putXrayXhttpHeaderEntries(this)
-        primary.map("headers")?.putXrayXhttpHeaderEntries(this)
-    }
-    if (headers.isNotEmpty()) {
-        put("headers", headers)
-    }
-}
-
-private fun MihomoYamlMap.putXrayXhttpHeaderEntries(builder: JsonObjectBuilder) {
-    entries.forEach { (name, value) ->
-        if (!name.equals("Host", ignoreCase = true)) {
-            value.headerValueString("XHTTP header $name")?.let { builder.put(name, it) }
-        }
-    }
-}
-
-private fun MihomoYamlMap.v2raySecurityOrInherited(fallback: MihomoYamlMap): String {
-    return if (hasSecurityOverride()) {
-        v2raySecurity(defaultSecurity = "none")
-    } else {
-        fallback.v2raySecurity(defaultSecurity = "none")
-    }
-}
-
-private fun MihomoYamlMap.hasSecurityOverride(): Boolean {
-    return containsKey("tls") || hasTlsFields()
+    if (element != null) put(field.targetName, element)
 }
 
 private fun JsonObjectBuilder.putXrayTlsSettings(
@@ -186,19 +130,15 @@ private fun JsonObjectBuilder.putXrayTlsSettings(
     fallback: MihomoYamlMap,
 ) {
     putIfNotBlank("serverName", primary.string("servername", "sni") ?: fallback.string("servername", "sni"))
-    putIfNotBlank(
-        "fingerprint",
-        (primary.string("client-fingerprint") ?: fallback.string("client-fingerprint"))?.lowercase(),
-    )
-    val alpn = (primary.firstRaw("alpn") ?: fallback.firstRaw("alpn")).scalarStringList()
+    putIfNotBlank("fingerprint", primary.xrayFingerprint(fallback))
+    val alpn = (primary["alpn"] ?: fallback["alpn"]).scalarStringList()
     if (alpn.isNotEmpty()) {
         put("alpn", alpn.toJsonStringArray())
     }
-    putIfNotBlank("echConfigList", (primary.map("ech-opts") ?: fallback.map("ech-opts"))?.string("config"))
+    val ech = primary.map("ech-opts") ?: fallback.map("ech-opts")
+    if (ech?.boolean("enable") == true) putIfNotBlank("echConfigList", ech.string("config"))
+    putIfNotBlank("verifyPeerCertByName", primary.string("name-cert-verify") ?: fallback.string("name-cert-verify"))
     putIfNotBlank("pinnedPeerCertSha256", primary.string("fingerprint") ?: fallback.string("fingerprint"))
-    if ((primary.boolean("skip-cert-verify") ?: fallback.boolean("skip-cert-verify")) == true) {
-        unsupported("skip-cert-verify is not supported")
-    }
 }
 
 private fun JsonObjectBuilder.putXrayRealitySettings(
@@ -207,11 +147,8 @@ private fun JsonObjectBuilder.putXrayRealitySettings(
 ) {
     val realityOpts = primary.map("reality-opts") ?: fallback.map("reality-opts") ?: emptyMap()
     putIfNotBlank("serverName", primary.string("servername", "sni") ?: fallback.string("servername", "sni"))
-    putIfNotBlank(
-        "fingerprint",
-        (primary.string("client-fingerprint") ?: fallback.string("client-fingerprint"))?.lowercase(),
-    )
-    putIfNotBlank("password", realityOpts.string("public-key", "publicKey"))
+    putIfNotBlank("fingerprint", primary.xrayFingerprint(fallback, reality = true))
+    put("password", realityOpts.requiredString("public-key", "publicKey"))
     putIfNotBlank("shortId", realityOpts.string("short-id", "shortId"))
     putIfNotBlank("mldsa65Verify", realityOpts.string("mldsa65-verify", "mldsa65Verify"))
     putIfNotBlank("spiderX", realityOpts.string("spider-x", "spiderX"))
@@ -222,54 +159,24 @@ private fun JsonObjectBuilder.putXrayPort(name: String, value: String?) {
     put(name, port)
 }
 
-private fun MihomoYamlMap.firstRaw(vararg names: String): Any? {
-    return names.firstNotNullOfOrNull { name ->
-        if (containsKey(name)) this[name] else null
-    }
-}
-
-private fun Any?.scalarJsonElement(fieldName: String): JsonElement? {
+private fun Any.scalarJsonElement(fieldName: String): JsonElement? {
     return when (this) {
         is String -> trim().takeIf(String::isNotBlank)?.let(::JsonPrimitive)
         is Number -> JsonPrimitive(this)
         is Boolean -> JsonPrimitive(this)
-        null -> null
         else -> unsupported("$fieldName must be a scalar value")
     }
 }
 
-private fun Any?.booleanJsonElement(fieldName: String): JsonElement? {
-    return when (this) {
-        is Boolean -> JsonPrimitive(this)
-        is Number -> JsonPrimitive(toInt() != 0)
-        is String -> when (trim().lowercase()) {
-            "" -> null
-            "1", "true", "yes", "on" -> JsonPrimitive(true)
-            "0", "false", "no", "off" -> JsonPrimitive(false)
-            else -> unsupported("$fieldName must be boolean")
-        }
-
-        null -> null
-        else -> unsupported("$fieldName must be boolean")
-    }
+private fun Any.booleanJsonElement(fieldName: String): JsonElement? {
+    if (this is String && isBlank()) return null
+    return JsonPrimitive(scalarBoolean() ?: unsupported("$fieldName must be boolean"))
 }
 
-private fun Any?.integerJsonElement(fieldName: String): JsonElement? {
-    return when (this) {
-        is Number -> JsonPrimitive(toLong())
-        is String -> trim()
-            .takeIf(String::isNotBlank)
-            ?.toLongOrNull()
-            ?.let(::JsonPrimitive)
-            ?: if (trim().isBlank()) null else unsupported("$fieldName must be integer")
-
-        null -> null
-        else -> unsupported("$fieldName must be integer")
-    }
-}
-
-private fun JsonObject.toCompactJsonStringOrNull(): String? {
-    return takeIf { it.isNotEmpty() }?.toString()
+private fun Any.integerJsonElement(fieldName: String): JsonElement? {
+    if (this is String && isBlank()) return null
+    val number = if (this is Number) toLong() else (this as? String)?.trim()?.toLongOrNull()
+    return JsonPrimitive(number ?: unsupported("$fieldName must be integer"))
 }
 
 private enum class XrayXhttpValueType {
@@ -304,8 +211,10 @@ private val XrayXhttpFields = listOf(
     scalarXhttpField("xPaddingPlacement", "x-padding-placement"),
     scalarXhttpField("xPaddingMethod", "x-padding-method"),
     scalarXhttpField("uplinkHTTPMethod", "uplink-http-method"),
-    scalarXhttpField("sessionPlacement", "session-placement"),
-    scalarXhttpField("sessionKey", "session-key"),
+    scalarXhttpField("sessionIDPlacement", "session-placement"),
+    scalarXhttpField("sessionIDKey", "session-key"),
+    scalarXhttpField("sessionIDTable", "session-table"),
+    scalarXhttpField("sessionIDLength", "session-length"),
     scalarXhttpField("seqPlacement", "seq-placement"),
     scalarXhttpField("seqKey", "seq-key"),
     scalarXhttpField("uplinkDataPlacement", "uplink-data-placement"),

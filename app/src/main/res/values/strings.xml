@@ -151,6 +151,8 @@
     <string name="proxy_editor_full_validation_warning_title">Configuration has issues</string>
     <string name="proxy_editor_grpc_mode">gRPC transport mode</string>
     <string name="proxy_editor_header_type">Header type</string>
+    <string name="proxy_editor_http_headers">Headers (JSON)</string>
+    <string name="proxy_editor_http_method">HTTP method</string>
     <string name="proxy_editor_local_address_optional">Local address (optional IPv4/IPv6, comma-separated)</string>
     <string name="proxy_editor_masque_host_optional">Host (optional)</string>
     <string name="proxy_editor_masque_path_optional">Path (optional, default /.well-known/masque/ip/{target}/{ipproto}/)</string>
@@ -203,6 +205,7 @@
     <string name="proxy_editor_up_bandwidth">Upload bandwidth (supports k/m/g/t)</string>
     <string name="proxy_editor_user_id">User ID</string>
     <string name="proxy_editor_username_optional">Username (optional)</string>
+    <string name="proxy_editor_wireguard_peer">Peer {index}</string>
     <string name="proxy_editor_xhttp_extra">XHTTP Extra raw JSON, format: { XHTTPObject }</string>
     <string name="proxy_editor_xdrive_service">Storage service</string>
     <string name="proxy_editor_xdrive_service_default">Default</string>
@@ -218,7 +221,7 @@
     <string name="proxy_validation_invalid_local_address_cidr">Invalid local address CIDR</string>
     <string name="proxy_validation_invalid_port_hopping_format">Invalid port hopping format</string>
     <string name="proxy_validation_invalid_server_address">Invalid server address</string>
-    <string name="proxy_validation_invalid_transport_headers">WS and HTTPUpgrade headers must be a JSON object with one string value per header</string>
+    <string name="proxy_validation_invalid_transport_headers">Check the HTTP method and headers. Use a JSON object with one string per header. RAW HTTP also accepts arrays of strings.</string>
     <string name="proxy_validation_invalid_vless_encryption">Invalid VLESS encryption format</string>
     <string name="proxy_validation_json_object_required">{field} must be a JSON object</string>
     <string name="proxy_validation_local_address_cidr_required">Local address must use CIDR format</string>

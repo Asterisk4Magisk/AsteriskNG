@@ -5,16 +5,21 @@ package features.proxy.server.usecase.importer
 
 import features.proxy.server.model.HTTP
 import features.proxy.server.model.Hysteria2
+import features.proxy.server.model.Masque
 import features.proxy.server.model.ProxyServer
 import features.proxy.server.model.ProxyUrlInsecureKeys
 import features.proxy.server.model.Shadowsocks
 import features.proxy.server.model.Socks
 import features.proxy.server.model.Trojan
+import features.proxy.server.model.V2RayParameters
 import features.proxy.server.model.VLESS
 import features.proxy.server.model.VMess
 import features.proxy.server.model.Wireguard
 import utils.decodeUrlComponentPreservingPlus
 import utils.isHttpHeaderName
+import utils.isHttpHeaderValue
+
+private val MihomoNodeOverrideKeys = setOf("skip-cert-verify", "name-cert-verify", "up", "down", "udp-over-tcp")
 
 /** The subset of provider overrides represented by NG's structured Xray nodes. */
 internal class MihomoProviderOptions private constructor(
@@ -24,6 +29,8 @@ internal class MihomoProviderOptions private constructor(
     private val overrides: MihomoYamlMap,
     private val replacements: List<Pair<Regex, String>>,
 ) {
+    private val fieldOverrides = overrides.filterKeys { it in MihomoNodeOverrideKeys }
+
     val enforcesCertificateVerification: Boolean
         get() = overrides.boolean("skip-cert-verify") == false
 
@@ -34,10 +41,7 @@ internal class MihomoProviderOptions private constructor(
     ).map { node ->
         node.toMutableMap().apply {
             this["name"] = renamed(node.string("name").orEmpty())
-            listOf("skip-cert-verify", "name-cert-verify", "up", "down").forEach { key ->
-                if (overrides.containsKey(key)) this[key] = overrides[key]
-            }
-            validateCertificateNameOverride(node.string("type").orEmpty())
+            putAll(fieldOverrides)
         }
     }
 
@@ -45,33 +49,32 @@ internal class MihomoProviderOptions private constructor(
         servers,
         name = { it.getInfo().remarks },
         type = { it.getInfo().protocol },
-    ).map { server ->
-        val name = renamed(server.getInfo().remarks)
+    ).mapNotNull { server ->
+        val info = server.getInfo()
+        val name = renamed(info.remarks)
         val certName = overrides.string("name-cert-verify")
-        validateCertificateNameOverride(server.getInfo().protocol)
+        if (overrides.boolean("udp-over-tcp") == true && (server is Socks || server is Shadowsocks)) {
+            return@mapNotNull null
+        }
+        fun V2RayParameters.withCertificateName() =
+            if (security == "tls" && certName != null) copy(vcn = certName) else this
+
         when (server) {
-            is HTTP -> server.copy(remarks = name)
-            is Socks -> server.copy(remarks = name)
+            is HTTP -> server.copy(remarks = name, parms = server.parms.withCertificateName())
+            is Socks -> server.copy(remarks = name, parms = server.parms.withCertificateName())
             is Shadowsocks -> server.copy(remarks = name)
-            is VMess -> server.copy(remarks = name, parms = server.parms.copy(vcn = certName ?: server.parms.vcn))
-            is VLESS -> server.copy(remarks = name, parms = server.parms.copy(vcn = certName ?: server.parms.vcn))
-            is Trojan -> server.copy(remarks = name, parms = server.parms.copy(vcn = certName ?: server.parms.vcn))
+            is VMess -> server.copy(remarks = name, parms = server.parms.withCertificateName())
+            is VLESS -> server.copy(remarks = name, parms = server.parms.withCertificateName())
+            is Trojan -> server.copy(remarks = name, parms = server.parms.withCertificateName())
             is Hysteria2 -> server.copy(
                 remarks = name,
                 vcn = certName ?: server.vcn,
                 up = overrides.string("up") ?: server.up,
                 down = overrides.string("down") ?: server.down,
             )
+            is Masque -> server.copy(remarks = name)
             is Wireguard -> server.copy(remarks = name)
-            else -> providerUnsupported("provider overrides require a supported structured proxy")
-        }
-    }
-
-    private fun validateCertificateNameOverride(type: String) {
-        if (overrides.containsKey("name-cert-verify") &&
-            canonicalType(type) !in setOf("vmess", "vless", "trojan", "hysteria2")
-        ) {
-            providerUnsupported("name-cert-verify override cannot be represented for proxy type ${canonicalType(type)}")
+            else -> null
         }
     }
 
@@ -92,8 +95,8 @@ internal class MihomoProviderOptions private constructor(
         val replaced = replacements.fold(original) { value, (pattern, target) ->
             pattern.replace(value) { match -> expandMihomoReplacement(target, value, match) }
         }
-        return overrides["additional-prefix"].rawProviderString().orEmpty() + replaced +
-            overrides["additional-suffix"].rawProviderString().orEmpty()
+        return overrides["additional-prefix"].rawScalarString().orEmpty() + replaced +
+            overrides["additional-suffix"].rawScalarString().orEmpty()
     }
 
     companion object {
@@ -101,25 +104,25 @@ internal class MihomoProviderOptions private constructor(
             val overrides = provider.map("override") ?: if (provider["override"] == null) emptyMap() else {
                 providerUnsupported("provider override must be an object")
             }
-            val supported = setOf(
-                "additional-prefix", "additional-suffix", "proxy-name", "skip-cert-verify",
-                "name-cert-verify", "up", "down",
-            )
-            overrides.keys.firstOrNull { it !in supported && !overrides.isNeutralProviderOverride(it) }?.let { key ->
-                providerUnsupported("provider override $key cannot be represented by Xray node import")
+            val supported = MihomoNodeOverrideKeys + setOf("additional-prefix", "additional-suffix", "proxy-name")
+            if (overrides.keys.any { it !in supported && !overrides.canIgnoreProviderOverride(it) }) {
+                providerUnsupported("unsupported Xray provider override")
+            }
+            if ("udp-over-tcp" in overrides && overrides.boolean("udp-over-tcp") == null) {
+                providerUnsupported("invalid udp-over-tcp override")
             }
             if (overrides.containsKey("skip-cert-verify") && overrides.boolean("skip-cert-verify") != false) {
                 providerUnsupported("skip-cert-verify override must be false for Xray")
             }
             listOf("additional-prefix", "additional-suffix", "name-cert-verify", "up", "down").forEach { key ->
-                if (overrides.containsKey(key) && overrides[key].rawProviderString() == null) {
+                if (overrides.containsKey(key) && overrides[key].rawScalarString() == null) {
                     providerUnsupported("provider override $key must be a scalar")
                 }
             }
             val replacements = overrides.list("proxy-name")?.map { raw ->
                 val item = raw.asStringMap() ?: providerUnsupported("proxy-name entry must be an object")
-                val pattern = item["pattern"].rawProviderString() ?: providerUnsupported("proxy-name pattern is required")
-                val target = item["target"].rawProviderString() ?: providerUnsupported("proxy-name target is required")
+                val pattern = item["pattern"].rawScalarString() ?: providerUnsupported("proxy-name pattern is required")
+                val target = item["target"].rawScalarString() ?: providerUnsupported("proxy-name target is required")
                 providerRegex(pattern, "proxy-name") to target
             } ?: if (overrides["proxy-name"] == null) emptyList() else {
                 providerUnsupported("proxy-name must be a list")
@@ -188,16 +191,15 @@ private fun expandMihomoReplacement(template: String, input: String, match: Matc
     }
 }
 
-/** These explicit values match NG's existing structured outbound defaults. */
-private fun MihomoYamlMap.isNeutralProviderOverride(name: String): Boolean = when (name) {
-    "tfo", "mptcp", "udp-over-tcp" -> boolean(name) == false
+/** Structured nodes can omit dial preferences and explicit defaults. */
+private fun MihomoYamlMap.canIgnoreProviderOverride(name: String): Boolean = when (name) {
+    "tfo", "mptcp" -> boolean(name) != null
     "udp" -> boolean(name) == true
-    "ip-version" -> string(name)?.lowercase() == "dual"
+    "ip-version" -> string(name)?.lowercase() in setOf("dual", "ipv4-prefer", "ipv6-prefer")
+    "interface-name" -> this[name].rawScalarString()?.isBlank() == true
+    "routing-mark" -> string(name)?.toIntOrNull() == 0
     else -> false
 }
-
-internal fun List<MihomoYamlMap>.applyMihomoProviderOptions(options: List<MihomoProviderOptions>): List<MihomoYamlMap> =
-    options.fold(this) { nodes, option -> option.apply(nodes) }
 
 internal fun List<ProxyServer<*>>.applyMihomoProviderServerOptions(options: List<MihomoProviderOptions>): List<ProxyServer<*>> =
     options.fold(this) { nodes, option -> option.applyServers(nodes) }
@@ -226,17 +228,11 @@ internal fun MihomoYamlMap.mihomoProviderHeaders(): Map<String, List<String>> {
         if (!name.isHttpHeaderName()) providerUnsupported("invalid provider header name")
         val values = if (value is Iterable<*>) value.toList() else listOf(value)
         values.map { item ->
-            val text = item.rawProviderString() ?: providerUnsupported("provider header values must be strings")
-            if ('\r' in text || '\n' in text) providerUnsupported("invalid provider header value")
+            val text = item.rawScalarString() ?: providerUnsupported("provider header values must be strings")
+            if (!text.isHttpHeaderValue()) providerUnsupported("invalid provider header value")
             text
         }
     }
-}
-
-private fun Any?.rawProviderString(): String? = when (this) {
-    is String -> this
-    is Number, is Boolean -> toString()
-    else -> null
 }
 
 private fun canonicalType(value: String): String = when (val type = value.trim().lowercase()) {

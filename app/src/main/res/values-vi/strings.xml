@@ -151,6 +151,8 @@
     <string name="proxy_editor_full_validation_warning_title">Cấu hình có vấn đề</string>
     <string name="proxy_editor_grpc_mode">Chế độ truyền tải gRPC</string>
     <string name="proxy_editor_header_type">Loại ngụy trang</string>
+    <string name="proxy_editor_http_headers">Tiêu đề yêu cầu (JSON)</string>
+    <string name="proxy_editor_http_method">Phương thức HTTP</string>
     <string name="proxy_editor_local_address_optional">Địa chỉ cục bộ (tùy chọn IPv4/IPv6, cách nhau bằng dấu phẩy)</string>
     <string name="proxy_editor_masque_host_optional">Host (tùy chọn)</string>
     <string name="proxy_editor_masque_path_optional">Đường dẫn (tùy chọn, mặc định /.well-known/masque/ip/{target}/{ipproto}/)</string>
@@ -203,6 +205,7 @@
     <string name="proxy_editor_up_bandwidth">Băng thông chiều lên (đơn vị hỗ trợ k/m/g/t)</string>
     <string name="proxy_editor_user_id">ID người dùng</string>
     <string name="proxy_editor_username_optional">Tên đăng nhập (tùy chọn)</string>
+    <string name="proxy_editor_wireguard_peer">Đối tác {index}</string>
     <string name="proxy_editor_xhttp_extra">JSON gốc XHTTP Extra, định dạng: { XHTTPObject }</string>
     <string name="proxy_editor_xdrive_service">Dịch vụ lưu trữ</string>
     <string name="proxy_editor_xdrive_service_default">Mặc định</string>
@@ -218,7 +221,7 @@
     <string name="proxy_validation_invalid_local_address_cidr">CIDR địa chỉ cục bộ không hợp lệ</string>
     <string name="proxy_validation_invalid_port_hopping_format">Định dạng nhảy cổng không hợp lệ</string>
     <string name="proxy_validation_invalid_server_address">Địa chỉ máy chủ không hợp lệ</string>
-    <string name="proxy_validation_invalid_transport_headers">Tiêu đề WS và HTTPUpgrade phải là đối tượng JSON với một giá trị chuỗi cho mỗi tiêu đề</string>
+    <string name="proxy_validation_invalid_transport_headers">Hãy kiểm tra phương thức HTTP và các tiêu đề. Dùng đối tượng JSON với một chuỗi cho mỗi tiêu đề. RAW HTTP cũng hỗ trợ mảng chuỗi.</string>
     <string name="proxy_validation_invalid_vless_encryption">Phương thức mã hóa VLESS không hợp lệ</string>
     <string name="proxy_validation_json_object_required">{field} phải là đối tượng JSON</string>
     <string name="proxy_validation_local_address_cidr_required">Địa chỉ cục bộ phải dùng định dạng CIDR</string>

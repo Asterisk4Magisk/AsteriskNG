@@ -22,6 +22,18 @@ import utils.proxyUrlRemarks
 import utils.setProxyUrlHost
 import utils.userInfoOrNull
 
+internal val ShadowsocksMethods = listOf(
+    "aes-256-gcm",
+    "aes-128-gcm",
+    "chacha20-poly1305",
+    "chacha20-ietf-poly1305",
+    "xchacha20-poly1305",
+    "xchacha20-ietf-poly1305",
+    "2022-blake3-aes-128-gcm",
+    "2022-blake3-aes-256-gcm",
+    "2022-blake3-chacha20-poly1305",
+)
+
 @Serializable
 data class Shadowsocks(
     var remarks: String = "",
@@ -150,7 +162,7 @@ data class Shadowsocks(
 
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
-        validateTransportHeaders(parms)
+        validateBasicV2RayParameters(parms)
         validateRequired(method, "encryption method")
         validateRequired(password, "password")
     }
@@ -160,17 +172,7 @@ data class Shadowsocks(
         validateAllowed(
             method,
             "encryption method",
-            setOf(
-                "aes-256-gcm",
-                "aes-128-gcm",
-                "chacha20-poly1305",
-                "chacha20-ietf-poly1305",
-                "xchacha20-poly1305",
-                "xchacha20-ietf-poly1305",
-                "2022-blake3-aes-128-gcm",
-                "2022-blake3-aes-256-gcm",
-                "2022-blake3-chacha20-poly1305",
-            ),
+            ShadowsocksMethods,
         )
         validateShadowsocks2022Password(method, password)
         validateV2RayParameters(parms)

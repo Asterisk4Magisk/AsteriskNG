@@ -3,7 +3,6 @@
 
 package features.proxy.server.usecase.importer
 
-import utils.toLogHost
 import features.logs.AndroidAppLogger
 import features.proxy.server.model.ProxyServer
 import features.proxy.server.usecase.EmptyProxyServerImportResult
@@ -12,13 +11,24 @@ import features.proxy.server.usecase.ProxyServerImportContext
 import features.proxy.server.usecase.ProxyServerImportResult
 import features.proxy.server.usecase.ProxyServerImportSource
 import features.proxy.server.usecase.ProxyServerProviderRequest
-import kotlin.coroutines.cancellation.CancellationException
 import org.snakeyaml.engine.v2.api.Load
 import org.snakeyaml.engine.v2.api.LoadSettings
+import org.snakeyaml.engine.v2.nodes.Tag
+import org.snakeyaml.engine.v2.resolver.CoreScalarResolver
+import org.snakeyaml.engine.v2.resolver.JsonScalarResolver
+import org.snakeyaml.engine.v2.schema.JsonSchema
+import utils.toLogHost
 import java.net.URI
+import kotlin.coroutines.cancellation.CancellationException
 
 private const val LogTag = "ProxyServerMihomoYamlImport"
 private val MihomoYamlImportLoadSettings = LoadSettings.builder()
+    // Resolve plain << during composition, retaining the original scalar and alias rules.
+    .setSchema(object : JsonSchema() {
+        override fun getScalarResolver() = JsonScalarResolver().apply {
+            addImplicitResolver(Tag.MERGE, CoreScalarResolver.MERGE, "<")
+        }
+    })
     .setCodePointLimit(MaxProxyServerImportBytes)
     .build()
 
@@ -32,32 +42,33 @@ internal suspend fun parseProxyServersFromMihomoYamlConfig(
     }.onFailure { error ->
         AndroidAppLogger.warn(
             LogTag,
-            "Failed to parse ${source.logName} as mihomo YAML",
-            error,
+            "Failed to parse ${source.logName} as mihomo YAML (${error.javaClass.simpleName})",
         )
     }.getOrNull() ?: return EmptyProxyServerImportResult
     val configs = root.mihomoProxyConfigs()
-    val providers = root.mihomoProxyProviders()
+    val providers = root.asStringMap()?.map("proxy-providers").orEmpty()
     if (configs.isEmpty() && providers.isEmpty()) {
         return EmptyProxyServerImportResult
     }
 
-    var skippedCount = 0
-    val servers = configs.applyMihomoProviderOptions(context.mihomoProviderOptions).toMihomoProxyServers(
-        source = source,
-        startIndex = 0,
-        onSkipped = { skippedCount += 1 },
-    ).toMutableList()
-
-    val providerResults = providers.map { provider ->
-        provider.importProvider(context)
-    }
-    providerResults.forEach { result ->
-        skippedCount += result.skippedCount
+    val direct = configs.importMihomoNodes(source, context.mihomoProviderOptions)
+    val servers = direct.servers.toMutableList()
+    var skippedCount = direct.skippedCount
+    var importedConfigCount = direct.urlCount + providers.size
+    for ((name, raw) in providers) {
+        val provider = raw.asStringMap() ?: continue
+        val result = try {
+            provider.importProvider(name, context)
+        } catch (error: UnsupportedMihomoProviderException) {
+            AndroidAppLogger.warn(LogTag, "Skipped mihomo proxy-provider name=$name reason=${error.message}")
+            skippedCount++
+            continue
+        }
         servers += result.servers
+        skippedCount += result.skippedCount
+        importedConfigCount += result.urlCount
     }
 
-    val importedConfigCount = configs.size + providers.size + providerResults.sumOf { it.urlCount }
     if (skippedCount > 0) {
         AndroidAppLogger.warn(
             LogTag,
@@ -71,60 +82,53 @@ internal suspend fun parseProxyServersFromMihomoYamlConfig(
     )
 }
 
-private fun List<MihomoYamlMap>.toMihomoProxyServers(
+private fun List<MihomoYamlMap>.importMihomoNodes(
     source: ProxyServerImportSource,
-    startIndex: Int,
-    onSkipped: () -> Unit,
-): List<ProxyServer<*>> {
-    return mapIndexedNotNull { offset, config ->
-        config.toMihomoProxyServerOrNull(
-            source = source,
-            index = startIndex + offset,
-            onSkipped = onSkipped,
-        )
-    }
+    options: List<MihomoProviderOptions>,
+): MihomoImportResult {
+    if (isEmpty()) return MihomoImportResult.Empty
+    val selected = options.fold(this) { nodes, option -> option.apply(nodes) }
+    val servers = selected.mapIndexedNotNull { index, config -> config.toMihomoProxyServerOrNull(source, index) }
+    // Provider filters intentionally exclude nodes and do not count as failed imports.
+    return MihomoImportResult(urlCount = size, servers = servers, skippedCount = selected.size - servers.size)
 }
 
 private fun MihomoYamlMap.toMihomoProxyServerOrNull(
     source: ProxyServerImportSource,
     index: Int,
-    onSkipped: () -> Unit,
 ): ProxyServer<*>? {
     val type = string("type")?.lowercase().orEmpty()
     val name = string("name").orEmpty()
-    val skipReason = when {
-        type.isBlank() -> "missing proxy type"
-        type !in SupportedMihomoProxyTypes -> "unsupported proxy type"
-        else -> null
-    }
-    if (skipReason != null) {
-        onSkipped()
-        AndroidAppLogger.warn(
-            LogTag,
-            skippedMessage(source, index, name, type, skipReason),
-        )
-        return null
-    }
-
     return runCatching {
-        toMihomoProxyServer()
+        toMihomoProxyServer(type)
     }.onFailure { error ->
-        onSkipped()
         val reason = if (error is UnsupportedMihomoProxyException) {
             error.message.orEmpty()
         } else {
-            "invalid proxy config"
+            "invalid proxy config (${error.javaClass.simpleName})"
         }
         AndroidAppLogger.warn(
             LogTag,
             skippedMessage(source, index, name, type, reason),
-            error.takeUnless { it is UnsupportedMihomoProxyException },
         )
     }.getOrNull()
 }
 
-private fun MihomoYamlMap.toMihomoProxyServer(): ProxyServer<*> {
-    return when (requiredString("type").lowercase()) {
+private fun MihomoYamlMap.toMihomoProxyServer(type: String): ProxyServer<*> {
+    if (type.isBlank()) unsupported("missing proxy type")
+    if (map("smux")?.boolean("enabled") == true) unsupported("smux is not supported")
+    if (type in setOf("ss", "shadowsocks", "socks", "socks5") && boolean("udp-over-tcp") == true) {
+        unsupported("udp-over-tcp is not supported")
+    }
+    if (type == "vmess" || type == "vless") {
+        val encoding = string("packet-encoding")?.lowercase()
+        val xudp = type == "vmess" && (encoding == "xudp" || boolean("xudp") == true)
+        if (!xudp && (boolean("packet-addr") == true || encoding in setOf("packet", "packetaddr"))) {
+            unsupported("packetaddr is not supported")
+        }
+    }
+    ensureNoUnsupportedSecurityLayers()
+    return when (type) {
         "http" -> toMihomoHttpProxyServer()
         "socks", "socks5" -> toMihomoSocksProxyServer()
         "ss", "shadowsocks" -> toMihomoShadowsocksProxyServer()
@@ -133,11 +137,12 @@ private fun MihomoYamlMap.toMihomoProxyServer(): ProxyServer<*> {
         "trojan" -> toMihomoTrojanProxyServer()
         "hy2", "hysteria2" -> toMihomoHysteria2ProxyServer()
         "wg", "wireguard" -> toMihomoWireguardProxyServer()
+        "masque" -> toMihomoMasqueProxyServer()
         else -> unsupported("unsupported proxy type")
     }.also { server ->
         val issues = server.validateBasic()
         if (issues.isNotEmpty()) {
-            unsupported("basic validation failed: ${issues.joinToString { it.error.name }}")
+            unsupported("validation failed: ${issues.joinToString { it.error.name }}")
         }
     }
 }
@@ -156,36 +161,25 @@ private fun Any?.mihomoProxyConfigs(): List<MihomoYamlMap> {
     return asList().orEmpty().mapNotNull { item -> item.asStringMap() }
 }
 
-private fun Any?.mihomoProxyProviders(): List<MihomoProxyProvider> {
-    val providers = asStringMap()
-        ?.map("proxy-providers")
-        ?: return emptyList()
-    return providers.entries.mapNotNull { (name, rawProvider) ->
-        val provider = rawProvider.asStringMap() ?: return@mapNotNull null
-        MihomoProxyProvider(
-            name = name,
-            type = provider.string("type").orEmpty().lowercase(),
-            url = provider.string("url"),
-            payload = provider.list("payload").orEmpty().mapNotNull { item -> item.asStringMap() },
-            options = MihomoProviderOptions.from(provider),
-            headers = provider.mihomoProviderHeaders(),
-        )
-    }
-}
-
-private suspend fun MihomoProxyProvider.importProvider(
+private suspend fun MihomoYamlMap.importProvider(
+    name: String,
     context: ProxyServerImportContext,
-): MihomoProviderImportResult {
-    return when (type) {
-        "inline" -> importPayload(context)
-        "http" -> importHttpProvider(context)
-        else -> MihomoProviderImportResult.Empty
-    }
+): MihomoImportResult {
+    val type = string("type")?.lowercase()
+    if (type != "inline" && type != "http") return MihomoImportResult.Empty
+    val provider = MihomoProxyProvider(
+        name = name,
+        url = string("url"),
+        payload = list("payload").orEmpty().mapNotNull { it.asStringMap() },
+        options = MihomoProviderOptions.from(this),
+        headers = if (type == "http") mihomoProviderHeaders() else emptyMap(),
+    )
+    return if (type == "inline") provider.importPayload(context) else provider.importHttpProvider(context)
 }
 
 private suspend fun MihomoProxyProvider.importHttpProvider(
     context: ProxyServerImportContext,
-): MihomoProviderImportResult {
+): MihomoImportResult {
     val providerUrl = url.normalizedProviderUrlOrNull()
     if (providerUrl == null) {
         AndroidAppLogger.warn(LogTag, "Skipped mihomo proxy-provider name=$name reason=invalid provider URL")
@@ -208,15 +202,15 @@ private suspend fun MihomoProxyProvider.importHttpProvider(
             providerUrl = providerUrl,
         )
     }.onFailure { error ->
-        if (error is CancellationException || error is UnsupportedMihomoProviderException) throw error
+        if (error is CancellationException) throw error
         AndroidAppLogger.warn(
             LogTag,
-            "Failed to fetch mihomo proxy-provider name=$name urlHost=${providerUrl.toLogHost()}",
-            error,
+            "Failed to fetch mihomo proxy-provider name=$name urlHost=${providerUrl.toLogHost()} " +
+                "(${error.javaClass.simpleName})",
         )
     }.getOrNull()
     return if (result != null && result.servers.isNotEmpty()) {
-        MihomoProviderImportResult(
+        MihomoImportResult(
             urlCount = 1 + result.urlCount,
             servers = result.servers,
         )
@@ -225,22 +219,8 @@ private suspend fun MihomoProxyProvider.importHttpProvider(
     }
 }
 
-private fun MihomoProxyProvider.importPayload(
-    context: ProxyServerImportContext,
-): MihomoProviderImportResult {
-    if (payload.isEmpty()) return MihomoProviderImportResult.Empty
-    var skippedCount = 0
-    val servers = payload.applyMihomoProviderOptions(listOf(options) + context.mihomoProviderOptions).toMihomoProxyServers(
-        source = context.source,
-        startIndex = 0,
-        onSkipped = { skippedCount += 1 },
-    )
-    return MihomoProviderImportResult(
-        urlCount = payload.size,
-        servers = servers,
-        skippedCount = skippedCount,
-    )
-}
+private fun MihomoProxyProvider.importPayload(context: ProxyServerImportContext): MihomoImportResult =
+    payload.importMihomoNodes(context.source, listOf(options) + context.mihomoProviderOptions)
 
 private fun String?.normalizedProviderUrlOrNull(): String? {
     val value = this?.trim().orEmpty()
@@ -263,37 +243,21 @@ private fun skippedMessage(
         "type=${type.ifBlank { "<blank>" }} name=${name.ifBlank { "<blank>" }} reason=$reason"
 }
 
-private val SupportedMihomoProxyTypes = setOf(
-    "http",
-    "socks",
-    "socks5",
-    "ss",
-    "shadowsocks",
-    "vmess",
-    "vless",
-    "trojan",
-    "hy2",
-    "hysteria2",
-    "wg",
-    "wireguard",
-)
-
 private data class MihomoProxyProvider(
     val name: String,
-    val type: String,
     val url: String?,
     val payload: List<MihomoYamlMap>,
     val options: MihomoProviderOptions,
     val headers: Map<String, List<String>>,
 )
 
-private data class MihomoProviderImportResult(
+private data class MihomoImportResult(
     val urlCount: Int,
     val servers: List<ProxyServer<*>>,
     val skippedCount: Int = 0,
 ) {
     companion object {
-        val Empty = MihomoProviderImportResult(
+        val Empty = MihomoImportResult(
             urlCount = 0,
             servers = emptyList(),
         )

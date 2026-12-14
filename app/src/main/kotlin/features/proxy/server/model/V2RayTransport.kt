@@ -13,21 +13,66 @@ internal const val V2RayTransportXdrive = "xdrive"
 
 internal const val DefaultXdriveService = "google-drive"
 
-internal data class V2RayTransportOption(
-    val value: String,
-) {
-    val label: String get() = value
+private val V2RayTransportOptions = listOf(
+    V2RayTransportRaw,
+    V2RayTransportMkcp,
+    V2RayTransportWebSocket,
+    V2RayTransportHttpUpgrade,
+    V2RayTransportXhttp,
+    V2RayTransportGrpc,
+)
+
+private val VlessTransportOptions = V2RayTransportOptions + V2RayTransportXdrive
+
+internal fun transportOptions(allowXdrive: Boolean): List<String> =
+    if (allowXdrive) VlessTransportOptions else V2RayTransportOptions
+
+internal val RawHeaderTypes = listOf("none", "http")
+internal val XhttpModes = listOf("auto", "packet-up", "stream-up", "stream-one")
+internal val GrpcModes = listOf("gun", "multi")
+internal val XdriveServices = listOf("", DefaultXdriveService, "s3", "template", "local")
+
+// Restore only transport fields. TLS and REALITY remain shared across the drafts.
+internal fun V2RayParameters.selectTransport(next: String, draft: V2RayParameters?) {
+    type = next
+    path = draft?.path
+    host = draft?.host
+    headers = draft?.headers
+    headerType = draft?.headerType ?: "none"
+    httpMethod = draft?.httpMethod
+    mtu = draft?.mtu
+    tti = draft?.tti
+    seed = draft?.seed
+    serviceName = draft?.serviceName
+    authority = draft?.authority
+    mode = draft?.mode
+    extra = draft?.extra
+    xdriveService = draft?.xdriveService
+    xdriveRemoteFolder = draft?.xdriveRemoteFolder
+    xdriveSecrets = draft?.xdriveSecrets
+    xdriveExtra = draft?.xdriveExtra
+    fm = draft?.fm
 }
 
-internal val V2RayTransportOptions = listOf(
-    V2RayTransportOption(V2RayTransportRaw),
-    V2RayTransportOption(V2RayTransportMkcp),
-    V2RayTransportOption(V2RayTransportWebSocket),
-    V2RayTransportOption(V2RayTransportHttpUpgrade),
-    V2RayTransportOption(V2RayTransportXhttp),
-    V2RayTransportOption(V2RayTransportGrpc),
-    V2RayTransportOption(V2RayTransportXdrive),
+// Keep these names in sync with Xray's transport/internet/tls presets, modern and other fingerprints.
+internal val XrayTlsFingerprints = setOf(
+    "chrome", "firefox", "safari", "ios", "android", "edge", "360", "qq",
+    "random", "randomized", "randomizednoalpn", "unsafe",
+    "hellogolang", "hellorandomized", "hellorandomizedalpn", "hellorandomizednoalpn",
+    "hellochrome_auto", "hellochrome_155", "hellochrome_133", "hellochrome_131", "hellochrome_120",
+    "hellochrome_106_shuffle", "hellochrome_102", "hellochrome_100", "hellochrome_96", "hellochrome_87",
+    "hellochrome_83", "hellochrome_72", "hellochrome_70", "hellochrome_62", "hellochrome_58",
+    "hellochrome_120_pq", "hellochrome_115_pq_psk", "hellochrome_115_pq",
+    "hellochrome_114_padding_psk_shuf", "hellochrome_112_psk_shuf", "hellochrome_100_psk",
+    "hellofirefox_auto", "hellofirefox_148", "hellofirefox_120", "hellofirefox_105", "hellofirefox_102",
+    "hellofirefox_99", "hellofirefox_65", "hellofirefox_63", "hellofirefox_56", "hellofirefox_55",
+    "hellosafari_auto", "hellosafari_26_3", "hellosafari_16_0",
+    "helloios_auto", "helloios_14", "helloios_13", "helloios_12_1", "helloios_11_1",
+    "helloandroid_11_okhttp", "helloedge_auto", "helloedge_106", "helloedge_85",
+    "hello360_auto", "hello360_11_0", "hello360_7_5", "helloqq_auto", "helloqq_11_1",
 )
+
+internal fun String?.isValidTlsFingerprint(): Boolean = isNullOrBlank() || lowercase() in XrayTlsFingerprints
 
 internal fun String?.toCanonicalV2RayTransportType(defaultType: String = V2RayTransportRaw): String {
     val normalized = this

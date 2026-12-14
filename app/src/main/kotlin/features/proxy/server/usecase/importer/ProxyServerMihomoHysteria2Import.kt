@@ -11,7 +11,9 @@ internal fun MihomoYamlMap.toMihomoHysteria2ProxyServer(): Hysteria2 {
         unsupported("Hysteria2 realm-opts are not supported")
     }
     val multiPorts = string("ports").orEmpty()
-    val hopInterval = string("hop-interval").orEmpty()
+    // Unlike legacy links, Mihomo selects the obfuscation mode only through obfs.
+    val obfs = string("obfs").orEmpty().lowercase()
+    val gecko = takeIf { obfs == "gecko" }
     if (boolean("skip-cert-verify") == true) {
         unsupported("skip-cert-verify is not supported")
     }
@@ -21,18 +23,18 @@ internal fun MihomoYamlMap.toMihomoHysteria2ProxyServer(): Hysteria2 {
         server = requiredString("server"),
         port = port,
         auth = requiredString("password", "auth", "auth-str"),
-        obfs = string("obfs").orEmpty(),
-        obfsPassword = string("obfs-password", "obfsPassword").orEmpty(),
-        minPacketSize = string("min-packet-size", "minPacketSize").orEmpty(),
-        maxPacketSize = string("max-packet-size", "maxPacketSize").orEmpty(),
+        obfs = obfs,
+        obfsPassword = string("obfs-password", "obfsPassword").takeIf { obfs.isNotEmpty() }.orEmpty(),
+        minPacketSize = gecko?.string("obfs-min-packet-size", "min-packet-size", "minPacketSize").orEmpty(),
+        maxPacketSize = gecko?.string("obfs-max-packet-size", "max-packet-size", "maxPacketSize").orEmpty(),
         sni = string("sni", "servername").orEmpty(),
         alpn = csvString("alpn").orEmpty(),
-        fp = string("client-fingerprint")?.lowercase().orEmpty(),
+        fp = xrayFingerprint().orEmpty(),
         ech = map("ech-opts")?.takeIf { it.boolean("enable") == true }?.string("config").orEmpty(),
         vcn = string("name-cert-verify").orEmpty(),
         pinSHA256 = string("pinSHA256", "pin-sha256", "fingerprint").orEmpty(),
         mport = multiPorts,
-        mportHopInt = hopInterval,
+        mportHopInt = string("hop-interval").takeIf { multiPorts.isNotEmpty() }.orEmpty(),
         up = string("up").orEmpty(),
         down = string("down").orEmpty(),
     )

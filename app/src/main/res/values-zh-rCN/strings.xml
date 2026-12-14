@@ -151,6 +151,8 @@
     <string name="proxy_editor_full_validation_warning_title">配置存在问题</string>
     <string name="proxy_editor_grpc_mode">gRPC 传输模式</string>
     <string name="proxy_editor_header_type">伪装类型</string>
+    <string name="proxy_editor_http_headers">请求头（JSON）</string>
+    <string name="proxy_editor_http_method">HTTP 方法</string>
     <string name="proxy_editor_local_address_optional">本地地址（可选，IPv4/IPv6 用逗号分隔）</string>
     <string name="proxy_editor_masque_host_optional">Host（可选）</string>
     <string name="proxy_editor_masque_path_optional">路径（可选，默认 /.well-known/masque/ip/{target}/{ipproto}/）</string>
@@ -203,6 +205,7 @@
     <string name="proxy_editor_up_bandwidth">上行带宽（单位：k/m/g/t）</string>
     <string name="proxy_editor_user_id">用户 ID</string>
     <string name="proxy_editor_username_optional">用户名（可选）</string>
+    <string name="proxy_editor_wireguard_peer">对等端 {index}</string>
     <string name="proxy_editor_xhttp_extra">XHTTP Extra 原始 JSON，格式：{ XHTTPObject }</string>
     <string name="proxy_editor_xdrive_service">存储服务</string>
     <string name="proxy_editor_xdrive_service_default">默认</string>
@@ -218,7 +221,7 @@
     <string name="proxy_validation_invalid_local_address_cidr">本地地址 CIDR 无效</string>
     <string name="proxy_validation_invalid_port_hopping_format">端口跳跃格式无效</string>
     <string name="proxy_validation_invalid_server_address">服务器地址无效</string>
-    <string name="proxy_validation_invalid_transport_headers">WS 和 HTTPUpgrade 请求头必须为 JSON 对象，每个请求头只能有一个字符串值</string>
+    <string name="proxy_validation_invalid_transport_headers">请检查 HTTP 方法和请求头。请求头应为 JSON 对象，每个值为字符串。RAW HTTP 也支持字符串数组。</string>
     <string name="proxy_validation_invalid_vless_encryption">VLESS 加密方式无效</string>
     <string name="proxy_validation_json_object_required">{field} 必须是 JSON 对象</string>
     <string name="proxy_validation_local_address_cidr_required">本地地址必须使用 CIDR 格式</string>
