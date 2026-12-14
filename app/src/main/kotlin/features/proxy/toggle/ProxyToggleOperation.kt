@@ -20,7 +20,7 @@ import engine.vpn.VpnSession
 import features.logs.AndroidAppLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import ui.feedback.rootOperationTipMessageOrNull
+import ui.feedback.proxyToggleFailureMessage
 import kotlin.coroutines.cancellation.CancellationException
 
 private const val LogTag = "ProxyToggleOperation"
@@ -99,7 +99,7 @@ internal suspend fun Context.applyProxyToggle(
         }
 
         is ProxyServiceResult.Failed -> {
-            val message = result.error.proxyToggleErrorMessage(this)
+            val message = proxyToggleFailureMessage(result.error, state.runMode, shouldRun)
             onFailure(result.error, message)
             showProxyToggleToast(message)
             null
@@ -132,9 +132,4 @@ internal suspend fun readLiveProxyRunning(
 
 internal fun Context.showProxyToggleToast(message: String) {
     Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-}
-
-internal fun Throwable.proxyToggleErrorMessage(context: Context): String {
-    return rootOperationTipMessageOrNull(context) ?: message
-        ?: context.getString(R.string.quick_settings_tile_toggle_failed)
 }

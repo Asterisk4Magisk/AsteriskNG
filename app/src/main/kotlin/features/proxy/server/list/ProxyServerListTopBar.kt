@@ -565,9 +565,10 @@ private fun restartSelectedProxyService(
 ) {
     if (serviceOperationInProgress) return
     runProxyServiceOperation {
+        val snapshot = stateStore.state.value
         when (
             val result = proxyServiceUseCase.restart(
-                state = stateStore.state.value,
+                state = snapshot,
                 selectedServer = selectedServer,
             )
         ) {
@@ -587,7 +588,7 @@ private fun restartSelectedProxyService(
 
             is ProxyServiceResult.Failed -> {
                 updateAppState { state -> state.copy(proxyRunning = false) }
-                tipNotifier.showError(result.error, messages.serviceStopped)
+                tipNotifier.showStartFailure(result.error, snapshot.runMode)
             }
         }
     }

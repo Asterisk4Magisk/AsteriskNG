@@ -104,7 +104,10 @@ class AsteriskVpnService : VpnService() {
                             // the system's VPN binding keeps the process alive from here on.
                             stopForegroundNotification()
                         }.onFailure { error ->
-                            AndroidAppLogger.error(LogTag, "Failed to start VPN Service", error)
+                            AndroidAppLogger.error(
+                                LogTag,
+                                "Failed to start VPN Service type=${error.javaClass.simpleName}",
+                            )
                             stopVpn()
                             stopSelfOnMain(startId)
                         }

@@ -15,6 +15,7 @@ import app.R
 import app.modes.RunModeVpnService
 import engine.proxy.DenyVpnPermission
 import engine.proxy.ProxyEngineStartRequest
+import engine.proxy.ProxyStartRequirementException
 import engine.proxy.VpnPermissionRequester
 import engine.vpn.AsteriskVpnService
 import engine.vpn.AsteriskVpnServiceIntents
@@ -92,11 +93,8 @@ internal object BootAutoConnect {
         val state = application.stateStore.state.value
         if (state.runMode != RunModeVpnService) return Result.success(false)
         return runCatching {
-            val server = checkNotNull(
-                state.proxyServers.firstOrNull { server -> server.id == state.selectedProxyServerId },
-            ) {
-                application.getString(R.string.proxy_server_list_select_first)
-            }
+            val server = state.proxyServers.firstOrNull { it.id == state.selectedProxyServerId }
+                ?: throw ProxyStartRequirementException(application, R.string.proxy_server_list_select_first)
             application.proxyEngine.start(ProxyEngineStartRequest(state, server), requestVpnPermission)
         }.onSuccess { status ->
             application.stateStore.update { current ->
@@ -107,7 +105,10 @@ internal object BootAutoConnect {
             }
         }.onFailure { error ->
             if (error is CancellationException) throw error
-            AndroidAppLogger.warn(LogTag, "Failed to connect after granting the VPN permission", error)
+            AndroidAppLogger.warn(
+                LogTag,
+                "Failed to connect after granting the VPN permission type=${error.javaClass.simpleName}",
+            )
             application.stateStore.update { current -> current.copy(proxyRunning = false) }
         }.map { status -> status.running }
     }

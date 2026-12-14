@@ -395,6 +395,7 @@
     <string name="proxy_error_dialog_mode_title">Режим: %1$s</string>
     <string name="proxy_error_dialog_occurred_at">Время: %1$s</string>
     <string name="proxy_error_dialog_service_log">Журнал запуска</string>
+    <string name="proxy_start_failed_open_app">Не удалось запустить прокси. Откройте приложение для просмотра подробностей.</string>
     <string name="proxy_error_dialog_title">Не удалось запустить прокси</string>
     <string name="proxy_service_auto_apply_failed">Не удалось применить обновление к работающей службе</string>
     <string name="settings_proxy_bpf2socks">Настройки прокси (BPF2SOCKS)</string>
@@ -432,6 +433,7 @@
     <string name="error_tproxy_start_failed">Не удалось запустить режим TPROXY: %1$s</string>
     <string name="error_tun2socks_root_required">Для работы режима TUN2SOCKS требуются права ROOT</string>
     <string name="error_tun2socks_start_failed">Не удалось запустить режим TUN2SOCKS: %1$s</string>
+    <string name="root_runtime_busy">Служба ROOT-прокси занята. Повторите попытку чуть позже.</string>
     <string name="root_foreign_owner_conflict">ROOT-прокси уже используется приложением %1$s. Остановите сервис в %1$s и повторите попытку.</string>
     <string name="settings_app_list_enhancement">Расширенная обработка списка приложений</string>
     <string name="settings_app_list_enhancement_summary">Системный DNS по списку приложений, изоляция кэша</string>

@@ -24,7 +24,7 @@ import features.logs.AndroidAppLogger
 import features.settings.locale.localizedFromSavedLanguage
 import features.widget.ProxyWidgetUpdater
 import features.widget.applyProxyWidgetToggle
-import features.widget.recordProxyWidgetFailure
+import features.widget.reportProxyWidgetFailure
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -110,8 +110,8 @@ internal class RootQuickSettingsOperationService : Service() {
         try {
             when {
                 request.fromNotification -> reportNotificationStopFailure(error)
-                request.fromWidget -> recordProxyWidgetFailure(request.runMode, error)
-                else -> ProxyQuickSettingsTileService.reportToggleFailure(this, error)
+                request.fromWidget -> reportProxyWidgetFailure(request.runMode, request.shouldRun, error)
+                else -> ProxyQuickSettingsTileService.reportToggleFailure(this, error, request.runMode, request.shouldRun)
             }
         } finally {
             stopSelf(startId)
@@ -137,8 +137,7 @@ internal class RootQuickSettingsOperationService : Service() {
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            AndroidAppLogger.warn(LogTag, "root_widget_toggle failed", error)
-            recordProxyWidgetFailure(runMode, error)
+            reportProxyWidgetFailure(runMode, shouldRun, error)
         }
     }
 

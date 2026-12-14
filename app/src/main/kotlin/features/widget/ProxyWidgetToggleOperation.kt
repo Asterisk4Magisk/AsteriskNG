@@ -8,12 +8,13 @@ import app.AppState
 import app.R
 import app.modes.RunModeVpnService
 import data.AndroidAppStateStore
+import engine.proxy.DiagnosticRedaction
+import engine.proxy.ProxyErrorBus
+import engine.proxy.ProxyErrorExplanation
 import engine.root.mode.RootModeCatalog
-import engine.root.runtime.DiagnosticRedaction
-import engine.root.runtime.ProxyErrorBus
-import engine.root.runtime.ProxyErrorExplanation
 import features.proxy.toggle.applyProxyToggle
-import features.proxy.toggle.proxyToggleErrorMessage
+import features.proxy.toggle.showProxyToggleToast
+import ui.feedback.proxyToggleFailureMessage
 
 internal suspend fun Context.applyProxyWidgetToggle(
     stateStore: AndroidAppStateStore,
@@ -27,6 +28,13 @@ internal suspend fun Context.applyProxyWidgetToggle(
     if (result != null) ProxyWidgetErrorStore.clear(this)
 }
 
+internal fun Context.reportProxyWidgetFailure(runMode: Int, shouldRun: Boolean, error: Throwable) {
+    val startedAt = System.currentTimeMillis()
+    val message = proxyToggleFailureMessage(error, runMode, shouldRun)
+    recordProxyWidgetFailure(runMode, error, message, startedAt)
+    showProxyToggleToast(message)
+}
+
 /**
  * Stores the last widget failure for the error badge and the details dialog. Root failures are
  * published to [ProxyErrorBus] synchronously by the ROOT engine with the supervisor report
@@ -36,7 +44,7 @@ internal suspend fun Context.applyProxyWidgetToggle(
 internal fun Context.recordProxyWidgetFailure(
     runMode: Int,
     error: Throwable? = null,
-    message: String = error?.proxyToggleErrorMessage(this) ?: getString(R.string.quick_settings_tile_toggle_failed),
+    message: String = getString(R.string.quick_settings_tile_toggle_failed),
     startedAt: Long? = null,
 ) {
     val mode = if (runMode == RunModeVpnService) "vpn" else {
@@ -49,7 +57,7 @@ internal fun Context.recordProxyWidgetFailure(
         mode = mode,
         occurredAtEpochMillis = System.currentTimeMillis(),
         rawMessage = DiagnosticRedaction.redact(
-            error?.let { "$message\n\n${it.stackTraceToString()}" } ?: message,
+            error?.let { "$message\n\n${DiagnosticRedaction.startFailureMessage(it)}" } ?: message,
         ),
         diagnostics = emptyList(),
     )

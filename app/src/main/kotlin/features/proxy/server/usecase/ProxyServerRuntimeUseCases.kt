@@ -34,6 +34,7 @@ internal fun restartProxyServiceAfterSelection(
     scope: CoroutineScope,
     serviceRestartMutex: Mutex,
     stateStore: AndroidAppStateStore,
+    tipNotifier: AndroidToastTipNotifier,
     proxyEngine: AndroidProxyEngine,
     requestVpnPermission: VpnPermissionRequester,
     updateAppState: ((AppState) -> AppState) -> Unit,
@@ -74,7 +75,9 @@ internal fun restartProxyServiceAfterSelection(
                 }
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Throwable) {
+            } catch (error: Throwable) {
+                if (stateStore.state.value.selectedProxyServerId != serverId) return@withLock
+                tipNotifier.showStartFailure(error, stateSnapshot.runMode)
                 updateAppState { state ->
                     if (state.selectedProxyServerId == serverId) {
                         state.copy(proxyRunning = false)

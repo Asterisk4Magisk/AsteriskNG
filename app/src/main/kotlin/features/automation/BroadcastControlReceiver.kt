@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import app.AsteriskApplication
 import data.AndroidAppStateStore
+import engine.proxy.DiagnosticRedaction
 import features.logs.AndroidAppLogger
 import engine.proxy.ProxyServiceResult
 import engine.proxy.ProxyServiceUseCase
@@ -34,7 +35,10 @@ class BroadcastControlReceiver : BroadcastReceiver() {
                 if (error is CancellationException) {
                     throw error
                 }
-                AndroidAppLogger.error(LogTag, "Broadcast control ${command.actionName} failed unexpectedly", error)
+                AndroidAppLogger.error(
+                    LogTag,
+                    "Broadcast control ${command.actionName} failed unexpectedly: ${DiagnosticRedaction.startFailureMessage(error)}",
+                )
             } finally {
                 pendingResult.finish()
             }
@@ -145,7 +149,10 @@ private class BroadcastControlHandler(
                     throw result.error
                 }
                 stateStore.update { state -> state.copy(proxyRunning = false) }
-                AndroidAppLogger.error(LogTag, "Broadcast control ${command.actionName} failed", result.error)
+                AndroidAppLogger.error(
+                    LogTag,
+                    "Broadcast control ${command.actionName} failed: ${DiagnosticRedaction.startFailureMessage(result.error)}",
+                )
             }
         }
     }

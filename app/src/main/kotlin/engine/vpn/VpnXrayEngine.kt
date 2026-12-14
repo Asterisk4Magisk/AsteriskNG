@@ -8,9 +8,11 @@ import android.content.Intent
 import android.net.VpnService
 import app.modes.RunModeVpnService
 import app.R
+import engine.proxy.DiagnosticRedaction
 import engine.proxy.mode.AndroidModeProxyEngine
 import engine.proxy.ProxyEngineStartRequest
 import engine.proxy.ProxyEngineStatus
+import engine.proxy.ProxyStartRequirementException
 import engine.xray.logDirectoryPath
 import features.logs.AndroidAppLogger
 import features.logs.clearVpnServiceLogsAsApp
@@ -46,7 +48,7 @@ internal class VpnXrayEngine(
     private suspend fun launch(request: ProxyEngineStartRequest) {
         val prepareIntent = VpnService.prepare(context)
         if (prepareIntent != null && !requestVpnPermission(prepareIntent)) {
-            error(context.getString(R.string.error_vpn_permission_denied))
+            throw ProxyStartRequirementException(context, R.string.error_vpn_permission_denied)
         }
         try {
             val config = VpnXrayConfigFactory.create(context, request)
@@ -60,7 +62,10 @@ internal class VpnXrayEngine(
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             // The service may run in another process and does not write this process' log.
-            AndroidAppLogger.error(LogTag, "Failed to start VPN Service", error)
+            AndroidAppLogger.error(
+                LogTag,
+                "Failed to start VPN Service: ${DiagnosticRedaction.startFailureMessage(error)}",
+            )
             throw error
         }
     }

@@ -3,6 +3,8 @@
 
 package engine.root.runtime
 
+import engine.proxy.DiagnosticRedaction
+import engine.proxy.ProxyErrorExplanation
 import engine.root.mode.RootModeCatalog
 
 /** Report actual errors only; core-specific remedies require evidence from that core. */

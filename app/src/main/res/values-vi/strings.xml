@@ -394,6 +394,7 @@
     <string name="proxy_error_dialog_mode_title">Chế độ: %1$s</string>
     <string name="proxy_error_dialog_occurred_at">Thời gian: %1$s</string>
     <string name="proxy_error_dialog_service_log">Nhật ký khởi động</string>
+    <string name="proxy_start_failed_open_app">Không thể khởi động proxy. Mở ứng dụng để xem chi tiết.</string>
     <string name="proxy_error_dialog_title">Không thể khởi động proxy</string>
     <string name="proxy_service_auto_apply_failed">Không thể áp dụng bản cập nhật cho dịch vụ đang chạy</string>
     <string name="settings_proxy_bpf2socks">Cài đặt proxy (BPF2SOCKS)</string>
@@ -431,6 +432,7 @@
     <string name="error_tproxy_start_failed">Khởi động chế độ TPROXY thất bại: %1$s</string>
     <string name="error_tun2socks_root_required">Không có quyền ROOT, không thể khởi động chế độ TUN2SOCKS</string>
     <string name="error_tun2socks_start_failed">Khởi động chế độ TUN2SOCKS thất bại: %1$s</string>
+    <string name="root_runtime_busy">Dịch vụ proxy ROOT đang bận. Vui lòng thử lại sau.</string>
     <string name="root_foreign_owner_conflict">Dịch vụ proxy ROOT đang được sử dụng bởi %1$s, vui lòng dừng dịch vụ trong %1$s trước rồi thử lại.</string>
     <string name="settings_app_list_enhancement">Tăng cường danh sách ứng dụng</string>
     <string name="settings_app_list_enhancement_summary">DNS hệ thống theo danh sách ứng dụng, cách ly bộ đệm</string>

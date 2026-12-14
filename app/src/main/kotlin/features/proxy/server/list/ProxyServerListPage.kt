@@ -125,12 +125,13 @@ fun ProxyServerListPage(
         }
     }
 
-    fun restartProxyServiceSilently(serverId: Int) {
+    fun restartSelectedProxyService(serverId: Int) {
         restartProxyServiceAfterSelection(
             serverId = serverId,
             scope = services.appScope,
             serviceRestartMutex = serviceRestartMutex,
             stateStore = stateStore,
+            tipNotifier = tipNotifier,
             proxyEngine = proxyEngine,
             requestVpnPermission = services.requestVpnPermission,
             updateAppState = updateAppState,
@@ -147,7 +148,7 @@ fun ProxyServerListPage(
                     return@collect
                 }
                 previousServerId = serverId
-                restartProxyServiceSilently(serverId)
+                restartSelectedProxyService(serverId)
             }
     }
 
@@ -393,9 +394,10 @@ fun ProxyServerListPage(
                     bottomPadding = floatingToolbarBottomPadding,
                     onToggleRunning = {
                         runProxyServiceOperation {
+                            val snapshot = stateStore.state.value
                             when (
                                 val result = proxyServiceUseCase.toggle(
-                                    state = stateStore.state.value,
+                                    state = snapshot,
                                     selectedServer = selectedServer,
                                 )
                             ) {
@@ -417,7 +419,11 @@ fun ProxyServerListPage(
 
                                 is ProxyServiceResult.Failed -> {
                                     updateAppState { state -> state.copy(proxyRunning = false) }
-                                    tipNotifier.showError(result.error, messages.serviceStopped)
+                                    if (result.stopping) {
+                                        tipNotifier.showError(result.error, messages.serviceStopped)
+                                    } else {
+                                        tipNotifier.showStartFailure(result.error, snapshot.runMode)
+                                    }
                                 }
                             }
                         }

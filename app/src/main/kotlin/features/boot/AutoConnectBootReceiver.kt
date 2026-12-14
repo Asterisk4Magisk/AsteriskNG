@@ -48,7 +48,7 @@ class AutoConnectBootReceiver : BroadcastReceiver() {
                 AndroidAppLogger.info(LogTag, "Auto connect handed the VPN service to the foreground")
             } catch (error: Throwable) {
                 if (error is CancellationException) throw error
-                AndroidAppLogger.error(LogTag, "Auto connect failed", error)
+                AndroidAppLogger.error(LogTag, "Auto connect failed type=${error.javaClass.simpleName}")
             } finally {
                 pendingResult.finish()
             }

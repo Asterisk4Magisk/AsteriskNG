@@ -23,10 +23,11 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import app.modes.RunModeVpnService
 import com.journeyapps.barcodescanner.ScanContract
 import data.AndroidAppStateStore
 import data.AppSettingsPreferences
-import engine.root.runtime.ProxyErrorBus
+import engine.proxy.ProxyErrorBus
 import engine.vpn.AndroidVpnPermissionRequester
 import features.boot.BootAutoConnect
 import features.qr.AndroidQrCodeScanRequester
@@ -169,7 +170,7 @@ class MainActivity : ComponentActivity() {
                     if (running) notifier.show(appString(R.string.proxy_server_list_service_started))
                 }
                 .onFailure { error ->
-                    notifier.showError(error, appString(R.string.proxy_error_dialog_title))
+                    notifier.showStartFailure(error, RunModeVpnService)
                 }
         }
     }

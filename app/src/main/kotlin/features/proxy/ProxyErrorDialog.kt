@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import engine.proxy.ProxyErrorBus
+import engine.proxy.ProxyErrorExplanation
 import top.yukonga.miuix.kmp.window.WindowDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.Text
@@ -30,8 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import app.R
-import engine.root.runtime.ProxyErrorBus
-import engine.root.runtime.ProxyErrorExplanation
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -123,7 +123,7 @@ private fun ProxyErrorDialog(
     WindowDialog(
         show = true,
         onDismissRequest = onDismiss,
-        title = stringResource(R.string.proxy_error_dialog_title),
+        title = stringResource(explanation.titleRes),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {

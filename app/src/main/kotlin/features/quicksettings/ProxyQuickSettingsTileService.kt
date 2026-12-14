@@ -17,9 +17,7 @@ import app.activeProxyServerName
 import app.modes.RunModeVpnService
 import data.AndroidAppStateStore
 import engine.vpn.VpnSession
-import features.logs.AndroidAppLogger
 import features.proxy.toggle.applyProxyToggle
-import features.proxy.toggle.proxyToggleErrorMessage
 import features.proxy.toggle.proxyToggleState
 import features.proxy.toggle.readLiveProxyRunning
 import features.proxy.toggle.showProxyToggleToast
@@ -32,6 +30,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import ui.feedback.proxyToggleFailureMessage
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
@@ -100,7 +99,7 @@ class ProxyQuickSettingsTileService : TileService() {
                 RootQuickSettingsOperationService.start(this, runMode, shouldRun)
             } catch (error: Exception) {
                 try {
-                    reportToggleFailure(this, error)
+                    reportToggleFailure(this, error, runMode, shouldRun)
                 } finally {
                     finishToggle()
                 }
@@ -187,8 +186,6 @@ class ProxyQuickSettingsTileService : TileService() {
     }
 
     companion object {
-        private const val LogTag = "ProxyQuickSettingsTile"
-
         private val operationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         private val operationInProgress = AtomicBoolean(false)
         private val operationSequence = AtomicLong(0)
@@ -210,7 +207,7 @@ class ProxyQuickSettingsTileService : TileService() {
                 finalRunning = context.applyProxyToggle(stateStore, state, shouldRun, openVpnPermission)
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                reportToggleFailure(context, error)
+                reportToggleFailure(context, error, runMode, shouldRun)
             } finally {
                 finishToggle(finalRunning)?.join()
             }
@@ -224,9 +221,8 @@ class ProxyQuickSettingsTileService : TileService() {
             return if (running == null) service.refreshTile() else null
         }
 
-        internal fun reportToggleFailure(context: Context, error: Exception) {
-            AndroidAppLogger.warn(LogTag, "Failed to toggle proxy from quick settings tile", error)
-            context.showProxyToggleToast(error.proxyToggleErrorMessage(context))
+        internal fun reportToggleFailure(context: Context, error: Exception, runMode: Int, shouldRun: Boolean) {
+            context.showProxyToggleToast(context.proxyToggleFailureMessage(error, runMode, shouldRun))
         }
 
         /** Runtime broadcasts only refresh a bound tile; the next panel opening reads the rest. */

@@ -6,6 +6,8 @@ package engine.root.runtime
 import android.content.Context
 import app.modes.RunModeVpnService
 import data.AndroidAppStateStore
+import engine.proxy.ProxyErrorBus
+import engine.proxy.ProxyErrorExplanation
 import engine.root.publication.RootRuntimeLayout
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,6 +81,8 @@ internal object RootFailureWatcher {
     }
 
     fun currentAttempt(): Long = delivery.currentAttempt()
+
+    fun claimTip(expectedAttempt: Long): Boolean = delivery.claim(expectedAttempt)
 
     fun publish(explanation: ProxyErrorExplanation, expectedAttempt: Long) {
         delivery.publish(explanation, expectedAttempt)
@@ -201,9 +205,14 @@ internal class RootFailureDelivery {
     @Synchronized fun beginAttempt(): Long = ++attempt
     @Synchronized fun currentAttempt(): Long = attempt
 
-    @Synchronized fun publish(explanation: ProxyErrorExplanation, expectedAttempt: Long): Boolean {
+    @Synchronized fun claim(expectedAttempt: Long): Boolean {
         if (expectedAttempt != attempt || publishedAttempt == attempt) return false
         publishedAttempt = attempt
+        return true
+    }
+
+    @Synchronized fun publish(explanation: ProxyErrorExplanation, expectedAttempt: Long): Boolean {
+        if (!claim(expectedAttempt)) return false
         ProxyErrorBus.publish(explanation)
         return true
     }

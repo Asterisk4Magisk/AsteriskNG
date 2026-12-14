@@ -8,6 +8,7 @@ import android.os.Build
 import android.system.Os
 import android.system.OsConstants
 import androidx.core.content.pm.PackageInfoCompat
+import engine.proxy.DiagnosticRedaction
 import engine.root.publication.RootRuntimeLayout
 import engine.root.runtime.RootFailureReport.Companion.AppLogWindowMillis
 import kotlinx.coroutines.CancellationException

@@ -15,8 +15,6 @@ import app.AsteriskApplication
 import app.R
 import app.modes.RunModeVpnService
 import data.AndroidAppStateStore
-import features.logs.AndroidAppLogger
-import features.proxy.toggle.proxyToggleErrorMessage
 import features.proxy.toggle.readLiveProxyRunning
 import features.proxy.toggle.showProxyToggleToast
 import features.quicksettings.RootQuickSettingsOperationService
@@ -64,10 +62,8 @@ class ProxyWidgetToggleActivity : ComponentActivity() {
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                AndroidAppLogger.warn(LogTag, "Failed to toggle the proxy from the launcher widget", error)
-                val message = error.proxyToggleErrorMessage(this@ProxyWidgetToggleActivity)
-                recordProxyWidgetFailure(stateStore.state.value.runMode, error, message)
-                showProxyToggleToast(message)
+                val state = stateStore.state.value
+                reportProxyWidgetFailure(state.runMode, !state.proxyRunning, error)
             } finally {
                 if (!handedOffToService) ProxyWidgetUpdater.finishToggle(applicationContext)
                 // The trampoline runs in its own task. Remove that task instead of leaving an
@@ -124,9 +120,5 @@ class ProxyWidgetToggleActivity : ComponentActivity() {
                     continuation.resume(false)
                 }
         }
-    }
-
-    private companion object {
-        private const val LogTag = "ProxyWidgetToggle"
     }
 }
