@@ -119,6 +119,8 @@ internal data class AsteriskdCoreConfig(
 internal data class AsteriskdNetworkConfig(
     val enableIpv6: Boolean,
     val disableSystemIpv6: Boolean,
+    /** Decoy ULA address and default route on IPv4-only networks; BPF2SOCKS with IPv6 only. */
+    val enableIpv6Ula: Boolean,
     val enableLocalDns: Boolean,
     val enableFakeDns: Boolean,
     val fakeDnsIpv4Pool: String?,

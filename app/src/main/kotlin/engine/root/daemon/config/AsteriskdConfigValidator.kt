@@ -15,6 +15,7 @@ internal object AsteriskdConfigValidator {
         require(owner == AsteriskdOwner.AsteriskNg && coreType == AsteriskdCoreType.Xray)
         AsteriskdNgConfigFactory.requireRunnableMode(mode)
         require(!(network.enableIpv6 && network.disableSystemIpv6))
+        require(!network.enableIpv6Ula || (network.enableIpv6 && mode == AsteriskdMode.Bpf2Socks))
         require(network.enableFakeDns == (network.fakeDnsIpv4Pool != null))
         require(network.appPolicy.uids == network.appPolicy.uids.distinct().sorted())
         require(network.appPolicy.bypassUids == network.appPolicy.bypassUids.distinct().sorted())

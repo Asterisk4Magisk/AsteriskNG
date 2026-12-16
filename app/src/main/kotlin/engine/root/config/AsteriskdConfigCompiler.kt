@@ -58,6 +58,9 @@ internal fun RootStartConfig.buildAsteriskdConfig(
         network = AsteriskdNetworkConfig(
             enableIpv6 = enableIpv6,
             disableSystemIpv6 = disableSystemIpv6,
+            // Android only offers IPv6 to apps on networks with a global address and default
+            // route; the decoy gives IPv4-only networks both so bpf2socks can carry IPv6.
+            enableIpv6Ula = enableIpv6 && mode == AsteriskdMode.Bpf2Socks,
             enableLocalDns = enableLocalDns,
             enableFakeDns = enableFakeDns,
             fakeDnsIpv4Pool = fakeDnsIpv4Pool.takeIf { enableFakeDns },
