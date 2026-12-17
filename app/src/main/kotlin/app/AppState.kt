@@ -136,6 +136,7 @@ data class AppState(
     val enableRootEbpfRules: Boolean = false,
     val enableRootEbpfDirectCidrBypass: Boolean = false,
     val enableRootIpv6Disabler: Boolean = false,
+    val enableRootFakeIcmp: Boolean = false,
     val bpf2SocksBridgePort: String = RootModeEngine.DefaultBpf2SocksBridgePort.toString(),
     val socks5ProxyPort: String = RootModeEngine.DefaultTun2SocksProxyPort.toString(),
 

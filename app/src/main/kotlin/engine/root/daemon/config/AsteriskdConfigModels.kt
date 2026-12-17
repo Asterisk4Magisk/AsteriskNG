@@ -121,6 +121,7 @@ internal data class AsteriskdNetworkConfig(
     val disableSystemIpv6: Boolean,
     val enableLocalDns: Boolean,
     val enableFakeDns: Boolean,
+    val enableFakeIcmp: Boolean,
     val fakeDnsIpv4Pool: String?,
     val ignoredInterfaces: List<String>,
     val virtualInterfaces: List<String>,

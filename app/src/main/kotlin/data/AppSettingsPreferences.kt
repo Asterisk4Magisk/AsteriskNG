@@ -241,6 +241,10 @@ internal class AppSettingsPreferences(
                 KeyEnableRootIpv6Disabler,
                 defaults.enableRootIpv6Disabler,
             ),
+            enableRootFakeIcmp = preferences.getBoolean(
+                KeyEnableRootFakeIcmp,
+                defaults.enableRootFakeIcmp,
+            ),
             bpf2SocksBridgePort = preferences.getString(
                 KeyBpf2SocksBridgePort,
                 defaults.bpf2SocksBridgePort,
@@ -343,6 +347,7 @@ internal class AppSettingsPreferences(
             .putBoolean(KeyEnableRootEbpfRules, state.enableRootEbpfRules)
             .putBoolean(KeyEnableRootEbpfDirectCidrBypass, state.enableRootEbpfDirectCidrBypass)
             .putBoolean(KeyEnableRootIpv6Disabler, state.enableRootIpv6Disabler)
+            .putBoolean(KeyEnableRootFakeIcmp, state.enableRootFakeIcmp)
             .putString(KeyBpf2SocksBridgePort, state.bpf2SocksBridgePort)
             .putString(KeySocks5ProxyPort, state.socks5ProxyPort)
             .putServiceControl(state.serviceControl)
@@ -569,6 +574,7 @@ private const val KeyEnableAppListEnhancement = "enable_app_list_enhancement"
 private const val KeyEnableRootEbpfRules = "enable_root_ebpf_rules"
 private const val KeyEnableRootEbpfDirectCidrBypass = "enable_root_ebpf_direct_cidr_bypass"
 private const val KeyEnableRootIpv6Disabler = "enable_root_ipv6_disabler"
+private const val KeyEnableRootFakeIcmp = "enable_root_fake_icmp"
 private const val KeyBpf2SocksBridgePort = "bpf2socks_bridge_port"
 private const val KeySocks5ProxyPort = "socks5_proxy_port"
 private const val KeyServiceControlEnabled = "service_control_enabled"

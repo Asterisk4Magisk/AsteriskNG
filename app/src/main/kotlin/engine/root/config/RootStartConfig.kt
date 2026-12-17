@@ -29,6 +29,7 @@ internal data class RootStartConfig(
     val directCidrIpv6Path: String,
     val enableIpv6: Boolean,
     val enableRootIpv6Disabler: Boolean,
+    val enableRootFakeIcmp: Boolean,
     val enableLocalDns: Boolean,
     val enableAppListEnhancement: Boolean = false,
     val enableFakeDns: Boolean,

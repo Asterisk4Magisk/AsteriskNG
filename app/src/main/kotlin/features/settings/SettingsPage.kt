@@ -332,6 +332,7 @@ private fun SettingsContent(
                     enableRootEbpfRules = appState.enableRootEbpfRules,
                     enableRootEbpfDirectCidrBypass = appState.enableRootEbpfDirectCidrBypass,
                     enableRootIpv6Disabler = appState.enableRootIpv6Disabler,
+                    enableRootFakeIcmp = appState.enableRootFakeIcmp,
                     externalInterfacesSummary = externalInterfacesSummary,
                     ignoredInterfacesSummary = ignoredInterfacesSummary,
                     privateAddressCidrsSummary = privateAddressCidrsSummary,
@@ -445,6 +446,9 @@ private fun SettingsContent(
                     },
                     onEnableRootIpv6DisablerChange = { enabled ->
                         updateAppState { state -> state.copy(enableRootIpv6Disabler = enabled) }
+                    },
+                    onEnableRootFakeIcmpChange = { enabled ->
+                        updateAppState { state -> state.copy(enableRootFakeIcmp = enabled) }
                     },
                     onOpenExternalInterfaces = { sheetState.openExternalInterfaces(appState) },
                     onOpenServiceControl = { sheetState.openServiceControl(appState) },

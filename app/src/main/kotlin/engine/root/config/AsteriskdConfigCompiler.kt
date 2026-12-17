@@ -60,6 +60,7 @@ internal fun RootStartConfig.buildAsteriskdConfig(
             disableSystemIpv6 = disableSystemIpv6,
             enableLocalDns = enableLocalDns,
             enableFakeDns = enableFakeDns,
+            enableFakeIcmp = enableRootFakeIcmp && mode == AsteriskdMode.Bpf2Socks,
             fakeDnsIpv4Pool = fakeDnsIpv4Pool.takeIf { enableFakeDns },
             ignoredInterfaces = iptablesConfig.ignoredInterfaces.distinct(),
             virtualInterfaces = virtualInterfaces.distinct(),

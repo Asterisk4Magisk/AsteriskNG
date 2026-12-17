@@ -301,6 +301,7 @@ internal fun SettingsProxyModeSections(
     enableRootEbpfRules: Boolean,
     enableRootEbpfDirectCidrBypass: Boolean,
     enableRootIpv6Disabler: Boolean,
+    enableRootFakeIcmp: Boolean,
     externalInterfacesSummary: String,
     ignoredInterfacesSummary: String,
     privateAddressCidrsSummary: String,
@@ -315,6 +316,7 @@ internal fun SettingsProxyModeSections(
     onEnableRootEbpfRulesChange: (Boolean) -> Unit,
     onEnableRootEbpfDirectCidrBypassChange: (Boolean) -> Unit,
     onEnableRootIpv6DisablerChange: (Boolean) -> Unit,
+    onEnableRootFakeIcmpChange: (Boolean) -> Unit,
     onOpenExternalInterfaces: () -> Unit,
     onOpenServiceControl: () -> Unit,
     onOpenIgnoredInterfaces: () -> Unit,
@@ -443,6 +445,18 @@ internal fun SettingsProxyModeSections(
                         summary = stringResource(R.string.settings_root_ipv6_disabler_summary),
                         checked = enableRootIpv6Disabler,
                         onCheckedChange = onEnableRootIpv6DisablerChange,
+                    )
+                }
+                AnimatedVisibility(
+                    visible = runMode == RunModeBpf2Socks,
+                    enter = fadeIn() + expandVertically(),
+                    exit = shrinkVertically() + fadeOut(),
+                ) {
+                    SwitchPreference(
+                        title = stringResource(R.string.settings_root_fake_icmp),
+                        summary = stringResource(R.string.settings_root_fake_icmp_summary),
+                        checked = enableRootFakeIcmp,
+                        onCheckedChange = onEnableRootFakeIcmpChange,
                     )
                 }
                 SwitchPreference(
