@@ -14,8 +14,8 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -58,9 +59,8 @@ internal fun AdaptiveBottomSheet(
     if (!window.hasSeparatingFold) {
         WindowBottomSheet(
             show = show,
-            title = title,
-            startAction = startAction,
-            endAction = endAction,
+            // Miuix overlays its title on the actions. Measure the whole header in one slot.
+            startAction = { AsteriskSheetHeader(title, startAction, endAction) },
             onDismissRequest = onDismissRequest,
             content = sheetContent,
         )
@@ -79,26 +79,38 @@ internal fun AdaptiveBottomSheet(
                 ),
             ) {
                 Column {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        startAction()
-                        Text(
-                            text = title,
-                            modifier = Modifier.weight(1f),
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MiuixTheme.textStyles.title4,
-                        )
-                        endAction()
-                    }
+                    AsteriskSheetHeader(title, startAction, endAction, compact = true)
                     Box(Modifier.weight(1f, fill = false)) { sheetContent() }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AsteriskSheetHeader(
+    title: String,
+    startAction: @Composable () -> Unit,
+    endAction: @Composable () -> Unit,
+    compact: Boolean = false,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = if (compact) 56.dp else 0.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        startAction()
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = MiuixTheme.textStyles.title4,
+            fontWeight = if (compact) null else FontWeight.Medium,
+            color = if (compact) MiuixTheme.colorScheme.onBackground else MiuixTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            maxLines = if (compact) 2 else 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        endAction()
     }
 }
 
