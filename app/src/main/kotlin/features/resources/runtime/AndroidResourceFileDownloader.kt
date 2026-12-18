@@ -7,60 +7,58 @@ import engine.network.NetworkDefaults
 import engine.network.ProxyCredentials
 import engine.network.toSocksProxy
 import engine.network.withProxyAuthenticator
+import features.resources.ResourceFileUpdateOptions
+import features.resources.resolveResourceProxy
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
+import kotlinx.coroutines.delay
 import features.resources.runtime.writeResourceAtomically as writeAtomically
 
 internal class AndroidResourceFileDownloader {
-    fun download(
+    suspend fun download(
         url: String,
         target: File,
-        proxy: AndroidResourceFileDownloadProxy? = null,
+        options: ResourceFileUpdateOptions,
         onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> },
     ) {
-        proxy?.withProxyAuthenticator {
-            try {
-                downloadWithRetries(url, target, proxy, onProgress)
-                return
-            } catch (_: IOException) {
-                AndroidResourceFileLogger.info("Proxy download failed, falling back to direct connection")
+        var viaProxy = options.useRunningProxy
+        var attempt = 0
+        while (true) {
+            AndroidResourceFileDownloadCancellation.throwIfCancelled()
+            val proxy = if (viaProxy) options.resolveResourceProxy() else null
+            if (viaProxy && proxy == null) {
+                viaProxy = false
+                attempt = 0
             }
-        }
-        downloadWithRetries(url, target, null, onProgress)
-    }
-
-    private fun downloadWithRetries(
-        url: String,
-        target: File,
-        proxy: AndroidResourceFileDownloadProxy?,
-        onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit,
-    ) {
-        var lastError: Throwable? = null
-        repeat(MaxRetries) { attempt ->
             try {
-                downloadWithRedirects(url, target, proxy, onProgress)
+                if (proxy != null) {
+                    AndroidResourceFileLogger.info("Resource file update will use local proxy ${proxy.host}:${proxy.port}")
+                }
+                proxy.withProxyAuthenticator {
+                    downloadWithRedirects(url, target, proxy, onProgress)
+                }
                 return
             } catch (error: Throwable) {
-                if (AndroidResourceFileDownloadCancellation.isCancelled()) {
-                    throw AndroidResourceFileDownloadCancelledException()
-                }
-                if (error is IOException && attempt < MaxRetries - 1) {
-                    lastError = error
-                    Thread.sleep(RetryBackoffMs * (1L shl attempt))
+                AndroidResourceFileDownloadCancellation.throwIfCancelled()
+                if (error !is IOException) throw error
+                if (++attempt < MaxRetries) {
+                    delay(RetryBackoffMs * (1L shl (attempt - 1)))
                 } else {
-                    throw error
+                    if (!viaProxy) throw error
+                    AndroidResourceFileLogger.info("Proxy download failed, falling back to direct connection")
+                    viaProxy = false
+                    attempt = 0
                 }
             }
         }
-        throw lastError ?: error("Download failed")
     }
 
     private fun downloadWithRedirects(
         url: String,
         target: File,
-        proxy: AndroidResourceFileDownloadProxy?,
+        proxy: ProxyCredentials?,
         onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit,
     ) {
         var currentUrl = url
@@ -96,14 +94,7 @@ internal class AndroidResourceFileDownloader {
     }
 }
 
-internal data class AndroidResourceFileDownloadProxy(
-    override val host: String,
-    override val port: Int,
-    override val username: String,
-    override val password: String,
-) : ProxyCredentials
-
-private fun URI.toUrlConnection(proxy: AndroidResourceFileDownloadProxy?): HttpURLConnection {
+private fun URI.toUrlConnection(proxy: ProxyCredentials?): HttpURLConnection {
     val url = toURL()
     val connection = if (proxy == null) {
         url.openConnection()

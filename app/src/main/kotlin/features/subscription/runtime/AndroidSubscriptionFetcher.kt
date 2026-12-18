@@ -4,6 +4,7 @@
 package features.subscription.runtime
 
 import features.subscription.resolveSubscriptionRequestHeaders
+import engine.network.ProxyCredentials
 import engine.network.withProxyAuthenticator
 import engine.network.toSocksProxy
 import android.content.Context
@@ -84,7 +85,7 @@ private fun fetchWithRedirects(
     url: URI,
     userAgent: String,
     agePublicKey: String?,
-    proxy: AndroidSubscriptionProxy?,
+    proxy: ProxyCredentials?,
     headers: Map<String, List<String>>,
 ): AndroidSubscriptionResponse {
     var currentUrl = url
@@ -144,7 +145,7 @@ private fun String.decryptAgeArmoredOrPassThrough(
     return ageCrypto.decryptArmored(this, normalizedSecretKey)
 }
 
-private fun URI.toConnection(proxy: AndroidSubscriptionProxy?): HttpURLConnection {
+private fun URI.toConnection(proxy: ProxyCredentials?): HttpURLConnection {
     val url = toSubscriptionRequestUrl()
     val connection = if (proxy == null) {
         url.openConnection()

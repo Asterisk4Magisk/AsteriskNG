@@ -11,9 +11,6 @@ import app.ResourceFileKind
 import app.ResourceFileUpdateSource
 import app.ResourceFilesStatus
 import app.modes.isRootRunMode
-import engine.network.isPort
-import engine.proxy.LocalProxyLoopbackAddress
-import engine.proxy.LocalProxyRuntime
 import engine.root.publication.RootCoreRemovalCommand
 import features.resources.ResourceFileUpdateOptions
 import kotlinx.coroutines.Dispatchers
@@ -135,17 +132,11 @@ internal class AndroidResourceFileRepository(
         AndroidResourceFileDownloadCancellation.begin()
         currentCoroutineContext().ensureActive()
         val notifier = AndroidResourceFileDownloadNotifier(appContext)
-        val downloadProxy = options.toDownloadProxy()
-        if (downloadProxy != null) {
-            AndroidResourceFileLogger.info(
-                "Resource file update will use local proxy ${downloadProxy.host}:${downloadProxy.port}",
-            )
-        }
         val result = runCatching {
             downloads.forEachIndexed { index, download ->
                 try {
                     notifier.showProgress(download.displayName, progress = null, force = true)
-                    downloader.download(download.url, download.targetFile, downloadProxy) { downloadedBytes, totalBytes ->
+                    downloader.download(download.url, download.targetFile, options) { downloadedBytes, totalBytes ->
                         notifier.showProgress(
                             fileName = download.displayName,
                             progress = overallProgress(
@@ -331,17 +322,3 @@ private class ResourceFileDownloadFailedException(
     fileName: String,
     cause: Throwable,
 ) : RuntimeException("$fileName: ${cause.message ?: cause::class.simpleName.orEmpty()}", cause)
-
-private fun ResourceFileUpdateOptions.toDownloadProxy(): AndroidResourceFileDownloadProxy? {
-    if (!useRunningProxy) return null
-    val runtimeOptions = LocalProxyRuntime.current()
-    val port = runtimeOptions?.port
-        ?: fallbackProxyPort?.takeIf(Int::isPort)
-        ?: error("Local proxy port is unavailable")
-    return AndroidResourceFileDownloadProxy(
-        host = LocalProxyLoopbackAddress,
-        port = port,
-        username = runtimeOptions?.username ?: fallbackProxyUsername,
-        password = runtimeOptions?.password ?: fallbackProxyPassword,
-    )
-}
