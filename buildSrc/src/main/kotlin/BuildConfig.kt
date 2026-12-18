@@ -15,7 +15,7 @@ object ProjectConfig {
     const val ASTERISKD_VERSION = "v2.5.1"
     const val BPF2SOCKS_VERSION = "v1.2.7"
     const val BPF_MATCHER_VERSION = "v1.0.3"
-    const val ENHANCE_VERSION = "v1.0.10"
+    const val ENHANCE_VERSION = "v1.0.11"
     const val ANDROID_LIB_XRAY_LITE_VERSION = "v26.12.9"
     const val HEV_SOCKS5_TUNNEL_VERSION = "2.21.0"
     const val JVM_VERSION = 26
