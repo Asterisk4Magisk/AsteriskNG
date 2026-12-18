@@ -92,6 +92,7 @@ private fun AsteriskdCoreConfig.toJsonObject(): JsonObject = buildJsonObject {
 private fun AsteriskdNetworkConfig.toJsonObject(): JsonObject = buildJsonObject {
     put("enableIpv6", enableIpv6)
     put("disableSystemIpv6", disableSystemIpv6)
+    if (enableFakeIcmp) put("enableFakeIcmp", true)
     put("enableLocalDns", enableLocalDns)
     put("enableFakeDns", enableFakeDns)
     put("fakeDnsIpv4Pool", fakeDnsIpv4Pool?.let(::JsonPrimitive) ?: JsonNull)

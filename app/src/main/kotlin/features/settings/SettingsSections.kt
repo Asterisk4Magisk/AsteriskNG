@@ -300,6 +300,7 @@ internal fun SettingsProxyModeSections(
     enableRootBootScript: Boolean,
     enableRootEbpfRules: Boolean,
     enableRootEbpfDirectCidrBypass: Boolean,
+    enableRootFakeIcmp: Boolean,
     enableRootIpv6Disabler: Boolean,
     externalInterfacesSummary: String,
     ignoredInterfacesSummary: String,
@@ -314,6 +315,7 @@ internal fun SettingsProxyModeSections(
     onEnableRootBootScriptChange: (Boolean) -> Unit,
     onEnableRootEbpfRulesChange: (Boolean) -> Unit,
     onEnableRootEbpfDirectCidrBypassChange: (Boolean) -> Unit,
+    onEnableRootFakeIcmpChange: (Boolean) -> Unit,
     onEnableRootIpv6DisablerChange: (Boolean) -> Unit,
     onOpenExternalInterfaces: () -> Unit,
     onOpenServiceControl: () -> Unit,
@@ -405,6 +407,12 @@ internal fun SettingsProxyModeSections(
                     title = stringResource(R.string.settings_service_control),
                     summary = stringResource(R.string.settings_service_control_summary),
                     onClick = onOpenServiceControl,
+                )
+                SwitchPreference(
+                    title = stringResource(R.string.settings_root_fake_icmp),
+                    summary = stringResource(R.string.settings_root_fake_icmp_summary),
+                    checked = enableRootFakeIcmp,
+                    onCheckedChange = onEnableRootFakeIcmpChange,
                 )
                 AnimatedVisibility(
                     visible = runMode.supportsRootEbpfMatcher(),

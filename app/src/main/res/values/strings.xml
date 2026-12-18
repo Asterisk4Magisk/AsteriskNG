@@ -447,6 +447,8 @@
     <string name="settings_root_ebpf_bypass_direct_cidrs_summary">China lists by default; edit in Resource Management</string>
     <string name="settings_root_ebpf_matcher">Use eBPF matcher</string>
     <string name="settings_root_ebpf_matcher_summary">Faster large app lists and address filtering</string>
+    <string name="settings_root_fake_icmp">Enable ICMP interception</string>
+    <string name="settings_root_fake_icmp_summary">Intercept ICMP echo requests and simulate replies</string>
     <string name="settings_root_ipv6_disabler">Disable system IPv6</string>
     <string name="settings_root_ipv6_disabler_summary">Prevent WebRTC IPv6 address leaks</string>
     <string name="settings_root_required">No ROOT access detected!</string>

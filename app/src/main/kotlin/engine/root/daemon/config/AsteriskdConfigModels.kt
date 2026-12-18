@@ -119,6 +119,7 @@ internal data class AsteriskdCoreConfig(
 internal data class AsteriskdNetworkConfig(
     val enableIpv6: Boolean,
     val disableSystemIpv6: Boolean,
+    val enableFakeIcmp: Boolean,
     val enableLocalDns: Boolean,
     val enableFakeDns: Boolean,
     val fakeDnsIpv4Pool: String?,

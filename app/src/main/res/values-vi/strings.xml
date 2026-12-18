@@ -447,6 +447,8 @@
     <string name="settings_root_ebpf_bypass_direct_cidrs_summary">Mặc định danh sách Trung Quốc, sửa ở quản lý tài nguyên</string>
     <string name="settings_root_ebpf_matcher">Sử dụng bộ khớp eBPF</string>
     <string name="settings_root_ebpf_matcher_summary">Tăng tốc danh sách ứng dụng lớn, hỗ trợ lọc địa chỉ</string>
+    <string name="settings_root_fake_icmp">Bật chặn và trả lời ICMP</string>
+    <string name="settings_root_fake_icmp_summary">Chặn yêu cầu ICMP Echo và mô phỏng phản hồi</string>
     <string name="settings_root_ipv6_disabler">Tắt IPv6 hệ thống</string>
     <string name="settings_root_ipv6_disabler_summary">Ngăn WebRTC lộ địa chỉ IPv6</string>
     <string name="settings_root_required">Lấy quyền ROOT thất bại!</string>

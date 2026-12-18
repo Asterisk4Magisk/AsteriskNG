@@ -58,6 +58,7 @@ internal fun RootStartConfig.buildAsteriskdConfig(
         network = AsteriskdNetworkConfig(
             enableIpv6 = enableIpv6,
             disableSystemIpv6 = disableSystemIpv6,
+            enableFakeIcmp = iptablesConfig.enableFakeIcmp,
             enableLocalDns = enableLocalDns,
             enableFakeDns = enableFakeDns,
             fakeDnsIpv4Pool = fakeDnsIpv4Pool.takeIf { enableFakeDns },
