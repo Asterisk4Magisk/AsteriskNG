@@ -69,7 +69,7 @@ internal fun Map<String, String>.withoutImplicitSubscriptionHeaders(
 
 private fun Map<String, String>.validatedSubscriptionRequestHeaders(): Map<String, String> {
     val headers = linkedMapOf<String, String>()
-    for ((name, value) in this) {
+    for ([name, value] in this) {
         val key = name.lowercase()
         require(name.isHttpHeaderName() && key !in managedRequestHeaderNames && key !in headers) {
             "Invalid or duplicate subscription request header name"

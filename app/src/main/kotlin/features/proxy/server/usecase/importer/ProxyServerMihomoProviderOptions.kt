@@ -92,7 +92,7 @@ internal class MihomoProviderOptions private constructor(
     }
 
     private fun renamed(original: String): String {
-        val replaced = replacements.fold(original) { value, (pattern, target) ->
+        val replaced = replacements.fold(original) { value, [pattern, target] ->
             pattern.replace(value) { match -> expandMihomoReplacement(target, value, match) }
         }
         return overrides["additional-prefix"].rawScalarString().orEmpty() + replaced +
@@ -224,7 +224,7 @@ internal fun MihomoYamlMap.mihomoProviderHeaders(): Map<String, List<String>> {
     val header = map("header") ?: if (this["header"] == null) return emptyMap() else {
         providerUnsupported("provider header must be an object")
     }
-    return header.mapValues { (name, value) ->
+    return header.mapValues { [name, value] ->
         if (!name.isHttpHeaderName()) providerUnsupported("invalid provider header name")
         val values = if (value is Iterable<*>) value.toList() else listOf(value)
         values.map { item ->

@@ -131,7 +131,7 @@ data class Masque(
 
     override fun getUrl(): String {
         val shareHeaders = buildJsonObject {
-            requestHeaders()?.forEach { (name, value) -> put(name, value) }
+            requestHeaders()?.forEach { [name, value] -> put(name, value) }
             // v2rayNG reserves URI user info for WARP keys, so carry Basic authentication in headers.
             if (user.isNotBlank() || pass.isNotBlank()) {
                 put("Authorization", "Basic ${"$user:$pass".encodeBase64()}")
@@ -156,7 +156,7 @@ data class Masque(
                 "publickey" to this@Masque.warpPublicKey,
                 "address" to this@Masque.warpAddress,
                 "fm" to this@Masque.finalMask,
-            ).forEach { (name, value) ->
+            ).forEach { [name, value] ->
                 if (value.isNotBlank()) parameters.append(name, value)
             }
             if (shareHeaders.isNotEmpty()) parameters.append("headers", shareHeaders.toString())

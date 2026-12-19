@@ -107,7 +107,7 @@ internal class AndroidProxyLatencyTester(
         target: HandshakeLatencyTarget.WireGuardEndpoint,
     ): ProxyServerLatencyTestResult {
         val request = wireGuardHandshakeRequestJson(target.host, target.port, target.keys, HandshakeTimeoutMillis)
-        val (millis, error) = runCatching { wireGuardHandshakeResult(Libv2ray.measureWireGuardHandshake(request)) }
+        val [millis, error] = runCatching { wireGuardHandshakeResult(Libv2ray.measureWireGuardHandshake(request)) }
             .getOrElse { error -> FailedDelayMillis to error.logSummary() }
         if (error.isNotBlank()) {
             AndroidAppLogger.debug(LogTag, "WireGuard latency test failure: ${target.host}:${target.port} $error")

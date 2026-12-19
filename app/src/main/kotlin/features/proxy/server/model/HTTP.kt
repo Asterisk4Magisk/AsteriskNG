@@ -5,7 +5,6 @@ package features.proxy.server.model
 
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
-import io.ktor.http.encodedPath
 import kotlinx.serialization.Serializable
 import utils.proxyUrlHost
 import utils.proxyUrlRemarks
@@ -51,7 +50,7 @@ data class HTTP(
         this.remarks = url.proxyUrlRemarks()
         this.server = url.proxyUrlHost()
         this.port = url.port.toString()
-        url.userPasswordOrNull()?.let { (user, password) ->
+        url.userPasswordOrNull()?.let { [user, password] ->
             this.user = user
             this.password = password
         }

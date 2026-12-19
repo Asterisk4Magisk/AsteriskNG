@@ -37,7 +37,7 @@ data class Socks(
         this.remarks = url.proxyUrlRemarks()
         this.server = url.proxyUrlHost()
         this.port = url.port.takeIf { it > 0 }?.toString() ?: "1080"
-        url.userPasswordOrNull()?.let { (user, password) ->
+        url.userPasswordOrNull()?.let { [user, password] ->
             this.user = user
             this.password = password
         }

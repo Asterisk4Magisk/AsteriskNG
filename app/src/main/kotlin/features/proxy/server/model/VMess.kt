@@ -34,7 +34,7 @@ internal fun decodeLegacyVMess(payload: String): LegacyVMess {
     val fields = json.parseToJsonElement(payload).jsonObject
     require(ProxyUrlInsecureKeys.none { fields[it]?.jsonPrimitive?.content?.isEnabledFlag() == true })
     return json.decodeFromJsonElement(buildJsonObject {
-        fields.forEach { (key, value) ->
+        fields.forEach { [key, value] ->
             when (key) {
                 "v", "port", "aid" -> put(key, value.jsonPrimitive.content)
                 "headers" -> if (value !is JsonNull) put(key, if (value is JsonPrimitive) value.content else value.toString())

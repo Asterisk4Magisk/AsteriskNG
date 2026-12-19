@@ -37,7 +37,7 @@ internal fun MihomoYamlMap.list(name: String): List<Any?>? {
 internal fun MihomoYamlMap.csvString(name: String): String? = this[name].scalarCsv()
 
 internal fun MihomoYamlMap.headerString(name: String): String? =
-    entries.firstOrNull { (key, _) -> key.equals(name, ignoreCase = true) }?.value.scalarCsv()
+    entries.firstOrNull { [key, _] -> key.equals(name, ignoreCase = true) }?.value.scalarCsv()
 
 private fun Any?.scalarCsv(): String? = scalarStringList().takeIf { it.isNotEmpty() }?.joinToString(",")
 
@@ -145,7 +145,7 @@ internal fun Any?.scalarStringList(): List<String> {
 
 internal fun Any?.asStringMap(): MihomoYamlMap? {
     val map = this as? Map<*, *> ?: return null
-    return map.entries.associate { (key, value) -> key.toString() to value }
+    return map.entries.associate { [key, value] -> key.toString() to value }
 }
 
 internal fun Any?.asList(): List<Any?>? {

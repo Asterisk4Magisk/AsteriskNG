@@ -9,7 +9,7 @@ import kotlinx.serialization.json.put
 
 internal fun MihomoYamlMap.toMihomoHttpProxyServer(): HTTP {
     val headers = buildJsonObject {
-        map("headers")?.forEach { (name, value) ->
+        map("headers")?.forEach { [name, value] ->
             val header = if (value is List<*>) value.singleOrNull() else value
             put(name, header.scalarString() ?: unsupported("HTTP headers must be scalar"))
         }

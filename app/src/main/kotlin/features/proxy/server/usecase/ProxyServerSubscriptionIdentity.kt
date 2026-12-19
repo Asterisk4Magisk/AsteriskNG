@@ -21,7 +21,7 @@ internal fun matchImportedProxyServers(
     val previousByName = previous.groupBy { it.server.subscriptionNameIdentity() }
     val importedByName = imported.withIndex().groupBy { it.value.subscriptionNameIdentity() }
     val previousByContent = previous.groupBy { it.server.subscriptionContentIdentity() }
-        .mapValues { (_, matches) -> ArrayDeque(matches) }
+        .mapValues { [_, matches] -> ArrayDeque(matches) }
 
     return buildMap {
         val reusedIds = mutableSetOf<Int>()
@@ -31,7 +31,7 @@ internal fun matchImportedProxyServers(
             put(index, matched.id)
             reusedIds += matched.id
         }
-        importedByName.forEach { (name, importedMatches) ->
+        importedByName.forEach { [name, importedMatches] ->
             if (name.second.isBlank()) return@forEach
             val old = previousByName[name]?.singleOrNull() ?: return@forEach
             val item = importedMatches.singleOrNull() ?: return@forEach

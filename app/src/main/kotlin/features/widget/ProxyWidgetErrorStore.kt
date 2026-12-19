@@ -9,7 +9,6 @@ import engine.proxy.ProxyErrorBus
 import engine.proxy.ProxyErrorExplanation
 import features.logs.AndroidAppLogger
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 /**

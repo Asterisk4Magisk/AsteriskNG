@@ -55,7 +55,7 @@ internal class AndroidSubscriptionFetcher(
                     proxy = proxy,
                     headers = resolveSubscriptionRequestHeaders(
                         options.requestHeaders,
-                    ) { installationHwid }.mapValues { (_, value) -> listOf(value) } + options.headers,
+                    ) { installationHwid }.mapValues { [_, value] -> listOf(value) } + options.headers,
                 )
             }.let { response ->
                 response.copy(
@@ -100,7 +100,7 @@ private fun fetchWithRedirects(
                 connection.setRequestProperty("X-Age-Public-Key", publicKey)
             }
             connection.setEmbeddedBasicAuth()
-            currentHeaders.forEach { (name, values) ->
+            currentHeaders.forEach { [name, values] ->
                 values.forEachIndexed { index, value ->
                     if (index == 0) connection.setRequestProperty(name, value)
                     else connection.addRequestProperty(name, value)

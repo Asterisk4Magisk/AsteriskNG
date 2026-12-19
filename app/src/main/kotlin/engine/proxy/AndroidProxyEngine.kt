@@ -341,7 +341,7 @@ class AndroidProxyEngine(
             withRootRuntimeProbe(preferredRunMode) {
                 val probeEngine = rootEngines.first()
                 probeEngine to probeRoot(probeEngine)
-            }?.let { (probeEngine, status) ->
+            }?.let { [probeEngine, status] ->
                 if (status.running) return@withContext accept(status, probeEngine)
                 if (status.rootSnapshot != null && fallbackStatus?.rootSnapshot == null) {
                     fallbackStatus = status

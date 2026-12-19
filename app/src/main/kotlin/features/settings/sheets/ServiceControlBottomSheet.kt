@@ -189,7 +189,7 @@ internal fun ServiceControlBottomSheet(
                     ) {
                         ServiceControlSection(stringResource(R.string.settings_service_control_keyguard)) {
                             ServiceControlKeyguardRule.entries.forEach { rule ->
-                                val (title, checked) = when (rule) {
+                                val [title, checked] = when (rule) {
                                     ServiceControlKeyguardRule.LockStart -> R.string.settings_service_control_lock_start to draft.keyguard.lockStart
                                     ServiceControlKeyguardRule.LockStop -> R.string.settings_service_control_lock_stop to draft.keyguard.lockStop
                                     ServiceControlKeyguardRule.UnlockStart -> R.string.settings_service_control_unlock_start to draft.keyguard.unlockStart
