@@ -106,9 +106,8 @@
         <activity-alias
             android:name="features.quicksettings.ProxyQuickSettingsHomeActivity"
             android:exported="true"
-            android:label="@string/app_name"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="features.proxy.server.list.ProxySelectionActivity">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>

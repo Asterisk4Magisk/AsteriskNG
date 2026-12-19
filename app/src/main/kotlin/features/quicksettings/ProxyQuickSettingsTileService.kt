@@ -92,6 +92,7 @@ class ProxyQuickSettingsTileService : TileService() {
         val runMode = stateStore.state.value.runMode
         if (!operationInProgress.compareAndSet(false, true)) return
         operationSequence.incrementAndGet()
+        isTileActive = false
         refreshJob?.cancel()
 
         if (runMode != RunModeVpnService) {
@@ -164,6 +165,7 @@ class ProxyQuickSettingsTileService : TileService() {
             }
         }
         tile.updateTile()
+        isTileActive = tile.state == Tile.STATE_ACTIVE
     }
 
     @SuppressLint("StartActivityAndCollapseDeprecated")
@@ -190,6 +192,10 @@ class ProxyQuickSettingsTileService : TileService() {
         private val operationInProgress = AtomicBoolean(false)
         private val operationSequence = AtomicLong(0)
         private var activeService: WeakReference<ProxyQuickSettingsTileService>? = null
+
+        // SystemUI can stop listening before delivering the long press.
+        internal var isTileActive = false
+            private set
 
         internal suspend fun runToggle(
             context: Context,
