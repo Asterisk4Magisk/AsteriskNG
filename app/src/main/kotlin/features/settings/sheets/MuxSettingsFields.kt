@@ -26,6 +26,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import ui.components.AnimatedFieldMessage
 import utils.toIntInRangeOrNull
 
 private fun sanitizeMuxIntegerInput(input: String): String {
@@ -122,7 +123,7 @@ private fun MuxNumberField(
         sanitizeInput = ::sanitizeMuxIntegerInput,
     )
     MuxStatusText(helpText)
-    errorText?.let { MuxStatusText(text = it, error = true) }
+    AnimatedFieldMessage(errorText) { MuxStatusText(text = it, error = true) }
 }
 
 @Composable

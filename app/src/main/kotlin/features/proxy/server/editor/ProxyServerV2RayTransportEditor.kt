@@ -7,6 +7,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.key
@@ -60,13 +62,19 @@ internal fun LazyListScope.v2rayServerTransport(
                     options = RawHeaderTypes,
                     value = params.headerType ?: "none",
                 ) { params.headerType = it }
-                if (headerType == "http") {
-                    ProxyEditorTextField("http host", params.host.orEmpty()) { params.host = it }
-                    ProxyEditorTextField("http path", params.path.orEmpty()) { params.path = it }
-                    ProxyEditorTextField(stringResource(R.string.proxy_editor_http_method), params.httpMethod.orEmpty()) {
-                        params.httpMethod = it
+                AnimatedVisibility(
+                    visible = headerType == "http",
+                    enter = fadeIn() + expandVertically(),
+                    exit = shrinkVertically() + fadeOut(),
+                ) {
+                    Column {
+                        ProxyEditorTextField("http host", params.host.orEmpty()) { params.host = it }
+                        ProxyEditorTextField("http path", params.path.orEmpty()) { params.path = it }
+                        ProxyEditorTextField(stringResource(R.string.proxy_editor_http_method), params.httpMethod.orEmpty()) {
+                            params.httpMethod = it
+                        }
+                        ProxyEditorHeadersField(params.headers) { params.headers = it }
                     }
-                    ProxyEditorHeadersField(params.headers) { params.headers = it }
                 }
             }
         }
@@ -181,10 +189,12 @@ internal fun LazyListScope.proxySecurity(params: V2RayParameters, allowReality: 
             options = if (allowReality) SecurityOptions else TlsSecurityOptions,
             value = params.security.ifBlank { "none" },
         ) { params.security = it }
+        // Only collapse when no replacement panel is entering.
+        val securityExit = if (security == "none") shrinkVertically() + fadeOut() else ExitTransition.None
         AnimatedVisibility(
             visible = security == "tls",
             enter = fadeIn() + expandVertically(),
-            exit = ExitTransition.None,
+            exit = securityExit,
         ) {
             Column {
                 SmallTitle(text = stringResource(R.string.proxy_editor_tls_settings))
@@ -199,7 +209,7 @@ internal fun LazyListScope.proxySecurity(params: V2RayParameters, allowReality: 
         AnimatedVisibility(
             visible = security == "reality",
             enter = fadeIn() + expandVertically(),
-            exit = ExitTransition.None,
+            exit = securityExit,
         ) {
             Column {
                 SmallTitle(text = stringResource(R.string.proxy_editor_reality_settings))

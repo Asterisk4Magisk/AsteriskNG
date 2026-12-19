@@ -71,6 +71,7 @@ import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.components.AdaptiveBottomSheet
+import ui.components.AnimatedFieldMessage
 import ui.layout.EditorEntryTransition
 import ui.layout.InlineEditorPane
 import ui.components.IconDropdownMenu
@@ -519,15 +520,12 @@ private fun RouteRuleEditorContent(
             lineLimits = TextFieldLineLimits.SingleLine,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = if (portError == null) 12.dp else 4.dp),
+                .padding(bottom = 4.dp),
         )
-        portError?.let {
-            StringListStatusText(
-                text = it,
-                error = true,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
+        AnimatedFieldMessage(portError) {
+            StringListStatusText(text = it, error = true)
         }
+        Spacer(Modifier.height(8.dp))
         TextField(
             state = rememberTextFieldState(initialText = protocol),
             inputTransformation = InputTransformation {
@@ -550,16 +548,13 @@ private fun RouteRuleEditorContent(
                 }
             },
             selectedIndex = network?.ordinal ?: -1,
-            modifier = Modifier.padding(bottom = if (network != null) 12.dp else 4.dp),
+            modifier = Modifier.padding(bottom = 4.dp),
             onSelectedIndexChange = { onNetworkChange(RouteRuleNetwork.entries[it]) },
         )
-        if (network == null) {
-            StringListStatusText(
-                text = stringResource(R.string.routing_network_invalid),
-                error = true,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
+        AnimatedFieldMessage(stringResource(R.string.routing_network_invalid).takeIf { network == null }) {
+            StringListStatusText(text = it, error = true)
         }
+        Spacer(Modifier.height(8.dp))
         RouteRuleOutboundTagField(
             outbound = outbound,
             options = effectiveOutboundOptions,

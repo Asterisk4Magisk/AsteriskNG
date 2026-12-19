@@ -258,7 +258,7 @@ internal fun StringListEditor(
                     )
                 }
             }
-            inputError?.let {
+            AnimatedFieldMessage(inputError) {
                 StringListStatusText(text = it, error = true)
             }
             AnimatedVisibility(
@@ -436,14 +436,8 @@ private fun StringListItem(
                 }
             }
         }
-        AnimatedVisibility(
-            visible = editing && editError != null,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
-        ) {
-            editError?.let {
-                StringListStatusText(text = it, error = true)
-            }
+        AnimatedFieldMessage(editError.takeIf { editing }) {
+            StringListStatusText(text = it, error = true)
         }
     }
 }

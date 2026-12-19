@@ -6,7 +6,9 @@ package features.settings.sheets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -28,6 +30,7 @@ import engine.network.toPortOrNull
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
+import ui.components.AnimatedFieldMessage
 import ui.components.StringListStatusText
 
 internal val SettingsSheetFieldSpacing = 12.dp
@@ -72,17 +75,14 @@ internal fun SettingsTextField(
         label = label,
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = if (statusText == null) SettingsSheetFieldSpacing else 4.dp),
+            .padding(bottom = 4.dp),
         keyboardOptions = keyboardOptions,
         sanitizeInput = sanitizeInput,
     )
-    statusText?.let {
-        StringListStatusText(
-            text = it,
-            error = errorText != null,
-            modifier = Modifier.padding(bottom = 8.dp),
-        )
+    AnimatedFieldMessage(statusText) {
+        StringListStatusText(text = it, error = summary == null || errorText != null)
     }
+    Spacer(Modifier.height(SettingsSheetFieldSpacing - 4.dp))
 }
 
 @Composable

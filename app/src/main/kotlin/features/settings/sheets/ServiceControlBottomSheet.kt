@@ -41,6 +41,7 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.components.AdaptiveBottomSheet
+import ui.components.AnimatedFieldMessage
 import ui.components.StringListEditor
 
 @Composable
@@ -207,13 +208,8 @@ internal fun ServiceControlBottomSheet(
                     }
                 }
 
-                AnimatedVisibility(
-                    visible = runtimeError != null,
-                    enter = fadeIn() + expandVertically(),
-                    exit = shrinkVertically() + fadeOut(),
-                    label = "service-control-runtime-error",
-                ) {
-                    ServiceControlStatusText(runtimeError.orEmpty(), error = true)
+                AnimatedFieldMessage(runtimeError, label = "service-control-runtime-error") {
+                    ServiceControlStatusText(it, error = true)
                 }
                 ServiceControlStatusText(stringResource(R.string.settings_service_control_doze_note))
             }

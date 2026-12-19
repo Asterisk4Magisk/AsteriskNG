@@ -11,6 +11,7 @@ import app.SubscriptionGroupState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.layout.onSizeChanged
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -76,6 +78,7 @@ import top.yukonga.miuix.kmp.window.WindowDialog
 import features.proxy.server.display.displayName
 import features.proxy.server.display.displayNameById
 import features.proxy.server.display.displayNameWithGroup
+import ui.components.AnimatedFieldMessage
 import ui.components.AnimatedFoldDialog
 import ui.components.AsteriskNoWrapTextField
 import ui.components.IconDropdownMenu
@@ -282,7 +285,7 @@ internal fun SubscriptionGroupEditorDialog(
                     AnimatedVisibility(
                         visible = hasSubscription,
                         enter = fadeIn() + expandVertically(),
-                        exit = shrinkVertically(),
+                        exit = shrinkVertically() + fadeOut(),
                     ) {
                         Column {
                             TextField(
@@ -292,17 +295,20 @@ internal fun SubscriptionGroupEditorDialog(
                                 },
                                 label = stringResource(R.string.subscription_alias_filter),
                                 lineLimits = TextFieldLineLimits.SingleLine,
-                                modifier = Modifier.padding(bottom = if (validAliasFilter) 12.dp else 4.dp)
+                                modifier = Modifier.padding(bottom = 4.dp)
                                     .keepSubscriptionFieldVisible(viewportHeight),
                             )
-                            if (!validAliasFilter) {
+                            AnimatedFieldMessage(
+                                stringResource(R.string.subscription_alias_filter_invalid).takeUnless { validAliasFilter },
+                            ) {
                                 Text(
-                                    text = stringResource(R.string.subscription_alias_filter_invalid),
+                                    text = it,
                                     color = MiuixTheme.colorScheme.error,
                                     fontSize = 13.sp,
-                                    modifier = Modifier.padding(start = 12.dp, bottom = 12.dp),
+                                    modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
                                 )
                             }
+                            Spacer(Modifier.height(8.dp))
                             TextField(
                                 state = rememberTextFieldState(initialText = ageSecretKey),
                                 inputTransformation = InputTransformation {
@@ -321,9 +327,11 @@ internal fun SubscriptionGroupEditorDialog(
                                 maxLines = 5,
                                 modifier = Modifier.padding(bottom = 12.dp).keepSubscriptionFieldVisible(viewportHeight),
                             )
-                            if (requestHeaders == null) {
+                            AnimatedFieldMessage(
+                                stringResource(R.string.subscription_request_headers_invalid).takeIf { requestHeaders == null },
+                            ) {
                                 Text(
-                                    text = stringResource(R.string.subscription_request_headers_invalid),
+                                    text = it,
                                     color = MiuixTheme.colorScheme.error,
                                     modifier = Modifier.padding(bottom = 12.dp),
                                 )
@@ -373,7 +381,7 @@ internal fun SubscriptionGroupEditorDialog(
                     AnimatedVisibility(
                         visible = hasSubscription,
                         enter = expandVertically(),
-                        exit = shrinkVertically(),
+                        exit = shrinkVertically() + fadeOut(),
                     ) {
                         Column {
                             SwitchPreference(

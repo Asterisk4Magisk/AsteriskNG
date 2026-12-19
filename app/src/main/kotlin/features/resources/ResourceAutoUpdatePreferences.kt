@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -37,6 +38,7 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
+import ui.components.AnimatedFieldMessage
 
 @Composable
 internal fun ResourceAutoUpdatePreferences(
@@ -97,7 +99,7 @@ internal fun ResourceAutoUpdatePreferences(
         title = stringResource(R.string.settings_resource_files_auto_update_interval_title),
         onDismissRequest = { editing = false },
         content = {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column {
                 TextField(
                     state = draft,
                     label = stringResource(R.string.settings_resource_files_auto_update_interval),
@@ -105,13 +107,14 @@ internal fun ResourceAutoUpdatePreferences(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (!valid) {
+                AnimatedFieldMessage(stringResource(R.string.common_error_update_interval).takeUnless { valid }) {
                     Text(
-                        text = stringResource(R.string.common_error_update_interval),
+                        text = it,
                         color = MiuixTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = 16.dp),
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                Row(modifier = Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     TextButton(
                         text = stringResource(R.string.common_cancel),
                         onClick = { editing = false },
