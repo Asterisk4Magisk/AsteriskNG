@@ -28,7 +28,7 @@ fun parseServiceCron(value: String): ServiceCronParseResult {
     if (fields.size != CronField.entries.size) {
         return ServiceCronParseResult.Invalid(ServiceCronError.FieldCount)
     }
-    fields.zip(CronField.entries).forEach { (field, definition) ->
+    fields.zip(CronField.entries).forEach { [field, definition] ->
         parseCronField(field, definition)?.let { return ServiceCronParseResult.Invalid(it) }
     }
     return ServiceCronParseResult.Valid(expression)

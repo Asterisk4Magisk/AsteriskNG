@@ -100,7 +100,7 @@ internal fun Iterable<JsonObject>.toJsonObjectArray(): JsonArray {
 
 internal fun JsonObject.updated(block: JsonObjectBuilder.() -> Unit): JsonObject {
     return buildJsonObject {
-        this@updated.forEach { (name, value) -> put(name, value) }
+        this@updated.forEach { [name, value] -> put(name, value) }
         block()
     }
 }
@@ -110,7 +110,7 @@ internal fun JsonObject.updatedWithout(
     block: JsonObjectBuilder.() -> Unit = {},
 ): JsonObject {
     return buildJsonObject {
-        this@updatedWithout.forEach { (name, value) ->
+        this@updatedWithout.forEach { [name, value] ->
             if (name !in keys) {
                 put(name, value)
             }

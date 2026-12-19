@@ -161,7 +161,7 @@ private fun AppState.xrayDnsServers(
         }
         // Node names use direct DNS only. Region rules stop after their explicit proxy fallback.
         addMatchedDnsServers(directServers, startupProxyServerDomains, XrayTags.DIRECT_DNS, finalQuery = true)
-        domainsByRegion.forEach { (region, domains) ->
+        domainsByRegion.forEach { [region, domains] ->
             if (region != null) {
                 addMatchedDnsServers(directServers, domains, XrayTags.DIRECT_DNS, expectedIp = "geoip:$region")
                 addMatchedDnsServers(proxyServers, domains, XrayTags.PROXY_DNS, finalQuery = true)

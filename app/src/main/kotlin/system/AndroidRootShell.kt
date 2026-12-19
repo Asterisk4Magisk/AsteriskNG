@@ -168,7 +168,7 @@ internal object AndroidRootShell {
 private fun ShellExecOptions.toShellCommand(command: String): String {
     val prefix = buildList {
         cwd?.takeIf(String::isNotBlank)?.let { add("cd ${it.shellQuote()}") }
-        env.forEach { (key, value) ->
+        env.forEach { [key, value] ->
             if (key.isNotBlank()) {
                 add("export $key=${value.shellQuote()}")
             }

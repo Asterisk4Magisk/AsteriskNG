@@ -175,7 +175,7 @@ internal data class ProxyAppListSelectedAppEntity(
 )
 
 internal fun List<ProxyServerState>.hasSamePersistedContent(other: List<ProxyServerState>): Boolean {
-    return size == other.size && zip(other).all { (previous, next) ->
+    return size == other.size && zip(other).all { [previous, next] ->
         previous.id == next.id &&
             previous.groupId == next.groupId &&
             previous.server.encodePersistedProxyServer() == next.server.encodePersistedProxyServer()

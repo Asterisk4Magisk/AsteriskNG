@@ -56,7 +56,7 @@ internal fun <T, K> rememberReorderPreview(
             if (currentEnabled) session = session.move(currentIds, from, to)
         },
         onDragStopped = {
-            val (released, request) = session.stop(if (currentEnabled) currentIds else emptyList())
+            val [released, request] = session.stop(if (currentEnabled) currentIds else emptyList())
             session = released
             if (request != null) {
                 // Capture this release's target; later recompositions may show a different group.

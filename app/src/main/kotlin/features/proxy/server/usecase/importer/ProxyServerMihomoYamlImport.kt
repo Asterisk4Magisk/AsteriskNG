@@ -55,7 +55,7 @@ internal suspend fun parseProxyServersFromMihomoYamlConfig(
     val servers = direct.servers.toMutableList()
     var skippedCount = direct.skippedCount
     var importedConfigCount = direct.urlCount + providers.size
-    for ((name, raw) in providers) {
+    for ([name, raw] in providers) {
         val provider = raw.asStringMap() ?: continue
         val result = try {
             provider.importProvider(name, context)

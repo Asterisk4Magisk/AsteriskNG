@@ -166,7 +166,7 @@ data class Hysteria2(
                 "mport" to mport,
                 (if ('-' in interval) "hop-interval" else "mportHopInt") to interval,
                 "security" to "tls",
-            ).forEach { (key, value) ->
+            ).forEach { [key, value] ->
                 if (value.isNotBlank()) encodedParameters.append(key, value.encodeURLParameter())
             }
 

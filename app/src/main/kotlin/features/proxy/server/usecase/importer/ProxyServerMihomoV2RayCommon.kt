@@ -110,7 +110,7 @@ private fun MihomoYamlMap.kcpString(kcpOpts: MihomoYamlMap?, vararg names: Strin
 
 internal fun MihomoYamlMap.transportHeaders(listValues: Boolean = false): JsonObject? {
     val json = buildJsonObject {
-        this@transportHeaders.forEach { (name, value) ->
+        this@transportHeaders.forEach { [name, value] ->
             if (!name.equals("Host", ignoreCase = true)) {
                 if (listValues) {
                     val values = if (value is List<*>) value else listOf(value)

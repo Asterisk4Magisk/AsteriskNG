@@ -117,7 +117,7 @@ interface ProxyServer<T : ProxyServer<T>> {
                     if ('@' !in decoded) return null
                     val credentials = decoded.substringBeforeLast('@')
                     require(':' in credentials)
-                    val (host, port) = requireNotNull(parseHostPort(decoded.substringAfterLast('@')))
+                    val [host, port] = requireNotNull(parseHostPort(decoded.substringAfterLast('@')))
                     Socks(
                         payload.substringAfter("#", "").toProxyUrlRemarks(), host, port,
                         credentials.substringBefore(':'), credentials.substringAfter(':'),

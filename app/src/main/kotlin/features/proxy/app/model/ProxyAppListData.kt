@@ -118,7 +118,7 @@ internal suspend fun prepareProxyAppListData(
         LinkedHashMap(appsByUser.size)
     }
 
-    appsByUser.forEach { (userId, apps) ->
+    appsByUser.forEach { [userId, apps] ->
         val selectionInfo = apps.selectionInfo()
         val allItems = apps.toListItems(
             searchValue = "",
@@ -260,13 +260,13 @@ private fun List<AppPackageEntry>.selectionInfo(): AppSelectionInfo {
     val appsByUid = filter { app -> app.uid != null }
         .groupBy { app -> app.uid ?: 0 }
     return AppSelectionInfo(
-        keysByUid = appsByUid.mapValues { (_, apps) ->
+        keysByUid = appsByUid.mapValues { [_, apps] ->
             apps.map { app -> app.selectionKey() }.distinct()
         },
         sharedUids = appsByUid
             .filterValues { apps -> apps.size > 1 }
             .keys,
-        sortNamesByUid = appsByUid.mapValues { (_, apps) ->
+        sortNamesByUid = appsByUid.mapValues { [_, apps] ->
             apps.minOf { app -> app.name.normalizedSortText() }
         },
     )

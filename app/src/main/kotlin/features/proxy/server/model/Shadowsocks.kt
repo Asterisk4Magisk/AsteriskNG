@@ -92,7 +92,7 @@ data class Shadowsocks(
                 this.method = methodAndPassword[0].lowercase()
                 this.password = methodAndPassword[1]
             }
-            parseHostPort(value.substringAfterLast('@'))?.let { (server, port) ->
+            parseHostPort(value.substringAfterLast('@'))?.let { [server, port] ->
                 this.server = server
                 this.port = port
             }

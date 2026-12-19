@@ -142,7 +142,7 @@ internal fun parseCoreLogLine(line: String, defaultLevel: String): ParsedCoreLog
     }
 
     XrayLogLineRegex.matchEntire(trimmedLine)?.let { match ->
-        val (rawTime, level, message) = match.destructured
+        val [rawTime, level, message] = match.destructured
         val localTime = toLocalXrayLogTime(rawTime) ?: rawTime.replace('/', '-')
         return ParsedCoreLogLine(
             time = localTime,
@@ -152,7 +152,7 @@ internal fun parseCoreLogLine(line: String, defaultLevel: String): ParsedCoreLog
     }
 
     XrayLogLineWithoutLevelRegex.matchEntire(trimmedLine)?.let { match ->
-        val (rawTime, message) = match.destructured
+        val [rawTime, message] = match.destructured
         val localTime = toLocalXrayLogTime(rawTime) ?: rawTime.replace('/', '-')
         return ParsedCoreLogLine(
             time = localTime,

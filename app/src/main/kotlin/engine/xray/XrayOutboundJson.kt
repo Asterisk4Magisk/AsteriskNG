@@ -273,7 +273,7 @@ private fun JsonObject.withDialerProxyTag(tag: String): JsonObject {
     val sockopt = download.objectValue(sockoptKey) ?: buildJsonObject {}
     val updatedDownload = download.updated {
         put(sockoptKey, buildJsonObject {
-            sockopt.forEach { (name, value) ->
+            sockopt.forEach { [name, value] ->
                 if (!name.equals("dialerProxy", ignoreCase = true)) put(name, value)
             }
             put("dialerProxy", tag)

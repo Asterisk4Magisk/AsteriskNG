@@ -77,7 +77,7 @@ internal fun resolveV2rayNImportCandidates(candidates: List<ProxyUrlImportCandid
                         val selectedNames = members.map { it.server.getInfo().remarks }.toSet()
                         require(unique.filter { !it.server.isCompositeProxyServer() }
                             .groupingBy { it.server.getInfo().remarks }.eachCount()
-                            .none { (name, count) -> name in selectedNames && count > 1 }) {
+                            .none { [name, count] -> name in selectedNames && count > 1 }) {
                             "Ambiguous v2rayN strategy member names"
                         }
                         members.joinToString("|", "^(?:", ")$") { Regex.escape(it.server.getInfo().remarks) }

@@ -32,7 +32,7 @@ internal suspend fun parseWireguardConfig(text: String, context: ProxyServerImpo
             require(key !in section || key in setOf("address", "allowedips", "dns"))
             section[key] = section[key]?.let { "$it,$value" } ?: value
         }
-        val (host, port) = requireNotNull(parseHostPort(peer.getValue("endpoint")))
+        val [host, port] = requireNotNull(parseHostPort(peer.getValue("endpoint")))
         Wireguard(
             remarks = host, server = host, port = port,
             secretKey = local.getValue("privatekey"), publicKey = peer.getValue("publickey"),
