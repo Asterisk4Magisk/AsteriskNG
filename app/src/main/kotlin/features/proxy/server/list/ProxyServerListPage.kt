@@ -18,6 +18,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,22 +40,28 @@ import app.ProxyServerState
 import app.R
 import app.collectProxyServerListState
 import app.modes.ProxyServerListLayoutAuto
+import app.modes.ProxyServerListLayoutDouble
+import app.navigation.Navigator
+import engine.proxy.AndroidProxyEngine
+import engine.proxy.DenyVpnPermission
+import engine.proxy.VpnPermissionRequester
+import engine.proxy.latency.AndroidProxyLatencyTester
 import engine.proxy.latency.ProxyServerLatencyTestMode
 import engine.proxy.ProxyServiceResult
 import features.proxy.server.usecase.restartProxyServiceAfterSelection
 import features.proxy.server.usecase.runProxyServerLatencyTest
 import features.subscription.DefaultSubscriptionGroupId
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageListPadding
 import ui.components.DeleteConfirmationDialog
+import ui.feedback.AndroidToastTipNotifier
 import ui.text.formatTemplate
 
 private const val ProxyServerEditResultKey = "proxy-server-edit-result"
@@ -63,23 +70,39 @@ private const val ProxyServerEditResultKey = "proxy-server-edit-result"
 fun ProxyServerListPage(
     padding: PaddingValues,
 ) {
+    val services = LocalAppServices.current
+    ProxyServerListContent(
+        padding = padding,
+        appScope = services.appScope,
+        proxyEngine = services.proxyEngine,
+        proxyLatencyTester = services.proxyLatencyTester,
+        tipNotifier = services.tipNotifier,
+        requestVpnPermission = services.requestVpnPermission,
+        navigator = LocalNavigator.current,
+    )
+}
+
+@Composable
+internal fun ProxyServerListContent(
+    padding: PaddingValues,
+    appScope: CoroutineScope,
+    proxyEngine: AndroidProxyEngine,
+    proxyLatencyTester: AndroidProxyLatencyTester,
+    tipNotifier: AndroidToastTipNotifier,
+    requestVpnPermission: VpnPermissionRequester = DenyVpnPermission,
+    navigator: Navigator? = null,
+    navigationIcon: @Composable () -> Unit = {},
+    extraActions: @Composable () -> Unit = {},
+) {
     val isWideScreen = LocalIsWideScreen.current
     val topAppBarScrollBehavior = MiuixScrollBehavior()
     val stateStore = LocalAppStateStore.current
     val proxyListState by stateStore.collectProxyServerListState()
     val updateAppState = LocalUpdateAppState.current
-    val navigator = LocalNavigator.current
-    val services = LocalAppServices.current
-    val proxyLatencyTester = services.proxyLatencyTester
-    val qrScanner = services.qrScanner
-    val subscriptionFetcher = services.subscriptionFetcher
-    val proxyEngine = services.proxyEngine
-    val proxyServiceUseCase = services.proxyServiceUseCase
-    val proxyServerImportFileUseCase = services.proxyServerImportFileUseCase
-    val tipNotifier = services.tipNotifier
+    val services = if (navigator != null) LocalAppServices.current else null
+    val proxyServiceUseCase = services?.proxyServiceUseCase
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    val serviceRestartMutex = remember { Mutex() }
 
     var searchValue by rememberSaveable { mutableStateOf("") }
     // Derive the initial selectedGroupId from the persisted selectedProxyServerId
@@ -97,24 +120,21 @@ fun ProxyServerListPage(
     var serviceOperationInProgress by rememberSaveable { mutableStateOf(false) }
     var pendingProxyServerDeletion by remember { mutableStateOf<ProxyServerState?>(null) }
     val servers = proxyListState.proxyServers
-    var selectedServerId by rememberSaveable { mutableIntStateOf(proxyListState.selectedProxyServerId) }
+    val selectedServerId = proxyListState.selectedProxyServerId
     val selectedServer = servers.firstOrNull { server -> server.id == selectedServerId }
     val proxyRunning = proxyListState.proxyRunning
     val allGroupName = stringResource(R.string.proxy_server_list_all)
     val defaultGroupName = stringResource(R.string.subscription_default_group)
     val unknownGroupName = stringResource(R.string.common_unknown_group)
     val messages = proxyServerListMessages()
-    val listLayout = proxyListState.proxyServerListLayout
+    val listLayout = if (navigator == null) ProxyServerListLayoutDouble else proxyListState.proxyServerListLayout
     val preferredColumns = listLayout.resolvedProxyServerListColumns(isWideScreen)
-
-    LaunchedEffect(proxyListState.selectedProxyServerId) {
-        selectedServerId = proxyListState.selectedProxyServerId
-    }
+    val testingServers = remember { mutableStateMapOf<Int, Job>() }
 
     fun runProxyServiceOperation(operation: suspend () -> Unit) {
         if (serviceOperationInProgress) return
         serviceOperationInProgress = true
-        services.appScope.launch {
+        appScope.launch {
             try {
                 operation()
             } finally {
@@ -125,31 +145,27 @@ fun ProxyServerListPage(
         }
     }
 
-    fun restartSelectedProxyService(serverId: Int) {
+    // The main page can stay composed behind the sheet. Only the tapped list owns the restart.
+    fun selectServer(serverId: Int) {
+        var changed = false
+        updateAppState { state ->
+            if (state.selectedProxyServerId == serverId || state.proxyServers.none { it.id == serverId }) {
+                state
+            } else {
+                changed = true
+                state.copy(selectedProxyServerId = serverId)
+            }
+        }
+        if (!changed) return
         restartProxyServiceAfterSelection(
             serverId = serverId,
-            scope = services.appScope,
-            serviceRestartMutex = serviceRestartMutex,
+            scope = appScope,
             stateStore = stateStore,
             tipNotifier = tipNotifier,
             proxyEngine = proxyEngine,
-            requestVpnPermission = services.requestVpnPermission,
+            requestVpnPermission = requestVpnPermission,
             updateAppState = updateAppState,
         )
-    }
-
-    LaunchedEffect(stateStore, proxyEngine) {
-        var previousServerId = stateStore.state.value.selectedProxyServerId
-        stateStore.state
-            .map { state -> state.selectedProxyServerId }
-            .distinctUntilChanged()
-            .collect { serverId ->
-                if (serverId == previousServerId) {
-                    return@collect
-                }
-                previousServerId = serverId
-                restartSelectedProxyService(serverId)
-            }
     }
 
     fun testProxyServerLatency(
@@ -158,12 +174,12 @@ fun ProxyServerListPage(
         doneTemplate: String,
         showSingleResult: Boolean = false,
     ) {
-        runProxyServerLatencyTest(
+        val test = runProxyServerLatencyTest(
             targetServers = targetServers,
             mode = mode,
             doneTemplate = doneTemplate,
             showSingleResult = showSingleResult,
-            scope = services.appScope,
+            scope = appScope,
             stateStore = stateStore,
             updateAppState = updateAppState,
             proxyLatencyTester = proxyLatencyTester,
@@ -173,10 +189,28 @@ fun ProxyServerListPage(
             latencyFailedMessage = messages.latencyFailed,
             latencyUnsupportedMessage = messages.latencyHandshakeUnsupported,
         )
+        if (navigator == null) {
+            targetServers.forEach { testingServers[it.id] = test }
+            scope.launch {
+                test.join()
+                targetServers.forEach { server ->
+                    if (testingServers[server.id] === test) testingServers.remove(server.id)
+                }
+            }
+        }
+    }
+
+    fun testServer(server: ProxyServerState) {
+        testProxyServerLatency(
+            targetServers = listOf(server),
+            mode = ProxyServerLatencyTestMode.RealConnection,
+            doneTemplate = messages.realConnectionDoneTemplate,
+            showSingleResult = true,
+        )
     }
 
     fun deleteProxyServer(server: ProxyServerState) {
-        if (serviceOperationInProgress) return
+        if (serviceOperationInProgress || proxyServiceUseCase == null) return
         val remarks = server.server.getInfo().remarks
 
         fun removeServer(stopResult: ProxyServiceResult.Success? = null): Boolean {
@@ -211,7 +245,7 @@ fun ProxyServerListPage(
         val stateSnapshot = stateStore.state.value
         if (stateSnapshot.selectedProxyServerId != server.id || !stateSnapshot.proxyRunning) {
             if (removeServer()) {
-                services.appScope.launch {
+                appScope.launch {
                     tipNotifier.show(messages.deletedTemplate.formatTemplate("name" to remarks))
                 }
             }
@@ -246,7 +280,7 @@ fun ProxyServerListPage(
         }
     }
 
-    ProxyServerEditResultHandler(
+    if (navigator != null) ProxyServerEditResultHandler(
         navigator = navigator,
         resultKey = ProxyServerEditResultKey,
         messages = messages,
@@ -321,14 +355,13 @@ fun ProxyServerListPage(
                 stateStore = stateStore,
                 updateAppState = updateAppState,
                 navigator = navigator,
-                qrScanner = qrScanner,
-                proxyServerImportFileUseCase = proxyServerImportFileUseCase,
-                subscriptionFetcher = subscriptionFetcher,
-                proxyServiceUseCase = proxyServiceUseCase,
+                services = services,
+                navigationIcon = navigationIcon,
+                extraActions = extraActions,
                 clipboard = clipboard,
                 tipNotifier = tipNotifier,
                 scope = scope,
-                backgroundScope = services.appScope,
+                backgroundScope = appScope,
                 messages = messages,
                 resultKey = ProxyServerEditResultKey,
                 serviceOperationInProgress = serviceOperationInProgress,
@@ -346,7 +379,7 @@ fun ProxyServerListPage(
         val floatingToolbarBottomPadding = contentPadding.calculateBottomPadding()
         val listPadding = pageListPadding(
             contentPadding = contentPadding,
-            bottomExtra = ProxyServerListFloatingToolbarReservedBottomPadding,
+            bottomExtra = if (navigator == null) 12.dp else ProxyServerListFloatingToolbarReservedBottomPadding,
         )
         val dragScrollThresholdBottomPadding = pageListPadding(contentPadding).calculateBottomPadding()
 
@@ -385,10 +418,12 @@ fun ProxyServerListPage(
                     scope = scope,
                     messages = messages,
                     resultKey = ProxyServerEditResultKey,
-                    onSelectedServerIdChange = { selectedServerId = it },
+                    onSelectedServerIdChange = ::selectServer,
+                    testingServerIds = testingServers.keys,
+                    onTestServer = ::testServer,
                     onDeleteServer = ::requestProxyServerDeletion,
                 )
-                ProxyServerListFloatingToolbar(
+                if (proxyServiceUseCase != null) ProxyServerListFloatingToolbar(
                     running = proxyRunning,
                     serviceOperationInProgress = serviceOperationInProgress,
                     bottomPadding = floatingToolbarBottomPadding,
@@ -429,18 +464,10 @@ fun ProxyServerListPage(
                         }
                     },
                     onRealConnectionTest = {
-                        val server = servers.firstOrNull { it.id == selectedServerId }
-                        if (server == null) {
-                            scope.launch {
-                                tipNotifier.show(messages.selectServerFirst)
-                            }
+                        if (selectedServer == null) {
+                            scope.launch { tipNotifier.show(messages.selectServerFirst) }
                         } else {
-                            testProxyServerLatency(
-                                targetServers = listOf(server),
-                                mode = ProxyServerLatencyTestMode.RealConnection,
-                                doneTemplate = messages.realConnectionDoneTemplate,
-                                showSingleResult = true,
-                            )
+                            testServer(selectedServer)
                         }
                     },
                     modifier = Modifier.align(Alignment.BottomEnd),

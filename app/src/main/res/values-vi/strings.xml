@@ -120,6 +120,9 @@
     <string name="proxy_server_list_subscription_update_result">Đã cập nhật {groupCount} nhóm đăng ký, nhập {serverCount} nút</string>
     <string name="proxy_server_list_subscription_update_result_with_failed">Đã cập nhật {groupCount} nhóm đăng ký, {failedCount} thất bại, nhập {serverCount} nút</string>
     <string name="proxy_server_list_title">Nút proxy</string>
+    <string name="proxy_server_list_open_main">Mở màn hình chính</string>
+    <string name="proxy_server_list_test">Kiểm tra</string>
+    <string name="proxy_server_list_testing">Đang thử</string>
     <string name="proxy_server_list_update_subscriptions">Cập nhật đăng ký</string>
     <string name="proxy_server_qr_generate_failed">Tạo mã QR thất bại</string>
     <string name="proxy_server_share_summary">{status} · {count} liên kết, bỏ qua {skipped} mục</string>

@@ -76,6 +76,16 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name="features.proxy.server.list.ProxySelectionActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:finishOnCloseSystemDialogs="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/AppTheme.ProxySelection" />
+
         <!--
             The launcher entry lives on an alias so it can be disabled to
             hide the app from the launcher without breaking deep links,

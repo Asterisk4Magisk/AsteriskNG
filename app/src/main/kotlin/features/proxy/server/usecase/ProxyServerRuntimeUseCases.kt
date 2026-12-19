@@ -8,6 +8,7 @@ import app.ProxyServerState
 import features.proxy.server.model.strategyGroupMembers
 import features.proxy.server.model.StrategyGroup
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
@@ -29,10 +30,12 @@ import kotlin.coroutines.cancellation.CancellationException
 
 private const val HandshakeLatencyTestConcurrency = 16
 
+// Selections from both activities must finish in order, even after the sheet closes.
+private val serviceRestartMutex = Mutex()
+
 internal fun restartProxyServiceAfterSelection(
     serverId: Int,
     scope: CoroutineScope,
-    serviceRestartMutex: Mutex,
     stateStore: AndroidAppStateStore,
     tipNotifier: AndroidToastTipNotifier,
     proxyEngine: AndroidProxyEngine,
@@ -45,18 +48,9 @@ internal fun restartProxyServiceAfterSelection(
             if (stateSnapshot.selectedProxyServerId != serverId) {
                 return@withLock
             }
-            val status = try {
-                proxyEngine.status(stateSnapshot.runMode, stateSnapshot)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Throwable) {
-                return@withLock
-            }
-            if (!status.running) return@withLock
-
             val server = stateSnapshot.proxyServers.firstOrNull { it.id == serverId } ?: return@withLock
             try {
-                val restartedStatus = proxyEngine.restart(
+                val restartedStatus = proxyEngine.restartIfRunning(
                     ProxyEngineStartRequest(
                         appState = stateSnapshot,
                         selectedServer = server,
@@ -104,15 +98,14 @@ internal fun runProxyServerLatencyTest(
     latencyResultTemplate: String,
     latencyFailedMessage: String,
     latencyUnsupportedMessage: String,
-) {
+): Job {
     if (targetServers.isEmpty()) {
-        scope.launch {
+        return scope.launch {
             tipNotifier.show(noTestableServersMessage)
         }
-        return
     }
 
-    scope.launch {
+    return scope.launch {
         val stateSnapshot = stateStore.state.value
         val targetIds = targetServers.map { server -> server.id }.toSet()
         // A strategy group has no single outbound to measure: test its members and report the best one.

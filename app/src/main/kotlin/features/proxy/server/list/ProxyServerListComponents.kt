@@ -8,16 +8,19 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,9 +29,12 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -46,10 +53,17 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -103,6 +117,8 @@ private val ProxyServerListGroupTabSpacing = 8.dp
 // Compact (multi-column) cards fit a two-line title, a 2dp gap and the protocol/latency row.
 private val ProxyServerListCompactCardHeight = 80.dp
 private val ProxyServerListCompactCardPadding = 10.dp
+private val ProxyServerTestRowHeight = 24.dp
+private val ProxyServerChipShape = RoundedCornerShape(8.dp)
 internal val ProxyServerListFloatingToolbarReservedBottomPadding =
     ProxyServerListFloatingToolbarButtonSize +
         ProxyServerListFloatingToolbarVerticalPadding +
@@ -260,12 +276,17 @@ internal fun ProxyServerListAddMenu(
 internal fun ProxyServerListToolsMenu(
     layout: Int,
     sort: Int,
+    selectionOnly: Boolean,
     onAction: (ProxyServerListToolAction) -> Unit,
 ) {
     IconDropdownMenu(
         imageVector = MiuixIcons.More,
         contentDescription = stringResource(R.string.proxy_server_list_more),
-        entries = proxyServerListToolMenuEntries(layout = layout, sort = sort),
+        entries = if (selectionOnly) {
+            proxyServerSelectionMenuEntries(layout = null, sort = sort)
+        } else {
+            proxyServerListToolMenuEntries(layout, sort)
+        },
         onAction = onAction,
     )
 }
@@ -482,74 +503,20 @@ private fun ProxyServerListCompactItemCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(ProxyServerListCompactCardHeight)
             .draggedCardLift(dragLift)
             .then(dragModifier),
     ) {
-        Card(
-            modifier = Modifier
-                .matchParentSize()
-                .pointerInput(onSelect) {
-                    detectTapGestures(
-                        onTap = { onSelect() },
-                        onLongPress = { offset ->
-                            actionMenuOffset = IntOffset(
-                                x = offset.x.roundToInt(),
-                                y = offset.y.roundToInt(),
-                            )
-                            hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                            showActionMenu = true
-                        },
-                    )
-                },
-            colors = CardDefaults.defaultColors(
-                color = if (selected) {
-                    MiuixTheme.colorScheme.primary.copy(alpha = 0.14f)
-                } else {
-                    MiuixTheme.colorScheme.surface
-                },
-            ),
-            insideMargin = PaddingValues(ProxyServerListCompactCardPadding),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = displayText.title,
-                    fontSize = 13.sp,
-                    lineHeight = 17.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MiuixTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 2.dp, bottom = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    ProtocolChip(
-                        text = displayText.protocol.displayProxyServerProtocolName(compact = true),
-                        modifier = Modifier.weight(1f, fill = false),
-                        compact = true,
-                        selected = selected,
-                    )
-                    if (latencyText.isNotEmpty()) {
-                        Text(
-                            text = latencyText,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = proxyServerLatencyColor(latencyText),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-        }
+        ProxyServerCompactCard(
+            displayText = displayText,
+            latencyText = latencyText,
+            selected = selected,
+            onSelect = onSelect,
+            onLongPress = { offset ->
+                actionMenuOffset = IntOffset(offset.x.roundToInt(), offset.y.roundToInt())
+                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                showActionMenu = true
+            },
+        )
         if (showActionMenu) {
             Box(
                 modifier = Modifier
@@ -564,6 +531,85 @@ private fun ProxyServerListCompactItemCard(
                     onDelete = onDelete,
                     onDismissRequest = { showActionMenu = false },
                 )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ProxyServerCompactCard(
+    displayText: ProxyServerListItemDisplayText,
+    latencyText: String,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
+    // Consume a hold in the selection sheet without opening a menu or selecting on release.
+    onLongPress: (Offset) -> Unit = {},
+    testing: Boolean = false,
+    onTest: (() -> Unit)? = null,
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(ProxyServerListCompactCardHeight)
+            .semantics(mergeDescendants = true) {
+                this.selected = selected
+                onClick {
+                    onSelect()
+                    true
+                }
+            }
+            .pointerInput(onSelect, onLongPress) {
+                detectTapGestures(onTap = { onSelect() }, onLongPress = onLongPress)
+            },
+        colors = CardDefaults.defaultColors(
+            color = if (selected) {
+                MiuixTheme.colorScheme.primary.copy(alpha = 0.14f)
+            } else {
+                MiuixTheme.colorScheme.surface
+            },
+        ),
+        insideMargin = PaddingValues(ProxyServerListCompactCardPadding),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = displayText.title,
+                fontSize = 13.sp,
+                lineHeight = 17.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MiuixTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            ProxyServerProtocolRow(testing = testing, onTest = onTest) {
+                ProtocolChip(
+                    text = displayText.protocol.displayProxyServerProtocolName(compact = true),
+                    modifier = Modifier.weight(1f).wrapContentWidth(Alignment.Start),
+                    compact = true,
+                    selected = selected,
+                )
+                if (onTest != null || latencyText.isNotEmpty()) {
+                    Text(
+                        text = when {
+                            testing -> stringResource(R.string.proxy_server_list_testing)
+                            latencyText.isEmpty() -> stringResource(R.string.proxy_server_list_test)
+                            else -> latencyText
+                        },
+                        modifier = if (onTest != null) Modifier.padding(end = 8.dp) else Modifier,
+                        fontSize = if (onTest != null) 10.sp else 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = if (testing || latencyText.isEmpty()) {
+                            MiuixTheme.colorScheme.onSurfaceVariantSummary
+                        } else {
+                            proxyServerLatencyColor(latencyText)
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
@@ -764,21 +810,64 @@ private fun proxyServerLatencyColor(text: String): Color {
 }
 
 @Composable
+private fun ProxyServerProtocolRow(
+    testing: Boolean,
+    onTest: (() -> Unit)?,
+    content: @Composable RowScope.() -> Unit,
+) {
+    if (onTest == null) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+        return
+    }
+
+    val viewConfiguration = LocalViewConfiguration.current
+    val rowViewConfiguration = remember(viewConfiguration) {
+        object : ViewConfiguration by viewConfiguration {
+            override val minimumTouchTargetSize = DpSize(ProxyServerTestRowHeight, ProxyServerTestRowHeight)
+        }
+    }
+    val interactionSource = remember { MutableInteractionSource() }
+    CompositionLocalProvider(LocalViewConfiguration provides rowViewConfiguration) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(ProxyServerTestRowHeight)
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    role = Role.Button,
+                    onClickLabel = stringResource(R.string.proxy_server_list_real_connection_test),
+                    // Consume repeat taps during a test so they never select the node.
+                    onClick = { if (!testing) onTest() },
+                )
+                .wrapContentHeight()
+                .clip(ProxyServerChipShape)
+                .indication(interactionSource, LocalIndication.current),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
+}
+
+@Composable
 private fun ProtocolChip(
     text: String,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     selected: Boolean = false,
 ) {
+    val color = MiuixTheme.colorScheme.primary
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
             .background(
-                if (selected) {
-                    MiuixTheme.colorScheme.primary
-                } else {
-                    MiuixTheme.colorScheme.primary.copy(alpha = 0.14f)
-                },
+                color = if (selected) color else color.copy(alpha = 0.14f),
+                shape = ProxyServerChipShape,
             )
             .padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
@@ -786,11 +875,7 @@ private fun ProtocolChip(
             text = text,
             fontSize = if (compact) 10.sp else 12.sp,
             fontWeight = FontWeight.Medium,
-            color = if (selected) {
-                MiuixTheme.colorScheme.onPrimary
-            } else {
-                MiuixTheme.colorScheme.primary
-            },
+            color = if (selected) MiuixTheme.colorScheme.onPrimary else color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -852,6 +937,36 @@ private fun proxyServerListToolMenuEntries(
         stringResource(R.string.proxy_server_list_update_subscriptions),
         ProxyServerListToolAction.UpdateSubscriptions,
     ),
+) + proxyServerSelectionMenuEntries(layout, sort) + listOf(
+    proxyServerListToolMenuEntry(
+        stringResource(R.string.proxy_server_list_copy_all_urls),
+        ProxyServerListToolAction.CopyAllUrls,
+    ),
+    IconDropdownMenuEntry(
+        key = "delete_proxy_servers",
+        title = stringResource(R.string.proxy_server_list_delete_proxy_servers),
+        children = listOf(
+            proxyServerListToolMenuEntry(
+                stringResource(R.string.proxy_server_list_delete_duplicates),
+                ProxyServerListToolAction.DeleteDuplicateServers,
+            ),
+            proxyServerListToolMenuEntry(
+                stringResource(R.string.proxy_server_list_delete_invalid),
+                ProxyServerListToolAction.DeleteInvalidServers,
+            ),
+            proxyServerListToolMenuEntry(
+                stringResource(R.string.proxy_server_list_delete_all),
+                ProxyServerListToolAction.DeleteAllServers,
+            ),
+        ),
+    ),
+)
+
+@Composable
+private fun proxyServerSelectionMenuEntries(
+    layout: Int?,
+    sort: Int,
+): List<IconDropdownMenuEntry<ProxyServerListToolAction>> = listOfNotNull(
     proxyServerListToolMenuEntry(
         stringResource(R.string.proxy_server_list_latency_test),
         ProxyServerListToolAction.TestLatency,
@@ -860,7 +975,7 @@ private fun proxyServerListToolMenuEntries(
         stringResource(R.string.proxy_server_list_real_connection_test),
         ProxyServerListToolAction.TestRealConnection,
     ),
-    IconDropdownMenuEntry(
+    if (layout == null) null else IconDropdownMenuEntry(
         key = "layout",
         title = stringResource(R.string.proxy_server_list_option_layout),
         children = listOf(
@@ -904,28 +1019,6 @@ private fun proxyServerListToolMenuEntries(
                 title = stringResource(R.string.proxy_server_list_option_sort_latency),
                 action = ProxyServerListToolAction.SetSortLatency,
                 selected = sort == ProxyServerListSortLatency,
-            ),
-        ),
-    ),
-    proxyServerListToolMenuEntry(
-        stringResource(R.string.proxy_server_list_copy_all_urls),
-        ProxyServerListToolAction.CopyAllUrls,
-    ),
-    IconDropdownMenuEntry(
-        key = "delete_proxy_servers",
-        title = stringResource(R.string.proxy_server_list_delete_proxy_servers),
-        children = listOf(
-            proxyServerListToolMenuEntry(
-                stringResource(R.string.proxy_server_list_delete_duplicates),
-                ProxyServerListToolAction.DeleteDuplicateServers,
-            ),
-            proxyServerListToolMenuEntry(
-                stringResource(R.string.proxy_server_list_delete_invalid),
-                ProxyServerListToolAction.DeleteInvalidServers,
-            ),
-            proxyServerListToolMenuEntry(
-                stringResource(R.string.proxy_server_list_delete_all),
-                ProxyServerListToolAction.DeleteAllServers,
             ),
         ),
     ),

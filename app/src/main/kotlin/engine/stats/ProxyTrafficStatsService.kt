@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import app.R
 import engine.xray.XrayStatsApiConfig
 import features.logs.AndroidAppLogger
+import features.proxy.server.list.ProxySelectionActivity
 import features.quicksettings.RootQuickSettingsOperationService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +29,6 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
-import system.AndroidLauncherIcon
 import kotlin.time.Duration.Companion.milliseconds
 import utils.toReadableBytes
 
@@ -42,7 +42,7 @@ class ProxyTrafficStatsService : Service() {
         PendingIntent.getActivity(
             this,
             0,
-            AndroidLauncherIcon.launchIntent(this),
+            ProxySelectionActivity.launchIntent(this),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }

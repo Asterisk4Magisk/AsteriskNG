@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,13 +83,15 @@ internal fun ProxyServerListPager(
     contentPadding: PaddingValues,
     stateStore: AndroidAppStateStore,
     updateAppState: ((AppState) -> AppState) -> Unit,
-    navigator: Navigator,
+    navigator: Navigator?,
     clipboard: Clipboard,
     tipNotifier: AndroidToastTipNotifier,
     scope: CoroutineScope,
     messages: ProxyServerListMessages,
     resultKey: String,
     onSelectedServerIdChange: (Int) -> Unit,
+    testingServerIds: Set<Int>,
+    onTestServer: (ProxyServerState) -> Unit,
     onDeleteServer: (ProxyServerState) -> Unit,
 ) {
     val context = LocalContext.current
@@ -104,6 +107,7 @@ internal fun ProxyServerListPager(
 
     HorizontalPager(
         state = groupPagerState,
+        overscrollEffect = if (navigator != null) rememberOverscrollEffect() else null,
         modifier = Modifier.fillMaxSize(),
         verticalAlignment = Alignment.Top,
     ) {
@@ -116,7 +120,7 @@ internal fun ProxyServerListPager(
             visibleGroupIds = groupState.visibleGroupIds,
             keyword = keyword,
         ).sortedForProxyServerList(sort)
-        val reorderEnabled = columns == 1 && sort == ProxyServerListSortDefault
+        val reorderEnabled = navigator != null && columns == 1 && sort == ProxyServerListSortDefault
 
         Box(Modifier.fillMaxSize()) {
             ProxyServerLazyGrid(
@@ -144,6 +148,8 @@ internal fun ProxyServerListPager(
                 messages = messages,
                 resultKey = resultKey,
                 onSelectedServerIdChange = onSelectedServerIdChange,
+                testingServerIds = testingServerIds,
+                onTestServer = onTestServer,
                 onDeleteServer = onDeleteServer,
                 onShowQrCode = { title, text ->
                     qrCodeDialogState = ProxyServerQrCodeDialogState(title, text)
@@ -172,7 +178,7 @@ private fun ProxyServerLazyGrid(
     contentPadding: PaddingValues,
     stateStore: AndroidAppStateStore,
     updateAppState: ((AppState) -> AppState) -> Unit,
-    navigator: Navigator,
+    navigator: Navigator?,
     clipboard: Clipboard,
     context: android.content.Context,
     tipNotifier: AndroidToastTipNotifier,
@@ -180,6 +186,8 @@ private fun ProxyServerLazyGrid(
     messages: ProxyServerListMessages,
     resultKey: String,
     onSelectedServerIdChange: (Int) -> Unit,
+    testingServerIds: Set<Int>,
+    onTestServer: (ProxyServerState) -> Unit,
     onDeleteServer: (ProxyServerState) -> Unit,
     onShowQrCode: (title: String, text: String) -> Unit,
     modifier: Modifier = Modifier,
@@ -234,16 +242,29 @@ private fun ProxyServerLazyGrid(
                     key = { server -> server.id },
                     contentType = { "proxy_server" },
                 ) { server ->
+                    val animation = Modifier.animateItem(
+                        fadeInSpec = null,
+                        fadeOutSpec = null,
+                        placementSpec = folmeSpring(damping = 0.9f, response = 0.38f),
+                    )
+                    if (navigator == null) {
+                        ProxyServerCompactCard(
+                            displayText = itemTextFormatter.displayOf(server, servers),
+                            latencyText = server.latency.trim(),
+                            testing = server.latency.isBlank() && server.id in testingServerIds,
+                            selected = selectedServerId == server.id,
+                            onSelect = { onSelectedServerIdChange(server.id) },
+                            onTest = { onTestServer(server) },
+                            modifier = animation,
+                        )
+                        return@items
+                    }
                     ReorderableItem(
                         state = reorderableLazyGridState.reorderableState,
                         key = server.id,
                         enabled = reorderEnabled,
                         modifier = Modifier.fillMaxWidth(),
-                        animateItemModifier = Modifier.animateItem(
-                            fadeInSpec = null,
-                            fadeOutSpec = null,
-                            placementSpec = folmeSpring(damping = 0.9f, response = 0.38f),
-                        ),
+                        animateItemModifier = animation,
                     ) { isDragging ->
                         ProxyServerListItem(
                             server = server,
@@ -255,7 +276,6 @@ private fun ProxyServerLazyGrid(
                             itemTextFormatter = itemTextFormatter,
                             groupState = groupState,
                             stateStore = stateStore,
-                            updateAppState = updateAppState,
                             navigator = navigator,
                             clipboard = clipboard,
                             context = context,
@@ -300,7 +320,6 @@ private fun ProxyServerListItem(
     itemTextFormatter: ProxyServerListItemTextFormatter,
     groupState: ProxyServerListGroups,
     stateStore: AndroidAppStateStore,
-    updateAppState: ((AppState) -> AppState) -> Unit,
     navigator: Navigator,
     clipboard: Clipboard,
     context: android.content.Context,
@@ -346,16 +365,7 @@ private fun ProxyServerListItem(
         compact = compact,
         isDragging = isDragging,
         dragModifier = dragModifier,
-        onSelect = {
-            onSelectedServerIdChange(server.id)
-            updateAppState { state ->
-                if (state.selectedProxyServerId == server.id) {
-                    state
-                } else {
-                    state.copy(selectedProxyServerId = server.id)
-                }
-            }
-        },
+        onSelect = { onSelectedServerIdChange(server.id) },
         copyActions = copyActions,
         onCopyAction = { action ->
             scope.launch {
