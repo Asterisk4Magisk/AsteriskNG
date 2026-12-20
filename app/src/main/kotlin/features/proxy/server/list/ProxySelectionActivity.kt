@@ -53,9 +53,11 @@ import top.yukonga.miuix.kmp.icon.extended.Layers
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import ui.AppTheme
+import ui.components.sheetHorizontalInsets
 import ui.feedback.AndroidToastTipNotifier
 import ui.keyColorFor
 import ui.layout.LocalAdaptiveWindow
+import ui.layout.LocalSheetHandlesHorizontalInsets
 import ui.layout.avoidFold
 import ui.layout.rememberAdaptiveWindow
 
@@ -134,6 +136,7 @@ private fun ProxySelectionSheet(
                 LocalUpdateAppState provides updateAppState,
                 LocalAppChromeState provides chromeState,
                 LocalAdaptiveWindow provides window,
+                LocalSheetHandlesHorizontalInsets provides true,
                 LocalIsWideScreen provides false,
             ) {
                 WindowBottomSheet(
@@ -146,6 +149,7 @@ private fun ProxySelectionSheet(
                     Box(
                         Modifier.fillMaxWidth()
                             .height(window.height * 0.85f)
+                            .sheetHorizontalInsets(insideMargin = 0.dp)
                             .consumeWindowInsets(WindowInsets.statusBars),
                     ) {
                         ProxyServerListContent(

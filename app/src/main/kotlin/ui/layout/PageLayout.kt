@@ -33,6 +33,7 @@ import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 internal val LocalRailHandlesHorizontalInsets = staticCompositionLocalOf { false }
+internal val LocalSheetHandlesHorizontalInsets = staticCompositionLocalOf { false }
 
 fun Modifier.pageReadableWidth(maxWidth: Dp = 1120.dp): Modifier = this
     .fillMaxWidth()
@@ -93,7 +94,7 @@ fun pageContentPaddingWithCutout(
     isWideScreen: Boolean,
     extraTop: Dp = 0.dp,
 ): PaddingValues {
-    val cutoutPadding = if (LocalRailHandlesHorizontalInsets.current) {
+    val cutoutPadding = if (LocalRailHandlesHorizontalInsets.current || LocalSheetHandlesHorizontalInsets.current) {
         PaddingValues()
     } else {
         WindowInsets.displayCutout.asPaddingValues()

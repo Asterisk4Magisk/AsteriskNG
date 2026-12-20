@@ -16,12 +16,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -31,6 +38,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -39,10 +47,20 @@ import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.layout.BottomSheetDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import ui.layout.LocalAdaptiveWindow
+import ui.layout.LocalSheetHandlesHorizontalInsets
 import ui.layout.avoidFold
+
+@Composable
+internal fun Modifier.sheetHorizontalInsets(insideMargin: Dp): Modifier {
+    // A centered sheet and its own margins already clear part or all of a side cutout.
+    val sideMargin = (LocalAdaptiveWindow.current.width - BottomSheetDefaults.maxWidth).coerceAtLeast(0.dp) / 2
+    return consumeWindowInsets(PaddingValues(horizontal = sideMargin + insideMargin))
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+}
 
 @Composable
 internal fun AdaptiveBottomSheet(
@@ -55,15 +73,23 @@ internal fun AdaptiveBottomSheet(
 ) {
     val window = LocalAdaptiveWindow.current
     val currentContent = rememberUpdatedState(content)
-    val sheetContent = remember { movableContentOf { currentContent.value() } }
+    val sheetContent = remember {
+        movableContentOf {
+            CompositionLocalProvider(LocalSheetHandlesHorizontalInsets provides true) {
+                currentContent.value()
+            }
+        }
+    }
     if (!window.hasSeparatingFold) {
+        val insets = Modifier.sheetHorizontalInsets(BottomSheetDefaults.insideMargin.width)
         WindowBottomSheet(
             show = show,
             // Miuix overlays its title on the actions. Measure the whole header in one slot.
-            startAction = { AsteriskSheetHeader(title, startAction, endAction) },
+            startAction = { Box(insets) { AsteriskSheetHeader(title, startAction, endAction) } },
             onDismissRequest = onDismissRequest,
-            content = sheetContent,
-        )
+        ) {
+            Box(insets) { sheetContent() }
+        }
     } else {
         AnimatedFoldDialog(
             show = show,
