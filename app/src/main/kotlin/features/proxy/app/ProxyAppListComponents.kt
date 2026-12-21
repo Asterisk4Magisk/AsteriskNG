@@ -19,6 +19,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,7 +58,6 @@ import features.proxy.app.model.ProxyAppIconRequest
 import features.proxy.app.model.ProxyAppListUserSpaceTabUi
 import ui.text.formatTemplate
 import features.proxy.app.model.name
-import androidx.compose.runtime.getValue
 import top.yukonga.miuix.kmp.glass.GlassPopupItem
 import top.yukonga.miuix.kmp.glass.GlassTransformPopup
 import ui.components.MenuButton
@@ -157,8 +161,11 @@ internal fun ProxyAppListModeMenu(
         symbol = MiuixIcons.Symbol.Tune,
         contentDescription = stringResource(R.string.proxy_app_list_mode),
     ) { popup, anchor, icon ->
+        // MenuButton mounts on demand. Start closed so MIUIX can animate from the icon.
+        var ready by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { ready = true }
         GlassTransformPopup(
-            show = popup.expanded,
+            show = ready && popup.expanded,
             onDismissRequest = popup::dismiss,
             modifier = popup.surfaceModifier,
             anchor = anchor,
