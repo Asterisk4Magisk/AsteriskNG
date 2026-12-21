@@ -16,7 +16,6 @@ import app.effects.ResourceFileSynchronizer
 import app.effects.EnhancementModuleUpgradeChecker
 import features.enhancement.AndroidEnhancementModuleBackend
 import features.enhancement.EnhancementModuleCoordinator
-import features.enhancement.EnhancementModulePrompt
 import features.logs.AndroidAccessLogRepository
 import features.logs.AndroidAsteriskdLogRepository
 import features.logs.AndroidCoreLogRepository
@@ -203,8 +202,6 @@ fun App(
                 LocalAppServices provides services,
             ) {
                 AppContent(padding = padding)
-                EnhancementModulePrompt()
-                features.resources.SharedCoreMigrationPrompt()
             }
         }
     }

@@ -15,7 +15,8 @@ import app.R
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import ui.layout.LocalPageBackdrop
 import ui.clipboard.ClipboardImportMode
 
 @Composable
@@ -26,7 +27,8 @@ internal fun ImportModeDialog(
     onDismissRequest: () -> Unit,
     onModeSelected: (ClipboardImportMode) -> Unit,
 ) {
-    WindowDialog(
+    GlassDialog(
+        backdrop = LocalPageBackdrop.current,
         show = show,
         title = title,
         onDismissRequest = onDismissRequest,

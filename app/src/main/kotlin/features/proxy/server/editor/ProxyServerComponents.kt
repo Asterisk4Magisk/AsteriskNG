@@ -37,8 +37,10 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
+import ui.layout.LocalPageBackdrop
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import ui.components.AsteriskNoWrapTextField
 import ui.text.formatTemplate
 
@@ -75,7 +77,8 @@ internal fun LazyListScope.strategyGroupProxyServer(
 
         SmallTitle(text = stringResource(R.string.proxy_editor_properties))
         ProxyEditorTextField(stringResource(R.string.proxy_editor_remarks), strategyGroupEdit.remarks) { strategyGroupEdit.remarks = it }
-        OverlayDropdownPreference(
+        GlassDropdownPreference(
+            backdrop = LocalPageBackdrop.current,
             title = stringResource(R.string.proxy_editor_strategy_group_type),
             items = strategyLabels.values.toList(),
             selectedIndex = strategyIndex.intValue,
@@ -87,7 +90,8 @@ internal fun LazyListScope.strategyGroupProxyServer(
                 strategyGroupEdit.strategy = strategyValues[index]
             },
         )
-        OverlayDropdownPreference(
+        GlassDropdownPreference(
+            backdrop = LocalPageBackdrop.current,
             title = stringResource(R.string.proxy_editor_strategy_group_source_group),
             items = effectiveGroupOptions.map { option -> option.label },
             selectedIndex = groupIndex.intValue,
@@ -134,7 +138,8 @@ internal fun LazyListScope.chainProxyServer(
                     .padding(horizontal = 12.dp)
                     .padding(bottom = 12.dp),
             ) {
-                OverlayDropdownPreference(
+                GlassDropdownPreference(
+                    backdrop = LocalPageBackdrop.current,
                     title = stringResource(R.string.proxy_editor_chain_member)
                         .formatTemplate("index" to index + 1),
                     items = effectiveMemberOptions.map { option -> option.label },
@@ -153,7 +158,7 @@ internal fun LazyListScope.chainProxyServer(
                     },
                 ) {
                     Icon(
-                        imageVector = MiuixIcons.Delete,
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
                         contentDescription = stringResource(R.string.common_delete),
                     )
                 }
@@ -186,7 +191,8 @@ internal fun proxyEditorSelectField(
 ): String {
     var selected by remember(value) { mutableStateOf(value) }
     val values = if (selected in options) options else listOf(selected) + options
-    OverlayDropdownPreference(
+    GlassDropdownPreference(
+        backdrop = LocalPageBackdrop.current,
         title = title,
         items = if (defaultLabel.isEmpty()) values else values.map { it.ifEmpty { defaultLabel } },
         selectedIndex = values.indexOf(selected),

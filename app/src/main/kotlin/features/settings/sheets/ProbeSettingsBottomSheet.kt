@@ -21,8 +21,8 @@ import engine.xray.XrayObservatorySettings
 import engine.xray.isValidLeastLoadInterval
 import engine.xray.isValidObservatoryDuration
 import features.settings.ProbeSettingsDraft
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
+import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
+import ui.layout.LocalPageBackdrop
 import ui.components.AdaptiveBottomSheet
 import utils.toIntInRangeOrNull
 
@@ -49,19 +49,13 @@ internal fun ProbeSettingsBottomSheet(
     AdaptiveBottomSheet(
         show = show,
         title = stringResource(R.string.settings_probe),
-        startAction = { TextButton(text = stringResource(R.string.common_cancel), onClick = onDismissRequest) },
-        endAction = {
-            TextButton(
-                text = stringResource(R.string.common_save),
-                enabled = fieldsValid && concurrent != null && sampling != null,
-                onClick = {
-                    if (fieldsValid && concurrent != null && sampling != null) {
-                        onSave(url, concurrent, observatory.copy(leastLoadSampling = sampling).normalized())
-                    }
-                },
-            )
-        },
         onDismissRequest = onDismissRequest,
+        saveEnabled = fieldsValid && concurrent != null && sampling != null,
+        onSave = {
+            if (fieldsValid && concurrent != null && sampling != null) {
+                onSave(url, concurrent, observatory.copy(leastLoadSampling = sampling).normalized())
+            }
+        },
     ) {
         key(show) {
             SettingsSheetContent {
@@ -102,7 +96,8 @@ internal fun ProbeSettingsBottomSheet(
                         LeastLoadMinIntervalSeconds,
                     ),
                 )
-                WindowDropdownPreference(
+                GlassDropdownPreference(
+                    backdrop = LocalPageBackdrop.current,
                     title = stringResource(R.string.settings_observatory_least_load_method),
                     items = ObservatoryHttpMethods,
                     selectedIndex = ObservatoryHttpMethods.indexOf(observatory.leastLoadMethod),

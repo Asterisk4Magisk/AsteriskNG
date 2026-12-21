@@ -1,8 +1,6 @@
 // Copyright 2026, AsteriskNG contributors
 // SPDX-License-Identifier: GPL-3.0
 
-@file:OptIn(ExperimentalScrollBarApi::class)
-
 package features.routing
 
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,7 +16,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
@@ -44,15 +41,11 @@ import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.VerticalScrollBar
-import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.extended.Tune
-import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Tune
 import ui.clipboard.ClipboardImportException
 import ui.clipboard.ClipboardImportFailure
 import ui.clipboard.ClipboardImportMode
@@ -67,12 +60,12 @@ import ui.components.NavigationIcon
 import ui.components.longPressReorderDragHandle
 import ui.components.rememberAsteriskReorderableLazyListState
 import ui.components.rememberReorderPreview
-import ui.components.rememberReorderableLazyListContentPaddingWithoutTop
-import ui.components.rememberReorderableScrollThresholdPadding
 import ui.components.reorderByIds
 import ui.layout.AdaptiveTopAppBar
 import ui.layout.InlineEditorLayout
 import ui.layout.LocalAdaptiveWindow
+import ui.layout.PageScaffold
+import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageListPadding
 import ui.layout.pageScrollModifiers
@@ -231,7 +224,7 @@ fun RoutingPage(
         )
     }
 
-    Scaffold(
+    PageScaffold(
         topBar = {
             AdaptiveTopAppBar(
                 title = stringResource(R.string.routing_title),
@@ -249,7 +242,7 @@ fun RoutingPage(
                     )
                     NavigationIcon(
                         onClick = { if (!showRuleEditor) openRule(null) },
-                        imageVector = MiuixIcons.Add,
+                        symbol = MiuixIcons.Symbol.Add,
                         contentDescription = stringResource(R.string.routing_add_rule),
                     )
                     RoutingClipboardMenu { action ->
@@ -295,8 +288,6 @@ fun RoutingPage(
         )
         val listPadding = pageListPadding(contentPadding)
         val lazyListState = rememberLazyListState()
-        val listBottomPadding = listPadding.calculateBottomPadding()
-        val lazyContentPadding = rememberReorderableLazyListContentPaddingWithoutTop(listPadding)
         val preview = rememberReorderPreview(rules, { it.id }) { ids ->
             updateAppState { state ->
                 state.copy(routeRules = state.routeRules.reorderByIds(ids, { it.id }))
@@ -307,9 +298,7 @@ fun RoutingPage(
             lazyListState = lazyListState,
             itemCount = rules.size,
             itemIndexOffset = RouteRuleListHeaderItemCount,
-            scrollThresholdPadding = rememberReorderableScrollThresholdPadding(
-                bottom = listBottomPadding,
-            ),
+            scrollThresholdPadding = listPadding,
             onMove = preview.onMove,
         )
 
@@ -320,10 +309,8 @@ fun RoutingPage(
             list = {
                 LazyColumn(
                     state = lazyListState,
-                    modifier = Modifier
-                        .padding(top = listPadding.calculateTopPadding())
-                        .pageScrollModifiers(topAppBarScrollBehavior),
-                    contentPadding = lazyContentPadding,
+                    modifier = Modifier.pageScrollModifiers(topAppBarScrollBehavior),
+                    contentPadding = listPadding,
                 ) {
                     item(key = RoutingPolicyItemKey) {
                         SmallTitle(text = stringResource(R.string.routing_domain_policy))
@@ -382,11 +369,7 @@ fun RoutingPage(
                         }
                     }
                 }
-                VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                    trackPadding = contentPadding,
-                )
+                PageScrollBar(lazyListState, contentPadding, topAppBarScrollBehavior)
             },
             editor = { modifier ->
                 editor(
@@ -475,11 +458,10 @@ private fun RoutingDefaultOutboundMenu(
     onSelectedTagChange: (String) -> Unit,
 ) {
     IconDropdownMenu(
-        imageVector = MiuixIcons.Tune,
+        symbol = MiuixIcons.Symbol.Tune,
         contentDescription = stringResource(R.string.routing_default_outbound_tag),
         entries = outboundOptions.map { option ->
             IconDropdownMenuEntry(
-                key = option.tag,
                 title = option.label,
                 selected = option.tag == selectedTag,
                 action = option.tag,
@@ -503,16 +485,14 @@ private fun RoutingClipboardMenu(
     onAction: (RoutingClipboardAction) -> Unit,
 ) {
     IconDropdownMenu(
-        imageVector = MiuixIcons.More,
+        symbol = MiuixIcons.Symbol.More,
         contentDescription = stringResource(R.string.common_more),
         entries = listOf(
             IconDropdownMenuEntry(
-                key = "import-clipboard",
                 title = stringResource(R.string.common_import_from_clipboard),
                 action = RoutingClipboardAction.Import,
             ),
             IconDropdownMenuEntry(
-                key = "export-clipboard",
                 title = stringResource(R.string.common_export_to_clipboard),
                 action = RoutingClipboardAction.Export,
             ),

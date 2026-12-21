@@ -1,8 +1,6 @@
 // Copyright 2026, AsteriskNG contributors
 // SPDX-License-Identifier: GPL-3.0
 
-@file:OptIn(ExperimentalScrollBarApi::class)
-
 package features.proxy.server.list
 
 import androidx.compose.foundation.layout.Arrangement
@@ -10,10 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -54,9 +50,6 @@ import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.basic.VerticalScrollBar
-import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
-import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
 import ui.clipboard.setPlainText
 import ui.components.rememberReorderPreview
 import ui.components.reorderByIds
@@ -64,6 +57,7 @@ import ui.components.longPressReorderDragHandle
 import ui.components.rememberAsteriskReorderableLazyGridState
 import ui.components.rememberReorderableScrollThresholdPadding
 import ui.feedback.AndroidToastTipNotifier
+import ui.layout.PageScrollBar
 import ui.layout.pageScrollModifiers
 
 @Composable
@@ -198,6 +192,7 @@ private fun ProxyServerLazyGrid(
     val gridHorizontalExtra = if (compact) ProxyServerListGridSpacing else 0.dp
     val gridItemSpacing = if (compact) ProxyServerListGridSpacing else 0.dp
     val gridContentPadding = PaddingValues(
+        top = listPadding.calculateTopPadding(),
         start = listPadding.calculateStartPadding(layoutDirection) + gridHorizontalExtra,
         end = listPadding.calculateEndPadding(layoutDirection) + gridHorizontalExtra,
         bottom = listPadding.calculateBottomPadding(),
@@ -212,6 +207,7 @@ private fun ProxyServerLazyGrid(
         lazyGridState = gridState,
         itemCount = pageServers.size,
         scrollThresholdPadding = rememberReorderableScrollThresholdPadding(
+            top = listPadding.calculateTopPadding(),
             bottom = dragScrollThresholdBottomPadding,
         ),
         onMove = preview.onMove,
@@ -221,9 +217,7 @@ private fun ProxyServerLazyGrid(
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
             state = gridState,
-            modifier = Modifier
-                .padding(top = listPadding.calculateTopPadding())
-                .pageScrollModifiers(topAppBarScrollBehavior),
+            modifier = Modifier.pageScrollModifiers(topAppBarScrollBehavior),
             contentPadding = gridContentPadding,
             verticalArrangement = Arrangement.spacedBy(gridItemSpacing),
             horizontalArrangement = Arrangement.spacedBy(gridItemSpacing),
@@ -301,11 +295,7 @@ private fun ProxyServerLazyGrid(
                 }
             }
         }
-        VerticalScrollBar(
-            adapter = rememberScrollBarAdapter(gridState),
-            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-            trackPadding = contentPadding,
-        )
+        PageScrollBar(gridState, contentPadding, topAppBarScrollBehavior)
     }
 }
 

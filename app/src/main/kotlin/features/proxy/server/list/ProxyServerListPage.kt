@@ -57,7 +57,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
+import ui.layout.PageScaffold
 import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageListPadding
 import ui.components.DeleteConfirmationDialog
@@ -339,7 +339,7 @@ internal fun ProxyServerListContent(
             }
     }
 
-    Scaffold(
+    PageScaffold(
         topBar = {
             ProxyServerListTopBar(
                 contentWidth = if (preferredColumns == 1) 800.dp else 1200.dp,

@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.R
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import ui.components.AdaptiveBottomSheet
 
@@ -55,31 +54,19 @@ internal fun LocalProxySettingsBottomSheet(
     AdaptiveBottomSheet(
         show = show,
         title = stringResource(R.string.settings_local_proxy),
-        startAction = {
-            TextButton(
-                text = stringResource(R.string.common_cancel),
-                onClick = onDismissRequest,
-            )
-        },
-        endAction = {
-            TextButton(
-                text = stringResource(R.string.common_save),
-                onClick = {
-                    if (portError == null && inboundProxyPortError == null && bridgePortError == null) {
-                        onSave(
-                            inboundProxyPort.trim(),
-                            bpf2SocksBridgePort.trim(),
-                            port.trim(),
-                            enableDynamicPort,
-                            listenAllInterfaces,
-                            username.trim(),
-                            password,
-                        )
-                    }
-                },
-            )
-        },
         onDismissRequest = onDismissRequest,
+        saveEnabled = portError == null && inboundProxyPortError == null && bridgePortError == null,
+        onSave = {
+            onSave(
+                inboundProxyPort.trim(),
+                bpf2SocksBridgePort.trim(),
+                port.trim(),
+                enableDynamicPort,
+                listenAllInterfaces,
+                username.trim(),
+                password,
+            )
+        },
     ) {
         key(show, showInboundProxyPort, useTun2SocksProxyPort, useBpf2SocksProxyPort) {
             SettingsSheetContent {

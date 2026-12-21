@@ -3,36 +3,39 @@
 
 package ui.components
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.symbol.Back
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
 
 @Composable
 internal fun NavigationIcon(
     onClick: () -> Unit,
-    imageVector: ImageVector,
+    symbol: VariableSymbol,
     modifier: Modifier = Modifier,
     iconModifier: Modifier = Modifier,
     contentDescription: String? = null,
 ) {
     val layoutDirection = LocalLayoutDirection.current
-    IconButton(
+    GlassIconButton(
         modifier = modifier,
         onClick = onClick,
     ) {
         Icon(
-            modifier = iconModifier.graphicsLayer {
+            modifier = iconModifier.size(26.dp).graphicsLayer {
                 if (layoutDirection == LayoutDirection.Rtl) scaleX = -1f
             },
-            imageVector = imageVector,
+            painter = rememberSymbolPainter(symbol),
             contentDescription = contentDescription,
             tint = colorScheme.onBackground,
         )
@@ -46,7 +49,7 @@ internal fun BackNavigationIcon(
 ) {
     NavigationIcon(
         onClick = onClick,
-        imageVector = MiuixIcons.Back,
+        symbol = MiuixIcons.Symbol.Back,
         modifier = modifier,
     )
 }

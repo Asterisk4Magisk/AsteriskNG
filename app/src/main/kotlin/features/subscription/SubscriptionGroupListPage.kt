@@ -1,13 +1,10 @@
 // Copyright 2026, AsteriskNG contributors
 // SPDX-License-Identifier: GPL-3.0
 
-@file:OptIn(ExperimentalScrollBarApi::class)
-
 package features.subscription
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,7 +16,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -51,13 +47,9 @@ import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.VerticalScrollBar
-import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
+import top.yukonga.miuix.kmp.icon.symbol.Add
 import ui.clipboard.setPlainText
 import ui.components.BackNavigationIcon
 import ui.components.DeleteConfirmationDialog
@@ -66,12 +58,12 @@ import ui.components.NavigationIcon
 import ui.components.longPressReorderDragHandle
 import ui.components.rememberAsteriskReorderableLazyListState
 import ui.components.rememberReorderPreview
-import ui.components.rememberReorderableLazyListContentPaddingWithoutTop
-import ui.components.rememberReorderableScrollThresholdPadding
 import ui.components.reorderByIds
 import ui.layout.AdaptiveTopAppBar
 import ui.layout.InlineEditorLayout
 import ui.layout.LocalAdaptiveWindow
+import ui.layout.PageScaffold
+import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageListPadding
 import ui.layout.pageScrollModifiers
@@ -263,7 +255,7 @@ fun SubscriptionGroupListPage(
         }
     }
 
-    Scaffold(
+    PageScaffold(
         topBar = {
             AdaptiveTopAppBar(
                 title = stringResource(R.string.subscription_group_list_title),
@@ -282,7 +274,7 @@ fun SubscriptionGroupListPage(
                                 openGroupEditor(null)
                             }
                         },
-                        imageVector = MiuixIcons.Add,
+                        symbol = MiuixIcons.Symbol.Add,
                     )
                 },
             )
@@ -295,7 +287,6 @@ fun SubscriptionGroupListPage(
             isWideScreen = isWideScreen,
         )
         val listPadding = pageListPadding(contentPadding)
-        val lazyContentPadding = rememberReorderableLazyListContentPaddingWithoutTop(listPadding)
         val preview = rememberReorderPreview(groups, SubscriptionGroupState::id) { ids ->
             updateAppState { state ->
                 state.copy(
@@ -308,9 +299,7 @@ fun SubscriptionGroupListPage(
             lazyListState = lazyListState,
             itemCount = groups.size,
             itemIndexOffset = SubscriptionGroupListHeaderItemCount,
-            scrollThresholdPadding = rememberReorderableScrollThresholdPadding(
-                bottom = listPadding.calculateBottomPadding(),
-            ),
+            scrollThresholdPadding = listPadding,
             onMove = preview.onMove,
         )
 
@@ -320,10 +309,8 @@ fun SubscriptionGroupListPage(
             list = {
                 LazyColumn(
                     state = lazyListState,
-                    modifier = Modifier
-                        .padding(top = listPadding.calculateTopPadding())
-                        .pageScrollModifiers(topAppBarScrollBehavior),
-                    contentPadding = lazyContentPadding,
+                    modifier = Modifier.pageScrollModifiers(topAppBarScrollBehavior),
+                    contentPadding = listPadding,
                 ) {
                     item(key = "subscription_title") {
                         SmallTitle(text = stringResource(R.string.subscription_group_list))
@@ -387,11 +374,7 @@ fun SubscriptionGroupListPage(
                         }
                     }
                 }
-                VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                    trackPadding = contentPadding,
-                )
+                PageScrollBar(lazyListState, contentPadding, topAppBarScrollBehavior)
             },
             editor = { modifier ->
                 SubscriptionGroupEditorDialog(

@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.AppServices
 import app.AppState
@@ -58,6 +59,7 @@ import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import ui.clipboard.getPlainText
 import ui.components.DeleteConfirmationDialog
+import ui.components.PageSearchBar
 import ui.feedback.AndroidToastTipNotifier
 import ui.layout.AdaptiveTopAppBar
 import ui.text.formatTemplate
@@ -122,7 +124,7 @@ internal fun ProxyServerListTopBar(
     }
 
     AdaptiveTopAppBar(
-        title = androidx.compose.ui.res.stringResource(R.string.proxy_server_list_title),
+        title = stringResource(R.string.proxy_server_list_title),
         isWideScreen = isWideScreen || navigator == null,
         scrollBehavior = scrollBehavior,
         navigationIcon = navigationIcon,
@@ -155,12 +157,10 @@ internal fun ProxyServerListTopBar(
         },
         bottomContent = {
             Column(Modifier.pageReadableWidth(maxWidth = contentWidth)) {
-                ProxyServerListSearchBar(
+                PageSearchBar(
                     searchValue = searchValue,
                     onSearchValueChange = onSearchValueChange,
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp)
-                        .padding(bottom = 12.dp),
+                    label = stringResource(R.string.proxy_server_list_search_label),
                 )
                 if (groupState.showGroupTabs) {
                     ProxyServerListGroupTabs(

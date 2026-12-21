@@ -37,7 +37,8 @@ import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import ui.layout.LocalPageBackdrop
 import ui.components.AnimatedFieldMessage
 
 @Composable
@@ -94,7 +95,8 @@ internal fun ResourceAutoUpdatePreferences(
             }
         },
     )
-    WindowDialog(
+    GlassDialog(
+        backdrop = LocalPageBackdrop.current,
         show = editing,
         title = stringResource(R.string.settings_resource_files_auto_update_interval_title),
         onDismissRequest = { editing = false },

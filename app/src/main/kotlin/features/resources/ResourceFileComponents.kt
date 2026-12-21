@@ -47,7 +47,6 @@ import app.R
 import app.ResourceFileStatus
 import app.ResourceFileUpdateSource
 import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
@@ -55,15 +54,17 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Edit
-import top.yukonga.miuix.kmp.icon.extended.Refresh
-import top.yukonga.miuix.kmp.icon.extended.Replace
-import top.yukonga.miuix.kmp.icon.extended.Reset
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Replace
+import top.yukonga.miuix.kmp.icon.symbol.Reset
 import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.OverlaySpinnerPreference
+import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
+import ui.layout.LocalPageBackdrop
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
+import top.yukonga.miuix.kmp.glass.GlassDialog
 import ui.text.formatTemplate
 import utils.ReadableByteUnit
 import utils.toReadableBytes
@@ -115,11 +116,6 @@ internal fun ResourceFileSourceCard(
     val directCidrIpv4UrlDraftState = rememberTextFieldState(initialText = customDirectCidrIpv4Url)
     val directCidrIpv6UrlDraftState = rememberTextFieldState(initialText = customDirectCidrIpv6Url)
     val selectedIndex = selectedSource.takeIf { it in sourceOptions.indices } ?: 0
-    val sourceItems = sourceOptions.map { option ->
-        DropdownItem(
-            text = option,
-        )
-    }
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -158,9 +154,10 @@ internal fun ResourceFileSourceCard(
             )
         }
         val sourcePreference: @Composable () -> Unit = {
-            OverlaySpinnerPreference(
+            GlassDropdownPreference(
+                backdrop = LocalPageBackdrop.current,
                 title = stringResource(R.string.settings_resource_files_source),
-                items = sourceItems,
+                items = sourceOptions,
                 selectedIndex = selectedIndex,
                 onSelectedIndexChange = { index ->
                     if (index == ResourceFileSourceCustom) {
@@ -229,7 +226,8 @@ private fun CustomResourceFileSourceDialog(
     onDismissRequest: () -> Unit,
     onSave: () -> Unit,
 ) {
-    WindowDialog(
+    GlassDialog(
+        backdrop = LocalPageBackdrop.current,
         show = show,
         title = stringResource(R.string.settings_resource_files_source_custom_title),
         onDismissRequest = onDismissRequest,
@@ -323,7 +321,7 @@ internal fun ResourceFileCard(
             onClick = onReplace,
         ) {
             Icon(
-                imageVector = MiuixIcons.Replace,
+                painter = rememberSymbolPainter(MiuixIcons.Symbol.Replace),
                 contentDescription = stringResource(R.string.common_replace),
                 tint = if (!cardActionsEnabled) {
                     MiuixTheme.colorScheme.disabledOnSecondaryVariant
@@ -337,7 +335,7 @@ internal fun ResourceFileCard(
             onClick = onRestore,
         ) {
             Icon(
-                imageVector = MiuixIcons.Reset,
+                painter = rememberSymbolPainter(MiuixIcons.Symbol.Reset),
                 contentDescription = stringResource(R.string.common_restore),
                 tint = if (!cardActionsEnabled) {
                     MiuixTheme.colorScheme.disabledOnSecondaryVariant
@@ -457,7 +455,8 @@ internal fun CustomResourceFileEditorDialog(
     onDismissRequest: () -> Unit,
     onSave: (name: String, url: String) -> Boolean,
 ) {
-    WindowDialog(
+    GlassDialog(
+        backdrop = LocalPageBackdrop.current,
         show = show,
         title = stringResource(R.string.settings_resource_files_custom_file),
         onDismissRequest = onDismissRequest,
@@ -537,7 +536,7 @@ internal fun CustomResourceFileCard(
             onClick = { onReplace(fileStatus.file) },
         ) {
             Icon(
-                imageVector = MiuixIcons.Replace,
+                painter = rememberSymbolPainter(MiuixIcons.Symbol.Replace),
                 contentDescription = stringResource(R.string.common_replace),
                 tint = if (!cardActionsEnabled) {
                     MiuixTheme.colorScheme.disabledOnSecondaryVariant
@@ -551,7 +550,7 @@ internal fun CustomResourceFileCard(
             onClick = { onEdit(fileStatus.file) },
         ) {
             Icon(
-                imageVector = MiuixIcons.Edit,
+                painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit),
                 contentDescription = stringResource(R.string.common_edit),
                 tint = if (!cardActionsEnabled) {
                     MiuixTheme.colorScheme.disabledOnSecondaryVariant
@@ -565,7 +564,7 @@ internal fun CustomResourceFileCard(
             onClick = { onDelete(fileStatus.file) },
         ) {
             Icon(
-                imageVector = MiuixIcons.Delete,
+                painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
                 contentDescription = stringResource(R.string.common_delete),
                 tint = if (!cardActionsEnabled) {
                     MiuixTheme.colorScheme.disabledOnSecondaryVariant
@@ -589,7 +588,7 @@ private fun ResourceFileUpdateAction(
             onClick = onClick,
         ) {
             Icon(
-                imageVector = MiuixIcons.Refresh,
+                painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
                 contentDescription = stringResource(R.string.common_update),
                 tint = if (enabled) {
                     MiuixTheme.colorScheme.onSurface
@@ -604,7 +603,7 @@ private fun ResourceFileUpdateAction(
             onClick = {},
         ) {
             Icon(
-                imageVector = MiuixIcons.Refresh,
+                painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
                 contentDescription = stringResource(R.string.settings_resource_file_update_queued),
                 tint = MiuixTheme.colorScheme.primary,
             )

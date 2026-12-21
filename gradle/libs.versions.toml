@@ -15,7 +15,7 @@ kotlinx-serialization-json = "1.13.0"
 ksp = "2.3.16"
 ktor = "3.6.2"
 libsu = "6.0.0"
-miuix = "0.9.4"
+miuix = "0.9.5-rc06"
 protobuf = "4.37.0"
 protobuf-plugin = "0.10.1"
 reorderable = "3.1.0"
@@ -43,7 +43,8 @@ kage = { module = "com.github.android-password-store:kage", version.ref = "kage"
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization-json" }
 ktor-http = { module = "io.ktor:ktor-http", version.ref = "ktor" }
 libsu-core = { module = "com.github.topjohnwu.libsu:core", version.ref = "libsu" }
-miuix-icons = { module = "top.yukonga.miuix.kmp:miuix-icons", version.ref = "miuix" }
+miuix-glass = { module = "top.yukonga.miuix.kmp:miuix-glass", version.ref = "miuix" }
+miuix-icons-symbol = { module = "top.yukonga.miuix.kmp:miuix-icons-symbol", version.ref = "miuix" }
 miuix-nav = { module = "top.yukonga.miuix.kmp:miuix-nav", version.ref = "miuix" }
 miuix-preference = { module = "top.yukonga.miuix.kmp:miuix-preference", version.ref = "miuix" }
 miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui", version.ref = "miuix" }

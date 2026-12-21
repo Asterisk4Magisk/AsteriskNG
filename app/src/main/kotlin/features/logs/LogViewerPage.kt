@@ -1,8 +1,6 @@
 // Copyright 2026, AsteriskNG contributors
 // SPDX-License-Identifier: GPL-3.0
 
-@file:OptIn(ExperimentalScrollBarApi::class)
-
 package features.logs
 
 import android.content.Context
@@ -13,7 +11,6 @@ import app.LocalAppServices
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,7 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -40,25 +36,22 @@ import kotlinx.coroutines.withContext
 import androidx.compose.ui.res.stringResource
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.PullToRefresh
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.ScrollBarDefaults
-import top.yukonga.miuix.kmp.basic.VerticalScrollBar
-import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Pause
-import top.yukonga.miuix.kmp.icon.extended.Play
-import top.yukonga.miuix.kmp.icon.extended.Share
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Pause
+import top.yukonga.miuix.kmp.icon.symbol.Play
+import top.yukonga.miuix.kmp.icon.symbol.Share
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.layout.AdaptiveTopAppBar
 import ui.text.formatTemplate
+import ui.layout.PageScaffold
+import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageReadableWidth
 import ui.layout.pageScrollModifiers
 import ui.clipboard.setPlainText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
 
 internal val logViewerPauseResumeIconSize = 22.dp
 
@@ -135,7 +128,7 @@ private fun LogViewerPage(
         }
     }
 
-    Scaffold(
+    PageScaffold(
         topBar = {
             AdaptiveTopAppBar(
                 title = title,
@@ -150,7 +143,7 @@ private fun LogViewerPage(
                 actions = {
                     NavigationIcon(
                         onClick = { paused = !paused },
-                        imageVector = if (paused) MiuixIcons.Play else MiuixIcons.Pause,
+                        symbol = if (paused) MiuixIcons.Symbol.Play else MiuixIcons.Symbol.Pause,
                         iconModifier = Modifier.size(logViewerPauseResumeIconSize),
                         contentDescription = stringResource(
                             if (paused) R.string.logs_resume else R.string.logs_pause,
@@ -170,7 +163,7 @@ private fun LogViewerPage(
                                 }
                             }
                         },
-                        imageVector = MiuixIcons.Share,
+                        symbol = MiuixIcons.Symbol.Share,
                         contentDescription = exportDescription,
                     )
                     NavigationIcon(
@@ -181,7 +174,7 @@ private fun LogViewerPage(
                                 logEntries = emptyList()
                             }
                         },
-                        imageVector = MiuixIcons.Delete,
+                        symbol = MiuixIcons.Symbol.Delete,
                         contentDescription = stringResource(R.string.common_delete),
                     )
                 },
@@ -263,15 +256,13 @@ private fun LogViewerPage(
                             }
                         }
                     }
-                    VerticalScrollBar(
-                        adapter = rememberScrollBarAdapter(lazyListState),
-                        modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                    PageScrollBar(
+                        state = lazyListState,
+                        scrollBehavior = topAppBarScrollBehavior,
                         trackPadding = listPadding,
                         thumbWidth = 5.dp,
                         thumbMinLength = 48.dp,
-                        colors = ScrollBarDefaults.scrollBarColors(
-                            thumbColor = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.4f),
-                        ),
+                        thumbColor = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.4f),
                     )
                 }
             }

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -44,21 +43,21 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.VerticalScrollBar
-import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.GridView
-import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.extended.Ok
-import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
+import top.yukonga.miuix.kmp.icon.symbol.GridView
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.components.BackNavigationIcon
 import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
 import ui.components.NavigationIcon
+import ui.components.PageSearchBar
 import ui.layout.AdaptiveTopAppBar
+import ui.layout.PageScaffold
+import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageListPadding
 import ui.layout.pageScrollModifiers
@@ -80,7 +79,7 @@ internal fun AppPackagePickerAction(
     ) {
         Icon(
             modifier = Modifier.size(20.dp),
-            imageVector = MiuixIcons.GridView,
+            painter = rememberSymbolPainter(MiuixIcons.Symbol.GridView),
             contentDescription = stringResource(R.string.proxy_app_list_pick_installed_apps),
             tint = MiuixTheme.colorScheme.onSurface,
         )
@@ -98,7 +97,6 @@ internal fun AppPackagePickerAction(
     }
 }
 
-@OptIn(ExperimentalScrollBarApi::class)
 @Composable
 internal fun AppPackagePickerDialog(
     initialValues: List<String>,
@@ -160,7 +158,7 @@ internal fun AppPackagePickerDialog(
         ),
     ) {
         val topAppBarScrollBehavior = MiuixScrollBehavior()
-        Scaffold(
+        PageScaffold(
             topBar = {
                 AdaptiveTopAppBar(
                     title = title,
@@ -171,11 +169,11 @@ internal fun AppPackagePickerDialog(
                     },
                     actions = {
                         IconDropdownMenu(
-                            imageVector = MiuixIcons.More,
+                            renderInRootScaffold = false,
+                            symbol = MiuixIcons.Symbol.More,
                             contentDescription = stringResource(R.string.proxy_app_list_more_actions),
                             entries = listOf(
                                 IconDropdownMenuEntry(
-                                    key = "show-system-apps",
                                     title = stringResource(R.string.proxy_app_list_show_system_apps),
                                     selected = showSystemApps,
                                     action = Unit,
@@ -185,17 +183,15 @@ internal fun AppPackagePickerDialog(
                         )
                         NavigationIcon(
                             onClick = { onConfirm(selectedPackages) },
-                            imageVector = MiuixIcons.Ok,
+                            symbol = MiuixIcons.Symbol.Ok,
                             contentDescription = stringResource(R.string.common_save),
                         )
                     },
                     bottomContent = {
-                        ProxyAppListSearchBar(
+                        PageSearchBar(
                             searchValue = searchQuery,
                             onSearchValueChange = { searchQuery = it },
-                            modifier = Modifier
-                                .padding(horizontal = 12.dp)
-                                .padding(bottom = 12.dp),
+                            label = stringResource(R.string.proxy_app_list_search_label),
                         )
                     },
                 )
@@ -241,11 +237,7 @@ internal fun AppPackagePickerDialog(
                         }
                     }
                 }
-                VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                    trackPadding = contentPadding,
-                )
+                PageScrollBar(lazyListState, contentPadding, topAppBarScrollBehavior)
                 if (loading && apps.isEmpty()) {
                     Column(
                         modifier = Modifier

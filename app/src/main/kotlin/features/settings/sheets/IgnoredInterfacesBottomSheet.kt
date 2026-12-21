@@ -10,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import app.R
-import top.yukonga.miuix.kmp.basic.TextButton
 import ui.components.AdaptiveBottomSheet
 import ui.components.StringListEditor
 
@@ -28,20 +27,9 @@ internal fun IgnoredInterfacesBottomSheet(
     AdaptiveBottomSheet(
         show = show,
         title = stringResource(R.string.settings_ignored_interfaces),
-        startAction = {
-            TextButton(
-                text = stringResource(R.string.common_cancel),
-                onClick = onDismissRequest,
-            )
-        },
-        endAction = {
-            TextButton(
-                text = stringResource(R.string.common_save),
-                onClick = { onSave(selectedInterfaces) },
-                enabled = !editorPending && selectedInterfaces.all(::isIgnoredInterfaceSelector),
-            )
-        },
         onDismissRequest = onDismissRequest,
+        saveEnabled = !editorPending && selectedInterfaces.all(::isIgnoredInterfaceSelector),
+        onSave = { onSave(selectedInterfaces) },
     ) {
         SettingsSheetContent {
             StringListEditor(

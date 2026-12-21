@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -64,11 +65,12 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.ArrowUpDown
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Edit
-import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
-import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
+import top.yukonga.miuix.kmp.icon.symbol.CallOutMenu
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
+import ui.layout.LocalPageBackdrop
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.components.AdaptiveBottomSheet
 import ui.components.AnimatedFieldMessage
@@ -100,7 +102,8 @@ internal fun RoutingPolicyCard(
             .padding(horizontal = 12.dp)
             .padding(bottom = 12.dp),
     ) {
-        OverlayDropdownPreference(
+        GlassDropdownPreference(
+            backdrop = LocalPageBackdrop.current,
             title = stringResource(R.string.routing_domain_strategy),
             items = domainStrategyOptions,
             selectedIndex = selectedDomainStrategy,
@@ -184,14 +187,14 @@ internal fun RouteRuleCard(
             ) {
                 IconButton(onClick = onEdit, enabled = editEnabled) {
                     Icon(
-                        imageVector = MiuixIcons.Edit,
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit),
                         contentDescription = stringResource(R.string.routing_edit),
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
                 }
                 IconButton(onClick = onDelete) {
                     Icon(
-                        imageVector = MiuixIcons.Delete,
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
                         contentDescription = stringResource(R.string.routing_delete),
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
@@ -273,7 +276,7 @@ internal fun RouteRuleEditor(
         TextButton(text = stringResource(R.string.common_cancel), onClick = onDismissRequest)
     }
     val save: @Composable () -> Unit = {
-        TextButton(text = stringResource(R.string.common_save), onClick = saveRule, enabled = !inline || canSave)
+        TextButton(text = stringResource(R.string.common_save), onClick = saveRule, enabled = canSave)
     }
     val inlineFormState = remember(editorSession) { LazyListState() }
     val sheetFormState = remember(editorSession) { LazyListState() }
@@ -341,9 +344,9 @@ internal fun RouteRuleEditor(
         AdaptiveBottomSheet(
             show = show,
             title = title,
-            startAction = cancel,
-            endAction = save,
             onDismissRequest = onDismissRequest,
+            onSave = saveRule,
+            saveEnabled = canSave,
             content = form,
         )
     }
@@ -537,7 +540,8 @@ private fun RouteRuleEditorContent(
                 .fillMaxWidth()
                 .padding(bottom = 12.dp),
         )
-        WindowDropdownPreference(
+        GlassDropdownPreference(
+            backdrop = LocalPageBackdrop.current,
             title = stringResource(R.string.routing_network_label),
             items = RouteRuleNetwork.entries.map { option ->
                 when (option) {
@@ -571,6 +575,7 @@ private fun RouteRuleOutboundTagField(
     onOutboundChange: (RouteRuleOutboundOption) -> Unit,
 ) {
     val label = stringResource(R.string.routing_outbound_tag_label)
+    val field = rememberTextFieldState(initialText = outbound.label)
     val tag = outbound.tag.trim()
     val query = outbound.label.trim()
     val suggestions = remember(tag, query, options) {
@@ -583,23 +588,30 @@ private fun RouteRuleOutboundTagField(
         }
     }
     TextField(
-        value = outbound.label,
-        onValueChange = { value -> onOutboundChange(RouteRuleOutboundOption(tag = value, label = value)) },
+        state = field,
+        inputTransformation = InputTransformation {
+            val value = asCharSequence().toString()
+            if (value != outbound.label) {
+                onOutboundChange(RouteRuleOutboundOption(tag = value, label = value))
+            }
+        },
         label = label,
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         trailingIcon = {
             IconDropdownMenu(
-                imageVector = MiuixIcons.Basic.ArrowUpDown,
+                symbol = MiuixIcons.Symbol.CallOutMenu,
                 contentDescription = label,
                 entries = suggestions.map { option ->
                     IconDropdownMenuEntry(
-                        key = option.tag,
                         title = option.label,
                         selected = option.tag == tag,
                         action = option,
                     )
                 },
-                onAction = onOutboundChange,
+                onAction = { option ->
+                    field.setTextAndPlaceCursorAtEnd(option.label)
+                    onOutboundChange(option)
+                },
             )
         },
         modifier = Modifier.fillMaxWidth(),

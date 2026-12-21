@@ -23,7 +23,8 @@ import app.R
 import androidx.compose.ui.res.stringResource
 import features.settings.FragmentSettingsDraft
 import top.yukonga.miuix.kmp.preference.SwitchPreference
-import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
+import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
+import ui.layout.LocalPageBackdrop
 import utils.toIntInRangeOrNull
 
 private fun sanitizeFragmentRangeInput(input: String): String {
@@ -65,7 +66,8 @@ internal fun FragmentSettingsFields(
         label = "fragment-settings",
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            WindowDropdownPreference(
+            GlassDropdownPreference(
+                backdrop = LocalPageBackdrop.current,
                 title = stringResource(R.string.settings_fragment_packets),
                 items = FragmentPacketsValues,
                 selectedIndex = FragmentPacketsValues.indexOf(normalizeFragmentPackets(draft.packets)),

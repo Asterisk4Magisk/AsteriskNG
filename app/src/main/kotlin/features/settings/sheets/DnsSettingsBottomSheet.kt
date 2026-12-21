@@ -21,7 +21,6 @@ import app.R
 import engine.network.isValidFakeIpIpv4Pool
 import engine.network.isIpAddress
 import features.settings.DnsSettingsDraft
-import top.yukonga.miuix.kmp.basic.TextButton
 import ui.components.AdaptiveBottomSheet
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import ui.components.StringListEditor
@@ -61,31 +60,20 @@ internal fun DnsSettingsBottomSheet(
     AdaptiveBottomSheet(
         show = show,
         title = stringResource(R.string.settings_dns),
-        startAction = {
-            TextButton(
-                text = stringResource(R.string.common_cancel),
-                onClick = onDismissRequest,
-            )
-        },
-        endAction = {
-            TextButton(
-                text = stringResource(R.string.common_save),
-                enabled = fakeDnsPoolError == null,
-                onClick = {
-                    onSave(
-                        draft.copy(
-                            enableFakeDns = effectiveFakeDnsEnabled,
-                            fakeDnsIpv4Pool = draft.fakeDnsIpv4Pool.trim(),
-                            proxyDns = proxyDnsEntries,
-                            directDns = directDnsEntries,
-                            directDnsDomains = directDnsDomainEntries,
-                            dnsHosts = dnsHostEntries,
-                        ),
-                    )
-                },
-            )
-        },
         onDismissRequest = onDismissRequest,
+        saveEnabled = fakeDnsPoolError == null,
+        onSave = {
+            onSave(
+                draft.copy(
+                    enableFakeDns = effectiveFakeDnsEnabled,
+                    fakeDnsIpv4Pool = draft.fakeDnsIpv4Pool.trim(),
+                    proxyDns = proxyDnsEntries,
+                    directDns = directDnsEntries,
+                    directDnsDomains = directDnsDomainEntries,
+                    dnsHosts = dnsHostEntries,
+                ),
+            )
+        },
     ) {
         SettingsSheetContent {
             SwitchPreference(

@@ -37,7 +37,6 @@ import features.settings.servicecontrol.normalizeBssidOrNull
 import features.settings.servicecontrol.parseServiceCron
 import features.settings.servicecontrol.setWifiRuleEnabled
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.components.AdaptiveBottomSheet
@@ -67,25 +66,10 @@ internal fun ServiceControlBottomSheet(
     AdaptiveBottomSheet(
         show = show,
         title = stringResource(R.string.settings_service_control),
-        startAction = {
-            TextButton(
-                text = stringResource(R.string.common_cancel),
-                enabled = !saving,
-                onClick = { if (!saving) onDismissRequest() },
-            )
-        },
-        endAction = {
-            TextButton(
-                text = if (saving) {
-                    stringResource(R.string.settings_service_control_saving)
-                } else {
-                    stringResource(R.string.common_save)
-                },
-                enabled = canSave,
-                onClick = { if (canSave) onSave(draft) },
-            )
-        },
         onDismissRequest = { if (!saving) onDismissRequest() },
+        saveEnabled = canSave,
+        savingLabel = if (saving) stringResource(R.string.settings_service_control_saving) else null,
+        onSave = { if (canSave) onSave(draft) },
     ) {
         key(show) {
             SettingsSheetContent {

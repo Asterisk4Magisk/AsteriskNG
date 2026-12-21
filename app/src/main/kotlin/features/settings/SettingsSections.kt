@@ -30,7 +30,8 @@ import system.AndroidLauncherIcon
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import ui.components.WarningConfirmDialog
 import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
+import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
+import ui.layout.LocalPageBackdrop
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 
 @Composable
@@ -48,7 +49,8 @@ internal fun SettingsThemeSection(
 ) {
     SmallTitle(text = stringResource(R.string.settings_theme))
     SettingsSectionCard {
-        OverlayDropdownPreference(
+        GlassDropdownPreference(
+            backdrop = LocalPageBackdrop.current,
             title = stringResource(R.string.settings_color_mode),
             items = colorModeOptions,
             selectedIndex = colorMode,
@@ -59,14 +61,16 @@ internal fun SettingsThemeSection(
             enter = fadeIn() + expandVertically(),
             exit = shrinkVertically() + fadeOut(),
         ) {
-            OverlayDropdownPreference(
+            GlassDropdownPreference(
+                backdrop = LocalPageBackdrop.current,
                 title = stringResource(R.string.settings_theme_color),
                 items = keyColorOptions,
                 selectedIndex = seedIndex,
                 onSelectedIndexChange = onSeedIndexChange,
             )
         }
-        OverlayDropdownPreference(
+        GlassDropdownPreference(
+            backdrop = LocalPageBackdrop.current,
             title = stringResource(R.string.settings_language),
             items = languageOptions,
             selectedIndex = languageMode,
@@ -225,7 +229,8 @@ internal fun SettingsCoreSection(
             summary = stringResource(R.string.settings_probe_summary),
             onClick = onOpenProbeSettings,
         )
-        OverlayDropdownPreference(
+        GlassDropdownPreference(
+            backdrop = LocalPageBackdrop.current,
             title = stringResource(R.string.settings_log_level),
             items = SettingsLogLevelOptions,
             selectedIndex = coreLogLevel,
@@ -277,7 +282,8 @@ internal fun SettingsAdvancedSection(
                 onCheckedChange = onEnableIpv6PreferChange,
             )
         }
-        OverlayDropdownPreference(
+        GlassDropdownPreference(
+            backdrop = LocalPageBackdrop.current,
             title = stringResource(R.string.settings_run_mode),
             items = runModeOptions,
             selectedIndex = runMode.coerceIn(runModeOptions.indices),

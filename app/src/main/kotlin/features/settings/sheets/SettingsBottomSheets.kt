@@ -10,7 +10,6 @@ import app.R
 import engine.network.isCidrAddress
 import engine.network.isIpAddress
 import engine.vpn.VpnDefaults
-import top.yukonga.miuix.kmp.basic.TextButton
 import ui.components.AdaptiveBottomSheet
 import ui.text.formatTemplate
 import utils.toIntInRangeOrNull
@@ -71,28 +70,9 @@ internal fun TunSettingsBottomSheet(
     AdaptiveBottomSheet(
         show = show,
         title = stringResource(R.string.settings_tun),
-        startAction = {
-            TextButton(
-                text = stringResource(R.string.common_cancel),
-                onClick = onDismissRequest,
-            )
-        },
-        endAction = {
-            TextButton(
-                text = stringResource(R.string.common_save),
-                onClick = {
-                    if (canSave) {
-                        onSave(
-                            mtu.trim(),
-                            vpnDns.trim(),
-                            ipv4Cidr.trim(),
-                            ipv6Cidr.trim(),
-                        )
-                    }
-                },
-            )
-        },
         onDismissRequest = onDismissRequest,
+        saveEnabled = canSave,
+        onSave = { onSave(mtu.trim(), vpnDns.trim(), ipv4Cidr.trim(), ipv6Cidr.trim()) },
     ) {
         key(show) {
             SettingsSheetContent {

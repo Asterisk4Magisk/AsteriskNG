@@ -8,7 +8,6 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.res.stringResource
 import app.R
 import features.settings.TransportSettingsDraft
-import top.yukonga.miuix.kmp.basic.TextButton
 import ui.components.AdaptiveBottomSheet
 
 @Composable
@@ -23,19 +22,11 @@ internal fun TransportSettingsBottomSheet(
     AdaptiveBottomSheet(
         show = show,
         title = stringResource(R.string.settings_transport),
-        startAction = { TextButton(text = stringResource(R.string.common_cancel), onClick = onDismissRequest) },
-        endAction = {
-            TextButton(
-                text = stringResource(R.string.common_save),
-                enabled = canSave,
-                onClick = {
-                    if (canSave) {
-                        onSave(draft.copy(mux = draft.mux.normalized(), fragment = draft.fragment.normalized()))
-                    }
-                },
-            )
-        },
         onDismissRequest = onDismissRequest,
+        saveEnabled = canSave,
+        onSave = {
+            onSave(draft.copy(mux = draft.mux.normalized(), fragment = draft.fragment.normalized()))
+        },
     ) {
         key(show) {
             SettingsSheetContent {

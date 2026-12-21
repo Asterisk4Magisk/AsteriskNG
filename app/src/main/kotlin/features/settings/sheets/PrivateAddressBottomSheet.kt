@@ -13,7 +13,6 @@ import app.R
 import ui.components.StringListEditor
 import engine.network.isCidrAddress
 import androidx.compose.ui.res.stringResource
-import top.yukonga.miuix.kmp.basic.TextButton
 import ui.components.AdaptiveBottomSheet
 import ui.text.formatTemplate
 import utils.toTrimmedNonEmptyList
@@ -48,19 +47,8 @@ internal fun PrivateAddressBottomSheet(
     AdaptiveBottomSheet(
         show = show,
         title = stringResource(R.string.settings_private_addresses),
-        startAction = {
-            TextButton(
-                text = stringResource(R.string.common_cancel),
-                onClick = onDismissRequest,
-            )
-        },
-        endAction = {
-            TextButton(
-                text = stringResource(R.string.common_save),
-                onClick = { onSave(sanitizedCidrs) },
-            )
-        },
         onDismissRequest = onDismissRequest,
+        onSave = { onSave(sanitizedCidrs) },
     ) {
         LazyColumn(
             modifier = Modifier

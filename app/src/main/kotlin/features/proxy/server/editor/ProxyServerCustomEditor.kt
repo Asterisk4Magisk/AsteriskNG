@@ -40,8 +40,9 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ConvertFile
+import top.yukonga.miuix.kmp.icon.symbol.ConvertFile
 import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 
 @Composable
 internal fun CustomProxyServerEditor(
@@ -161,7 +162,7 @@ private fun JsonFormatButton(
             .background(editorColors.formatButtonBackground),
     ) {
         Icon(
-            imageVector = MiuixIcons.ConvertFile,
+            painter = rememberSymbolPainter(MiuixIcons.Symbol.ConvertFile),
             contentDescription = contentDescription,
             tint = editorColors.accent,
         )

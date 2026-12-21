@@ -1,8 +1,6 @@
 // Copyright 2026, AsteriskNG contributors
 // SPDX-License-Identifier: GPL-3.0
 
-@file:OptIn(ExperimentalScrollBarApi::class)
-
 package features.proxy.server.editor
 
 import androidx.compose.foundation.background
@@ -12,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -61,17 +58,14 @@ import features.subscription.DefaultSubscriptionGroupId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.VerticalScrollBar
-import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Copy
-import top.yukonga.miuix.kmp.icon.extended.Ok
-import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
+import top.yukonga.miuix.kmp.icon.symbol.Copy
+import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import ui.layout.LocalPageBackdrop
 import ui.clipboard.setPlainText
 import ui.components.BackNavigationIcon
 import ui.components.NavigationIcon
@@ -79,6 +73,8 @@ import ui.components.WarningConfirmDialog
 import ui.layout.AdaptiveTopAppBar
 import ui.layout.EditorListItem
 import ui.layout.EditorListPane
+import ui.layout.PageScaffold
+import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageReadableWidth
 import ui.layout.pageScrollModifiers
@@ -258,7 +254,7 @@ fun ProxyServerPage(
     }
     val title = serverDraft.editorTitle()
 
-    Scaffold(
+    PageScaffold(
         topBar = {
             AdaptiveTopAppBar(
                 title = title,
@@ -312,11 +308,11 @@ fun ProxyServerPage(
                                 }
                             }
                         },
-                        imageVector = MiuixIcons.Copy,
+                        symbol = MiuixIcons.Symbol.Copy,
                     )
                     NavigationIcon(
                         onClick = { validateAndSave() },
-                        imageVector = MiuixIcons.Ok,
+                        symbol = MiuixIcons.Symbol.Ok,
                     )
                 },
             )
@@ -375,18 +371,15 @@ fun ProxyServerPage(
                         ) {
                             proxyServerEditorContent(serverDraft, editorOptions)
                         }
-                        VerticalScrollBar(
-                            adapter = rememberScrollBarAdapter(lazyListState),
-                            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                            trackPadding = contentPadding,
-                        )
+                        PageScrollBar(lazyListState, contentPadding, topAppBarScrollBehavior)
                     }
                 }
             }
         }
     }
 
-    WindowDialog(
+    GlassDialog(
+        backdrop = LocalPageBackdrop.current,
         show = pendingSwitchId != null,
         title = stringResource(R.string.editor_switch_unsaved_title),
         onDismissRequest = { if (!saving) pendingSwitchId = null },

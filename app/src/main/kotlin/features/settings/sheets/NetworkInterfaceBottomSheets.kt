@@ -10,7 +10,6 @@ import androidx.compose.ui.unit.dp
 import app.R
 import androidx.compose.ui.res.stringResource
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import ui.components.AdaptiveBottomSheet
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -69,19 +68,8 @@ internal fun ExternalInterfacesBottomSheet(
     AdaptiveBottomSheet(
         show = show,
         title = stringResource(R.string.settings_external_interfaces),
-        startAction = {
-            TextButton(
-                text = stringResource(R.string.common_cancel),
-                onClick = onDismissRequest,
-            )
-        },
-        endAction = {
-            TextButton(
-                text = stringResource(R.string.common_save),
-                onClick = { onSave(selectedInterfaces.sanitizeExternalInterfaces()) },
-            )
-        },
         onDismissRequest = onDismissRequest,
+        onSave = { onSave(selectedInterfaces.sanitizeExternalInterfaces()) },
     ) {
         SettingsSheetContent {
             SheetStatusText(stringResource(R.string.settings_external_interfaces_summary))

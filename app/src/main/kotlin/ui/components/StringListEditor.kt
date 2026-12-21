@@ -25,23 +25,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
@@ -49,25 +49,26 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.LocalAppServices
 import app.R
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Edit
-import top.yukonga.miuix.kmp.icon.extended.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
 import ui.layout.LocalAdaptiveWindow
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import ui.layout.LocalPageBackdrop
 
 private typealias StringListItemValidator = (String) -> String?
 
@@ -85,39 +86,25 @@ internal fun StringListEditor(
     onPendingChange: ((Boolean) -> Unit)? = null,
     headerActions: @Composable RowScope.() -> Unit = {},
 ) {
-    var input by remember(editorKey, title) { mutableStateOf("") }
-    val inputState = rememberTextFieldState()
+    val inputState = remember(editorKey, title) { TextFieldState() }
+    val editInputState = remember(editorKey, title) { TextFieldState() }
+    val bulkInput = remember(editorKey, title) { TextFieldState() }
     var editingIndex by remember(editorKey, title) { mutableIntStateOf(NoEditingIndex) }
-    var editInput by remember(editorKey, title) { mutableStateOf("") }
-    val editInputState = rememberTextFieldState()
     var showBulkEditor by remember(editorKey, title) { mutableStateOf(false) }
-    val bulkInput = rememberTextFieldState()
     val tipNotifier = LocalAppServices.current.tipNotifier
     val scope = rememberCoroutineScope()
-    LaunchedEffect(editorKey, title) {
-        input = ""
-        inputState.clearText()
-        editingIndex = NoEditingIndex
-        editInput = ""
-        editInputState.clearText()
-        showBulkEditor = false
-        bulkInput.clearText()
-    }
     val sanitizedValues = values.normalizedStringList(normalizeInput)
+    val cancelEdit = {
+        editingIndex = NoEditingIndex
+        editInputState.clearText()
+    }
     LaunchedEffect(sanitizedValues.size, editingIndex) {
-        if (editingIndex != NoEditingIndex && editingIndex !in sanitizedValues.indices) {
-            editingIndex = NoEditingIndex
-            editInput = ""
-            editInputState.clearText()
-        }
+        if (editingIndex != NoEditingIndex && editingIndex !in sanitizedValues.indices) cancelEdit()
     }
-    val trimmedInput = normalizeInput(input)
-    val inputError = when {
-        trimmedInput.isEmpty() -> null
-        else -> validateInput(trimmedInput)
-    }
+    val trimmedInput = normalizeInput(inputState.text.toString())
+    val inputError = if (trimmedInput.isEmpty()) null else validateInput(trimmedInput)
     val canAddInput = trimmedInput.isNotEmpty() && inputError == null
-    val hasPendingInput = hasPendingStringListEdit(input, editingIndex, normalizeInput)
+    val hasPendingInput = trimmedInput.isNotEmpty() || editingIndex != NoEditingIndex
     val currentOnPendingChange by rememberUpdatedState(onPendingChange)
 
     LaunchedEffect(hasPendingInput) {
@@ -126,10 +113,10 @@ internal fun StringListEditor(
     val addInput = {
         if (canAddInput) {
             onValuesChange((sanitizedValues + trimmedInput).normalizedStringList(normalizeInput))
-            input = ""
             inputState.clearText()
         }
     }
+    val editInput = editInputState.text.toString()
     val emptyItemText = stringResource(R.string.string_list_item_empty)
     val editError = if (editingIndex in sanitizedValues.indices) {
         validateStringListItem(
@@ -142,11 +129,6 @@ internal fun StringListEditor(
         null
     }
     val canSaveEdit = editingIndex in sanitizedValues.indices && editError == null
-    val cancelEdit = {
-        editingIndex = NoEditingIndex
-        editInput = ""
-        editInputState.clearText()
-    }
     val saveEdit = {
         if (canSaveEdit) {
             val nextValues = sanitizedValues.toMutableList()
@@ -183,6 +165,15 @@ internal fun StringListEditor(
     Card(
         modifier = modifier.fillMaxWidth(),
         insideMargin = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+        // Monet already separates the standard card from both the sheet and the input field.
+        colors = if (MiuixTheme.isDynamicColor) {
+            CardDefaults.defaultColors()
+        } else {
+            CardDefaults.defaultColors(
+                color = MiuixTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MiuixTheme.colorScheme.onSurfaceContainerHighest,
+            )
+        },
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -211,7 +202,7 @@ internal fun StringListEditor(
                 ) {
                     Icon(
                         modifier = Modifier.size(StringListBulkEditIconSize),
-                        imageVector = MiuixIcons.Edit,
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit),
                         contentDescription = stringResource(R.string.common_edit_all),
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
@@ -232,9 +223,6 @@ internal fun StringListEditor(
                 TextField(
                     state = inputState,
                     lineLimits = TextFieldLineLimits.SingleLine,
-                    inputTransformation = InputTransformation {
-                        input = asCharSequence().toString()
-                    },
                     insideMargin = DpSize(width = 10.dp, height = 8.dp),
                     cornerRadius = 12.dp,
                     textStyle = MiuixTheme.textStyles.main.copy(fontSize = 14.sp),
@@ -248,7 +236,7 @@ internal fun StringListEditor(
                 ) {
                     Icon(
                         modifier = Modifier.size(20.dp),
-                        imageVector = MiuixIcons.Add,
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
                         contentDescription = stringResource(R.string.common_add),
                         tint = if (canAddInput) {
                             MiuixTheme.colorScheme.onSurface
@@ -278,12 +266,10 @@ internal fun StringListEditor(
                     value = value,
                     editing = index == editingIndex,
                     editState = editInputState,
-                    editError = editError.takeIf { index == editingIndex },
+                    editError = editError,
                     canSaveEdit = canSaveEdit,
-                    onEditInputChange = { editInput = it },
                     onStartEdit = {
                         editingIndex = index
-                        editInput = value
                         editInputState.setTextAndPlaceCursorAtEnd(value)
                     },
                     onSaveEdit = saveEdit,
@@ -348,7 +334,6 @@ private fun StringListItem(
     editState: TextFieldState,
     editError: String?,
     canSaveEdit: Boolean,
-    onEditInputChange: (String) -> Unit,
     onStartEdit: () -> Unit,
     onSaveEdit: () -> Unit,
     onCancelEdit: () -> Unit,
@@ -381,26 +366,19 @@ private fun StringListItem(
                     TextField(
                         state = editState,
                         lineLimits = TextFieldLineLimits.SingleLine,
-                        inputTransformation = InputTransformation {
-                            onEditInputChange(asCharSequence().toString())
-                        },
                         insideMargin = StringListItemEditFieldInsideMargin,
                         cornerRadius = StringListItemEditFieldCornerRadius,
                         textStyle = MiuixTheme.textStyles.main.copy(fontSize = 14.sp),
                         modifier = Modifier.weight(1f),
                     )
                     StringListItemActionButton(
-                        imageVector = MiuixIcons.Ok,
+                        symbol = MiuixIcons.Symbol.Ok,
                         contentDescription = stringResource(R.string.common_save),
                         enabled = canSaveEdit,
-                        onClick = {
-                            if (canSaveEdit) {
-                                onSaveEdit()
-                            }
-                        },
+                        onClick = onSaveEdit,
                     )
                     StringListItemActionButton(
-                        imageVector = MiuixIcons.Close,
+                        symbol = MiuixIcons.Symbol.Close1,
                         contentDescription = stringResource(R.string.common_cancel),
                         onClick = onCancelEdit,
                     )
@@ -424,12 +402,12 @@ private fun StringListItem(
                         modifier = Modifier.weight(1f),
                     )
                     StringListItemActionButton(
-                        imageVector = MiuixIcons.Edit,
+                        symbol = MiuixIcons.Symbol.Edit,
                         contentDescription = stringResource(R.string.common_edit),
                         onClick = onStartEdit,
                     )
                     StringListItemActionButton(
-                        imageVector = MiuixIcons.Delete,
+                        symbol = MiuixIcons.Symbol.Delete,
                         contentDescription = stringResource(R.string.common_delete),
                         onClick = onDelete,
                     )
@@ -444,7 +422,7 @@ private fun StringListItem(
 
 @Composable
 private fun StringListItemActionButton(
-    imageVector: ImageVector,
+    symbol: VariableSymbol,
     contentDescription: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
@@ -456,7 +434,7 @@ private fun StringListItemActionButton(
     ) {
         Icon(
             modifier = Modifier.size(StringListItemActionIconSize),
-            imageVector = imageVector,
+            painter = rememberSymbolPainter(symbol),
             contentDescription = contentDescription,
             tint = if (enabled) {
                 MiuixTheme.colorScheme.onSurface
@@ -479,15 +457,15 @@ private fun StringListBulkEditorDialog(
         AdaptiveBottomSheet(
             show = show,
             title = title,
-            startAction = { TextButton(text = stringResource(R.string.common_cancel), onClick = onDismissRequest) },
-            endAction = { TextButton(text = stringResource(R.string.common_save), onClick = onSave) },
             onDismissRequest = onDismissRequest,
+            onSave = onSave,
         ) {
             StringListBulkTextField(state = state, modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp))
         }
         return
     }
-    WindowDialog(
+    GlassDialog(
+        backdrop = LocalPageBackdrop.current,
         show = show,
         title = title,
         onDismissRequest = onDismissRequest,

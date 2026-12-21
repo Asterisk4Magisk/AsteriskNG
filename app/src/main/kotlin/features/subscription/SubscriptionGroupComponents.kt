@@ -67,14 +67,29 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Copy
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Edit
-import top.yukonga.miuix.kmp.icon.extended.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Copy
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.preference.SwitchPreference
-import top.yukonga.miuix.kmp.preference.WindowSpinnerPreference
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalHapticFeedback
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.DropdownArrowEndAction
+import top.yukonga.miuix.kmp.glass.GlassDropdownPopup
+import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
+import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import top.yukonga.miuix.kmp.glass.glassPopupAnchorValue
+import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
+import ui.components.MenuPopup
+import ui.layout.PopupLayer
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import ui.layout.LocalPageBackdrop
 import features.proxy.server.display.displayName
 import features.proxy.server.display.displayNameById
 import features.proxy.server.display.displayNameWithGroup
@@ -336,7 +351,7 @@ internal fun SubscriptionGroupEditorDialog(
                                     modifier = Modifier.padding(bottom = 12.dp),
                                 )
                             }
-                            WindowSpinnerPreference(
+                            UserAgentPreference(
                                 title = stringResource(R.string.subscription_user_agent),
                                 summary = resolvedUserAgent,
                                 items = userAgentItems,
@@ -434,6 +449,67 @@ internal fun SubscriptionGroupEditorDialog(
 }
 
 @Composable
+private fun UserAgentPreference(
+    title: String,
+    summary: String,
+    items: List<DropdownItem>,
+    selectedIndex: Int,
+    onSelectedIndexChange: (Int) -> Unit,
+) {
+    val expanded = remember { mutableStateOf(false) }
+    val anchor = rememberGlassPopupAnchor()
+    var bounds by remember { mutableStateOf(Rect.Zero) }
+    val haptics = LocalHapticFeedback.current
+    BasicComponent(
+        title = title,
+        summary = summary,
+        role = Role.DropdownList,
+        holdDownState = expanded.value,
+        onClick = {
+            haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+            expanded.value = true
+        },
+        endActions = {
+            Row(
+                modifier = Modifier.glassPopupAnchorValue(anchor).onGloballyPositioned { bounds = it.boundsInWindow() },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val tint = MiuixTheme.colorScheme.onSurfaceVariantActions
+                Text(
+                    text = items.getOrNull(selectedIndex)?.text.orEmpty(),
+                    color = tint,
+                    fontSize = MiuixTheme.textStyles.body2.fontSize,
+                    modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
+                )
+                DropdownArrowEndAction(actionColor = tint)
+            }
+        },
+    )
+    MenuPopup(expanded) { show, dismiss ->
+        GlassDropdownPopup(
+            show = show,
+            onDismissRequest = dismiss,
+            anchor = anchor,
+            anchorBounds = bounds,
+            backdrop = LocalPageBackdrop.current,
+        ) {
+            items.forEachIndexed { index, item ->
+                GlassPopupItem(
+                    text = item.text,
+                    summary = item.summary,
+                    selected = index == selectedIndex,
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                        dismiss()
+                        onSelectedIndexChange(index)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun SubscriptionGroupProxyPicker(
     title: String,
     choices: Map<Int, String>,
@@ -444,10 +520,11 @@ private fun SubscriptionGroupProxyPicker(
     val ids = listOf(null) + choices.keys + listOfNotNull(selected.takeIf { unavailable })
     val notSpecified = stringResource(R.string.subscription_group_proxy_not_specified)
     val unavailableLabel = stringResource(R.string.subscription_group_proxy_unavailable)
-    WindowSpinnerPreference(
+    GlassDropdownPreference(
+        backdrop = LocalPageBackdrop.current,
         title = title,
         items = ids.map { id ->
-            DropdownItem(text = if (id == null) notSpecified else choices[id] ?: unavailableLabel)
+            if (id == null) notSpecified else choices[id] ?: unavailableLabel
         },
         selectedIndex = ids.indexOf(selected),
         onSelectedIndexChange = { index -> onSelect(ids[index]) },
@@ -488,8 +565,13 @@ private fun SubscriptionEditorContainer(
             )
         }
     } else {
-        WindowDialog(show = show, title = title, onDismissRequest = onDismissRequest) {
-            content()
+        GlassDialog(
+            show = show,
+            title = title,
+            backdrop = LocalPageBackdrop.current,
+            onDismissRequest = onDismissRequest,
+        ) {
+            PopupLayer(content = content)
         }
     }
 }
@@ -693,7 +775,7 @@ internal fun SubscriptionGroupCard(
             if (onUpdate != null) {
                 IconButton(onClick = onUpdate) {
                     Icon(
-                        imageVector = MiuixIcons.Refresh,
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
                         contentDescription = stringResource(R.string.subscription_update_group),
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
@@ -701,7 +783,7 @@ internal fun SubscriptionGroupCard(
             }
             if (shareActions.isNotEmpty()) {
                 IconDropdownMenu(
-                    imageVector = MiuixIcons.Copy,
+                    symbol = MiuixIcons.Symbol.Copy,
                     contentDescription = stringResource(R.string.subscription_share_group),
                     entries = subscriptionGroupShareMenuEntries(shareActions),
                     onAction = onShareAction,
@@ -709,7 +791,7 @@ internal fun SubscriptionGroupCard(
             }
             IconButton(onClick = onEdit, enabled = editEnabled) {
                 Icon(
-                    imageVector = MiuixIcons.Edit,
+                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit),
                     contentDescription = stringResource(R.string.subscription_edit_group),
                     tint = if (editEnabled) MiuixTheme.colorScheme.onSurface
                     else MiuixTheme.colorScheme.disabledOnSecondaryVariant,
@@ -720,7 +802,7 @@ internal fun SubscriptionGroupCard(
                 enabled = !group.builtIn && deleteEnabled,
             ) {
                 Icon(
-                    imageVector = MiuixIcons.Delete,
+                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
                     contentDescription = stringResource(R.string.subscription_delete_group),
                     tint = if (group.builtIn || !deleteEnabled) {
                         MiuixTheme.colorScheme.disabledOnSecondaryVariant
@@ -739,7 +821,6 @@ private fun subscriptionGroupShareMenuEntries(
 ): List<IconDropdownMenuEntry<SubscriptionGroupShareAction>> {
     return actions.map { action ->
         IconDropdownMenuEntry(
-            key = action,
             title = when (action) {
                 SubscriptionGroupShareAction.SubscriptionQrCode -> stringResource(R.string.subscription_share_qr_code)
                 SubscriptionGroupShareAction.SubscriptionUrl -> stringResource(R.string.subscription_share_url)

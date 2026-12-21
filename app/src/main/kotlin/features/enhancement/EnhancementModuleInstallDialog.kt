@@ -38,7 +38,8 @@ import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import ui.layout.LocalPageBackdrop
 
 @Composable
 internal fun EnhancementModuleInstallDialog(
@@ -56,7 +57,8 @@ internal fun EnhancementModuleInstallDialog(
     val availableHeight = LocalWindowInfo.current.containerSize.height -
         insets.getTop(density) - insets.getBottom(density)
     val maxHeight = (with(density) { availableHeight.toDp() } - 48.dp).coerceAtLeast(0.dp)
-    WindowDialog(
+    GlassDialog(
+        backdrop = LocalPageBackdrop.current,
         show = true,
         modifier = Modifier.heightIn(max = maxHeight),
         maxWidth = 880.dp,

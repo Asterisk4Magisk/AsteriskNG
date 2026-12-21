@@ -4,8 +4,6 @@
 package ui.components
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.getValue
@@ -16,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import sh.calvin.reorderable.ReorderableCollectionItemScope
@@ -91,23 +88,6 @@ internal fun rememberAsteriskReorderableLazyGridState(
         reorderableState = reorderableState,
         hapticFeedback = hapticFeedback,
     )
-}
-
-@Composable
-internal fun rememberReorderableLazyListContentPaddingWithoutTop(
-    listPadding: PaddingValues,
-): PaddingValues {
-    val layoutDirection = LocalLayoutDirection.current
-    val start = listPadding.calculateStartPadding(layoutDirection)
-    val end = listPadding.calculateEndPadding(layoutDirection)
-    val bottom = listPadding.calculateBottomPadding()
-    return remember(start, end, bottom) {
-        PaddingValues(
-            start = start,
-            end = end,
-            bottom = bottom,
-        )
-    }
 }
 
 @Composable

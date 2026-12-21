@@ -10,14 +10,12 @@ import android.service.quicksettings.TileService
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -45,14 +43,15 @@ import features.settings.locale.localizedAppContext
 import system.AndroidLauncherIcon
 import system.currentSystemUiSnapshot
 import system.setRecentTasksHidden
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.Layers
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Layers
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowBottomSheet
+import top.yukonga.miuix.kmp.glass.GlassBottomSheet
+import ui.layout.AppPopupHost
+import ui.layout.PopupLayer
 import ui.AppTheme
+import ui.components.SheetActionButton
 import ui.components.sheetHorizontalInsets
 import ui.feedback.AndroidToastTipNotifier
 import ui.keyColorFor
@@ -139,46 +138,43 @@ private fun ProxySelectionSheet(
                 LocalSheetHandlesHorizontalInsets provides true,
                 LocalIsWideScreen provides false,
             ) {
-                WindowBottomSheet(
-                    show = true,
-                    onDismissRequest = onDismiss,
-                    modifier = Modifier.avoidFold(window),
-                    insideMargin = DpSize.Zero,
-                    backgroundColor = MiuixTheme.colorScheme.surface,
-                ) {
-                    Box(
-                        Modifier.fillMaxWidth()
-                            .height(window.height * 0.85f)
-                            .sheetHorizontalInsets(insideMargin = 0.dp)
-                            .consumeWindowInsets(WindowInsets.statusBars),
+                AppPopupHost {
+                    GlassBottomSheet(
+                        backdrop = null,
+                        show = true,
+                        onDismissRequest = onDismiss,
+                        modifier = Modifier.avoidFold(window),
+                        insideMargin = DpSize.Zero,
+                        containerColor = MiuixTheme.colorScheme.surface,
                     ) {
-                        ProxyServerListContent(
-                            padding = WindowInsets.navigationBars.asPaddingValues(),
-                            appScope = application.appScope,
-                            proxyEngine = application.proxyEngine,
-                            proxyLatencyTester = latencyTester,
-                            tipNotifier = notifier,
-                            navigationIcon = {
-                                IconButton(onClick = onDismiss) {
-                                    Icon(
-                                        imageVector = MiuixIcons.Close,
-                                        modifier = Modifier.size(20.dp),
-                                        contentDescription = stringResource(R.string.common_close),
-                                        tint = MiuixTheme.colorScheme.onBackground,
+                        PopupLayer(
+                            Modifier.fillMaxWidth()
+                                .height(window.height * 0.85f)
+                                .sheetHorizontalInsets(insideMargin = 0.dp)
+                                .consumeWindowInsets(WindowInsets.statusBars),
+                        ) {
+                            ProxyServerListContent(
+                                padding = WindowInsets.navigationBars.asPaddingValues(),
+                                appScope = application.appScope,
+                                proxyEngine = application.proxyEngine,
+                                proxyLatencyTester = latencyTester,
+                                tipNotifier = notifier,
+                                navigationIcon = {
+                                    SheetActionButton(
+                                        symbol = MiuixIcons.Symbol.Close1,
+                                        label = stringResource(R.string.common_close),
+                                        onClick = onDismiss,
                                     )
-                                }
-                            },
-                            extraActions = {
-                                IconButton(onClick = onOpenMain) {
-                                    Icon(
-                                        imageVector = MiuixIcons.Layers,
-                                        modifier = Modifier.size(22.dp),
-                                        contentDescription = stringResource(R.string.proxy_server_list_open_main),
-                                        tint = MiuixTheme.colorScheme.onBackground,
+                                },
+                                extraActions = {
+                                    SheetActionButton(
+                                        symbol = MiuixIcons.Symbol.Layers,
+                                        label = stringResource(R.string.proxy_server_list_open_main),
+                                        onClick = onOpenMain,
                                     )
-                                }
-                            },
-                        )
+                                },
+                            )
+                        }
                     }
                 }
             }

@@ -1,8 +1,6 @@
 // Copyright 2026, AsteriskNG contributors
 // SPDX-License-Identifier: GPL-3.0
 
-@file:OptIn(ExperimentalScrollBarApi::class)
-
 package features.resources
 
 import features.resources.runtime.withScannedResourceFiles
@@ -10,7 +8,6 @@ import features.resources.runtime.withScannedResourceFiles
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -24,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
@@ -46,18 +42,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.VerticalScrollBar
-import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
+import top.yukonga.miuix.kmp.icon.symbol.Add
 import ui.layout.pageReadableWidth
 import ui.components.BackNavigationIcon
 import ui.components.DeleteConfirmationDialog
 import ui.components.NavigationIcon
 import ui.layout.AdaptiveTopAppBar
+import ui.layout.PageScaffold
+import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageListPadding
 import ui.layout.pageScrollModifiers
@@ -294,7 +288,7 @@ fun ResourceManagementPage(
         }
     }
 
-    Scaffold(
+    PageScaffold(
         topBar = {
             AdaptiveTopAppBar(
                 title = stringResource(R.string.settings_resource_management),
@@ -310,7 +304,7 @@ fun ResourceManagementPage(
                             customResourceFileUrlState.clearText()
                             showCustomResourceFileDialog.value = true
                         },
-                        imageVector = MiuixIcons.Add,
+                        symbol = MiuixIcons.Symbol.Add,
                         contentDescription = stringResource(R.string.settings_resource_files_add_custom),
                     )
                 },
@@ -502,11 +496,7 @@ fun ResourceManagementPage(
                         CustomFileCard(customFiles[index])
                     }
                 }
-                VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(gridState),
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                    trackPadding = contentPadding,
-                )
+                PageScrollBar(gridState, contentPadding, topAppBarScrollBehavior)
             }
         } else {
             Box(Modifier.pageReadableWidth()) {
@@ -533,11 +523,7 @@ fun ResourceManagementPage(
                         item(key = "custom_resource_file_" + customFile.id) { CustomFileCard(customFile) }
                     }
                 }
-                VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                    trackPadding = contentPadding,
-                )
+                PageScrollBar(lazyListState, contentPadding, topAppBarScrollBehavior)
             }
         }
         CustomResourceFileEditorDialog(

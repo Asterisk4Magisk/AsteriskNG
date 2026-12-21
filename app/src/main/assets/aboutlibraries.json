@@ -287,10 +287,23 @@
             ]
         },
         {
-            "uniqueId": "top.yukonga.miuix.kmp:miuix-icons",
-            "artifactVersion": "0.9.4",
-            "name": "miuix-icons",
-            "description": "Extended icon library for Miuix",
+            "uniqueId": "top.yukonga.miuix.kmp:miuix-glass",
+            "artifactVersion": "0.9.5-rc06",
+            "name": "miuix-glass",
+            "description": "Glass material library for Miuix",
+            "website": "https://github.com/compose-miuix-ui/miuix",
+            "scm": {
+                "url": "https://github.com/compose-miuix-ui/miuix"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "top.yukonga.miuix.kmp:miuix-icons-symbol",
+            "artifactVersion": "0.9.5-rc06",
+            "name": "miuix-icons-symbol",
+            "description": "Built-in variable symbol icon library for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
             "scm": {
                 "url": "https://github.com/compose-miuix-ui/miuix"
@@ -301,7 +314,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-nav",
-            "artifactVersion": "0.9.4",
+            "artifactVersion": "0.9.5-rc06",
             "name": "miuix-nav",
             "description": "Self-contained navigation runtime for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -314,7 +327,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-preference",
-            "artifactVersion": "0.9.4",
+            "artifactVersion": "0.9.5-rc06",
             "name": "miuix-preference",
             "description": "Preference components for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -327,7 +340,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-ui",
-            "artifactVersion": "0.9.4",
+            "artifactVersion": "0.9.5-rc06",
             "name": "miuix-ui",
             "description": "A UI library for Compose Multiplatform",
             "website": "https://github.com/compose-miuix-ui/miuix",
