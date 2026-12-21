@@ -58,6 +58,7 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -94,6 +95,7 @@ import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.icon.symbol.Pause
 import top.yukonga.miuix.kmp.icon.symbol.Play
 import top.yukonga.miuix.kmp.icon.symbol.Stopwatch
+import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.glass.GlassIconDropdownMenu
@@ -552,24 +554,29 @@ internal fun ProxyServerCompactCard(
     // Consume holds in the selection sheet without selecting or testing on release.
     onLongPress: () -> Unit = {},
 ) {
-    Card(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .height(ProxyServerListCompactCardHeight)
-            .semantics { this.selected = selected }
+            .semantics {
+                isTraversalGroup = true
+                this.selected = selected
+            }
+            // Clip the press indication and the background to the same MIUIX card outline.
+            .squircleSurface(
+                color = if (selected) {
+                    MiuixTheme.colorScheme.primary.copy(alpha = 0.14f)
+                } else {
+                    MiuixTheme.colorScheme.surface
+                },
+                cornerRadius = CardDefaults.CornerRadius,
+            )
             .combinedClickable(
                 onClick = onSelect,
                 onLongClick = onLongPress,
                 hapticFeedbackEnabled = false,
-            ),
-        colors = CardDefaults.defaultColors(
-            color = if (selected) {
-                MiuixTheme.colorScheme.primary.copy(alpha = 0.14f)
-            } else {
-                MiuixTheme.colorScheme.surface
-            },
-        ),
-        insideMargin = PaddingValues(ProxyServerListCompactCardPadding),
+            )
+            .padding(ProxyServerListCompactCardPadding),
     ) {
         Text(
             text = displayText.title,
