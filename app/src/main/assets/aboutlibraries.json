@@ -262,7 +262,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-http",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-http",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -366,7 +366,7 @@
         },
         {
             "uniqueId": "com.google.protobuf:protobuf-javalite",
-            "artifactVersion": "4.37.0",
+            "artifactVersion": "4.37.1",
             "name": "Protocol Buffers [Lite]",
             "description": "Lite version of Protocol Buffers library.",
             "website": "https://developers.google.com/protocol-buffers/",
