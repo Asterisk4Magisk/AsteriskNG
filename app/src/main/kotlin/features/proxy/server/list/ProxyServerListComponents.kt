@@ -96,6 +96,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Stopwatch
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.glass.GlassIconDropdownMenu
+import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import ui.components.MenuPopup
@@ -499,7 +500,13 @@ private fun ProxyServerListCompactItemCard(
         )
         if (actionMenu.mounted) {
             val anchor = rememberGlassPopupAnchor()
-            Box(Modifier.offset { actionMenuOffset }.size(1.dp).glassPopupAnchor(anchor, 0.dp))
+            // Keep the radius constant so the closing spring can't overshoot below zero.
+            Box(
+                Modifier
+                    .offset { actionMenuOffset }
+                    .size(1.dp)
+                    .glassPopupAnchor(anchor, cornerRadius = GlassPopupDefaults.CornerRadius),
+            )
             val entries = proxyServerListCardMenuEntries(copyActions, onCopyAction, onEdit, onDelete)
             MenuPopup(actionMenu) {
                 GlassIconDropdownMenu(
