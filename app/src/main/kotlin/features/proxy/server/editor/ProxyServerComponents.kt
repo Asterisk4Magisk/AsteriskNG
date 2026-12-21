@@ -38,8 +38,7 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
-import ui.layout.LocalPageBackdrop
+import ui.components.DropdownPreference
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import ui.components.AsteriskNoWrapTextField
 import ui.text.formatTemplate
@@ -77,8 +76,7 @@ internal fun LazyListScope.strategyGroupProxyServer(
 
         SmallTitle(text = stringResource(R.string.proxy_editor_properties))
         ProxyEditorTextField(stringResource(R.string.proxy_editor_remarks), strategyGroupEdit.remarks) { strategyGroupEdit.remarks = it }
-        GlassDropdownPreference(
-            backdrop = LocalPageBackdrop.current,
+        DropdownPreference(
             title = stringResource(R.string.proxy_editor_strategy_group_type),
             items = strategyLabels.values.toList(),
             selectedIndex = strategyIndex.intValue,
@@ -90,8 +88,7 @@ internal fun LazyListScope.strategyGroupProxyServer(
                 strategyGroupEdit.strategy = strategyValues[index]
             },
         )
-        GlassDropdownPreference(
-            backdrop = LocalPageBackdrop.current,
+        DropdownPreference(
             title = stringResource(R.string.proxy_editor_strategy_group_source_group),
             items = effectiveGroupOptions.map { option -> option.label },
             selectedIndex = groupIndex.intValue,
@@ -138,8 +135,7 @@ internal fun LazyListScope.chainProxyServer(
                     .padding(horizontal = 12.dp)
                     .padding(bottom = 12.dp),
             ) {
-                GlassDropdownPreference(
-                    backdrop = LocalPageBackdrop.current,
+                DropdownPreference(
                     title = stringResource(R.string.proxy_editor_chain_member)
                         .formatTemplate("index" to index + 1),
                     items = effectiveMemberOptions.map { option -> option.label },
@@ -191,8 +187,7 @@ internal fun proxyEditorSelectField(
 ): String {
     var selected by remember(value) { mutableStateOf(value) }
     val values = if (selected in options) options else listOf(selected) + options
-    GlassDropdownPreference(
-        backdrop = LocalPageBackdrop.current,
+    DropdownPreference(
         title = title,
         items = if (defaultLabel.isEmpty()) values else values.map { it.ifEmpty { defaultLabel } },
         selectedIndex = values.indexOf(selected),

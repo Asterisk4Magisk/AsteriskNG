@@ -101,6 +101,7 @@ import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import ui.components.MenuPopup
 import ui.components.MenuPopupState
+import ui.components.menuPopupVisuals
 import ui.layout.LocalPageBackdrop
 import ui.isInDarkTheme
 import ui.components.IconDropdownMenu
@@ -517,6 +518,7 @@ private fun ProxyServerListCompactItemCard(
                     anchorContent = {},
                     entries = entries,
                     backdrop = LocalPageBackdrop.current,
+                    visuals = menuPopupVisuals(),
                     horizontalAlignment = Alignment.Start,
                 )
             }

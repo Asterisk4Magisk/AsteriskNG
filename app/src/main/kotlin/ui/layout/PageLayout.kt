@@ -37,11 +37,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -49,6 +55,7 @@ import top.yukonga.miuix.kmp.basic.ScrollBarDefaults
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
+import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
@@ -67,7 +74,7 @@ internal class PageTopBarState(val backdrop: LayerBackdrop?) {
 }
 
 internal val LocalPageTopBar = staticCompositionLocalOf<PageTopBarState?> { null }
-internal val LocalPageBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
+internal val LocalPageBackdrop = staticCompositionLocalOf<Backdrop?> { null }
 
 @Composable
 internal fun rememberPageBackdrop(): LayerBackdrop? {
@@ -88,11 +95,34 @@ internal fun AppPopupHost(content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun PopupLayer(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val backdrop = if (isRuntimeShaderSupported()) rememberLayerBackdrop() else null
-    val layer = if (backdrop == null) modifier else modifier.layerBackdrop(backdrop)
+internal fun PopupLayer(
+    modifier: Modifier = Modifier,
+    backgroundColor: Color = MiuixTheme.colorScheme.background,
+    content: @Composable () -> Unit,
+) {
+    val layer = if (isRuntimeShaderSupported()) rememberLayerBackdrop() else null
+    val backdrop = remember(layer, backgroundColor) {
+        layer?.let { PopupBackdrop(it, backgroundColor) }
+    }
     CompositionLocalProvider(LocalPageBackdrop provides backdrop) {
-        Box(layer) { content() }
+        Box(if (layer == null) modifier else modifier.layerBackdrop(layer)) { content() }
+    }
+}
+
+// A menu can extend past the dialog that owns it. Fill the entire blur sample, including
+// its padding, so the window dim and unblurred page never show through the uncovered area.
+private class PopupBackdrop(private val layer: LayerBackdrop, color: Color) : Backdrop by layer {
+    private val fill = color.toArgb()
+    override val backdropCoordinates: LayoutCoordinates? get() = null
+
+    override fun DrawScope.drawBackdrop(
+        density: Density,
+        coordinates: LayoutCoordinates?,
+        layerBlock: (GraphicsLayerScope.() -> Unit)?,
+        downscaleFactor: Float,
+    ) {
+        drawContext.canvas.nativeCanvas.drawColor(fill)
+        with(layer) { drawBackdrop(density, coordinates, layerBlock, downscaleFactor) }
     }
 }
 

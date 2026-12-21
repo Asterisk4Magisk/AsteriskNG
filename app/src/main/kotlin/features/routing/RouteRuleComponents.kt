@@ -68,8 +68,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.CallOutMenu
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Edit
-import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
-import ui.layout.LocalPageBackdrop
+import ui.components.DropdownPreference
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.components.AdaptiveBottomSheet
@@ -102,8 +101,7 @@ internal fun RoutingPolicyCard(
             .padding(horizontal = 12.dp)
             .padding(bottom = 12.dp),
     ) {
-        GlassDropdownPreference(
-            backdrop = LocalPageBackdrop.current,
+        DropdownPreference(
             title = stringResource(R.string.routing_domain_strategy),
             items = domainStrategyOptions,
             selectedIndex = selectedDomainStrategy,
@@ -540,8 +538,7 @@ private fun RouteRuleEditorContent(
                 .fillMaxWidth()
                 .padding(bottom = 12.dp),
         )
-        GlassDropdownPreference(
-            backdrop = LocalPageBackdrop.current,
+        DropdownPreference(
             title = stringResource(R.string.routing_network_label),
             items = RouteRuleNetwork.entries.map { option ->
                 when (option) {

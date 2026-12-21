@@ -72,13 +72,11 @@ import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.preference.SwitchPreference
-import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import ui.components.DeferredDropdownPreference
 import ui.layout.PopupLayer
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
-import ui.layout.LocalPageBackdrop
 import features.proxy.server.display.displayName
 import features.proxy.server.display.displayNameById
 import features.proxy.server.display.displayNameWithGroup
@@ -448,11 +446,10 @@ private fun SubscriptionGroupProxyPicker(
     val ids = listOf(null) + choices.keys + listOfNotNull(selected.takeIf { unavailable })
     val notSpecified = stringResource(R.string.subscription_group_proxy_not_specified)
     val unavailableLabel = stringResource(R.string.subscription_group_proxy_unavailable)
-    GlassDropdownPreference(
-        backdrop = LocalPageBackdrop.current,
+    DeferredDropdownPreference(
         title = title,
         items = ids.map { id ->
-            if (id == null) notSpecified else choices[id] ?: unavailableLabel
+            DropdownItem(text = if (id == null) notSpecified else choices[id] ?: unavailableLabel)
         },
         selectedIndex = ids.indexOf(selected),
         onSelectedIndexChange = { index -> onSelect(ids[index]) },

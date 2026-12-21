@@ -67,6 +67,7 @@ internal fun <T> IconDropdownMenu(
             anchorContent = icon,
             entries = listOf(DropdownEntry(items = entries.toDropdownItems(hapticFeedback, onAction))),
             backdrop = LocalPageBackdrop.current,
+            visuals = menuPopupVisuals(),
         )
     }
 }

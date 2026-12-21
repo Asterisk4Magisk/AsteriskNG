@@ -24,8 +24,7 @@ import androidx.compose.ui.res.stringResource
 import features.settings.MuxSettingsDraft
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.preference.SwitchPreference
-import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
-import ui.layout.LocalPageBackdrop
+import ui.components.DropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.components.AnimatedFieldMessage
 import utils.toIntInRangeOrNull
@@ -96,8 +95,7 @@ internal fun MuxSettingsFields(
                     null
                 },
             )
-            GlassDropdownPreference(
-                backdrop = LocalPageBackdrop.current,
+            DropdownPreference(
                 title = stringResource(R.string.settings_mux_udp443),
                 items = muxUdp443Options(),
                 selectedIndex = sanitizeMuxUdp443Index(draft.xudpProxyUdp443),

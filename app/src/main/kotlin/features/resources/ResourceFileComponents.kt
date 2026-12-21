@@ -60,8 +60,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.icon.symbol.Replace
 import top.yukonga.miuix.kmp.icon.symbol.Reset
 import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
-import ui.layout.LocalPageBackdrop
+import ui.components.DropdownPreference
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
@@ -154,8 +153,7 @@ internal fun ResourceFileSourceCard(
             )
         }
         val sourcePreference: @Composable () -> Unit = {
-            GlassDropdownPreference(
-                backdrop = LocalPageBackdrop.current,
+            DropdownPreference(
                 title = stringResource(R.string.settings_resource_files_source),
                 items = sourceOptions,
                 selectedIndex = selectedIndex,

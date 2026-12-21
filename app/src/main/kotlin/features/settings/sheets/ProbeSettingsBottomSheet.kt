@@ -21,8 +21,7 @@ import engine.xray.XrayObservatorySettings
 import engine.xray.isValidLeastLoadInterval
 import engine.xray.isValidObservatoryDuration
 import features.settings.ProbeSettingsDraft
-import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
-import ui.layout.LocalPageBackdrop
+import ui.components.DropdownPreference
 import ui.components.AdaptiveBottomSheet
 import utils.toIntInRangeOrNull
 
@@ -96,8 +95,7 @@ internal fun ProbeSettingsBottomSheet(
                         LeastLoadMinIntervalSeconds,
                     ),
                 )
-                GlassDropdownPreference(
-                    backdrop = LocalPageBackdrop.current,
+                DropdownPreference(
                     title = stringResource(R.string.settings_observatory_least_load_method),
                     items = ObservatoryHttpMethods,
                     selectedIndex = ObservatoryHttpMethods.indexOf(observatory.leastLoadMethod),

@@ -154,6 +154,7 @@ private fun ProxySelectionSheet(
                                 .height(window.height * 0.85f)
                                 .sheetHorizontalInsets(insideMargin = 0.dp)
                                 .consumeWindowInsets(WindowInsets.statusBars),
+                            backgroundColor = MiuixTheme.colorScheme.surface,
                         ) {
                             ProxyServerListContent(
                                 padding = WindowInsets.navigationBars.asPaddingValues(),

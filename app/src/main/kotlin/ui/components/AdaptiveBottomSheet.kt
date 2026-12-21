@@ -123,7 +123,7 @@ internal fun AdaptiveBottomSheet(
             startAction = { Box(insets) { header() } },
             onDismissRequest = onDismissRequest,
         ) {
-            PopupLayer(insets) { sheetContent() }
+            PopupLayer(insets, backgroundColor = BottomSheetDefaults.backgroundColor()) { sheetContent() }
         }
     } else {
         AnimatedFoldDialog(

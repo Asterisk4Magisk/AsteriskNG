@@ -57,6 +57,7 @@ import androidx.compose.runtime.getValue
 import top.yukonga.miuix.kmp.glass.GlassPopupItem
 import top.yukonga.miuix.kmp.glass.GlassTransformPopup
 import ui.components.MenuButton
+import ui.components.menuPopupVisuals
 import ui.layout.LocalPageBackdrop
 import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
@@ -163,6 +164,7 @@ internal fun ProxyAppListModeMenu(
             anchor = anchor,
             anchorContent = icon,
             backdrop = LocalPageBackdrop.current,
+            visuals = menuPopupVisuals(),
         ) {
             modes.forEachIndexed { index, mode ->
                 // Keep unavailable modes tappable so an attempt can show a brief tip.

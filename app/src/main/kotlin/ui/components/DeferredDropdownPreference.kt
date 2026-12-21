@@ -88,6 +88,7 @@ internal fun DeferredDropdownPreference(
             anchor = anchor,
             anchorBounds = bounds,
             backdrop = LocalPageBackdrop.current,
+            visuals = menuPopupVisuals(),
         ) {
             items.forEachIndexed { index, item ->
                 GlassPopupItem(
