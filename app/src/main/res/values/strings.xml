@@ -121,7 +121,7 @@
     <string name="proxy_server_list_subscription_update_result_with_failed">Updated {groupCount} subscription groups, {failedCount} failed, imported {serverCount} proxy servers</string>
     <string name="proxy_server_list_title">Proxy servers</string>
     <string name="proxy_server_list_open_main">Open main screen</string>
-    <string name="proxy_server_list_test">Test</string>
+    <string name="proxy_server_list_not_tested">Not tested</string>
     <string name="proxy_server_list_testing">Testing</string>
     <string name="proxy_server_list_update_subscriptions">Update subscriptions</string>
     <string name="proxy_server_qr_generate_failed">Unable to generate QR code</string>

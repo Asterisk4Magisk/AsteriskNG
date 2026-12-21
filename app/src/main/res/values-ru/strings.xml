@@ -122,7 +122,7 @@
     <string name="proxy_server_list_subscription_update_result_with_failed">Обновлено групп подписок: {groupCount} (ошибок: {failedCount}), импортировано серверов: {serverCount}</string>
     <string name="proxy_server_list_title">Прокси-серверы</string>
     <string name="proxy_server_list_open_main">Открыть главный экран</string>
-    <string name="proxy_server_list_test">Тест</string>
+    <string name="proxy_server_list_not_tested">Нет замера</string>
     <string name="proxy_server_list_testing">Проверка</string>
     <string name="proxy_server_list_update_subscriptions">Обновить подписки</string>
     <string name="proxy_server_qr_generate_failed">Невозможно сгенерировать QR-код</string>

@@ -189,18 +189,17 @@ internal fun ProxyServerListContent(
             latencyFailedMessage = messages.latencyFailed,
             latencyUnsupportedMessage = messages.latencyHandshakeUnsupported,
         )
-        if (navigator == null) {
-            targetServers.forEach { testingServers[it.id] = test }
-            scope.launch {
-                test.join()
-                targetServers.forEach { server ->
-                    if (testingServers[server.id] === test) testingServers.remove(server.id)
-                }
+        targetServers.forEach { testingServers[it.id] = test }
+        scope.launch {
+            test.join()
+            targetServers.forEach { server ->
+                if (testingServers[server.id] === test) testingServers.remove(server.id)
             }
         }
     }
 
     fun testServer(server: ProxyServerState) {
+        if (testingServers[server.id]?.isActive == true) return
         testProxyServerLatency(
             targetServers = listOf(server),
             mode = ProxyServerLatencyTestMode.RealConnection,

@@ -121,7 +121,7 @@
     <string name="proxy_server_list_subscription_update_result_with_failed">已更新 {groupCount} 个订阅分组，{failedCount} 个失败，导入 {serverCount} 个节点</string>
     <string name="proxy_server_list_title">代理节点</string>
     <string name="proxy_server_list_open_main">打开主界面</string>
-    <string name="proxy_server_list_test">测试</string>
+    <string name="proxy_server_list_not_tested">未测试</string>
     <string name="proxy_server_list_testing">测试中</string>
     <string name="proxy_server_list_update_subscriptions">更新订阅</string>
     <string name="proxy_server_qr_generate_failed">二维码生成失败</string>

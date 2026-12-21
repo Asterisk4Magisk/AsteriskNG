@@ -241,14 +241,16 @@ private fun ProxyServerLazyGrid(
                         fadeOutSpec = null,
                         placementSpec = folmeSpring(damping = 0.9f, response = 0.38f),
                     )
+                    val testing = server.latency.isBlank() && server.id in testingServerIds
+                    val onTest = { onTestServer(server) }
                     if (navigator == null) {
                         ProxyServerCompactCard(
                             displayText = itemTextFormatter.displayOf(server, servers),
                             latencyText = server.latency.trim(),
-                            testing = server.latency.isBlank() && server.id in testingServerIds,
+                            testing = testing,
                             selected = selectedServerId == server.id,
                             onSelect = { onSelectedServerIdChange(server.id) },
-                            onTest = { onTestServer(server) },
+                            onTest = onTest,
                             modifier = animation,
                         )
                         return@items
@@ -278,6 +280,8 @@ private fun ProxyServerLazyGrid(
                             messages = messages,
                             resultKey = resultKey,
                             onSelectedServerIdChange = onSelectedServerIdChange,
+                            testing = testing,
+                            onTest = onTest,
                             onDeleteServer = onDeleteServer,
                             onShowQrCode = onShowQrCode,
                             compact = compact,
@@ -318,6 +322,8 @@ private fun ProxyServerListItem(
     messages: ProxyServerListMessages,
     resultKey: String,
     onSelectedServerIdChange: (Int) -> Unit,
+    testing: Boolean,
+    onTest: () -> Unit,
     onDeleteServer: (ProxyServerState) -> Unit,
     onShowQrCode: (title: String, text: String) -> Unit,
     compact: Boolean,
@@ -344,6 +350,8 @@ private fun ProxyServerListItem(
 
     ProxyServerListItemCard(
         latency = latency,
+        testing = testing,
+        onTest = onTest,
         displayText = displayText,
         selected = selectedServerId == server.id,
         modifier = modifier,

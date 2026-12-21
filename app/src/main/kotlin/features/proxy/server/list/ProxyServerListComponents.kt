@@ -11,7 +11,9 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -22,7 +24,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -44,9 +45,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -57,7 +58,6 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.sp
 import app.R
 import features.proxy.server.display.displayProxyServerProtocolName
@@ -299,6 +300,8 @@ internal fun ProxyServerListToolsMenu(
 @Composable
 internal fun ProxyServerListItemCard(
     latency: String,
+    testing: Boolean,
+    onTest: () -> Unit,
     displayText: ProxyServerListItemDisplayText,
     selected: Boolean,
     onSelect: () -> Unit,
@@ -316,6 +319,8 @@ internal fun ProxyServerListItemCard(
     if (compact) {
         ProxyServerListCompactItemCard(
             latencyText = latencyText,
+            testing = testing,
+            onTest = onTest,
             displayText = displayText,
             selected = selected,
             onSelect = onSelect,
@@ -466,6 +471,8 @@ private fun ProxyServerListExpandedItemCard(
 @Composable
 private fun ProxyServerListCompactItemCard(
     latencyText: String,
+    testing: Boolean,
+    onTest: () -> Unit,
     displayText: ProxyServerListItemDisplayText,
     selected: Boolean,
     onSelect: () -> Unit,
@@ -486,15 +493,22 @@ private fun ProxyServerListCompactItemCard(
         modifier = modifier
             .fillMaxWidth()
             .draggedCardLift(dragLift)
-            .then(dragModifier),
+            .then(dragModifier)
+            .pointerInput(Unit) {
+                // Both touch targets open the same menu at the original press position.
+                awaitEachGesture {
+                    actionMenuOffset = awaitFirstDown(pass = PointerEventPass.Initial).position.round()
+                }
+            },
     ) {
         ProxyServerCompactCard(
             displayText = displayText,
             latencyText = latencyText,
             selected = selected,
             onSelect = onSelect,
-            onLongPress = { offset ->
-                actionMenuOffset = IntOffset(offset.x.roundToInt(), offset.y.roundToInt())
+            testing = testing,
+            onTest = onTest,
+            onLongPress = {
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                 actionMenu.open()
             },
@@ -532,26 +546,22 @@ internal fun ProxyServerCompactCard(
     latencyText: String,
     selected: Boolean,
     onSelect: () -> Unit,
+    testing: Boolean,
+    onTest: () -> Unit,
     modifier: Modifier = Modifier,
-    // Consume a hold in the selection sheet without opening a menu or selecting on release.
-    onLongPress: (Offset) -> Unit = {},
-    testing: Boolean = false,
-    onTest: (() -> Unit)? = null,
+    // Consume holds in the selection sheet without selecting or testing on release.
+    onLongPress: () -> Unit = {},
 ) {
     Card(
         modifier = modifier
             .fillMaxWidth()
             .height(ProxyServerListCompactCardHeight)
-            .semantics(mergeDescendants = true) {
-                this.selected = selected
-                onClick {
-                    onSelect()
-                    true
-                }
-            }
-            .pointerInput(onSelect, onLongPress) {
-                detectTapGestures(onTap = { onSelect() }, onLongPress = onLongPress)
-            },
+            .semantics { this.selected = selected }
+            .combinedClickable(
+                onClick = onSelect,
+                onLongClick = onLongPress,
+                hapticFeedbackEnabled = false,
+            ),
         colors = CardDefaults.defaultColors(
             color = if (selected) {
                 MiuixTheme.colorScheme.primary.copy(alpha = 0.14f)
@@ -561,46 +571,40 @@ internal fun ProxyServerCompactCard(
         ),
         insideMargin = PaddingValues(ProxyServerListCompactCardPadding),
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
+        Text(
+            text = displayText.title,
+            modifier = Modifier.weight(1f),
+            fontSize = 13.sp,
+            lineHeight = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = MiuixTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        ProxyServerProtocolRow(testing, onTest, onLongPress) {
+            ProtocolChip(
+                text = displayText.protocol.displayProxyServerProtocolName(compact = true),
+                modifier = Modifier.weight(1f).wrapContentWidth(Alignment.Start),
+                compact = true,
+                selected = selected,
+            )
             Text(
-                text = displayText.title,
-                fontSize = 13.sp,
-                lineHeight = 17.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MiuixTheme.colorScheme.onSurface,
-                maxLines = 2,
+                text = when {
+                    testing -> stringResource(R.string.proxy_server_list_testing)
+                    latencyText.isEmpty() -> stringResource(R.string.proxy_server_list_not_tested)
+                    else -> latencyText
+                },
+                modifier = Modifier.padding(end = 8.dp),
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium,
+                color = if (testing || latencyText.isEmpty()) {
+                    MiuixTheme.colorScheme.onSurfaceVariantSummary
+                } else {
+                    proxyServerLatencyColor(latencyText)
+                },
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            ProxyServerProtocolRow(testing = testing, onTest = onTest) {
-                ProtocolChip(
-                    text = displayText.protocol.displayProxyServerProtocolName(compact = true),
-                    modifier = Modifier.weight(1f).wrapContentWidth(Alignment.Start),
-                    compact = true,
-                    selected = selected,
-                )
-                if (onTest != null || latencyText.isNotEmpty()) {
-                    Text(
-                        text = when {
-                            testing -> stringResource(R.string.proxy_server_list_testing)
-                            latencyText.isEmpty() -> stringResource(R.string.proxy_server_list_test)
-                            else -> latencyText
-                        },
-                        modifier = if (onTest != null) Modifier.padding(end = 8.dp) else Modifier,
-                        fontSize = if (onTest != null) 10.sp else 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = if (testing || latencyText.isEmpty()) {
-                            MiuixTheme.colorScheme.onSurfaceVariantSummary
-                        } else {
-                            proxyServerLatencyColor(latencyText)
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
         }
     }
 }
@@ -762,19 +766,11 @@ private fun proxyServerLatencyColor(text: String): Color {
 @Composable
 private fun ProxyServerProtocolRow(
     testing: Boolean,
-    onTest: (() -> Unit)?,
+    onTest: () -> Unit,
+    onLongPress: () -> Unit,
     content: @Composable RowScope.() -> Unit,
 ) {
-    if (onTest == null) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
-        return
-    }
-
+    // Keep the test target inside the row. The surrounding card padding selects the node.
     val viewConfiguration = LocalViewConfiguration.current
     val rowViewConfiguration = remember(viewConfiguration) {
         object : ViewConfiguration by viewConfiguration {
@@ -787,13 +783,14 @@ private fun ProxyServerProtocolRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(ProxyServerTestRowHeight)
-                .clickable(
+                .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
                     role = Role.Button,
                     onClickLabel = stringResource(R.string.proxy_server_list_real_connection_test),
-                    // Consume repeat taps during a test so they never select the node.
                     onClick = { if (!testing) onTest() },
+                    onLongClick = onLongPress,
+                    hapticFeedbackEnabled = false,
                 )
                 .wrapContentHeight()
                 .clip(ProxyServerChipShape)
