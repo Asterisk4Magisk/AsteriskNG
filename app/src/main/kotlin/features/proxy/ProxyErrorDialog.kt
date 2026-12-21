@@ -18,8 +18,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import engine.proxy.ProxyErrorBus
 import engine.proxy.ProxyErrorExplanation
-import top.yukonga.miuix.kmp.glass.GlassDialog
-import ui.layout.LocalPageBackdrop
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -121,8 +120,7 @@ private fun ProxyErrorDialog(
         }.trimEnd()
     }
 
-    GlassDialog(
-        backdrop = LocalPageBackdrop.current,
+    OverlayDialog(
         show = true,
         onDismissRequest = onDismiss,
         title = stringResource(explanation.titleRes),

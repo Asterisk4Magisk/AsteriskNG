@@ -4,18 +4,22 @@
 package ui.components
 
 import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
@@ -54,10 +58,11 @@ internal fun <T> IconDropdownMenu(
     renderInRootScaffold: Boolean = true,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    MenuButton(symbol, contentDescription, modifier, renderInRootScaffold) { show, dismiss, anchor, icon ->
+    MenuButton(symbol, contentDescription, modifier, renderInRootScaffold) { popup, anchor, icon ->
         GlassIconDropdownMenu(
-            show = show,
-            onDismissRequest = dismiss,
+            show = popup.expanded,
+            onDismissRequest = popup::dismiss,
+            modifier = popup.surfaceModifier,
             anchor = anchor,
             anchorContent = icon,
             entries = listOf(DropdownEntry(items = entries.toDropdownItems(hapticFeedback, onAction))),
@@ -72,15 +77,15 @@ internal fun MenuButton(
     contentDescription: String,
     modifier: Modifier = Modifier,
     renderInRootScaffold: Boolean = true,
-    menu: @Composable BoxScope.(Boolean, () -> Unit, GlassPopupAnchor, @Composable () -> Unit) -> Unit,
+    menu: @Composable BoxScope.(MenuPopupState, GlassPopupAnchor, @Composable () -> Unit) -> Unit,
 ) {
-    val expanded = remember { mutableStateOf(false) }
+    val popup = remember { MenuPopupState() }
     val anchor = rememberGlassPopupAnchor()
     val topBar = LocalPageTopBar.current
     val focusManager = LocalFocusManager.current
     val open = {
         if (topBar?.searchFocused == true) focusManager.clearFocus()
-        expanded.value = true
+        popup.open()
     }
     val icon: @Composable (Modifier) -> Unit = { iconModifier ->
         Icon(
@@ -105,30 +110,62 @@ internal fun MenuButton(
             icon(Modifier.glassPopupAnchorContent(anchor))
         }
     }
-    MenuPopup(expanded, renderInRootScaffold) { show, dismiss ->
-        menu(show, dismiss, anchor) { icon(Modifier) }
+    MenuPopup(popup, renderInRootScaffold) {
+        menu(popup, anchor) { icon(Modifier) }
+    }
+}
+
+// MIUIX keeps the surface attached throughout its closing animation. Keep the host and
+// the anchor alive until then, even after the menu has stopped accepting input.
+internal class MenuPopupState {
+    var expanded by mutableStateOf(false)
+        private set
+    private var attached by mutableStateOf(false)
+    val mounted: Boolean get() = expanded || attached
+    val surfaceModifier: Modifier = SurfaceElement(this)
+
+    fun open() { expanded = true }
+    fun dismiss() { expanded = false }
+
+    private data class SurfaceElement(val state: MenuPopupState) : ModifierNodeElement<SurfaceNode>() {
+        override fun create() = SurfaceNode(state)
+        override fun update(node: SurfaceNode) {
+            if (node.isAttached) {
+                node.state.attached = false
+                state.attached = true
+            }
+            node.state = state
+        }
+
+        override fun InspectorInfo.inspectableProperties() {
+            name = "menuPopupSurface"
+        }
+    }
+
+    private class SurfaceNode(var state: MenuPopupState) : Modifier.Node() {
+        override fun onAttach() { state.attached = true }
+        override fun onDetach() { state.attached = false }
     }
 }
 
 @Composable
 internal fun MenuPopup(
-    expanded: MutableState<Boolean>,
+    popup: MenuPopupState,
     renderInRootScaffold: Boolean = true,
-    content: @Composable BoxScope.(Boolean, () -> Unit) -> Unit,
+    content: @Composable BoxScope.() -> Unit,
 ) {
-    if (!expanded.value) return
+    if (!popup.mounted) return
     val backdrop = if (renderInRootScaffold) LocalPageBackdrop.current else LocalPageTopBar.current?.backdrop
     PopupLayout(
-        visible = expanded,
+        visible = remember { mutableStateOf(true) },
         enableWindowDim = false,
         enableBackHandler = false,
         enterTransition = EnterTransition.None,
+        exitTransition = ExitTransition.None,
         renderInRootScaffold = renderInRootScaffold,
     ) {
         CompositionLocalProvider(LocalPageBackdrop provides backdrop) {
-            Box(Modifier.fillMaxSize()) {
-                content(expanded.value) { expanded.value = false }
-            }
+            Box(Modifier.fillMaxSize(), content = content)
         }
     }
 }

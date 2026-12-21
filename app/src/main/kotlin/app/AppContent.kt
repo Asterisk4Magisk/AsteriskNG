@@ -189,12 +189,11 @@ fun AppContent(
                 effects = effects,
             ) {
                 entry<Route.Main> {
-                    key(languageMode) {
-                        Home(
-                            padding = padding,
-                            mainPagerState = mainPagerState,
-                        )
-                    }
+                    // LocalResources updates labels in place. Replacing Home also discards open menus.
+                    Home(
+                        padding = padding,
+                        mainPagerState = mainPagerState,
+                    )
                 }
                 entry<Route.About> {
                     key(languageMode) {
@@ -386,27 +385,24 @@ fun AppPager(
     pagerState: PagerState,
     modifier: Modifier = Modifier,
 ) {
-    val languageMode = LocalAppChromeState.current.languageMode
     HorizontalPager(
         state = pagerState,
         modifier = modifier,
         userScrollEnabled = false,
         verticalAlignment = Alignment.Top,
         pageContent = { page ->
-            key(languageMode, page) {
-                when (page) {
-                    MainNavigation.PROXY_PAGE_INDEX -> ProxyServerListPage(
-                        padding = padding,
-                    )
+            when (page) {
+                MainNavigation.PROXY_PAGE_INDEX -> ProxyServerListPage(
+                    padding = padding,
+                )
 
-                    MainNavigation.ROUTING_PAGE_INDEX -> RoutingPage(
-                        padding = padding,
-                    )
+                MainNavigation.ROUTING_PAGE_INDEX -> RoutingPage(
+                    padding = padding,
+                )
 
-                    MainNavigation.PROXY_APP_LIST_PAGE_INDEX -> ProxyAppListPage(padding = padding)
+                MainNavigation.PROXY_APP_LIST_PAGE_INDEX -> ProxyAppListPage(padding = padding)
 
-                    MainNavigation.SETTINGS_PAGE_INDEX -> SettingsPage(padding = padding)
-                }
+                MainNavigation.SETTINGS_PAGE_INDEX -> SettingsPage(padding = padding)
             }
         },
     )

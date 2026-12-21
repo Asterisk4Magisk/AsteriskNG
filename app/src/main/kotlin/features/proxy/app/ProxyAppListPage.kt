@@ -76,8 +76,7 @@ import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.glass.GlassDialog
-import ui.layout.LocalPageBackdrop
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import ui.clipboard.ClipboardImportException
 import ui.clipboard.ClipboardImportFailure
 import ui.clipboard.ClipboardImportMode
@@ -451,8 +450,7 @@ fun ProxyAppListPage(
             pageState.scanProgress = null
         },
     )
-    GlassDialog(
-        backdrop = LocalPageBackdrop.current,
+    OverlayDialog(
         show = showHelpDialog,
         title = stringResource(R.string.proxy_app_list_help_title),
         onDismissRequest = { showHelpDialog = false },

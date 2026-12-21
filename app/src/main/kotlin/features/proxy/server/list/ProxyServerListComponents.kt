@@ -99,6 +99,7 @@ import top.yukonga.miuix.kmp.glass.GlassIconDropdownMenu
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import ui.components.MenuPopup
+import ui.components.MenuPopupState
 import ui.layout.LocalPageBackdrop
 import ui.isInDarkTheme
 import ui.components.IconDropdownMenu
@@ -474,7 +475,7 @@ private fun ProxyServerListCompactItemCard(
     isDragging: Boolean,
     dragModifier: Modifier,
 ) {
-    val showActionMenu = remember { mutableStateOf(false) }
+    val actionMenu = remember { MenuPopupState() }
     var actionMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
     val hapticFeedback = LocalHapticFeedback.current
     val dragLift = animateDraggedCardLift(isDragging, label = "proxyServerCompactDrag")
@@ -493,17 +494,18 @@ private fun ProxyServerListCompactItemCard(
             onLongPress = { offset ->
                 actionMenuOffset = IntOffset(offset.x.roundToInt(), offset.y.roundToInt())
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                showActionMenu.value = true
+                actionMenu.open()
             },
         )
-        if (showActionMenu.value) {
+        if (actionMenu.mounted) {
             val anchor = rememberGlassPopupAnchor()
             Box(Modifier.offset { actionMenuOffset }.size(1.dp).glassPopupAnchor(anchor, 0.dp))
             val entries = proxyServerListCardMenuEntries(copyActions, onCopyAction, onEdit, onDelete)
-            MenuPopup(showActionMenu) { show, dismiss ->
+            MenuPopup(actionMenu) {
                 GlassIconDropdownMenu(
-                    show = show,
-                    onDismissRequest = dismiss,
+                    show = actionMenu.expanded,
+                    onDismissRequest = actionMenu::dismiss,
+                    modifier = actionMenu.surfaceModifier,
                     anchor = anchor,
                     anchorContent = {},
                     entries = entries,

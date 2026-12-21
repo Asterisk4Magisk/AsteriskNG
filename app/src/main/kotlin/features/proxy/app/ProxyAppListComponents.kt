@@ -155,10 +155,11 @@ internal fun ProxyAppListModeMenu(
     MenuButton(
         symbol = MiuixIcons.Symbol.Tune,
         contentDescription = stringResource(R.string.proxy_app_list_mode),
-    ) { show, dismiss, anchor, icon ->
+    ) { popup, anchor, icon ->
         GlassTransformPopup(
-            show = show,
-            onDismissRequest = dismiss,
+            show = popup.expanded,
+            onDismissRequest = popup::dismiss,
+            modifier = popup.surfaceModifier,
             anchor = anchor,
             anchorContent = icon,
             backdrop = LocalPageBackdrop.current,
@@ -172,7 +173,7 @@ internal fun ProxyAppListModeMenu(
                         alpha = if (requiresGlobalProxyAppMode && index != ProxyAppListModeGlobal) 0.38f else 1f
                     },
                     onClick = {
-                        dismiss()
+                        popup.dismiss()
                         hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
                         onSelectedIndexChange(index)
                     },

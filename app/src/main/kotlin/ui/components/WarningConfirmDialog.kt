@@ -49,13 +49,11 @@ internal fun WarningConfirmDialog(
     detailsMaxHeight: Dp = 240.dp,
     details: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    if (!show) return
-
     val window = LocalAdaptiveWindow.current
     val folded = window.hasSeparatingFold
     val warningColor = MiuixTheme.colorScheme.error
     GlassDialog(
-        show = true,
+        show = show,
         backdrop = LocalPageBackdrop.current,
         onDismissRequest = onDismissRequest,
         largeScreen = true,

@@ -22,8 +22,7 @@ import app.R
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.glass.GlassDialog
-import ui.layout.LocalPageBackdrop
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
 
 @Composable
 internal fun ScanChinaAppsDialog(
@@ -35,8 +34,7 @@ internal fun ScanChinaAppsDialog(
     LaunchedEffect(progress.matched.size) {
         if (progress.matched.isNotEmpty()) listState.scrollToItem(progress.matched.lastIndex)
     }
-    GlassDialog(
-        backdrop = LocalPageBackdrop.current,
+    OverlayDialog(
         show = true,
         title = stringResource(R.string.proxy_app_list_scan_china_apps),
         onDismissRequest = onCancel,

@@ -64,7 +64,7 @@ import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import ui.layout.LocalPageBackdrop
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import ui.text.formatTemplate
 import utils.ReadableByteUnit
 import utils.toReadableBytes
@@ -226,8 +226,7 @@ private fun CustomResourceFileSourceDialog(
     onDismissRequest: () -> Unit,
     onSave: () -> Unit,
 ) {
-    GlassDialog(
-        backdrop = LocalPageBackdrop.current,
+    OverlayDialog(
         show = show,
         title = stringResource(R.string.settings_resource_files_source_custom_title),
         onDismissRequest = onDismissRequest,
@@ -455,8 +454,7 @@ internal fun CustomResourceFileEditorDialog(
     onDismissRequest: () -> Unit,
     onSave: (name: String, url: String) -> Boolean,
 ) {
-    GlassDialog(
-        backdrop = LocalPageBackdrop.current,
+    OverlayDialog(
         show = show,
         title = stringResource(R.string.settings_resource_files_custom_file),
         onDismissRequest = onDismissRequest,

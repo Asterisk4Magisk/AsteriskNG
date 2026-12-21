@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -25,7 +24,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.LocalAppChromeState
 import app.LocalAppServices
 import app.LocalAppStateStore
 import app.LocalIsWideScreen
@@ -69,21 +67,18 @@ import ui.layout.pageScrollModifiers
 fun SettingsPage(
     padding: PaddingValues,
 ) {
-    val languageMode = LocalAppChromeState.current.languageMode
     val isWideScreen = LocalIsWideScreen.current
     val topAppBarScrollBehavior = MiuixScrollBehavior()
 
     PageScaffold(
         topBar = {
-            key(languageMode) {
-                AdaptiveTopAppBar(
-                    title = stringResource(R.string.settings_title),
-                    modifier = if (isWideScreen) Modifier.pageReadableWidth() else Modifier,
-                    isWideScreen = isWideScreen,
-                    scrollBehavior = topAppBarScrollBehavior,
-                    subtitle = "v${ProjectInfo.VERSION_NAME} (${ProjectInfo.VERSION_CODE})",
-                )
-            }
+            AdaptiveTopAppBar(
+                title = stringResource(R.string.settings_title),
+                modifier = if (isWideScreen) Modifier.pageReadableWidth() else Modifier,
+                isWideScreen = isWideScreen,
+                scrollBehavior = topAppBarScrollBehavior,
+                subtitle = "v${ProjectInfo.VERSION_NAME} (${ProjectInfo.VERSION_CODE})",
+            )
         },
     ) { innerPadding ->
         SettingsContent(

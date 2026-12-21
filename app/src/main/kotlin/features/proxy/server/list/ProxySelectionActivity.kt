@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -47,7 +48,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Layers
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.glass.GlassBottomSheet
+import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import ui.layout.AppPopupHost
 import ui.layout.PopupLayer
 import ui.AppTheme
@@ -115,6 +116,7 @@ private fun ProxySelectionSheet(
     val chromeState by stateStore.collectAppChromeState()
     val systemUi = application.currentSystemUiSnapshot()
     val window = rememberAdaptiveWindow()
+    val visible = remember { mutableStateOf(true) }
     val updateAppState: ((AppState) -> AppState) -> Unit = remember(stateStore) {
         { transform -> stateStore.update(transform) }
     }
@@ -139,13 +141,13 @@ private fun ProxySelectionSheet(
                 LocalIsWideScreen provides false,
             ) {
                 AppPopupHost {
-                    GlassBottomSheet(
-                        backdrop = null,
-                        show = true,
-                        onDismissRequest = onDismiss,
+                    OverlayBottomSheet(
+                        show = visible.value,
+                        onDismissRequest = { visible.value = false },
+                        onDismissFinished = onDismiss,
                         modifier = Modifier.avoidFold(window),
                         insideMargin = DpSize.Zero,
-                        containerColor = MiuixTheme.colorScheme.surface,
+                        backgroundColor = MiuixTheme.colorScheme.surface,
                     ) {
                         PopupLayer(
                             Modifier.fillMaxWidth()
@@ -163,7 +165,7 @@ private fun ProxySelectionSheet(
                                     SheetActionButton(
                                         symbol = MiuixIcons.Symbol.Close1,
                                         label = stringResource(R.string.common_close),
-                                        onClick = onDismiss,
+                                        onClick = { visible.value = false },
                                     )
                                 },
                                 extraActions = {

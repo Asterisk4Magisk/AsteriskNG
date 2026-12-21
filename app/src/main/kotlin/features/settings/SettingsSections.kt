@@ -27,7 +27,9 @@ import androidx.compose.ui.unit.dp
 import app.R
 import androidx.compose.ui.res.stringResource
 import system.AndroidLauncherIcon
+import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.SmallTitle
+import ui.components.DeferredDropdownPreference
 import ui.components.WarningConfirmDialog
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
@@ -69,10 +71,9 @@ internal fun SettingsThemeSection(
                 onSelectedIndexChange = onSeedIndexChange,
             )
         }
-        GlassDropdownPreference(
-            backdrop = LocalPageBackdrop.current,
+        DeferredDropdownPreference(
             title = stringResource(R.string.settings_language),
-            items = languageOptions,
+            items = languageOptions.map { DropdownItem(text = it) },
             selectedIndex = languageMode,
             onSelectedIndexChange = onLanguageModeChange,
         )

@@ -66,22 +66,18 @@ import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.glass.GlassBottomSheet
-import top.yukonga.miuix.kmp.glass.GlassBottomSheetDefaults
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.layout.BottomSheetDefaults
-import top.yukonga.miuix.kmp.material.GlassColorBlendMode
-import top.yukonga.miuix.kmp.material.GlassColorLayer
 import top.yukonga.miuix.kmp.material.GlassShape
+import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.DialogLayout
 import ui.layout.LocalAdaptiveWindow
-import ui.layout.LocalPageBackdrop
 import ui.layout.LocalSheetHandlesHorizontalInsets
 import ui.layout.PopupLayer
 import ui.layout.avoidFold
@@ -121,18 +117,8 @@ internal fun AdaptiveBottomSheet(
     }
     if (!window.hasSeparatingFold) {
         val insets = Modifier.sheetHorizontalInsets(BottomSheetDefaults.insideMargin.width)
-        val sheetColor = BottomSheetDefaults.backgroundColor()
-        val glass = GlassBottomSheetDefaults.material()
-        // Preserve the sheet's tonal separation from cards and fields on any underlying page.
-        val sheetMaterial = remember(glass, sheetColor) {
-            glass.copy(third = GlassColorLayer(sheetColor.copy(alpha = 0.9f), GlassColorBlendMode.SrcOver))
-        }
-        GlassBottomSheet(
+        OverlayBottomSheet(
             show = show,
-            backdrop = LocalPageBackdrop.current,
-            material = sheetMaterial,
-            containerColor = sheetColor,
-            insideMargin = BottomSheetDefaults.insideMargin,
             // Miuix overlays its title on the actions. Measure the whole header in one slot.
             startAction = { Box(insets) { header() } },
             onDismissRequest = onDismissRequest,
@@ -256,7 +242,7 @@ internal fun SheetActionButton(
 
 @Composable
 private fun Modifier.inactiveSheetAction(): Modifier = this
-    .background(GlassBottomSheetDefaults.buttonFill().copy(alpha = 0.5f), SheetActionShape)
+    .background(MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f), SheetActionShape)
     .border(1.dp, MiuixTheme.colorScheme.onSurface.copy(alpha = 0.08f), SheetActionShape)
 
 @Composable

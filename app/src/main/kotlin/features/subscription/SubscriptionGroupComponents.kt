@@ -72,23 +72,12 @@ import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.preference.SwitchPreference
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalHapticFeedback
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.DropdownArrowEndAction
-import top.yukonga.miuix.kmp.glass.GlassDropdownPopup
 import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
-import top.yukonga.miuix.kmp.glass.glassPopupAnchorValue
-import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
-import ui.components.MenuPopup
+import ui.components.DeferredDropdownPreference
 import ui.layout.PopupLayer
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import ui.layout.LocalPageBackdrop
 import features.proxy.server.display.displayName
 import features.proxy.server.display.displayNameById
@@ -351,7 +340,7 @@ internal fun SubscriptionGroupEditorDialog(
                                     modifier = Modifier.padding(bottom = 12.dp),
                                 )
                             }
-                            UserAgentPreference(
+                            DeferredDropdownPreference(
                                 title = stringResource(R.string.subscription_user_agent),
                                 summary = resolvedUserAgent,
                                 items = userAgentItems,
@@ -449,67 +438,6 @@ internal fun SubscriptionGroupEditorDialog(
 }
 
 @Composable
-private fun UserAgentPreference(
-    title: String,
-    summary: String,
-    items: List<DropdownItem>,
-    selectedIndex: Int,
-    onSelectedIndexChange: (Int) -> Unit,
-) {
-    val expanded = remember { mutableStateOf(false) }
-    val anchor = rememberGlassPopupAnchor()
-    var bounds by remember { mutableStateOf(Rect.Zero) }
-    val haptics = LocalHapticFeedback.current
-    BasicComponent(
-        title = title,
-        summary = summary,
-        role = Role.DropdownList,
-        holdDownState = expanded.value,
-        onClick = {
-            haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-            expanded.value = true
-        },
-        endActions = {
-            Row(
-                modifier = Modifier.glassPopupAnchorValue(anchor).onGloballyPositioned { bounds = it.boundsInWindow() },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val tint = MiuixTheme.colorScheme.onSurfaceVariantActions
-                Text(
-                    text = items.getOrNull(selectedIndex)?.text.orEmpty(),
-                    color = tint,
-                    fontSize = MiuixTheme.textStyles.body2.fontSize,
-                    modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
-                )
-                DropdownArrowEndAction(actionColor = tint)
-            }
-        },
-    )
-    MenuPopup(expanded) { show, dismiss ->
-        GlassDropdownPopup(
-            show = show,
-            onDismissRequest = dismiss,
-            anchor = anchor,
-            anchorBounds = bounds,
-            backdrop = LocalPageBackdrop.current,
-        ) {
-            items.forEachIndexed { index, item ->
-                GlassPopupItem(
-                    text = item.text,
-                    summary = item.summary,
-                    selected = index == selectedIndex,
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                        dismiss()
-                        onSelectedIndexChange(index)
-                    },
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun SubscriptionGroupProxyPicker(
     title: String,
     choices: Map<Int, String>,
@@ -565,10 +493,9 @@ private fun SubscriptionEditorContainer(
             )
         }
     } else {
-        GlassDialog(
+        OverlayDialog(
             show = show,
             title = title,
-            backdrop = LocalPageBackdrop.current,
             onDismissRequest = onDismissRequest,
         ) {
             PopupLayer(content = content)

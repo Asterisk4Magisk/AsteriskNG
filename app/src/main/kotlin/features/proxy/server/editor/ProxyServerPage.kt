@@ -64,8 +64,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Copy
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.glass.GlassDialog
-import ui.layout.LocalPageBackdrop
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import ui.clipboard.setPlainText
 import ui.components.BackNavigationIcon
 import ui.components.NavigationIcon
@@ -378,8 +377,7 @@ fun ProxyServerPage(
         }
     }
 
-    GlassDialog(
-        backdrop = LocalPageBackdrop.current,
+    OverlayDialog(
         show = pendingSwitchId != null,
         title = stringResource(R.string.editor_switch_unsaved_title),
         onDismissRequest = { if (!saving) pendingSwitchId = null },

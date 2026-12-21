@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,13 +37,15 @@ internal fun ProxyServerQrCodeDialog(
     text: String,
     onDismissRequest: () -> Unit,
 ) {
+    val visible = remember(text) { mutableStateOf(true) }
     val qrCode = remember(text) {
         runCatching { generateQrCodeImageBitmap(text, QrCodeBitmapSizePx) }.getOrNull()
     }
     GlassDialog(
-        show = true,
+        show = visible.value,
         backdrop = LocalPageBackdrop.current,
-        onDismissRequest = onDismissRequest,
+        onDismissRequest = { visible.value = false },
+        onDismissFinished = onDismissRequest,
         largeScreen = true,
         maxWidth = 380.dp,
         insideMargin = DpSize(20.dp, 20.dp),
