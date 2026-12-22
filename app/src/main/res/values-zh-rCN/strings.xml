@@ -448,7 +448,9 @@
     <string name="settings_root_boot_script_summary">生成 service.d 启动脚本</string>
     <string name="settings_root_ebpf_bypass_direct_cidrs">绕过直连地址</string>
     <string name="settings_root_ebpf_bypass_direct_cidrs_summary">默认为中国地址列表，可在「资源管理」中调整</string>
-    <string name="settings_root_ebpf_matcher">使用 eBPF 匹配器</string>
+    <string name="settings_root_deep_sleep">启用深度休眠</string>
+    <string name="settings_root_deep_sleep_summary">系统进入深度休眠时暂停核心（实验性）</string>
+    <string name="settings_root_ebpf_matcher">启用 eBPF 匹配器</string>
     <string name="settings_root_ebpf_matcher_summary">提升大应用清单性能，支持地址过滤</string>
     <string name="settings_root_fake_icmp">启用 ICMP 劫持</string>
     <string name="settings_root_fake_icmp_summary">拦截 ICMP 回显请求并模拟应答</string>

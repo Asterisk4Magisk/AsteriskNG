@@ -6,6 +6,7 @@ package engine.root.config
 import android.content.ComponentName
 import android.content.Context
 import app.AppState
+import app.modes.supportsRootDeepSleep
 import app.ProxyServerState
 import app.effectiveFakeDnsEnabled
 import app.effectiveLocalDnsEnabled
@@ -131,6 +132,7 @@ private fun AppState.toRootStartConfig(
         fakeDnsIpv4Pool = fakeDnsIpv4Pool.normalizedFakeIpIpv4Pool(),
         enableBoot = enableRootBootScript,
         serviceControl = serviceControl,
+        deepSleep = enableRootDeepSleep && runMode.supportsRootDeepSleep(),
         runtimeEventReceiver = runtimeEventReceiver,
         statsApiPort = statsApiPort,
     )

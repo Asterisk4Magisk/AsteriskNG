@@ -55,6 +55,7 @@ internal data class AsteriskdConfig(
     val matcher: AsteriskdMatcher?,
     val helper: AsteriskdHelper?,
     val serviceControl: AsteriskdServiceControlConfig,
+    val deepSleep: Boolean,
     val statsApi: AsteriskdStatsApiConfig? = null,
     val dnsEnhancement: AsteriskdDnsEnhancementConfig? = null,
     val runtimeEventReceiver: String?,

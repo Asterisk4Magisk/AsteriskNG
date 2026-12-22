@@ -92,6 +92,7 @@ internal fun RootStartConfig.buildAsteriskdConfig(
         matcher = matcher,
         helper = helper,
         serviceControl = serviceControl.toAsteriskdServiceControlConfig(),
+        deepSleep = deepSleep,
         statsApi = statsApiPort?.let { port ->
             AsteriskdStatsApiConfig(port = port, uid = Process.myUid())
         },

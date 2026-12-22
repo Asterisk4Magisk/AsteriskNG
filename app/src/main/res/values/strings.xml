@@ -448,7 +448,9 @@
     <string name="settings_root_boot_script_summary">Generate service.d startup script</string>
     <string name="settings_root_ebpf_bypass_direct_cidrs">Bypass direct addresses</string>
     <string name="settings_root_ebpf_bypass_direct_cidrs_summary">China lists by default; edit in Resource Management</string>
-    <string name="settings_root_ebpf_matcher">Use eBPF matcher</string>
+    <string name="settings_root_deep_sleep">Enable deep sleep</string>
+    <string name="settings_root_deep_sleep_summary">Pause the core when the system enters deep sleep (experimental)</string>
+    <string name="settings_root_ebpf_matcher">Enable eBPF matcher</string>
     <string name="settings_root_ebpf_matcher_summary">Faster large app lists and address filtering</string>
     <string name="settings_root_fake_icmp">Enable ICMP interception</string>
     <string name="settings_root_fake_icmp_summary">Intercept ICMP echo requests and simulate replies</string>

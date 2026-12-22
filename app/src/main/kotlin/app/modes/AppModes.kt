@@ -3,6 +3,8 @@
 
 package app.modes
 
+import android.os.Build
+
 const val RunModeVpnService = 0
 const val RunModeTproxy = 1
 const val RunModeTun2Socks = 2
@@ -15,6 +17,9 @@ fun Int.isRootRunMode(): Boolean {
 fun Int.supportsRootEbpfMatcher(): Boolean {
     return this == RunModeTproxy || this == RunModeTun2Socks
 }
+
+fun Int.supportsRootDeepSleep(): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isRootRunMode()
 
 fun Int.supportsAppListEnhancement(): Boolean =
     this == RunModeTproxy || this == RunModeTun2Socks || this == RunModeBpf2Socks

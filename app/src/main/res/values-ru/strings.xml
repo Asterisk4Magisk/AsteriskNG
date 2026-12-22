@@ -449,7 +449,9 @@
     <string name="settings_root_boot_script_summary">Генерировать скрипт инициализации в service.d (Magisk/KernelSU)</string>
     <string name="settings_root_ebpf_bypass_direct_cidrs">Обходить прямые адреса</string>
     <string name="settings_root_ebpf_bypass_direct_cidrs_summary">По умолчанию списки Китая; см. Управление ресурсами</string>
-    <string name="settings_root_ebpf_matcher">Использовать eBPF-файрвол</string>
+    <string name="settings_root_deep_sleep">Включить глубокий сон</string>
+    <string name="settings_root_deep_sleep_summary">Приостанавливать работу ядра при переходе системы в режим глубокого сна (экспериментальная функция)</string>
+    <string name="settings_root_ebpf_matcher">Включить модуль сопоставления eBPF</string>
     <string name="settings_root_ebpf_matcher_summary">Быстрее с большими списками; фильтрация адресов</string>
     <string name="settings_root_fake_icmp">Включить перехват ICMP</string>
     <string name="settings_root_fake_icmp_summary">Перехватывать эхо-запросы ICMP и имитировать ответы</string>

@@ -34,6 +34,7 @@ private fun AsteriskdConfig.toJsonObject(): JsonObject = buildJsonObject {
     put("matcher", matcher?.toJsonObject() ?: JsonNull)
     put("helper", helper?.toJsonObject() ?: JsonNull)
     put("serviceControl", serviceControl.toJsonObject())
+    if (deepSleep) put("deepSleep", true)
     statsApi?.let { stats ->
         put("statsApi", buildJsonObject {
             put("port", stats.port)

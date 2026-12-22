@@ -448,7 +448,9 @@
     <string name="settings_root_boot_script_summary">Tạo script khởi động service.d</string>
     <string name="settings_root_ebpf_bypass_direct_cidrs">Bỏ qua địa chỉ kết nối trực tiếp</string>
     <string name="settings_root_ebpf_bypass_direct_cidrs_summary">Mặc định danh sách Trung Quốc, sửa ở quản lý tài nguyên</string>
-    <string name="settings_root_ebpf_matcher">Sử dụng bộ khớp eBPF</string>
+    <string name="settings_root_deep_sleep">Bật chế độ ngủ sâu</string>
+    <string name="settings_root_deep_sleep_summary">Tạm dừng lõi khi hệ thống chuyển sang chế độ ngủ sâu (thử nghiệm)</string>
+    <string name="settings_root_ebpf_matcher">Bật bộ khớp eBPF</string>
     <string name="settings_root_ebpf_matcher_summary">Tăng tốc danh sách ứng dụng lớn, hỗ trợ lọc địa chỉ</string>
     <string name="settings_root_fake_icmp">Bật chặn và trả lời ICMP</string>
     <string name="settings_root_fake_icmp_summary">Chặn yêu cầu ICMP Echo và mô phỏng phản hồi</string>
