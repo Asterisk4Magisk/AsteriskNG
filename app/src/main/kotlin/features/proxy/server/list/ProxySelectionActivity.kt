@@ -25,6 +25,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import app.AppState
@@ -52,7 +55,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.layout.AppPopupHost
 import ui.layout.PopupLayer
 import ui.AppTheme
-import ui.components.SheetActionButton
+import ui.components.NavigationIcon
 import ui.components.sheetHorizontalInsets
 import ui.feedback.AndroidToastTipNotifier
 import ui.keyColorFor
@@ -176,10 +179,11 @@ private fun ProxySelectionSheet(
                                 tipNotifier = notifier,
                                 topBarPadding = handlePadding,
                                 extraActions = {
-                                    SheetActionButton(
-                                        symbol = MiuixIcons.Symbol.Forward,
-                                        label = stringResource(R.string.proxy_server_list_open_main),
+                                    NavigationIcon(
                                         onClick = onOpenMain,
+                                        symbol = MiuixIcons.Symbol.Forward,
+                                        modifier = Modifier.semantics { role = Role.Button },
+                                        contentDescription = stringResource(R.string.proxy_server_list_open_main),
                                     )
                                 },
                             )
