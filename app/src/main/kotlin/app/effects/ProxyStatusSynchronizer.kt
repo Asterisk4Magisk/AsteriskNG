@@ -4,15 +4,10 @@
 package app.effects
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.AppState
@@ -24,6 +19,7 @@ import engine.proxy.AndroidProxyEngine
 import engine.proxy.ProxyEngineStatus
 import engine.stats.ProxyTrafficStatsService
 import features.logs.AndroidAppLogger
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -40,28 +36,22 @@ internal fun ProxyStatusSynchronizer(
     val appState by stateStore.collectAppState()
     val appContext = LocalContext.current.applicationContext
     val lifecycleOwner = LocalLifecycleOwner.current
-    var foregroundSyncGeneration by remember(stateStore, proxyEngine) { mutableIntStateOf(0) }
-
-    DisposableEffect(lifecycleOwner, stateStore, proxyEngine) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                foregroundSyncGeneration += 1
-            }
+    LaunchedEffect(lifecycleOwner, stateStore, proxyEngine) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            observeProxyStatus(
+                states = stateStore.state,
+                readStatus = { snapshot ->
+                    try {
+                        proxyEngine.status(snapshot.runMode, snapshot, restoreTrafficStats = true)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (_: Exception) {
+                        null
+                    }
+                },
+                updateAppState = updateAppState,
+            )
         }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    LaunchedEffect(stateStore, proxyEngine, foregroundSyncGeneration) {
-        observeProxyStatus(
-            states = stateStore.state,
-            readStatus = { snapshot ->
-                runCatching {
-                    proxyEngine.status(snapshot.runMode, snapshot, restoreTrafficStats = true)
-                }.getOrNull()
-            },
-            updateAppState = updateAppState,
-        )
     }
 
     LaunchedEffect(lifecycleOwner, stateStore, proxyEngine) {
@@ -75,43 +65,47 @@ internal fun ProxyStatusSynchronizer(
                 .distinctUntilChanged()
                 .collectLatest { target ->
                     if (target == null) return@collectLatest
-                    try {
-                        proxyEngine.observeRootStatus(target.runMode).collect { status ->
-                            updateAppState { state ->
-                                reduceObservedProxyStatus(
-                                    currentState = state,
-                                    target = target,
-                                    status = status,
-                                    currentRuntimeGeneration =
-                                        proxyEngine.rootStatusWatchGeneration.value,
-                                )
-                            }
-                            // The notification follows the observed runtime: the in-memory
-                            // proxyRunning still reads false right after the process starts.
-                            if (status.running) {
-                                proxyEngine.restoreTrafficStats(stateStore.state.value)
-                            } else {
-                                ProxyTrafficStatsService.reconcile(appContext, null)
-                            }
+                    fun isCurrentTarget(): Boolean = stateStore.state.value.rootStatusWatchTarget(
+                        proxyEngine.rootStatusWatchGeneration.value,
+                    ) == target
+
+                    fun applyStatus(status: ProxyEngineStatus) {
+                        if (!isCurrentTarget()) return
+                        updateAppState { state ->
+                            reduceObservedProxyStatus(
+                                currentState = state,
+                                target = target,
+                                status = status,
+                                currentRuntimeGeneration = proxyEngine.rootStatusWatchGeneration.value,
+                            )
                         }
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (error: Throwable) {
-                        AndroidAppLogger.warn(
-                            ProxyStatusWatchLogTag,
-                            "asteriskd status watch failed",
-                            error,
-                        )
+                        if (status.running) {
+                            proxyEngine.restoreTrafficStats(stateStore.state.value)
+                        } else {
+                            ProxyTrafficStatsService.reconcile(appContext, null)
+                        }
                     }
-                    synchronizeProxyStatus(
-                        currentState = { stateStore.state.value },
-                        readStatus = { snapshot ->
-                            runCatching {
-                                proxyEngine.status(snapshot.runMode, snapshot, restoreTrafficStats = true)
-                            }.getOrNull()
-                        },
-                        updateAppState = updateAppState,
-                    )
+
+                    while (isCurrentTarget()) {
+                        try {
+                            proxyEngine.observeRootStatus(target.runMode).collect { applyStatus(it) }
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Throwable) {
+                            AndroidAppLogger.warn(ProxyStatusWatchLogTag, "asteriskd status watch failed", error)
+                        }
+                        if (!isCurrentTarget()) break
+                        val status = try {
+                            proxyEngine.status(target.runMode, stateStore.state.value)
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (_: Exception) {
+                            null
+                        }
+                        status?.let(::applyStatus)
+                        if (!target.expectedRunning || !isCurrentTarget()) break
+                        delay(RootStatusWatchRetryMillis)
+                    }
                 }
         }
     }
@@ -199,4 +193,5 @@ private fun AppState.withSynchronizedProxyStatus(status: ProxyEngineStatus): App
     }
 }
 
+private const val RootStatusWatchRetryMillis = 5_000L
 private const val ProxyStatusWatchLogTag = "ProxyStatusSynchronizer"
