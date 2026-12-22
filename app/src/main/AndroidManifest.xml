@@ -151,6 +151,17 @@
             </intent-filter>
         </receiver>
 
+        <!-- Remains enabled so an update can restore an existing ROOT traffic notification
+             before any activity opens. The receiver checks the saved notification setting. -->
+        <receiver
+            android:name="features.boot.TrafficStatsRestoreReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Receives the start that the VPN Service hands back after a boot resume or an
              always-on start; only the service sends it, by explicit component. -->
         <receiver
@@ -210,8 +221,8 @@
                 android:value="Completes a ROOT proxy operation from Quick Settings or the launcher widget, or stops the proxy from the traffic notification." />
         </service>
 
-        <!-- Receives runtime events from the ROOT supervisor to refresh a listening tile.
-             Closed tiles read the current status when the panel next opens; only root can deliver here. -->
+        <!-- ROOT events refresh the tile, launcher widget and traffic notification.
+             The VPN service also requests a widget refresh when its session ends. -->
         <receiver
             android:name="features.quicksettings.QuickSettingsTileRefreshReceiver"
             android:exported="false" />

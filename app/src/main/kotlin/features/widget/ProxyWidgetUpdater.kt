@@ -21,6 +21,7 @@ import features.proxy.toggle.readLiveProxyRunning
 import features.settings.locale.localizedAppContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -52,7 +53,11 @@ internal object ProxyWidgetUpdater {
     @Volatile
     private var processing: ProxyWidgetState? = null
 
-    fun refresh(context: Context, pendingResult: BroadcastReceiver.PendingResult? = null) {
+    fun refresh(
+        context: Context,
+        pendingResult: BroadcastReceiver.PendingResult? = null,
+        additionalWork: Job? = null,
+    ) {
         val appContext = context.applicationContext
         val version = refreshVersion.incrementAndGet()
         val refreshJob = scope.launch {
@@ -78,6 +83,7 @@ internal object ProxyWidgetUpdater {
                 try {
                     // A ROOT status read may wait on a toggle beyond the broadcast deadline.
                     withTimeoutOrNull(BroadcastRefreshTimeoutMillis) { refreshJob.join() }
+                    additionalWork?.join()
                 } finally {
                     pendingResult.finish()
                 }
