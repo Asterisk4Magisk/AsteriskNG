@@ -91,7 +91,7 @@ internal fun ProxyServerListContent(
     tipNotifier: AndroidToastTipNotifier,
     requestVpnPermission: VpnPermissionRequester = DenyVpnPermission,
     navigator: Navigator? = null,
-    navigationIcon: @Composable () -> Unit = {},
+    topBarPadding: PaddingValues = PaddingValues(0.dp),
     extraActions: @Composable () -> Unit = {},
 ) {
     val isWideScreen = LocalIsWideScreen.current
@@ -355,7 +355,7 @@ internal fun ProxyServerListContent(
                 updateAppState = updateAppState,
                 navigator = navigator,
                 services = services,
-                navigationIcon = navigationIcon,
+                topBarPadding = topBarPadding,
                 extraActions = extraActions,
                 clipboard = clipboard,
                 tipNotifier = tipNotifier,

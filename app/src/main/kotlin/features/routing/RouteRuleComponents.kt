@@ -81,6 +81,7 @@ import ui.components.StringListEditor
 import ui.components.StringListStatusText
 import ui.components.animateDraggedCardLift
 import ui.components.draggedCardLift
+import ui.components.sheetBottomInsetPadding
 import utils.toTrimmedNonEmptyDistinctList
 
 internal data class RouteRuleOutboundOption(
@@ -291,7 +292,7 @@ internal fun RouteRuleEditor(
     val formContent = rememberUpdatedState<@Composable () -> Unit> {
         LazyColumn(
             state = formState,
-            modifier = Modifier.fillMaxWidth().padding(bottom = if (inline) 0.dp else 24.dp),
+            modifier = Modifier.fillMaxWidth(),
             contentPadding = if (inline) {
                 PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp)
             } else PaddingValues(),
@@ -320,6 +321,9 @@ internal fun RouteRuleEditor(
                     onPendingIpsChange = { pendingIps = it },
                     onPendingProcessChange = { pendingProcess = it },
                 )
+            }
+            if (!inline) {
+                item { Spacer(Modifier.sheetBottomInsetPadding().height(24.dp)) }
             }
         }
     }

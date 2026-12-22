@@ -94,6 +94,10 @@ internal fun Modifier.sheetHorizontalInsets(insideMargin: Dp): Modifier {
 }
 
 @Composable
+internal fun Modifier.sheetBottomInsetPadding(): Modifier =
+    windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+
+@Composable
 internal fun AdaptiveBottomSheet(
     show: Boolean,
     title: String,

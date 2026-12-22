@@ -6,6 +6,7 @@ package features.proxy.server.list
 import androidx.compose.ui.unit.Dp
 import ui.layout.pageReadableWidth
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -80,7 +81,7 @@ internal fun ProxyServerListTopBar(
     updateAppState: ((AppState) -> AppState) -> Unit,
     navigator: Navigator?,
     services: AppServices?,
-    navigationIcon: @Composable () -> Unit,
+    topBarPadding: PaddingValues,
     extraActions: @Composable () -> Unit,
     clipboard: Clipboard,
     tipNotifier: AndroidToastTipNotifier,
@@ -127,7 +128,7 @@ internal fun ProxyServerListTopBar(
         title = stringResource(R.string.proxy_server_list_title),
         isWideScreen = isWideScreen || navigator == null,
         scrollBehavior = scrollBehavior,
-        navigationIcon = navigationIcon,
+        modifier = Modifier.padding(topBarPadding),
         actions = {
             extraActions()
             if (navigator != null && services != null) ProxyServerListAddMenu { action ->

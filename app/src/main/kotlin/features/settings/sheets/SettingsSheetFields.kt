@@ -32,6 +32,7 @@ import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
 import ui.components.AnimatedFieldMessage
 import ui.components.StringListStatusText
+import ui.components.sheetBottomInsetPadding
 
 internal val SettingsSheetFieldSpacing = 12.dp
 
@@ -44,6 +45,7 @@ internal fun SettingsSheetContent(
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
+            .sheetBottomInsetPadding()
             .padding(bottom = 24.dp),
         content = content,
     )

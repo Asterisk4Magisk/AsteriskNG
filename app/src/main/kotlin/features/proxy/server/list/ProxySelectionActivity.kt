@@ -5,6 +5,7 @@ package features.proxy.server.list
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.service.quicksettings.TileService
 import androidx.activity.ComponentActivity
@@ -44,11 +45,10 @@ import features.settings.locale.localizedAppContext
 import system.AndroidLauncherIcon
 import system.currentSystemUiSnapshot
 import system.setRecentTasksHidden
+import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Forward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import ui.layout.AppPopupHost
 import ui.layout.PopupLayer
 import ui.AppTheme
@@ -60,6 +60,7 @@ import ui.layout.LocalAdaptiveWindow
 import ui.layout.LocalSheetHandlesHorizontalInsets
 import ui.layout.avoidFold
 import ui.layout.rememberAdaptiveWindow
+import ui.layout.LocalPageBackdrop
 
 class ProxySelectionActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -75,6 +76,9 @@ class ProxySelectionActivity : ComponentActivity() {
         }
         setRecentTasksHidden(true)
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
         observeScreenshotProtection()
         setContent {
             ProxySelectionSheet(
@@ -141,17 +145,25 @@ private fun ProxySelectionSheet(
                 LocalIsWideScreen provides false,
             ) {
                 AppPopupHost {
-                    OverlayBottomSheet(
+                    val sheetHeightFraction = if (window.width > window.height) {
+                        ProxySelectionLandscapeHeightFraction
+                    } else {
+                        ProxySelectionPortraitHeightFraction
+                    }
+                    GlassBottomSheet(
                         show = visible.value,
                         onDismissRequest = { visible.value = false },
                         onDismissFinished = onDismiss,
-                        modifier = Modifier.avoidFold(window),
+                        modifier = Modifier.avoidFold(window).height(window.height * sheetHeightFraction),
+                        backdrop = LocalPageBackdrop.current,
+                        progressiveBlur = true,
+                        // The sheet hosts a fixed toolbar. Only the list behind it scrolls and needs blur.
+                        scrollOffset = { 0f },
                         insideMargin = DpSize.Zero,
-                        backgroundColor = MiuixTheme.colorScheme.surface,
-                    ) {
+                        containerColor = MiuixTheme.colorScheme.surface,
+                    ) { handlePadding ->
                         PopupLayer(
                             Modifier.fillMaxWidth()
-                                .height(window.height * 0.85f)
                                 .sheetHorizontalInsets(insideMargin = 0.dp)
                                 .consumeWindowInsets(WindowInsets.statusBars),
                             backgroundColor = MiuixTheme.colorScheme.surface,
@@ -162,13 +174,7 @@ private fun ProxySelectionSheet(
                                 proxyEngine = application.proxyEngine,
                                 proxyLatencyTester = latencyTester,
                                 tipNotifier = notifier,
-                                navigationIcon = {
-                                    SheetActionButton(
-                                        symbol = MiuixIcons.Symbol.Close1,
-                                        label = stringResource(R.string.common_close),
-                                        onClick = { visible.value = false },
-                                    )
-                                },
+                                topBarPadding = handlePadding,
                                 extraActions = {
                                     SheetActionButton(
                                         symbol = MiuixIcons.Symbol.Forward,
@@ -184,3 +190,6 @@ private fun ProxySelectionSheet(
         }
     }
 }
+
+private const val ProxySelectionPortraitHeightFraction = 0.75f
+private const val ProxySelectionLandscapeHeightFraction = 0.85f

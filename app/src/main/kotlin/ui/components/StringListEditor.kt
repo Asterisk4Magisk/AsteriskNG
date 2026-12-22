@@ -459,7 +459,10 @@ private fun StringListBulkEditorDialog(
             onDismissRequest = onDismissRequest,
             onSave = onSave,
         ) {
-            StringListBulkTextField(state = state, modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp))
+            StringListBulkTextField(
+                state = state,
+                modifier = Modifier.fillMaxWidth().sheetBottomInsetPadding().heightIn(min = 180.dp),
+            )
         }
         return
     }
