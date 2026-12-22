@@ -3,6 +3,17 @@
 
 package features.proxy.app
 
+import android.os.Process
+import features.proxy.app.model.AppPackageEntry
+import features.proxy.app.model.selectionKey
+import features.proxy.app.model.toProxyAppSelectionKeyOrNull
+import system.toAndroidAppId
+import system.toAndroidUserId
+
+internal fun List<AppPackageEntry>.chinaAppScanCandidates(): List<AppPackageEntry> = filter { app ->
+    app.uid != null && app.uid.toAndroidAppId() >= Process.FIRST_APPLICATION_UID
+}
+
 /**
  * Blacklist mode: append matched entries so the corresponding apps bypass the proxy.
  * Existing selection order is preserved; new matches are appended in scan order.
@@ -17,11 +28,21 @@ internal fun mergeSelectedAppsForScan(
     return existing.toList()
 }
 
-/**
- * Whitelist mode: invert selection w.r.t. the full installed set minus matched.
- * Result = (allInstalledKeys - matched) so every non-Chinese app gets proxied
- * while Chinese apps fall back to the default-deny (direct) path.
- */
+/** Replace only scanned entries, preserving manual selections for system UIDs and hidden apps. */
+internal fun whitelistSelectionForScan(
+    current: List<String>,
+    scanned: List<AppPackageEntry>,
+    matched: Collection<String>,
+): List<String> {
+    val scannedKeys = scanned.mapTo(linkedSetOf()) { it.selectionKey() }
+    val currentUserId = Process.myUid().toAndroidUserId()
+    val preserved = current.filterNot { key ->
+        val app = key.toProxyAppSelectionKeyOrNull() ?: return@filterNot false
+        "${app.userIdOr(currentUserId)}:${app.packageName}" in scannedKeys
+    }
+    return preserved + invertSelectionForScan(matched, scannedKeys)
+}
+
 internal fun invertSelectionForScan(
     matched: Collection<String>,
     allKeys: Collection<String>,

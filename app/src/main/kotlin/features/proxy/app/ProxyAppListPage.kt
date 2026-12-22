@@ -9,6 +9,7 @@ import app.modes.ProxyAppListModeBlacklist
 import app.modes.ProxyAppListModeGlobal
 import app.modes.ProxyAppListModeWhitelist
 import features.proxy.app.model.name
+import features.proxy.app.model.selectionKey
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -290,7 +291,7 @@ fun ProxyAppListPage(
                                     tipNotifier.show(scanSkippedGlobalMessage)
                                 }
                             } else {
-                                val snapshot = pageState.appPackages.toList()
+                                val snapshot = pageState.appPackages.chinaAppScanCandidates()
                                 if (snapshot.isEmpty()) {
                                     scope.launch {
                                         tipNotifier.show(scanNoMatchTemplate.formatTemplate("scanned" to 0))
@@ -311,7 +312,7 @@ fun ProxyAppListPage(
                                                     ensureActive()
                                                     if (AppScanner.isChinaApp(entry.packageName, packageManager)) {
                                                         val label = entry.name
-                                                        val key = "${entry.userId ?: 0}:${entry.packageName}"
+                                                        val key = entry.selectionKey()
                                                         synchronized(matchedEntries) {
                                                             matchedEntries[key] = MatchedApp(key, entry.packageName, label)
                                                         }
@@ -331,9 +332,6 @@ fun ProxyAppListPage(
                                             }
                                             val finalMatched = matchedEntries.values.toList()
                                             val finalKeys = expandSelectionToSharedUids(finalMatched.map { it.key }, appSelectionKeyGroups)
-                                            val allKeys = snapshot.map { entry ->
-                                                "${entry.userId ?: 0}:${entry.packageName}"
-                                            }
                                             updateAppState { state ->
                                                 if (state.proxyAppListMode != snapshotMode) return@updateAppState state
                                                 val nextSelection = when (snapshotMode) {
@@ -341,9 +339,10 @@ fun ProxyAppListPage(
                                                         current = state.proxyAppListSelectedApps,
                                                         matched = finalKeys,
                                                     )
-                                                    ProxyAppListModeWhitelist -> invertSelectionForScan(
+                                                    ProxyAppListModeWhitelist -> whitelistSelectionForScan(
+                                                        current = state.proxyAppListSelectedApps,
+                                                        scanned = snapshot,
                                                         matched = finalKeys,
-                                                        allKeys = allKeys,
                                                     )
                                                     else -> state.proxyAppListSelectedApps
                                                 }
