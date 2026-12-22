@@ -64,13 +64,13 @@ abstract class BuildBpf2SocksTask : DefaultTask() {
         val sources = userSpaceSources + embeddedSource
         val outputDir = outputDirectory.get().asFile
         outputDir.mkdirs()
-        targetAbis.get().map { abi -> abi.toBpf2SocksAbiTarget() }.forEach { target ->
+        targetAbis.get().map { abi -> abi.toNdkAbiTarget("bpf2socks") }.forEach { target ->
             val output = outputDir.resolve("${target.androidAbi}/libbpf2socks.so")
             output.parentFile.mkdirs()
             execOperations.exec {
                 commandLine(
                     listOf(
-                        findNdkClang(ndkDir, target).absolutePath,
+                        findNdkClang(ndkDir, target, minSdk.get()).absolutePath,
                         "-O3",
                         "-flto=full",
                         "-Wall",
@@ -142,40 +142,4 @@ abstract class BuildBpf2SocksTask : DefaultTask() {
         )
         return generated
     }
-
-    private fun findNdkClang(ndkDir: File, target: Bpf2SocksAbiTarget): File {
-        val hostTag = ndkHostTag()
-        val executableName = if (hostTag.startsWith("windows")) {
-            "${target.clangTarget}${minSdk.get()}-clang.cmd"
-        } else {
-            "${target.clangTarget}${minSdk.get()}-clang"
-        }
-        val clang = ndkDir.resolve("toolchains/llvm/prebuilt/$hostTag/bin/$executableName")
-        if (!clang.exists()) {
-            throw GradleException("Android NDK clang not found: ${clang.absolutePath}")
-        }
-        return clang
-    }
-
-    private fun ndkHostTag(): String = when {
-        System.getProperty("os.name").startsWith("Windows", ignoreCase = true) -> "windows-x86_64"
-        System.getProperty("os.name").contains("Mac", ignoreCase = true) -> "darwin-x86_64"
-        else -> "linux-x86_64"
-    }
-
-}
-
-private enum class Bpf2SocksAbiTarget(
-    val androidAbi: String,
-    val clangTarget: String,
-) {
-    Arm64("arm64-v8a", "aarch64-linux-android"),
-    Arm32("armeabi-v7a", "armv7a-linux-androideabi"),
-    X86("x86", "i686-linux-android"),
-    X64("x86_64", "x86_64-linux-android"),
-}
-
-private fun String.toBpf2SocksAbiTarget(): Bpf2SocksAbiTarget {
-    return Bpf2SocksAbiTarget.entries.firstOrNull { target -> target.androidAbi == this }
-        ?: throw GradleException("Unsupported bpf2socks ABI: $this")
 }

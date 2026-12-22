@@ -39,20 +39,7 @@ data class StrategyGroup(
         throw UnsupportedOperationException("Strategy groups are converted by XrayConfigFactory")
     }
 
-    override fun update(other: ProxyServer<*>) {
-        if (other !is StrategyGroup) {
-            proxyServerTypeMismatch()
-        }
-        remarks = other.remarks
-        strategy = other.strategy
-        subscriptionGroupId = other.subscriptionGroupId
-        filter = other.filter
-        subscriptionManaged = other.subscriptionManaged
-    }
-
-    override fun validateBasic(): List<ProxyServerValidationIssue> = validateFull()
-
-    override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
+    override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateRemarks(remarks)
         validateAllowed(strategy, "strategy group type", StrategyGroupConstants.TYPES)
     }

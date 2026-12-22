@@ -158,28 +158,6 @@ data class Wireguard(
         }.buildString()
     }
 
-    override fun update(other: ProxyServer<*>) {
-        if (other !is Wireguard) {
-            proxyServerTypeMismatch()
-        }
-        this.apply {
-            remarks = other.remarks
-            server = other.server
-            port = other.port
-            secretKey = other.secretKey
-            publicKey = other.publicKey
-            preSharedKey = other.preSharedKey
-            reserved = other.reserved
-            address = other.address
-            mtu = other.mtu
-            finalMask = other.finalMask
-            remoteDNS = other.remoteDNS
-            allowedIPs = other.allowedIPs
-            keepAlive = other.keepAlive
-            additionalPeers = other.additionalPeers.map { it.copy() }
-        }
-    }
-
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateRequired(secretKey, "SecretKey")
         validateRemarks(remarks)
@@ -195,8 +173,7 @@ data class Wireguard(
         }
     }
 
-    override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
-        addAll(validateBasic())
+    override fun validateAdditional(): List<ProxyServerValidationIssue> = buildList {
         validateWireguardKey(secretKey, "SecretKey", required = false)
         peers().forEach { peer ->
             validateWireguardKey(peer.publicKey, "PublicKey", required = false)

@@ -5,7 +5,7 @@ package app
 
 import features.resources.runtime.ResourceAutoUpdateScheduler
 import features.resources.resourceAutoUpdateIntervalMillis
-import features.resources.ResourceFileUseCase
+import features.resources.runtime.AndroidResourceFileRepository
 import features.resources.ResourceFileUpdateCoordinator
 import features.resources.ResourceFileUpdateRequest
 import features.resources.runtime.AndroidResourceFileDownloadCancellation
@@ -14,7 +14,6 @@ import app.modes.RunModeVpnService
 import features.boot.BootAutoConnect
 import system.AndroidAppIconFetcher
 import features.logs.AndroidAccessLogRepository
-import features.logs.AndroidAsteriskdLogRepository
 import features.logs.AndroidCoreLogRepository
 import features.logs.AndroidLogcatRepository
 import coil3.ImageLoader
@@ -77,10 +76,9 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
         SubscriptionScheduler(AndroidSubscriptionScheduleGateway(applicationContext))
     }
 
-    private val resourceFileUseCase by lazy {
-        ResourceFileUseCase(
+    private val resourceFileRepository by lazy {
+        AndroidResourceFileRepository(
             context = this,
-            resourceFilePicker = { null },
             currentRunMode = { stateStore.state.value.runMode },
         )
     }
@@ -89,18 +87,18 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
             scope = appScope,
             execute = { request ->
                 when (request) {
-                    is ResourceFileUpdateRequest.BuiltIn -> resourceFileUseCase.update(
+                    is ResourceFileUpdateRequest.BuiltIn -> resourceFileRepository.update(
                         kind = request.kind,
                         source = request.source,
                         options = request.options,
                         customResourceFiles = request.customResourceFiles,
                     )
-                    is ResourceFileUpdateRequest.Custom -> resourceFileUseCase.updateCustom(
+                    is ResourceFileUpdateRequest.Custom -> resourceFileRepository.updateCustom(
                         customFile = request.file,
                         options = request.options,
                         customResourceFiles = request.customResourceFiles,
                     )
-                    is ResourceFileUpdateRequest.All -> resourceFileUseCase.update(
+                    is ResourceFileUpdateRequest.All -> resourceFileRepository.update(
                         source = request.source,
                         options = request.options,
                         customResourceFiles = request.customResourceFiles,
@@ -249,7 +247,6 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
         AndroidLogcatRepository.initialize(applicationContext)
         AndroidCoreLogRepository.initialize(applicationContext)
         AndroidAccessLogRepository.initialize(applicationContext)
-        AndroidAsteriskdLogRepository.initialize(applicationContext)
         appScope.launch {
             synchronizeRootBootScript(applicationContext, stateStore) { state -> rootBootScriptUseCase.refresh(state) }
         }

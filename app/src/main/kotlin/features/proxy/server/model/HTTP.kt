@@ -63,21 +63,6 @@ data class HTTP(
             server, port, user, password, remarks, parms.takeIf { it.security == "tls" },
         )
 
-    override fun update(other: ProxyServer<*>) {
-        if (other !is HTTP) {
-            proxyServerTypeMismatch()
-        }
-        this.apply {
-            remarks = other.remarks
-            server = other.server
-            port = other.port
-            user = other.user
-            password = other.password
-            parms = other.parms.copy()
-            headers = other.headers
-        }
-    }
-
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
         validateBasicV2RayParameters(parms)
@@ -86,8 +71,7 @@ data class HTTP(
         }
     }
 
-    override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
-        addAll(validateBasic())
+    override fun validateAdditional(): List<ProxyServerValidationIssue> = buildList {
         validateOptionalUserPassword(user, password)
         validateV2RayParameters(parms)
     }

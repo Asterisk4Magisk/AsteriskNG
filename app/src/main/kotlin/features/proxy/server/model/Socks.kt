@@ -54,27 +54,12 @@ data class Socks(
             remarks,
         )
 
-    override fun update(other: ProxyServer<*>) {
-        if (other !is Socks) {
-            proxyServerTypeMismatch()
-        }
-        this.apply {
-            remarks = other.remarks
-            server = other.server
-            port = other.port
-            user = other.user
-            password = other.password
-            parms = other.parms.copy()
-        }
-    }
-
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
         validateOptionalFingerprint(parms.activeFingerprint)
     }
 
-    override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
-        addAll(validateBasic())
+    override fun validateAdditional(): List<ProxyServerValidationIssue> = buildList {
         validateOptionalUserPassword(user, password)
         validateV2RayParameters(parms)
     }

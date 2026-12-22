@@ -44,7 +44,6 @@ import features.settings.sheets.ignoredInterfacesSummary
 import features.settings.sheets.privateAddressCidrsSummary
 import features.settings.sheets.tunSettingsSummary
 import features.settings.usecase.RootBootScriptResult
-import features.settings.usecase.RootEbpfProbeResult
 import features.settings.usecase.SwitchRunModeResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -102,7 +101,6 @@ private fun SettingsContent(
     val context = LocalContext.current
     val switchRunModeUseCase = services.switchRunModeUseCase
     val rootBootScriptUseCase = services.rootBootScriptUseCase
-    val rootEbpfProbeUseCase = services.rootEbpfProbeUseCase
     val appBackupUseCase = services.appBackupUseCase
     val proxyServiceUseCase = services.proxyServiceUseCase
     val tipNotifier = services.tipNotifier
@@ -385,18 +383,14 @@ private fun SettingsContent(
                             return@SettingsProxyModeSections
                         }
                         if (!rootEbpfSwitchInProgress) {
-                            val currentState = appState
                             rootEbpfSwitchInProgress = true
                             services.appScope.launch {
                                 try {
-                                    when (rootEbpfProbeUseCase.probe(currentState)) {
-                                        is RootEbpfProbeResult.Success -> {
-                                            updateAppState { state -> state.copy(enableRootEbpfRules = true) }
-                                        }
-
-                                        RootEbpfProbeResult.RootUnavailable -> {
-                                            tipNotifier.show(rootRequiredMessage)
-                                        }
+                                    // asteriskd verifies matcher support at startup.
+                                    if (services.hasRootAccess()) {
+                                        updateAppState { state -> state.copy(enableRootEbpfRules = true) }
+                                    } else {
+                                        tipNotifier.show(rootRequiredMessage)
                                     }
                                 } finally {
                                     withContext(Dispatchers.Main.immediate) {

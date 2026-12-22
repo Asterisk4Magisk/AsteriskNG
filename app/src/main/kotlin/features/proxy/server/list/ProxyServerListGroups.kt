@@ -12,14 +12,12 @@ import features.proxy.server.display.displayNameById
 internal const val AllProxyGroupId = 0
 
 internal data class ProxyServerListGroups(
-    val visibleGroups: List<SubscriptionGroupState>,
     val showGroupTabs: Boolean,
     val selectedGroup: SubscriptionGroupState,
     val selectedTabId: Int,
     val isAllGroupsSelected: Boolean,
     val groupNames: Map<Int, String>,
     val visibleGroupIds: Set<Int>,
-    val visibleServers: List<ProxyServerState>,
     val groupTabs: List<ProxyServerListGroupTabUi>,
     val selectedTabIndex: Int,
     val currentGroupServers: List<ProxyServerState>,
@@ -47,41 +45,29 @@ internal fun proxyServerListGroups(
     val isAllGroupsSelected = selectedTabId == AllProxyGroupId
     val groupNames = state.subscriptionGroups.displayNameById(defaultGroupName)
     val visibleGroupIds = visibleGroups.map { it.id }.toSet()
-    val visibleServers = servers.filter { it.groupId in visibleGroupIds }
+    val serverCounts = servers.groupingBy { it.groupId }.eachCount()
     val groupTabs = proxyServerListGroupTabs(
         visibleGroups = visibleGroups,
         showAllProxyGroup = showAllProxyGroup,
         allGroupName = allGroupName,
         defaultGroupName = defaultGroupName,
-        servers = servers,
-        visibleServers = visibleServers,
+        serverCounts = serverCounts,
+        visibleGroupIds = visibleGroupIds,
     )
     val selectedTabIndex = groupTabs.indexOfFirst { group -> group.id == selectedTabId }
         .coerceAtLeast(0)
-    val currentGroupServers = if (isAllGroupsSelected) {
-        visibleServers
-    } else {
-        servers.filter { server -> server.groupId == selectedTabId }
-    }
-    val currentFilterKeyword = searchValue.trim()
-    val currentFilteredServers = currentGroupServers.filter { server ->
-        val info = server.server.getInfo()
-        currentFilterKeyword.isEmpty() || info.remarks.contains(currentFilterKeyword, ignoreCase = true)
-    }
-
+    val currentGroupServers = servers.forProxyGroup(selectedTabId, visibleGroupIds)
     return ProxyServerListGroups(
-        visibleGroups = visibleGroups,
         showGroupTabs = showGroupTabs,
         selectedGroup = selectedGroup,
         selectedTabId = selectedTabId,
         isAllGroupsSelected = isAllGroupsSelected,
         groupNames = groupNames,
         visibleGroupIds = visibleGroupIds,
-        visibleServers = visibleServers,
         groupTabs = groupTabs,
         selectedTabIndex = selectedTabIndex,
         currentGroupServers = currentGroupServers,
-        currentFilteredServers = currentFilteredServers,
+        currentFilteredServers = currentGroupServers.matchingRemarks(searchValue),
     )
 }
 
@@ -90,14 +76,14 @@ private fun proxyServerListGroupTabs(
     showAllProxyGroup: Boolean,
     allGroupName: String,
     defaultGroupName: String,
-    servers: List<ProxyServerState>,
-    visibleServers: List<ProxyServerState>,
+    serverCounts: Map<Int, Int>,
+    visibleGroupIds: Set<Int>,
 ): List<ProxyServerListGroupTabUi> {
     val groupTabs = visibleGroups.map { group ->
         ProxyServerListGroupTabUi(
             id = group.id,
             name = group.displayName(defaultGroupName),
-            serverCount = servers.count { server -> server.groupId == group.id },
+            serverCount = serverCounts[group.id] ?: 0,
         )
     }
     return if (showAllProxyGroup) {
@@ -105,10 +91,24 @@ private fun proxyServerListGroupTabs(
             ProxyServerListGroupTabUi(
                 id = AllProxyGroupId,
                 name = allGroupName,
-                serverCount = visibleServers.size,
+                serverCount = visibleGroupIds.sumOf { serverCounts[it] ?: 0 },
             ),
         ) + groupTabs
     } else {
         groupTabs
     }
+}
+
+internal fun List<ProxyServerState>.forProxyGroup(
+    groupId: Int,
+    visibleGroupIds: Set<Int>,
+): List<ProxyServerState> = if (groupId == AllProxyGroupId) {
+    filter { it.groupId in visibleGroupIds }
+} else {
+    filter { it.groupId == groupId }
+}
+
+internal fun List<ProxyServerState>.matchingRemarks(query: String): List<ProxyServerState> {
+    val keyword = query.trim()
+    return if (keyword.isEmpty()) this else filter { it.server.getInfo().remarks.contains(keyword, ignoreCase = true) }
 }

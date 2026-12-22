@@ -42,10 +42,10 @@ sealed interface Route : NavKey {
     data class ProxyServerEditor(
         @Serializable(with = ProxyServerRouteSerializer::class)
         val ps: ProxyServer<*>,
-        val serverId: Int? = null,
+        val serverId: Int,
         val groupId: Int? = null,
         val returnGroupId: Int? = null,
-        val resultKey: String? = null,
+        val resultKey: String,
         // Keep saved entry state independent of the mutable proxy configuration.
         val entryId: String = UUID.randomUUID().toString(),
     ) : Route

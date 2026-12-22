@@ -8,10 +8,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 
-/**
- * Simple navigation helper that owns a back stack and result channels.
- * Supports push/replace/pop/popUntil and result APIs: navigateForResult/setResult/observeResult/clearResult.
- */
 class Navigator(
     val backStack: MutableList<NavKey>,
 ) {
@@ -28,31 +24,11 @@ class Navigator(
     }
 
     /**
-     * Replace the top key, or push if the stack is empty.
-     */
-    fun replace(key: NavKey) {
-        if (backStack.isNotEmpty()) {
-            backStack[backStack.lastIndex] = key
-        } else {
-            backStack.add(key)
-        }
-    }
-
-    /**
      * Pop the top key if present.
      */
     fun pop() {
         if (backStack.size > 1) {
             backStack.removeLastOrNull()
-        }
-    }
-
-    /**
-     * Pop until predicate matches the top key.
-     */
-    fun popUntil(predicate: (NavKey) -> Boolean) {
-        while (backStack.size > 1 && !predicate(backStack.last())) {
-            backStack.removeAt(backStack.lastIndex)
         }
     }
 

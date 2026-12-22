@@ -7,16 +7,10 @@ import app.SubscriptionGroupState
 import features.subscription.SubscriptionSchedule
 import features.subscription.parseSubscriptionSchedule
 
-internal enum class SubscriptionExistingWorkPolicy {
-    UPDATE,
-}
-
 internal data class SubscriptionWorkSpec(
     val groupId: Int,
     val uniqueName: String,
     val repeatIntervalMillis: Long,
-    val requiresConnectedNetwork: Boolean,
-    val policy: SubscriptionExistingWorkPolicy,
     val backoffMillis: Long,
 )
 
@@ -43,8 +37,6 @@ internal class SubscriptionScheduler(
                     groupId = group.id,
                     uniqueName = subscriptionWorkName(group.id),
                     repeatIntervalMillis = schedule.repeatIntervalMillis,
-                    requiresConnectedNetwork = true,
-                    policy = SubscriptionExistingWorkPolicy.UPDATE,
                     backoffMillis = MinimumSubscriptionBackoffMillis,
                 )
             }

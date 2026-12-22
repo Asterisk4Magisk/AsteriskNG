@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -83,15 +84,15 @@ import ui.layout.rememberCodeEditorFocusState
 fun ProxyServerPage(
     padding: PaddingValues,
     ps: ProxyServer<*>,
-    serverId: Int? = null,
+    serverId: Int,
     groupId: Int? = null,
     returnGroupId: Int? = null,
-    resultKey: String? = null,
+    resultKey: String,
 ) {
     val isWideScreen = LocalIsWideScreen.current
     val stateStore = LocalAppStateStore.current
     val appState by stateStore.collectAppState()
-    var activeServerId by rememberSaveable(serverId) { mutableStateOf(serverId) }
+    var activeServerId by rememberSaveable(serverId) { mutableIntStateOf(serverId) }
     val topAppBarScrollBehavior = key(activeServerId) { MiuixScrollBehavior() }
     val navigator = LocalNavigator.current
     val tipNotifier = LocalAppServices.current.tipNotifier
@@ -183,19 +184,16 @@ fun ProxyServerPage(
                     saving = false
                 }
             }
-        } else if (resultKey != null && activeServerId != null) {
+        } else {
             navigator.setResult(
                 resultKey,
                 ProxyServerEditResult(
-                    serverId = requireNotNull(activeServerId),
+                    serverId = activeServerId,
                     server = serverDraft,
                     groupId = current?.groupId ?: groupId,
                     returnGroupId = returnGroupId,
                 ),
             )
-        } else {
-            ps.update(serverDraft)
-            navigator.pop()
         }
     }
     fun validateAndSave(switchTargetId: Int? = null) {
@@ -207,10 +205,10 @@ fun ProxyServerPage(
             scope.launch { tipNotifier.show(validationMessageOf(basicIssue)) }
             return
         }
-        val fullIssues = serverDraft.validateFull()
-        if (fullIssues.isNotEmpty()) {
+        val additionalIssues = serverDraft.validateAdditional()
+        if (additionalIssues.isNotEmpty()) {
             pendingSwitchId = null
-            pendingValidation = PendingProxyValidation(fullIssues, switchTargetId)
+            pendingValidation = PendingProxyValidation(additionalIssues, switchTargetId)
         } else {
             saveProxyServer(switchTargetId)
         }
@@ -334,19 +332,15 @@ fun ProxyServerPage(
             padding = contentPadding,
             show = !editorFocus.expanded,
             animateFocusLayout = configJsonState != null,
-            onSelect = if (resultKey != null) {
-                select@{ targetId ->
-                    if (saving || targetId == activeServerId) return@select
-                    syncCustomDraft()
-                    if (serverDraft != initialProxy) {
-                        editorFocus.exit()
-                        pendingSwitchId = targetId
-                    } else {
-                        switchTo(targetId)
-                    }
+            onSelect = select@{ targetId ->
+                if (saving || targetId == activeServerId) return@select
+                syncCustomDraft()
+                if (serverDraft != initialProxy) {
+                    editorFocus.exit()
+                    pendingSwitchId = targetId
+                } else {
+                    switchTo(targetId)
                 }
-            } else {
-                null
             },
             selectionEnabled = !saving,
         ) {

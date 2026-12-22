@@ -13,7 +13,6 @@ import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
-import java.io.File
 import javax.inject.Inject
 
 abstract class BuildBpfMatcherTask : DefaultTask() {
@@ -49,12 +48,12 @@ abstract class BuildBpfMatcherTask : DefaultTask() {
         val ndkDir = ndkDirectory.get().asFile
         val outputDir = outputDirectory.get().asFile
         outputDir.mkdirs()
-        targetAbis.get().map { abi -> abi.toBpfMatcherAbiTarget() }.forEach { target ->
+        targetAbis.get().map { abi -> abi.toNdkAbiTarget("bpf-matcher") }.forEach { target ->
             val output = outputDir.resolve("${target.androidAbi}/libbpf-matcher.so")
             output.parentFile.mkdirs()
             execOperations.exec {
                 commandLine(
-                    findNdkClang(ndkDir, target).absolutePath,
+                    findNdkClang(ndkDir, target, minSdk.get()).absolutePath,
                     "-O2",
                     "-flto=full",
                     "-Wall",
@@ -71,37 +70,4 @@ abstract class BuildBpfMatcherTask : DefaultTask() {
             }
         }
     }
-
-    private fun findNdkClang(ndkDir: File, target: BpfMatcherAbiTarget): File {
-        val hostTag = when {
-            System.getProperty("os.name").startsWith("Windows", ignoreCase = true) -> "windows-x86_64"
-            System.getProperty("os.name").contains("Mac", ignoreCase = true) -> "darwin-x86_64"
-            else -> "linux-x86_64"
-        }
-        val executableName = if (hostTag.startsWith("windows")) {
-            "${target.clangTarget}${minSdk.get()}-clang.cmd"
-        } else {
-            "${target.clangTarget}${minSdk.get()}-clang"
-        }
-        val clang = ndkDir.resolve("toolchains/llvm/prebuilt/$hostTag/bin/$executableName")
-        if (!clang.exists()) {
-            throw GradleException("Android NDK clang not found: ${clang.absolutePath}")
-        }
-        return clang
-    }
-}
-
-private enum class BpfMatcherAbiTarget(
-    val androidAbi: String,
-    val clangTarget: String,
-) {
-    Arm64("arm64-v8a", "aarch64-linux-android"),
-    Arm32("armeabi-v7a", "armv7a-linux-androideabi"),
-    X86("x86", "i686-linux-android"),
-    X64("x86_64", "x86_64-linux-android"),
-}
-
-private fun String.toBpfMatcherAbiTarget(): BpfMatcherAbiTarget {
-    return BpfMatcherAbiTarget.entries.firstOrNull { target -> target.androidAbi == this }
-        ?: throw GradleException("Unsupported bpf-matcher ABI: $this")
 }

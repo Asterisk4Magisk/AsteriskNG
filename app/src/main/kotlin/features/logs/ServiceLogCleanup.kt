@@ -6,7 +6,7 @@ package features.logs
 import java.io.File
 
 internal fun clearVpnServiceLogsAsApp(logDirectory: File, logTag: String) {
-    runCatching { clearCoreLogRepositories() }.onFailure { error ->
+    runCatching { clearServiceLogRepositories() }.onFailure { error ->
         val _ = runCatching { AndroidAppLogger.warn(logTag, "Failed to clear in-memory service logs", error) }
     }
     clearServiceLogDirectoryBestEffort(logDirectory) { file, error ->
@@ -15,11 +15,6 @@ internal fun clearVpnServiceLogsAsApp(logDirectory: File, logTag: String) {
 }
 
 internal fun clearServiceLogRepositories() {
-    clearCoreLogRepositories()
-    AndroidAsteriskdLogRepository.clearInMemory()
-}
-
-private fun clearCoreLogRepositories() {
     AndroidCoreLogRepository.clearInMemory()
     AndroidAccessLogRepository.clearInMemory()
 }

@@ -77,29 +77,13 @@ data class VLESS(
         }.buildString()
     }
 
-    override fun update(other: ProxyServer<*>) {
-        if (other !is VLESS) {
-            proxyServerTypeMismatch()
-        }
-        this.apply {
-            remarks = other.remarks
-            id = other.id
-            server = other.server
-            port = other.port
-            encryption = other.encryption
-            flow = other.flow
-            parms = other.parms.copy()
-        }
-    }
-
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
         validateBasicV2RayParameters(parms)
         validateRequired(id, "user ID")
     }
 
-    override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
-        addAll(validateBasic())
+    override fun validateAdditional(): List<ProxyServerValidationIssue> = buildList {
         validateOptionalXrayUserId(id)
         validateVlessEncryption(encryption)
         if (usesXdrive) {

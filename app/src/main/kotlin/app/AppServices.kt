@@ -18,11 +18,9 @@ import features.settings.usecase.SwitchRunModeUseCase
 import features.settings.usecase.ApplyServiceControlUseCase
 import features.enhancement.EnhancementModuleCoordinator
 import features.settings.usecase.RootBootScriptUseCase
-import features.settings.usecase.RootEbpfProbeUseCase
 import features.subscription.runtime.AndroidSubscriptionFetcher
 import kotlinx.coroutines.CoroutineScope
 import system.AndroidPackageProvider
-import system.AndroidRootShellGateway
 import system.AndroidUserSpaceProvider
 import ui.feedback.AndroidToastTipNotifier
 
@@ -30,7 +28,6 @@ internal data class AppServices(
     val appScope: CoroutineScope,
     val proxyEngine: AndroidProxyEngine,
     val requestVpnPermission: VpnPermissionRequester,
-    val rootAccess: AndroidRootShellGateway,
     val userSpaces: AndroidUserSpaceProvider,
     val packageCatalog: AndroidPackageProvider,
     val resourceFileUseCase: ResourceFileUseCase,
@@ -45,12 +42,11 @@ internal data class AppServices(
     val applyServiceControlUseCase: ApplyServiceControlUseCase,
     val enhancementModuleCoordinator: EnhancementModuleCoordinator,
     val rootBootScriptUseCase: RootBootScriptUseCase,
-    val rootEbpfProbeUseCase: RootEbpfProbeUseCase,
+    val hasRootAccess: suspend () -> Boolean,
     val tipNotifier: AndroidToastTipNotifier,
     val logFileCreator: suspend (String) -> Uri?,
     val coreLogRepository: CoreLogRepository,
     val accessLogRepository: CoreLogRepository,
-    val rootLogRepository: CoreLogRepository,
     val logcatRepository: CoreLogRepository,
 )
 

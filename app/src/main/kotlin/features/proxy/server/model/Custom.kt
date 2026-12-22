@@ -33,18 +33,7 @@ data class Custom(
         throw UnsupportedOperationException("Custom proxy servers are converted by XrayConfigFactory")
     }
 
-    override fun update(other: ProxyServer<*>) {
-        if (other !is Custom) {
-            proxyServerTypeMismatch()
-        }
-        remarks = other.remarks
-        overrideAsteriskInboundAndDns = other.overrideAsteriskInboundAndDns
-        configJson = other.configJson
-    }
-
-    override fun validateBasic(): List<ProxyServerValidationIssue> = validateFull()
-
-    override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
+    override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateRemarks(remarks)
         validateCustomXrayConfigJson(configJson)
     }

@@ -146,20 +146,6 @@ data class Shadowsocks(
         }.build().toString()
     }
 
-    override fun update(other: ProxyServer<*>) {
-        if (other !is Shadowsocks) {
-            proxyServerTypeMismatch()
-        }
-        this.apply {
-            remarks = other.remarks
-            server = other.server
-            port = other.port
-            method = other.method
-            password = other.password
-            parms = other.parms.copy()
-        }
-    }
-
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
         validateBasicV2RayParameters(parms)
@@ -167,8 +153,7 @@ data class Shadowsocks(
         validateRequired(password, "password")
     }
 
-    override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
-        addAll(validateBasic())
+    override fun validateAdditional(): List<ProxyServerValidationIssue> = buildList {
         validateAllowed(
             method,
             "encryption method",

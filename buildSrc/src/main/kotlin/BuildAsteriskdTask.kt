@@ -57,12 +57,12 @@ abstract class BuildAsteriskdTask : DefaultTask() {
         val ndkDir = ndkDirectory.get().asFile
         val outputDir = outputDirectory.get().asFile
         outputDir.mkdirs()
-        targetAbis.get().map { abi -> abi.toAsteriskdAbiTarget() }.forEach { target ->
+        targetAbis.get().map { abi -> abi.toNdkAbiTarget("asteriskd") }.forEach { target ->
             val output = outputDir.resolve("${target.androidAbi}/libasteriskd.so")
             output.parentFile.mkdirs()
             execOperations.exec {
                 commandLine(
-                    findNdkClang(ndkDir, target).absolutePath,
+                    findNdkClang(ndkDir, target, minSdk.get()).absolutePath,
                     "-O2",
                     "-flto=full",
                     "-Wall",
@@ -83,40 +83,4 @@ abstract class BuildAsteriskdTask : DefaultTask() {
             }
         }
     }
-
-    private fun findNdkClang(ndkDir: File, target: AsteriskdAbiTarget): File {
-        val hostTag = when {
-            System.getProperty("os.name").startsWith("Windows", ignoreCase = true) -> "windows-x86_64"
-            System.getProperty("os.name").contains("Mac", ignoreCase = true) -> "darwin-x86_64"
-            else -> "linux-x86_64"
-        }
-        val executableName = if (hostTag.startsWith("windows")) {
-            "${target.clangTarget}${minSdk.get()}-clang.cmd"
-        } else {
-            "${target.clangTarget}${minSdk.get()}-clang"
-        }
-        return ndkDir.resolve("toolchains/llvm/prebuilt/$hostTag/bin/$executableName").also { clang ->
-            if (!clang.exists()) {
-                throw GradleException("Android NDK clang not found: ${clang.absolutePath}")
-            }
-        }
-    }
 }
-
-private enum class AsteriskdAbiTarget(
-    val androidAbi: String,
-    val clangTarget: String,
-) {
-    Arm64("arm64-v8a", "aarch64-linux-android"),
-    Arm32("armeabi-v7a", "armv7a-linux-androideabi"),
-    X86("x86", "i686-linux-android"),
-    X64("x86_64", "x86_64-linux-android"),
-}
-
-private fun String.toAsteriskdAbiTarget(): AsteriskdAbiTarget {
-    return AsteriskdAbiTarget.entries.firstOrNull { target -> target.androidAbi == this }
-        ?: throw GradleException("Unsupported asteriskd ABI: $this")
-}
-
-
-

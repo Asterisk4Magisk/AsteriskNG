@@ -174,30 +174,6 @@ data class Hysteria2(
         }.buildString()
     }
 
-    override fun update(other: ProxyServer<*>) {
-        if (other !is Hysteria2) {
-            proxyServerTypeMismatch()
-        }
-        this.apply {
-            remarks = other.remarks
-            server = other.server
-            port = other.port
-            auth = other.auth
-            obfsPassword = other.obfsPassword
-            configureObfs(other.obfs, other.minPacketSize, other.maxPacketSize)
-            sni = other.sni
-            pinSHA256 = other.pinSHA256
-            alpn = other.alpn
-            fp = other.fp
-            ech = other.ech
-            vcn = other.vcn
-            mport = other.mport
-            mportHopInt = other.mportHopInt
-            up = other.up
-            down = other.down
-        }
-    }
-
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
         validateOptionalFingerprint(fp)
@@ -212,8 +188,7 @@ data class Hysteria2(
         }
     }
 
-    override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
-        addAll(validateBasic())
+    override fun validateAdditional(): List<ProxyServerValidationIssue> = buildList {
         if (obfsPassword.isNotBlank() && obfsPassword.encodeToByteArray().size < 4) {
             addIssue(ProxyServerValidationError.HysteriaObfsPasswordTooShort)
         }

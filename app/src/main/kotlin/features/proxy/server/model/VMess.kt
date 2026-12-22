@@ -21,7 +21,6 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import utils.encodeUrlSafeBase64NoPadding
 import utils.isEnabledFlag
 import utils.proxyUrlHost
 import utils.proxyUrlRemarks
@@ -45,7 +44,7 @@ internal fun decodeLegacyVMess(payload: String): LegacyVMess {
 }
 
 @Serializable
-data class LegacyVMess(
+internal data class LegacyVMess(
     @SerialName("ps") var remarks: String = "",
     @SerialName("add") var server: String = "",
     @SerialName("port") @Serializable(with = IntAsStringSerializer::class) var port: Int = 0,
@@ -69,7 +68,7 @@ data class LegacyVMess(
     var pqv: String? = null,
     var spx: String? = null,
     @SerialName("v") @Serializable(with = IntAsStringSerializer::class) var version: Int = 2,
-) : UrlProxyServer<LegacyVMess> {
+) {
     private class IntAsStringSerializer : KSerializer<Int> {
         override val descriptor: SerialDescriptor =
             PrimitiveSerialDescriptor("IntAsString", PrimitiveKind.STRING)
@@ -80,69 +79,6 @@ data class LegacyVMess(
 
         override fun deserialize(decoder: Decoder): Int {
             return decoder.decodeString().toIntOrNull() ?: 0
-        }
-    }
-
-    override fun getInfo(): ProxyServerInfo {
-        return ProxyServerInfo(this.remarks, "${this.server}:${this.port}", "VMess")
-    }
-
-    override fun toXrayOutbound(tag: String): OutboundObject {
-        return convertToAEAD().toXrayOutbound(tag)
-    }
-
-    override fun parse(url: Url): LegacyVMess {
-        val originJson = url.host.decodeProxyUrlBase64()
-        decodeLegacyVMess(originJson).let { this.update(it) }
-        return this
-    }
-
-    override fun getUrl(): String {
-        return "${ProxyServerConstants.PROTOCOL_VMESS}://${
-            ProxyServer.json.encodeToString(this).encodeUrlSafeBase64NoPadding()
-        }"
-    }
-
-    override fun update(other: ProxyServer<*>) {
-        if (other !is LegacyVMess) {
-            proxyServerTypeMismatch()
-        }
-        this.apply {
-            remarks = other.remarks
-            server = other.server
-            port = other.port
-            id = other.id
-            alterId = other.alterId
-            encryption = other.encryption
-            network = other.network
-            type = other.type
-            host = other.host
-            path = other.path
-            security = other.security
-            sni = other.sni
-            fingerprint = other.fingerprint
-            alpn = other.alpn
-            pcs = other.pcs
-            vcn = other.vcn
-            ech = other.ech
-            headers = other.headers
-            pbk = other.pbk
-            sid = other.sid
-            pqv = other.pqv
-            spx = other.spx
-            version = other.version
-        }
-    }
-
-    override fun validateBasic(): List<ProxyServerValidationIssue> {
-        return runCatching { convertToAEAD().validateBasic() }.getOrElse {
-            listOf(proxyValidationIssue(ProxyServerValidationError.UnsupportedValue, "legacy VMess"))
-        }
-    }
-
-    override fun validateFull(): List<ProxyServerValidationIssue> {
-        return runCatching { convertToAEAD().validateFull() }.getOrElse {
-            listOf(proxyValidationIssue(ProxyServerValidationError.UnsupportedValue, "legacy VMess"))
         }
     }
 
@@ -246,28 +182,13 @@ data class VMess(
         }.buildString()
     }
 
-    override fun update(other: ProxyServer<*>) {
-        if (other !is VMess) {
-            proxyServerTypeMismatch()
-        }
-        this.apply {
-            remarks = other.remarks
-            id = other.id
-            server = other.server
-            port = other.port
-            encryption = other.encryption
-            parms = other.parms.copy()
-        }
-    }
-
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
         validateBasicV2RayParameters(parms)
         validateRequired(id, "user ID")
     }
 
-    override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
-        addAll(validateBasic())
+    override fun validateAdditional(): List<ProxyServerValidationIssue> = buildList {
         validateOptionalXrayUserId(id)
         validateAllowed(
             encryption.ifBlank { "auto" },

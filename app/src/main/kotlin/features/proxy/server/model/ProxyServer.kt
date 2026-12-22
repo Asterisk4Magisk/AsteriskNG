@@ -138,9 +138,9 @@ interface ProxyServer<T : ProxyServer<T>> {
 
     fun getInfo(): ProxyServerInfo
     fun toXrayOutbound(tag: String): OutboundObject
-    fun update(other: ProxyServer<*>)
     fun validateBasic(): List<ProxyServerValidationIssue>
-    fun validateFull(): List<ProxyServerValidationIssue>
+    fun validateAdditional(): List<ProxyServerValidationIssue> = emptyList()
+    fun validateFull(): List<ProxyServerValidationIssue> = validateBasic() + validateAdditional()
 }
 
 internal val ProxyUrlInsecureKeys = setOf(
@@ -209,10 +209,6 @@ internal fun URLBuilder.appendProxyParameters(params: V2RayParameters) {
     params.get().forEach { name, values ->
         values.forEach { value -> encodedParameters.append(name, value.encodeURLParameter()) }
     }
-}
-
-internal fun proxyServerTypeMismatch(): Nothing {
-    throw IllegalArgumentException("Proxy server type mismatch")
 }
 
 @Serializable

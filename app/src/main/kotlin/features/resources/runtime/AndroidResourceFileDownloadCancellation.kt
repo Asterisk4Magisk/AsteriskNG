@@ -30,10 +30,6 @@ internal object AndroidResourceFileDownloadCancellation {
         this.connection.compareAndSet(connection, null)
     }
 
-    fun isCancelled(): Boolean {
-        return cancelled.get()
-    }
-
     fun throwIfCancelled() {
         if (cancelled.get()) {
             throw AndroidResourceFileDownloadCancelledException()

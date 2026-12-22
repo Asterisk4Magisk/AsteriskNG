@@ -59,27 +59,13 @@ data class Trojan(
         }.buildString()
     }
 
-    override fun update(other: ProxyServer<*>) {
-        if (other !is Trojan) {
-            proxyServerTypeMismatch()
-        }
-        this.apply {
-            this.remarks = other.remarks
-            this.password = other.password
-            this.server = other.server
-            this.port = other.port
-            this.parms = other.parms.copy()
-        }
-    }
-
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
         validateBasicV2RayParameters(parms)
         validateRequired(password, "password")
     }
 
-    override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
-        addAll(validateBasic())
+    override fun validateAdditional(): List<ProxyServerValidationIssue> = buildList {
         validateV2RayParameters(parms)
     }
 }

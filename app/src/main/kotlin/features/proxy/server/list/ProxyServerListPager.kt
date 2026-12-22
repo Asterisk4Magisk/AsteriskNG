@@ -107,13 +107,11 @@ internal fun ProxyServerListPager(
     ) {
         val pageGroupId = groupState.groupTabs.getOrNull(it)?.id ?: groupState.selectedTabId
         val pageIsAllGroupsSelected = pageGroupId == AllProxyGroupId
-        val keyword = searchValue.trim()
-        val pageServers = servers.filterPageServers(
-            pageGroupId = pageGroupId,
-            pageIsAllGroupsSelected = pageIsAllGroupsSelected,
-            visibleGroupIds = groupState.visibleGroupIds,
-            keyword = keyword,
-        ).sortedForProxyServerList(sort)
+        val pageServers = if (pageGroupId == groupState.selectedTabId) {
+            groupState.currentFilteredServers
+        } else {
+            servers.forProxyGroup(pageGroupId, groupState.visibleGroupIds).matchingRemarks(searchValue)
+        }.sortedForProxyServerList(sort)
         val reorderEnabled = navigator != null && columns == 1 && sort == ProxyServerListSortDefault
 
         Box(Modifier.fillMaxSize()) {
@@ -433,24 +431,5 @@ private data class ProxyServerQrCodeDialogState(
     val title: String,
     val text: String,
 )
-
-private fun List<ProxyServerState>.filterPageServers(
-    pageGroupId: Int,
-    pageIsAllGroupsSelected: Boolean,
-    visibleGroupIds: Set<Int>,
-    keyword: String,
-): List<ProxyServerState> {
-    return filter { server ->
-        val groupMatches = if (pageIsAllGroupsSelected) {
-            server.groupId in visibleGroupIds
-        } else {
-            server.groupId == pageGroupId
-        }
-        groupMatches && (
-            keyword.isEmpty() ||
-                server.server.getInfo().remarks.contains(keyword, ignoreCase = true)
-            )
-    }
-}
 
 private val ProxyServerListGridSpacing = 12.dp

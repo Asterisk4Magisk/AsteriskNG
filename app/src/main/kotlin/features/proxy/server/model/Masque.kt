@@ -164,32 +164,6 @@ data class Masque(
         }.buildString()
     }
 
-    override fun update(other: ProxyServer<*>) {
-        if (other !is Masque) {
-            proxyServerTypeMismatch()
-        }
-        this.apply {
-            remarks = other.remarks
-            server = other.server
-            port = other.port
-            user = other.user
-            pass = other.pass
-            host = other.host
-            path = other.path
-            headers = other.headers
-            remoteDNS = other.remoteDNS
-            sni = other.sni
-            alpn = other.alpn
-            fingerprint = other.fingerprint
-            pinSHA256 = other.pinSHA256
-            verifyPeerCertByName = other.verifyPeerCertByName
-            warpPrivateKey = other.warpPrivateKey
-            warpPublicKey = other.warpPublicKey
-            warpAddress = other.warpAddress
-            finalMask = other.finalMask
-        }
-    }
-
     override fun validateBasic(): List<ProxyServerValidationIssue> = buildList {
         validateCommonServerFields(remarks, server, port)
         validateOptionalFingerprint(fingerprint)
@@ -200,8 +174,7 @@ data class Masque(
         }
     }
 
-    override fun validateFull(): List<ProxyServerValidationIssue> = buildList {
-        addAll(validateBasic())
+    override fun validateAdditional(): List<ProxyServerValidationIssue> = buildList {
         if (isWarp() && (user.isNotBlank() || pass.isNotBlank())) {
             addIssue(ProxyServerValidationError.MasqueWarpCredentialsConflict)
         }

@@ -8,7 +8,6 @@ import android.net.Uri
 import app.CustomResourceFileState
 import app.ResourceFileKind
 import app.ResourceFilesStatus
-import app.ResourceFileUpdateSource
 import features.resources.runtime.AndroidResourceFileRepository
 import system.AndroidRootShellGateway
 import system.RootShellGateway
@@ -33,31 +32,6 @@ class ResourceFileUseCase(
 
     suspend fun synchronizeBundledFilesAfterPackageUpdate(resourceFileSource: Int) {
         repository.synchronizeBundledFilesAfterPackageUpdate(resourceFileSource)
-    }
-
-    suspend fun update(
-        source: ResourceFileUpdateSource,
-        options: ResourceFileUpdateOptions = ResourceFileUpdateOptions(),
-        customResourceFiles: List<CustomResourceFileState> = emptyList(),
-    ): ResourceFilesStatus {
-        return repository.update(source, options, customResourceFiles)
-    }
-
-    suspend fun update(
-        kind: ResourceFileKind,
-        source: ResourceFileUpdateSource,
-        options: ResourceFileUpdateOptions = ResourceFileUpdateOptions(),
-        customResourceFiles: List<CustomResourceFileState> = emptyList(),
-    ): ResourceFilesStatus {
-        return repository.update(kind, source, options, customResourceFiles)
-    }
-
-    suspend fun updateCustom(
-        customFile: CustomResourceFileState,
-        options: ResourceFileUpdateOptions = ResourceFileUpdateOptions(),
-        customResourceFiles: List<CustomResourceFileState> = emptyList(),
-    ): ResourceFilesStatus {
-        return repository.updateCustom(customFile, options, customResourceFiles)
     }
 
     suspend fun renameCustom(
