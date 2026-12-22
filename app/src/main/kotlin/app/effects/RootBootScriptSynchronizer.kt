@@ -7,7 +7,6 @@ import android.content.Context
 import app.AppState
 import app.modes.isRootRunMode
 import data.AndroidAppStateStore
-import engine.proxy.withResolvedDynamicLocalProxyPort
 import engine.stats.ProxyTrafficStatsRuntimeStore
 import engine.xray.XrayObservatorySettings
 import features.logs.AndroidAppLogger
@@ -33,12 +32,7 @@ internal suspend fun synchronizeRootBootScript(
         .distinctUntilChanged { previous, next -> previous.signature == next.signature }
         .conflate()
         .collect { refresh ->
-            val current = refresh.appState
-            val state = current.withResolvedDynamicLocalProxyPort()
-            if (state != current) {
-                stateStore.update { latest -> if (latest == current) state else latest }
-                return@collect
-            }
+            val state = refresh.appState
             if (!state.enableRootBootScript || !state.runMode.isRootRunMode()) {
                 return@collect
             }

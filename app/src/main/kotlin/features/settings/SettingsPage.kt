@@ -39,7 +39,6 @@ import app.modes.isRootRunMode
 import app.navigation.Route
 import data.backup.AppBackupRestorePreview
 import engine.proxy.ProxyServiceResult
-import engine.proxy.withResolvedDynamicLocalProxyPort
 import features.settings.sheets.externalInterfacesSummary
 import features.settings.sheets.ignoredInterfacesSummary
 import features.settings.sheets.privateAddressCidrsSummary
@@ -352,18 +351,10 @@ private fun SettingsContent(
                             rootBootScriptSwitchInProgress = true
                             services.appScope.launch {
                                 try {
-                                    val bootScriptState = if (enabled) {
-                                        currentState.withResolvedDynamicLocalProxyPort()
-                                    } else {
-                                        currentState
-                                    }
-                                    when (val result = rootBootScriptUseCase.setEnabled(bootScriptState, enabled)) {
+                                    when (val result = rootBootScriptUseCase.setEnabled(currentState, enabled)) {
                                         RootBootScriptResult.Success -> {
                                             updateAppState { state ->
-                                                state.copy(
-                                                    enableRootBootScript = enabled,
-                                                    localProxyPort = bootScriptState.localProxyPort,
-                                                )
+                                                state.copy(enableRootBootScript = enabled)
                                             }
                                         }
 
