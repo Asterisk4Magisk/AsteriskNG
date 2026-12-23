@@ -46,13 +46,18 @@ data class VLESS(
     }
 
     override fun parse(url: Url): VLESS {
+        // VLESS query values use literal '+', which Ktor otherwise decodes as a space.
+        val link = if ('+' in url.encodedQuery) Url(url.toString().replace("+", "%2B")) else url
         this.remarks = url.proxyUrlRemarks()
         this.id = url.user ?: ""
         this.server = url.proxyUrlHost()
         this.port = url.port.toString()
-        this.encryption = url.parameters["encryption"] ?: "none"
-        this.flow = url.parameters["flow"] ?: ""
-        this.parms = this.parms.parse(url, "raw", "none")
+        this.encryption = link.parameters["encryption"] ?: "none"
+        this.flow = link.parameters["flow"] ?: ""
+        this.parms = this.parms.parse(link, "raw", "none")
+        if (parms.type == V2RayTransportRaw && parms.headerType.isNullOrBlank()) {
+            parms.headerType = "none"
+        }
         return this
     }
 
