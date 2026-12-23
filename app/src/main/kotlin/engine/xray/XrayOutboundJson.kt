@@ -11,8 +11,8 @@ import app.effectiveFakeDnsEnabled
 import app.effectiveLocalDnsEnabled
 import features.proxy.server.model.Hysteria2
 import features.proxy.server.model.ProxyServerConstants
-import features.proxy.server.model.V2RayTransportXdrive
 import features.proxy.server.model.Wireguard
+import features.proxy.server.model.usesXdrive
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -143,15 +143,13 @@ private fun buildProxyOutbound(appState: AppState, outboundServer: XrayProxyOutb
             outbound.withDialerProxyTag(dialerProxyTag)
         }
     }
-    // A MASQUE outbound relays flows through its own CONNECT-IP tunnel; Mux.Cool cannot ride on it.
-    val stream = outbound.objectValue("streamSettings")
-    val requiresMux = (stream?.stringValue("method") ?: stream?.stringValue("network")) == V2RayTransportXdrive
-    if (appState.enableMux && outbound.stringValue("protocol") != ProxyServerConstants.PROTOCOL_MASQUE) {
-        outbound = outbound.updated {
-            put("mux", buildMuxConfig(appState, requiresMux))
-        }
+    // Xray supplies XDRIVE's mandatory multiplexing when no options are set.
+    if (!appState.enableMux) return outbound
+    return when (outbound.stringValue("protocol")) {
+        ProxyServerConstants.PROTOCOL_VLESS, ProxyServerConstants.PROTOCOL_VMESS ->
+            outbound.withMultiplex(appState, server.usesXdrive)
+        else -> outbound
     }
-    return outbound
 }
 
 private fun JsonObject.applyProxyOutboundSettings(appState: AppState, remoteDns: List<String>?): JsonObject {
@@ -245,15 +243,17 @@ private fun buildFragmentOutbound(appState: AppState): JsonObject {
     }
 }
 
-private fun buildMuxConfig(appState: AppState, requiresMux: Boolean): JsonObject {
-    val concurrency = appState.muxConcurrency.toXrayMuxConcurrency()
-    val xudpConcurrency = appState.muxXudpConcurrency.toMuxXudpConcurrency()
+private fun JsonObject.withMultiplex(appState: AppState, xdrive: Boolean): JsonObject {
+    val tcp = appState.muxConcurrency.toIntCoercedInOrDefault(MuxConcurrencyRange, DefaultMuxConcurrency.toInt())
+    val udp = appState.muxXudpConcurrency.toIntCoercedInOrDefault(MuxConcurrencyRange, DefaultMuxXudpConcurrency.toInt())
     val udp443Mode = appState.muxXudpProxyUdp443.toMuxUdp443Mode()
-    return buildJsonObject {
-        put("enabled", true)
-        put("concurrency", if (requiresMux && concurrency < 0) DefaultMuxConcurrency.toInt() else concurrency)
-        put("xudpConcurrency", if (requiresMux && xudpConcurrency < 0) DefaultMuxXudpConcurrency.toInt() else xudpConcurrency)
-        put("xudpProxyUDP443", if (requiresMux && udp443Mode == "skip") "reject" else udp443Mode)
+    // Xray drops both zero limits along with the UDP/443 policy. Keep an explicit pool for XDRIVE's allow mode.
+    val bothZero = tcp == 0 && udp == 0
+    if (bothZero && (!xdrive || udp443Mode != "allow")) return this
+    return updatedNestedObject("settings", "multiplex") {
+        put("maxInnerConns", if (bothZero) DefaultMuxConcurrency.toInt() else tcp)
+        put("xudpMaxInnerConns", udp)
+        put("xudpProxyUDP443", if (xdrive && udp443Mode == "skip") "reject" else udp443Mode)
     }
 }
 
@@ -316,10 +316,6 @@ private fun AppState.wireguardDomainStrategy(): String {
         enableIpv6 -> "ForceIP"
         else -> "ForceIPv4"
     }
-}
-
-private fun String.toMuxXudpConcurrency(): Int {
-    return toIntCoercedInOrDefault(-1..MaxMuxXudpConcurrency, default = DefaultMuxXudpConcurrency.toInt())
 }
 
 private fun Int.toMuxUdp443Mode(): String {

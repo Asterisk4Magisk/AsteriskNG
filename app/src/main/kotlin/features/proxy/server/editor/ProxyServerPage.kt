@@ -247,6 +247,7 @@ fun ProxyServerPage(
             groupOptions = groupOptions,
             memberOptions = memberOptions,
             transportDrafts = transportDrafts,
+            xdriveSelected = mutableStateOf(serverDraft.usesXdrive),
         )
     }
     val title = serverDraft.editorTitle()

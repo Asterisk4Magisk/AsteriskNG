@@ -5,6 +5,7 @@ package features.proxy.server.editor
 
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import app.R
 import features.proxy.server.model.ChainProxy
 import features.proxy.server.model.Custom
@@ -26,6 +27,7 @@ internal data class ProxyServerEditorOptions(
     val groupOptions: List<ProxyServerEditorGroupOption>,
     val memberOptions: List<ProxyServerEditorMemberOption>,
     val transportDrafts: MutableMap<String, V2RayParameters>,
+    val xdriveSelected: MutableState<Boolean>,
 )
 
 internal fun ProxyServer<*>.editableCopy(): ProxyServer<*> {
@@ -78,8 +80,8 @@ internal fun LazyListScope.proxyServerEditorContent(
             v2rayServerTransport(proxyServer.parms, options.transportDrafts)
         }
         is VLESS -> {
-            vlessProxyServer(proxyServer)
-            v2rayServerTransport(proxyServer.parms, options.transportDrafts, allowXdrive = true)
+            vlessProxyServer(proxyServer, showFlow = !options.xdriveSelected.value)
+            v2rayServerTransport(proxyServer.parms, options.transportDrafts, options.xdriveSelected)
         }
         is Wireguard -> wireguardProxyServer(proxyServer)
         is Hysteria2 -> hysteria2ProxyServer(proxyServer)

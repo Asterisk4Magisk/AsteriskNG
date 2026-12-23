@@ -204,6 +204,7 @@
     <string name="proxy_editor_transport_type">Giao thức truyền tải</string>
     <string name="proxy_editor_transport_ws">Cấu hình truyền tải (wsSettings)</string>
     <string name="proxy_editor_transport_xdrive">Cấu hình truyền tải (xdriveSettings)</string>
+    <string name="proxy_editor_xdrive_summary">XDRIVE yêu cầu VLESS Encryption và luôn bật ghép kênh. Với Google Drive và S3, hãy nhập địa chỉ và cổng máy chủ có thể kết nối.</string>
     <string name="proxy_editor_transport_xhttp">Cấu hình truyền tải (xhttpSettings)</string>
     <string name="proxy_editor_up_bandwidth">Băng thông chiều lên (đơn vị hỗ trợ k/m/g/t)</string>
     <string name="proxy_editor_user_id">ID người dùng</string>
@@ -548,23 +549,22 @@
 
     <!-- Transport settings -->
     <string name="settings_transport">Cài đặt truyền tải</string>
-    <string name="settings_transport_summary">Mux, Fragment</string>
+    <string name="settings_transport_summary">Ghép kênh, Fragment</string>
 
     <!-- Multiplexing -->
-    <string name="settings_mux">Mux</string>
+    <string name="settings_mux">Ghép kênh</string>
     <string name="settings_mux_concurrency">Đồng thời TCP</string>
-    <string name="settings_mux_concurrency_error" tools:ignore="TypographyDashes">Vui lòng nhập -1, 0 hoặc 1–128</string>
-    <string name="settings_mux_concurrency_summary" tools:ignore="TypographyDashes">-1 tắt; 0–128 đều dùng 128 kết nối đồng thời</string>
-    <string name="settings_mux_description">Giảm độ trễ, nhưng có thể gây ngắt kết nối, hãy thận trọng khi sử dụng</string>
-    <string name="settings_mux_enabled">Bật Mux</string>
-    <string name="settings_mux_enabled_summary">Sử dụng ghép kênh kết nối</string>
+    <string name="settings_mux_concurrency_error">Nhập số nguyên từ 0 đến 32767</string>
+    <string name="settings_mux_concurrency_summary">Giới hạn số luồng mỗi kết nối (1–32767). Đặt 0 để tắt ghép kênh TCP.</string>
+    <string name="settings_mux_description">XDRIVE đặt giới hạn tối thiểu là 128 luồng mỗi kết nối và chặn UDP trên cổng 443 khi chọn chế độ gốc.</string>
+    <string name="settings_mux_enabled">Bật ghép kênh</string>
+    <string name="settings_mux_enabled_summary">Áp dụng cho VLESS và VMess. XDRIVE luôn bật ghép kênh.</string>
     <string name="settings_mux_udp443">Cách xử lý lưu lượng QUIC</string>
     <string name="settings_mux_udp443_allow">Ghép kênh</string>
     <string name="settings_mux_udp443_reject">Không dùng proxy</string>
     <string name="settings_mux_udp443_skip">Nguyên bản</string>
     <string name="settings_mux_xudp_concurrency">Đồng thời XUDP</string>
-    <string name="settings_mux_xudp_concurrency_error" tools:ignore="TypographyDashes">Vui lòng nhập -1, 0 hoặc 1–1024</string>
-    <string name="settings_mux_xudp_concurrency_summary" tools:ignore="TypographyDashes">-1 tắt, 0 giống TCP, 1–1024</string>
+    <string name="settings_mux_xudp_concurrency_summary">Đặt 0 để dùng chung nhóm kết nối TCP hoặc 1–32767 để dùng nhóm kết nối UDP riêng.</string>
 
     <!-- Fragmentation -->
     <string name="settings_fragment">Fragment</string>

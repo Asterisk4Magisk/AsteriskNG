@@ -205,6 +205,7 @@
     <string name="proxy_editor_transport_type">Протокол транспорта</string>
     <string name="proxy_editor_transport_ws">Настройки WebSocket</string>
     <string name="proxy_editor_transport_xdrive">Настройки XDRIVE</string>
+    <string name="proxy_editor_xdrive_summary">Для XDRIVE требуется VLESS Encryption. Мультиплексирование включено всегда. Для Google Drive и S3 укажите доступный адрес и порт сервера.</string>
     <string name="proxy_editor_transport_xhttp">Настройки XHTTP</string>
     <string name="proxy_editor_up_bandwidth">Исходящая пропускная способность (поддерживает k/m/g/t)</string>
     <string name="proxy_editor_user_id">ID пользователя (UUID)</string>
@@ -549,23 +550,22 @@
 
     <!-- Transport settings -->
     <string name="settings_transport">Настройки транспорта</string>
-    <string name="settings_transport_summary">Mux, Fragment</string>
+    <string name="settings_transport_summary">Мультиплексирование, фрагментация</string>
 
     <!-- Multiplexing -->
-    <string name="settings_mux">Мультиплексирование (Mux)</string>
+    <string name="settings_mux">Мультиплексирование</string>
     <string name="settings_mux_concurrency">Параллельность TCP (Concurrency)</string>
-    <string name="settings_mux_concurrency_error" tools:ignore="TypographyDashes">Допустимые значения: -1, 0, или от 1 до 128</string>
-    <string name="settings_mux_concurrency_summary" tools:ignore="TypographyDashes">-1 выкл; значения 0–128 используют 128 одновременных соединений</string>
-    <string name="settings_mux_description">Может снизить задержку соединения, но способно вызывать прерывания в стриминговых потоках. Используйте с осторожностью.</string>
-    <string name="settings_mux_enabled">Включить Mux</string>
-    <string name="settings_mux_enabled_summary">Использовать мультиплексирование соединений</string>
+    <string name="settings_mux_concurrency_error">Введите число от 0 до 32767</string>
+    <string name="settings_mux_concurrency_summary">Лимит потоков на соединение (1–32767). Укажите 0, чтобы отключить мультиплексирование TCP.</string>
+    <string name="settings_mux_description">В XDRIVE лимит потоков на соединение не ниже 128. При выборе прямой передачи XDRIVE блокирует UDP на порту 443.</string>
+    <string name="settings_mux_enabled">Включить мультиплексирование</string>
+    <string name="settings_mux_enabled_summary">Для VLESS и VMess. В XDRIVE мультиплексирование включено всегда.</string>
     <string name="settings_mux_udp443">Обработка QUIC (порт 443/UDP)</string>
     <string name="settings_mux_udp443_allow">Мультиплексировать</string>
     <string name="settings_mux_udp443_reject">Блокировать (Без прокси)</string>
     <string name="settings_mux_udp443_skip">Нативно (Пропускать напрямую)</string>
     <string name="settings_mux_xudp_concurrency">Параллельность XUDP</string>
-    <string name="settings_mux_xudp_concurrency_error" tools:ignore="TypographyDashes">Допустимые значения: -1, 0, или от 1 до 1024</string>
-    <string name="settings_mux_xudp_concurrency_summary" tools:ignore="TypographyDashes">-1 выкл, 0 как в TCP, диапазон 1–1024</string>
+    <string name="settings_mux_xudp_concurrency_summary">Укажите 0 для общего пула с TCP или 1–32767 для отдельного пула UDP.</string>
 
     <!-- Fragmentation -->
     <string name="settings_fragment">Фрагментация (Fragment)</string>

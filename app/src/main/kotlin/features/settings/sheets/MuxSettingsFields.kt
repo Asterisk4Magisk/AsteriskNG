@@ -16,8 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import engine.xray.DefaultMuxConcurrency
 import engine.xray.DefaultMuxXudpConcurrency
-import engine.xray.MaxMuxConcurrency
-import engine.xray.MaxMuxXudpConcurrency
+import engine.xray.MuxConcurrencyRange
 import engine.xray.MuxUdp443Values
 import app.R
 import androidx.compose.ui.res.stringResource
@@ -49,10 +48,10 @@ internal fun MuxSettingsDraft.normalized(): MuxSettingsDraft = copy(
 )
 
 private val MuxSettingsDraft.hasInvalidConcurrency: Boolean
-    get() = enabled && !isMuxConcurrencyValid(concurrency)
+    get() = enabled && concurrency.toIntInRangeOrNull(MuxConcurrencyRange) == null
 
 private val MuxSettingsDraft.hasInvalidXudpConcurrency: Boolean
-    get() = enabled && !isMuxXudpConcurrencyValid(xudpConcurrency)
+    get() = enabled && xudpConcurrency.toIntInRangeOrNull(MuxConcurrencyRange) == null
 
 @Composable
 internal fun MuxSettingsFields(
@@ -90,7 +89,7 @@ internal fun MuxSettingsFields(
                 label = stringResource(R.string.settings_mux_xudp_concurrency),
                 helpText = stringResource(R.string.settings_mux_xudp_concurrency_summary),
                 errorText = if (draft.hasInvalidXudpConcurrency) {
-                    stringResource(R.string.settings_mux_xudp_concurrency_error)
+                    stringResource(R.string.settings_mux_concurrency_error)
                 } else {
                     null
                 },
@@ -145,14 +144,6 @@ private fun muxUdp443Options(): List<String> {
         stringResource(R.string.settings_mux_udp443_allow),
         stringResource(R.string.settings_mux_udp443_skip),
     )
-}
-
-private fun isMuxConcurrencyValid(value: String): Boolean {
-    return value.toIntInRangeOrNull(-1..MaxMuxConcurrency) != null
-}
-
-private fun isMuxXudpConcurrencyValid(value: String): Boolean {
-    return value.toIntInRangeOrNull(-1..MaxMuxXudpConcurrency) != null
 }
 
 private fun normalizeMuxInteger(value: String, fallback: String): String {

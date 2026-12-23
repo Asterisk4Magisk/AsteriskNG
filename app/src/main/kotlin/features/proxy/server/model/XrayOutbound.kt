@@ -27,7 +27,6 @@ data class OutboundObject(
     val protocol: String,
     val settings: JsonObject = buildJsonObject {},
     val streamSettings: JsonObject? = null,
-    val mux: JsonObject? = null,
 ) {
     fun toJsonObject(): JsonObject {
         return buildJsonObject {
@@ -35,7 +34,6 @@ data class OutboundObject(
             put("protocol", protocol)
             put("settings", settings)
             streamSettings?.let { put("streamSettings", it) }
-            mux?.let { put("mux", it) }
         }
     }
 }

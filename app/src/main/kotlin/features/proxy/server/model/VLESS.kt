@@ -42,10 +42,6 @@ data class VLESS(
                 if (!usesXdrive) putIfNotBlank("flow", flow)
             },
             streamSettings = parms.toXrayStreamSettings(),
-            mux = if (usesXdrive) buildJsonObject {
-                put("enabled", true)
-                put("xudpProxyUDP443", "reject")
-            } else null,
         )
     }
 
@@ -69,7 +65,7 @@ data class VLESS(
             if (this@VLESS.encryption.isNotBlank()) {
                 parameters.append("encryption", this@VLESS.encryption)
             }
-            if (this@VLESS.flow.isNotBlank()) {
+            if (!this@VLESS.usesXdrive && this@VLESS.flow.isNotBlank()) {
                 parameters.append("flow", this@VLESS.flow)
             }
             appendProxyParameters(this@VLESS.parms)

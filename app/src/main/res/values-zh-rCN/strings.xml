@@ -204,6 +204,7 @@
     <string name="proxy_editor_transport_type">传输协议</string>
     <string name="proxy_editor_transport_ws">传输配置（wsSettings）</string>
     <string name="proxy_editor_transport_xdrive">传输配置（xdriveSettings）</string>
+    <string name="proxy_editor_xdrive_summary">XDRIVE 需要 VLESS Encryption，并自动启用连接复用。使用 Google Drive 或 S3 时，请填写可连接的服务器地址和端口。</string>
     <string name="proxy_editor_transport_xhttp">传输配置（xhttpSettings）</string>
     <string name="proxy_editor_up_bandwidth">上行带宽（单位：k/m/g/t）</string>
     <string name="proxy_editor_user_id">用户 ID</string>
@@ -548,23 +549,22 @@
 
     <!-- Transport settings -->
     <string name="settings_transport">传输设置</string>
-    <string name="settings_transport_summary">Mux、Fragment</string>
+    <string name="settings_transport_summary">连接复用、Fragment</string>
 
     <!-- Multiplexing -->
-    <string name="settings_mux">Mux</string>
+    <string name="settings_mux">连接复用</string>
     <string name="settings_mux_concurrency">TCP 并发</string>
-    <string name="settings_mux_concurrency_error" tools:ignore="TypographyDashes">请输入 -1、0 或 1–128</string>
-    <string name="settings_mux_concurrency_summary" tools:ignore="TypographyDashes">-1 关闭；0–128 均使用 128 并发</string>
-    <string name="settings_mux_description">降低延迟，但可能会断流，谨慎使用</string>
-    <string name="settings_mux_enabled">启用 Mux</string>
-    <string name="settings_mux_enabled_summary">使用连接复用</string>
+    <string name="settings_mux_concurrency_error">请输入 0 到 32767 之间的整数</string>
+    <string name="settings_mux_concurrency_summary">每条连接的并发上限为 1–32767，设为 0 可关闭 TCP 复用。</string>
+    <string name="settings_mux_description">XDRIVE 会将低于 128 的并发上限提高到 128。选择“原生”时，XDRIVE 会拒绝发往 443 端口的 UDP 流量。</string>
+    <string name="settings_mux_enabled">启用连接复用</string>
+    <string name="settings_mux_enabled_summary">适用于 VLESS 和 VMess。XDRIVE 始终启用连接复用。</string>
     <string name="settings_mux_udp443">QUIC 流量处理方式</string>
     <string name="settings_mux_udp443_allow">多路复用</string>
     <string name="settings_mux_udp443_reject">拒绝</string>
     <string name="settings_mux_udp443_skip">原生</string>
     <string name="settings_mux_xudp_concurrency">XUDP 并发</string>
-    <string name="settings_mux_xudp_concurrency_error" tools:ignore="TypographyDashes">请输入 -1、0 或 1–1024</string>
-    <string name="settings_mux_xudp_concurrency_summary" tools:ignore="TypographyDashes">-1 关闭，0 同 TCP，1–1024</string>
+    <string name="settings_mux_xudp_concurrency_summary">设为 0 与 TCP 共用连接池，设为 1–32767 使用独立的 UDP 连接池。</string>
 
     <!-- Fragmentation -->
     <string name="settings_fragment">Fragment</string>

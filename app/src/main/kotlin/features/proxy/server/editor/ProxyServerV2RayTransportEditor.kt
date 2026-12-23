@@ -10,9 +10,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.key
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import app.R
 import features.proxy.server.model.GrpcModes
 import features.proxy.server.model.RawHeaderTypes
@@ -31,6 +35,8 @@ import features.proxy.server.model.selectTransport
 import features.proxy.server.model.toCanonicalV2RayTransportType
 import features.proxy.server.model.transportOptions
 import top.yukonga.miuix.kmp.basic.SmallTitle
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val TlsSecurityOptions = listOf("none", "tls")
 private val SecurityOptions = TlsSecurityOptions + "reality"
@@ -38,17 +44,18 @@ private val SecurityOptions = TlsSecurityOptions + "reality"
 internal fun LazyListScope.v2rayServerTransport(
     params: V2RayParameters,
     drafts: MutableMap<String, V2RayParameters>,
-    allowXdrive: Boolean = false,
+    xdriveSelected: MutableState<Boolean>? = null,
 ) {
     item(key = "transport") {
         SmallTitle(text = stringResource(R.string.proxy_editor_transport))
         val selectedTransportType = proxyEditorSelectField(
             title = stringResource(R.string.proxy_editor_transport_type),
-            options = transportOptions(allowXdrive),
+            options = transportOptions(allowXdrive = xdriveSelected != null),
             value = params.type.toCanonicalV2RayTransportType(),
         ) { next ->
             drafts[params.type.toCanonicalV2RayTransportType()] = params.copy()
             params.selectTransport(next, drafts[next])
+            xdriveSelected?.value = next == V2RayTransportXdrive
         }
         AnimatedVisibility(
             visible = selectedTransportType == V2RayTransportRaw,
@@ -153,6 +160,12 @@ internal fun LazyListScope.v2rayServerTransport(
         ) {
             Column {
                 SmallTitle(text = stringResource(R.string.proxy_editor_transport_xdrive))
+                Text(
+                    text = stringResource(R.string.proxy_editor_xdrive_summary),
+                    style = MiuixTheme.textStyles.body2,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
                 proxyEditorSelectField(
                     title = stringResource(R.string.proxy_editor_xdrive_service),
                     options = XdriveServices,
@@ -179,7 +192,7 @@ internal fun LazyListScope.v2rayServerTransport(
             }
         }
     }
-    proxySecurity(params, allowReality = true)
+    proxySecurity(params, allowReality = xdriveSelected?.value != true)
 }
 
 internal fun LazyListScope.proxySecurity(params: V2RayParameters, allowReality: Boolean) {

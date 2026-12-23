@@ -38,7 +38,7 @@ internal fun LazyListScope.trojanProxyServer(trojanEdit: Trojan) {
     }
 }
 
-internal fun LazyListScope.vlessProxyServer(vlessEdit: VLESS) {
+internal fun LazyListScope.vlessProxyServer(vlessEdit: VLESS, showFlow: Boolean) {
     item(key = "properties") {
         SmallTitle(text = stringResource(R.string.proxy_editor_properties))
         ProxyEditorTextField(stringResource(R.string.proxy_editor_remarks), vlessEdit.remarks) { vlessEdit.remarks = it }
@@ -46,10 +46,12 @@ internal fun LazyListScope.vlessProxyServer(vlessEdit: VLESS) {
         ProxyEditorTextField(stringResource(R.string.proxy_editor_port), vlessEdit.port, digitsOnly = true) { vlessEdit.port = it }
         ProxyEditorTextField(stringResource(R.string.proxy_editor_user_id), vlessEdit.id) { vlessEdit.id = it }
         ProxyEditorTextField(stringResource(R.string.proxy_editor_encryption), vlessEdit.encryption.ifBlank { "none" }) { vlessEdit.encryption = it }
-        proxyEditorSelectField(
-            title = stringResource(R.string.proxy_editor_flow),
-            options = VlessFlows,
-            value = vlessEdit.flow,
-        ) { vlessEdit.flow = it }
+        if (showFlow) {
+            proxyEditorSelectField(
+                title = stringResource(R.string.proxy_editor_flow),
+                options = VlessFlows,
+                value = vlessEdit.flow,
+            ) { vlessEdit.flow = it }
+        }
     }
 }

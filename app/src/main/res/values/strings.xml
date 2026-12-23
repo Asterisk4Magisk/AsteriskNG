@@ -204,6 +204,7 @@
     <string name="proxy_editor_transport_type">Transport protocol</string>
     <string name="proxy_editor_transport_ws">WebSocket settings</string>
     <string name="proxy_editor_transport_xdrive">XDRIVE settings</string>
+    <string name="proxy_editor_xdrive_summary">XDRIVE requires VLESS Encryption and always uses multiplexing. For Google Drive and S3, enter a reachable server address and port.</string>
     <string name="proxy_editor_transport_xhttp">XHTTP settings</string>
     <string name="proxy_editor_up_bandwidth">Upload bandwidth (supports k/m/g/t)</string>
     <string name="proxy_editor_user_id">User ID</string>
@@ -548,23 +549,22 @@
 
     <!-- Transport settings -->
     <string name="settings_transport">Transport settings</string>
-    <string name="settings_transport_summary">Mux, Fragment</string>
+    <string name="settings_transport_summary">Multiplexing, Fragment</string>
 
     <!-- Multiplexing -->
-    <string name="settings_mux">Mux</string>
+    <string name="settings_mux">Multiplexing</string>
     <string name="settings_mux_concurrency">TCP concurrency</string>
-    <string name="settings_mux_concurrency_error" tools:ignore="TypographyDashes">Use -1, 0, or 1–128</string>
-    <string name="settings_mux_concurrency_summary" tools:ignore="TypographyDashes">-1 off; 0–128 use 128 concurrent connections</string>
-    <string name="settings_mux_description">May reduce latency, but can interrupt streams. Use with care.</string>
-    <string name="settings_mux_enabled">Enable Mux</string>
-    <string name="settings_mux_enabled_summary">Use connection multiplexing</string>
+    <string name="settings_mux_concurrency_error">Enter a value from 0 to 32767</string>
+    <string name="settings_mux_concurrency_summary">Maximum streams per connection (1–32767). Set to 0 to disable TCP multiplexing.</string>
+    <string name="settings_mux_description">XDRIVE raises stream limits below 128 to 128. If you select Native, XDRIVE rejects UDP traffic on port 443.</string>
+    <string name="settings_mux_enabled">Enable multiplexing</string>
+    <string name="settings_mux_enabled_summary">Applies to VLESS and VMess. XDRIVE always uses multiplexing.</string>
     <string name="settings_mux_udp443">QUIC handling</string>
     <string name="settings_mux_udp443_allow">Multiplex</string>
     <string name="settings_mux_udp443_reject">Reject</string>
     <string name="settings_mux_udp443_skip">Native</string>
     <string name="settings_mux_xudp_concurrency">XUDP concurrency</string>
-    <string name="settings_mux_xudp_concurrency_error" tools:ignore="TypographyDashes">Use -1, 0, or 1–1024</string>
-    <string name="settings_mux_xudp_concurrency_summary" tools:ignore="TypographyDashes">-1 off, 0 same as TCP, 1–1024</string>
+    <string name="settings_mux_xudp_concurrency_summary">Set to 0 to share the TCP pool, or 1–32767 for a separate UDP pool.</string>
 
     <!-- Fragmentation -->
     <string name="settings_fragment">Fragment</string>
