@@ -38,9 +38,7 @@ internal enum class AsteriskdRuleCategory(val wireValue: String) {
 
 internal enum class AsteriskdFailureCode(val wireValue: String) {
     StartFailed("start_failed"), ReadinessTimeout("readiness_timeout"), ChildExited("child_exited"),
-    StateInvalid("state_invalid"), StateIncompatible("state_incompatible"),
-    ResourceCollision("resource_collision"), IoError("io_error"),
-    StopFailed("stop_failed"), InternalError("internal_error"),
+    IoError("io_error"), StopFailed("stop_failed"), InternalError("internal_error"),
 }
 
 internal enum class AsteriskdComponent(val wireValue: String) {

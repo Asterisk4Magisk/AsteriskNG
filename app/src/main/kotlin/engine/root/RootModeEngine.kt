@@ -163,10 +163,6 @@ internal class RootModeEngine(
         LocalProxyRuntime.clear()
     }
 
-    suspend fun ownsRuntime(): Boolean {
-        return controller.ownsRuntime()
-    }
-
     internal suspend fun readStatus(): ProxyEngineStatus {
         val snapshot = controller.status().boundSnapshot()
             ?: return ProxyEngineStatus(running = false, runMode = runMode)

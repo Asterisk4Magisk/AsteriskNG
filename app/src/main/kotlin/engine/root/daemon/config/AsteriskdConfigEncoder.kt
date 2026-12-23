@@ -20,7 +20,7 @@ internal object AsteriskdConfigEncoder {
 }
 
 private fun AsteriskdConfig.toJsonObject(): JsonObject = buildJsonObject {
-    put("schemaVersion", 7)
+    put("schemaVersion", 8)
     put("owner", owner.wireValue)
     put("coreType", coreType.wireValue)
     put("coreExecutablePath", coreExecutablePath)
@@ -116,6 +116,7 @@ private fun AsteriskdAppPolicy.toJsonObject(): JsonObject = buildJsonObject {
 private fun AsteriskdModeOptions.toJsonObject(): JsonObject = buildJsonObject {
     put("transparentPort", transparentPort?.let(::JsonPrimitive) ?: JsonNull)
     put("tunnelName", tunnelName?.let(::JsonPrimitive) ?: JsonNull)
+    put("commandApiPort", JsonNull)
 }
 
 private fun AsteriskdMatcher.toJsonObject(): JsonObject = buildJsonObject {

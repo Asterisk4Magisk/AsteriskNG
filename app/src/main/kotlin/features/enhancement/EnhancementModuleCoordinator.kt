@@ -152,11 +152,14 @@ internal class EnhancementModuleCoordinator(private val backendFactory: () -> En
     }
 }
 
+// AEN1 bits 1–3 require network discovery, DNS routes and release events. Bit 0 is reserved.
+private const val RequiredEnhancementFlags = 0b1110
+
 private fun EnhancementModuleRuntime?.classify(expected: EnhancementModuleImage): EnhancementModuleState {
     val phase = when {
         this == null -> EnhancementModulePhase.Missing
         image.versionCode < expected.versionCode -> EnhancementModulePhase.UpdateAvailable
-        protocol != 7 || modes == 0 || flags and 7 != 6 -> return EnhancementModuleState(EnhancementModulePhase.Failed, EnhancementModuleFailure.IncompatibleRuntime)
+        protocol != 7 || modes == 0 || flags != RequiredEnhancementFlags -> return EnhancementModuleState(EnhancementModulePhase.Failed, EnhancementModuleFailure.IncompatibleRuntime)
         else -> EnhancementModulePhase.Current
     }
     return EnhancementModuleState(phase)
