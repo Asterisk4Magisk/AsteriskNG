@@ -230,25 +230,18 @@ private fun buildLoopbackOutbound(tag: String, inboundTag: String): JsonObject {
 }
 
 private fun buildFragmentOutbound(appState: AppState): JsonObject {
-    return buildJsonObject {
-        put("tag", XrayTags.FRAGMENT)
-        put("protocol", XrayProtocols.FREEDOM)
-        put(
-            "settings",
-            buildJsonObject {
-                put(
-                    "fragment",
-                    buildJsonObject {
-                        put("packets", appState.fragmentPackets.ifBlank { DefaultFragmentPackets })
-                        put("length", appState.fragmentLength.ifBlank { DefaultFragmentLength })
-                        put("interval", appState.fragmentInterval.ifBlank { DefaultFragmentInterval })
-                    },
-                )
-            },
-        )
-    }.withSockopt {
-        put("domainStrategy", appState.xrayDirectOutboundDomainStrategy())
+    val mask = buildJsonObject {
+        put("type", "fragment")
+        putJsonObject("settings") {
+            put("packets", appState.fragmentPackets.ifBlank { DefaultFragmentPackets })
+            put("length", appState.fragmentLength.ifBlank { DefaultFragmentLength })
+            put("delay", appState.fragmentInterval.ifBlank { DefaultFragmentInterval })
+        }
     }
+    return buildFreedomOutbound(XrayTags.FRAGMENT, appState.xrayDirectOutboundDomainStrategy())
+        .updatedNestedObject("streamSettings", "finalmask") {
+            putJsonArray("tcp") { add(mask) }
+        }
 }
 
 private fun JsonObject.withMultiplex(appState: AppState, xdrive: Boolean): JsonObject {
