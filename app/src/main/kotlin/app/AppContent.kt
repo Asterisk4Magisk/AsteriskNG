@@ -95,8 +95,8 @@ import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.GridView
-import top.yukonga.miuix.kmp.icon.symbol.Layers
 import top.yukonga.miuix.kmp.icon.symbol.MindMap
+import top.yukonga.miuix.kmp.icon.symbol.Send
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
 import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
@@ -131,7 +131,7 @@ private object MainNavigation {
 
         return remember(languageMode, proxy, routing, apps, settings) {
             listOf(
-                GlassNavigationItem(MiuixIcons.Symbol.Layers.toImageVector(), proxy),
+                GlassNavigationItem(MiuixIcons.Symbol.Send.toImageVector(), proxy),
                 GlassNavigationItem(MiuixIcons.Symbol.MindMap.toImageVector(), routing),
                 GlassNavigationItem(MiuixIcons.Symbol.GridView.toImageVector(), apps),
                 GlassNavigationItem(MiuixIcons.Symbol.Settings.toImageVector(), settings),
