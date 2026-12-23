@@ -108,6 +108,7 @@ import ui.layout.AppPopupHost
 import ui.layout.FoldCompanionPane
 import ui.layout.LocalAdaptiveWindow
 import ui.layout.LocalRailHandlesHorizontalInsets
+import ui.layout.PageMenuHost
 import ui.layout.avoidFold
 import ui.layout.pageWindowPadding
 import ui.layout.rememberAdaptiveWindow
@@ -190,10 +191,12 @@ fun AppContent(
             ) {
                 entry<Route.Main> {
                     // LocalResources updates labels in place. Replacing Home also discards open menus.
-                    Home(
-                        padding = padding,
-                        mainPagerState = mainPagerState,
-                    )
+                    PageMenuHost {
+                        Home(
+                            padding = padding,
+                            mainPagerState = mainPagerState,
+                        )
+                    }
                 }
                 entry<Route.About> {
                     key(languageMode) {

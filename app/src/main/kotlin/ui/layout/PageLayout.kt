@@ -3,6 +3,7 @@
 
 package ui.layout
 
+import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -27,7 +28,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalContext
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.currentCompositionLocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +50,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -75,6 +79,35 @@ internal class PageTopBarState(val backdrop: LayerBackdrop?) {
 
 internal val LocalPageTopBar = staticCompositionLocalOf<PageTopBarState?> { null }
 internal val LocalPageBackdrop = staticCompositionLocalOf<Backdrop?> { null }
+
+// MIUIX can target only the nearest or the outermost Scaffold. Keep the owner's
+// Scaffold and blur source together across nested page scaffolds.
+private class MenuHost(val view: View, val context: CompositionLocalContext)
+private val LocalMenuHost = staticCompositionLocalOf<MenuHost?> { null }
+
+@Composable
+private fun ProvideMenuHost(content: @Composable () -> Unit) {
+    val view = LocalView.current
+    val context = currentCompositionLocalContext
+    val host = remember(view, context) { MenuHost(view, context) }
+    CompositionLocalProvider(LocalMenuHost provides host, content = content)
+}
+
+@Composable
+internal fun WithMenuHost(content: @Composable () -> Unit) {
+    val host = LocalMenuHost.current
+    // A platform Dialog inherits composition locals but draws in a separate window.
+    if (host != null && host.view === LocalView.current) {
+        CompositionLocalProvider(host.context, content)
+    } else {
+        content()
+    }
+}
+
+@Composable
+internal fun PageMenuHost(content: @Composable () -> Unit) {
+    AppPopupHost { ProvideMenuHost(content) }
+}
 
 @Composable
 internal fun rememberPageBackdrop(): LayerBackdrop? {
@@ -105,7 +138,9 @@ internal fun PopupLayer(
         layer?.let { PopupBackdrop(it, backgroundColor) }
     }
     CompositionLocalProvider(LocalPageBackdrop provides backdrop) {
-        Box(if (layer == null) modifier else modifier.layerBackdrop(layer)) { content() }
+        Box(if (layer == null) modifier else modifier.layerBackdrop(layer)) {
+            ProvideMenuHost(content)
+        }
     }
 }
 
@@ -136,7 +171,11 @@ internal fun PageScaffold(
     val focusManager = LocalFocusManager.current
     Scaffold(
         topBar = {
-            CompositionLocalProvider(LocalPageTopBar provides topBarState, content = topBar)
+            CompositionLocalProvider(
+                LocalPageTopBar provides topBarState,
+                LocalPageBackdrop provides backdrop,
+                content = topBar,
+            )
         },
     ) { padding ->
         var modifier = Modifier.fillMaxSize()
@@ -151,7 +190,7 @@ internal fun PageScaffold(
             }
         }
         Box(modifier) {
-            content(padding)
+            CompositionLocalProvider(LocalPageBackdrop provides backdrop) { content(padding) }
         }
     }
 }

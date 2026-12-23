@@ -40,6 +40,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.PopupLayout
 import ui.layout.LocalPageBackdrop
 import ui.layout.LocalPageTopBar
+import ui.layout.WithMenuHost
 
 internal data class IconDropdownMenuEntry<T>(
     val title: String,
@@ -55,10 +56,9 @@ internal fun <T> IconDropdownMenu(
     entries: List<IconDropdownMenuEntry<T>>,
     onAction: (T) -> Unit,
     modifier: Modifier = Modifier,
-    renderInRootScaffold: Boolean = true,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    MenuButton(symbol, contentDescription, modifier, renderInRootScaffold) { popup, anchor, icon ->
+    MenuButton(symbol, contentDescription, modifier) { popup, anchor, icon ->
         GlassIconDropdownMenu(
             show = popup.expanded,
             onDismissRequest = popup::dismiss,
@@ -77,7 +77,6 @@ internal fun MenuButton(
     symbol: VariableSymbol,
     contentDescription: String,
     modifier: Modifier = Modifier,
-    renderInRootScaffold: Boolean = true,
     menu: @Composable BoxScope.(MenuPopupState, GlassPopupAnchor, @Composable () -> Unit) -> Unit,
 ) {
     val popup = remember { MenuPopupState() }
@@ -111,7 +110,7 @@ internal fun MenuButton(
             icon(Modifier.glassPopupAnchorContent(anchor))
         }
     }
-    MenuPopup(popup, renderInRootScaffold) {
+    MenuPopup(popup) {
         menu(popup, anchor) { icon(Modifier) }
     }
 }
@@ -152,21 +151,22 @@ internal class MenuPopupState {
 @Composable
 internal fun MenuPopup(
     popup: MenuPopupState,
-    renderInRootScaffold: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
     if (!popup.mounted) return
-    val backdrop = if (renderInRootScaffold) LocalPageBackdrop.current else LocalPageTopBar.current?.backdrop
-    PopupLayout(
-        visible = remember { mutableStateOf(true) },
-        enableWindowDim = false,
-        enableBackHandler = false,
-        enterTransition = EnterTransition.None,
-        exitTransition = ExitTransition.None,
-        renderInRootScaffold = renderInRootScaffold,
-    ) {
-        CompositionLocalProvider(LocalPageBackdrop provides backdrop) {
-            Box(Modifier.fillMaxSize(), content = content)
+    WithMenuHost {
+        val backdrop = LocalPageBackdrop.current
+        PopupLayout(
+            visible = remember { mutableStateOf(true) },
+            enableWindowDim = false,
+            enableBackHandler = false,
+            enterTransition = EnterTransition.None,
+            exitTransition = ExitTransition.None,
+            renderInRootScaffold = false,
+        ) {
+            CompositionLocalProvider(LocalPageBackdrop provides backdrop) {
+                Box(Modifier.fillMaxSize(), content = content)
+            }
         }
     }
 }

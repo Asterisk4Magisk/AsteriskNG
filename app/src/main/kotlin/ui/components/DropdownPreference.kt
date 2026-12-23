@@ -17,6 +17,7 @@ import top.yukonga.miuix.kmp.material.GlassMaterials
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.isInDarkTheme
 import ui.layout.LocalPageBackdrop
+import ui.layout.WithMenuHost
 
 @Composable
 internal fun menuPopupVisuals(): GlassPopupVisuals {
@@ -39,13 +40,16 @@ internal fun DropdownPreference(
     onSelectedIndexChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlassDropdownPreference(
-        title = title,
-        items = items,
-        selectedIndex = selectedIndex,
-        onSelectedIndexChange = onSelectedIndexChange,
-        modifier = modifier,
-        backdrop = LocalPageBackdrop.current,
-        visuals = menuPopupVisuals(),
-    )
+    WithMenuHost {
+        GlassDropdownPreference(
+            title = title,
+            items = items,
+            selectedIndex = selectedIndex,
+            onSelectedIndexChange = onSelectedIndexChange,
+            modifier = modifier,
+            backdrop = LocalPageBackdrop.current,
+            renderInRootScaffold = false,
+            visuals = menuPopupVisuals(),
+        )
+    }
 }
