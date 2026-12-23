@@ -204,7 +204,6 @@
     <string name="proxy_editor_transport_type">Giao thức truyền tải</string>
     <string name="proxy_editor_transport_ws">Cấu hình truyền tải (wsSettings)</string>
     <string name="proxy_editor_transport_xdrive">Cấu hình truyền tải (xdriveSettings)</string>
-    <string name="proxy_editor_xdrive_summary">XDRIVE yêu cầu VLESS Encryption và luôn bật ghép kênh. Với Google Drive và S3, hãy nhập địa chỉ và cổng máy chủ có thể kết nối.</string>
     <string name="proxy_editor_transport_xhttp">Cấu hình truyền tải (xhttpSettings)</string>
     <string name="proxy_editor_up_bandwidth">Băng thông chiều lên (đơn vị hỗ trợ k/m/g/t)</string>
     <string name="proxy_editor_user_id">ID người dùng</string>

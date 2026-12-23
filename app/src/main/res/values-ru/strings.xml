@@ -205,7 +205,6 @@
     <string name="proxy_editor_transport_type">Протокол транспорта</string>
     <string name="proxy_editor_transport_ws">Настройки WebSocket</string>
     <string name="proxy_editor_transport_xdrive">Настройки XDRIVE</string>
-    <string name="proxy_editor_xdrive_summary">Для XDRIVE требуется VLESS Encryption. Мультиплексирование включено всегда. Для Google Drive и S3 укажите доступный адрес и порт сервера.</string>
     <string name="proxy_editor_transport_xhttp">Настройки XHTTP</string>
     <string name="proxy_editor_up_bandwidth">Исходящая пропускная способность (поддерживает k/m/g/t)</string>
     <string name="proxy_editor_user_id">ID пользователя (UUID)</string>

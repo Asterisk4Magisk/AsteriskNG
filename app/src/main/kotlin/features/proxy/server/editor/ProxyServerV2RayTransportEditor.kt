@@ -10,13 +10,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.key
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.R
 import features.proxy.server.model.GrpcModes
 import features.proxy.server.model.RawHeaderTypes
@@ -35,8 +32,6 @@ import features.proxy.server.model.selectTransport
 import features.proxy.server.model.toCanonicalV2RayTransportType
 import features.proxy.server.model.transportOptions
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val TlsSecurityOptions = listOf("none", "tls")
 private val SecurityOptions = TlsSecurityOptions + "reality"
@@ -160,12 +155,6 @@ internal fun LazyListScope.v2rayServerTransport(
         ) {
             Column {
                 SmallTitle(text = stringResource(R.string.proxy_editor_transport_xdrive))
-                Text(
-                    text = stringResource(R.string.proxy_editor_xdrive_summary),
-                    style = MiuixTheme.textStyles.body2,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                )
                 proxyEditorSelectField(
                     title = stringResource(R.string.proxy_editor_xdrive_service),
                     options = XdriveServices,
