@@ -61,7 +61,6 @@ internal object XrayProtocols {
     const val TUN = "tun"
     const val DNS = "dns"
     const val FREEDOM = "freedom"
-    const val BLACKHOLE = "blackhole"
     const val SOCKS = "socks"
     const val HTTP = "http"
     const val TUNNEL = "tunnel"

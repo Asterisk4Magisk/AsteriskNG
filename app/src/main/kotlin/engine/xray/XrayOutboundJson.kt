@@ -41,7 +41,7 @@ internal fun buildXrayOutbounds(
             add(buildLoopbackOutbound(route.loopbackTag, route.inboundTag))
         }
         add(buildFreedomOutbound(XrayTags.DIRECT, appState.xrayDirectOutboundDomainStrategy()))
-        add(buildSimpleOutbound(XrayTags.BLOCK, XrayProtocols.BLACKHOLE))
+        add(buildBlockOutbound())
         if (appState.effectiveLocalDnsEnabled) {
             add(buildDnsOutbound(appState))
         }
@@ -175,10 +175,18 @@ private fun JsonObject.applyProxyOutboundSettings(appState: AppState, remoteDns:
     }
 }
 
-internal fun buildSimpleOutbound(tag: String, protocol: String): JsonObject {
-    return buildJsonObject {
-        put("tag", tag)
-        put("protocol", protocol)
+private fun buildBlockOutbound(): JsonObject = buildJsonObject {
+    put("tag", XrayTags.BLOCK)
+    put("protocol", XrayProtocols.FREEDOM)
+    putJsonObject("settings") {
+        putJsonArray("firewall") {
+            add(buildJsonObject {
+                put("action", "block")
+                // Match the legacy outbound's immediate, silent drop.
+                put("delay", 0)
+                put("logLevel", "none")
+            })
+        }
     }
 }
 
