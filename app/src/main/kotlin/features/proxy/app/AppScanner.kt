@@ -41,6 +41,7 @@ internal object AppScanner {
         "com.android.vending",
         "com.microsoft",
         "com.apple",
+        "com.openai.chatgpt",
         "com.zhiliaoapp.musically", // TikTok: banned in mainland China.
         "com.android.providers.downloads", // System download manager; may embed Chinese SDK.
     )
