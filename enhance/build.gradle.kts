@@ -68,6 +68,7 @@ val buildEnhance = tasks.register<BuildEnhanceTask>("buildEnhance") {
         include("native/**", "third_party/**", "tools/build.py", "module/module.prop")
     })
     outputDirectory.set(generatedJniLibsDir)
+    symbolsDirectory.set(layout.buildDirectory.dir("outputs/nativeSymbols"))
     workDirectory.set(layout.buildDirectory.dir("intermediates/native"))
     rootProject.layout.projectDirectory.file("local.properties")
         .takeIf { it.asFile.exists() }
@@ -90,4 +91,3 @@ val prepareEnhanceModule = tasks.register<PrepareEnhanceModuleTask>("prepareEnha
 tasks.named("preBuild") {
     dependsOn(buildEnhance, prepareEnhanceModule)
 }
-

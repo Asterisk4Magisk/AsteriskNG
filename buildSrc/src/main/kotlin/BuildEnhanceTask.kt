@@ -37,6 +37,9 @@ abstract class BuildEnhanceTask : DefaultTask() {
     @get:OutputDirectory
     abstract val outputDirectory: DirectoryProperty
 
+    @get:OutputDirectory
+    abstract val symbolsDirectory: DirectoryProperty
+
     @get:LocalState
     abstract val workDirectory: DirectoryProperty
 
@@ -84,10 +87,10 @@ abstract class BuildEnhanceTask : DefaultTask() {
                 "--min-sdk", minSdk.get().toString(),
                 "--work-directory", workDirectory.get().asFile.absolutePath,
                 "--output-directory", outputDirectory.get().asFile.absolutePath,
+                "--symbols-directory", symbolsDirectory.get().asFile.absolutePath,
                 "--skip-package",
                 "--abis", *targetAbis.get().toTypedArray(),
             )
         }.assertNormalExitValue()
     }
 }
-
