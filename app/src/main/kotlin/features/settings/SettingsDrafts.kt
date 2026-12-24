@@ -7,6 +7,9 @@ import app.AppState
 import app.DefaultConnectionTestConcurrent
 import app.DefaultConnectionTestUrl
 import app.effectiveFakeDnsEnabled
+import app.modes.RunModeBpf2Socks
+import app.modes.RunModeTproxy
+import app.modes.usesRootSocksBridge
 import engine.xray.XrayObservatorySettings
 import features.settings.sheets.sanitizeMuxUdp443Index
 
@@ -47,6 +50,22 @@ internal fun AppState.toLocalProxySettingsDraft(): LocalProxySettingsDraft {
         listenAllInterfaces = localProxyListenAllInterfaces,
         username = localProxyUsername,
         password = localProxyPassword,
+    )
+}
+
+internal fun AppState.withLocalProxySettings(draft: LocalProxySettingsDraft, editedRunMode: Int): AppState {
+    if (runMode != editedRunMode) return this
+    val updated = if (proxyRunning) this else copy(
+        transparentProxyPort = if (runMode == RunModeTproxy) draft.transparentProxyPort.trim() else transparentProxyPort,
+        bpf2SocksBridgePort = if (runMode == RunModeBpf2Socks) draft.bpf2SocksBridgePort.trim() else bpf2SocksBridgePort,
+        socks5ProxyPort = if (runMode.usesRootSocksBridge()) draft.socks5ProxyPort.trim() else socks5ProxyPort,
+    )
+    return updated.copy(
+        localProxyPort = draft.port.trim(),
+        enableDynamicLocalProxyPort = draft.enableDynamicPort,
+        localProxyListenAllInterfaces = draft.listenAllInterfaces,
+        localProxyUsername = draft.username.trim(),
+        localProxyPassword = draft.password,
     )
 }
 

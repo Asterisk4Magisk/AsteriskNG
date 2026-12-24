@@ -4,6 +4,8 @@
 package engine.xray
 
 import android.content.Context
+import app.AppState
+import app.effectiveFakeDnsEnabled
 import features.logs.androidCoreLogAccessFile
 import features.logs.androidCoreLogErrorFile
 import kotlinx.serialization.json.Json
@@ -11,8 +13,10 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import utils.objectValue
 import utils.toJsonStringArray
 import java.io.File
@@ -41,8 +45,6 @@ internal object XrayTags {
     const val TPROXY_INBOUND = "tproxy-in"
     const val FRAGMENT = "fragment"
     const val VPN_TUN_INBOUND = "vpn-tun-in"
-    const val TUN2SOCKS_INBOUND = "tun2socks-in"
-    const val BPF2SOCKS_INBOUND = "bpf2socks-in"
     const val DEFAULT_ROUTE_LOOPBACK = "asterisk-internal-default-route-loopback"
     const val DEFAULT_ROUTE_LOOPBACK_INBOUND = "asterisk-internal-default-route-loopback-in"
 
@@ -67,15 +69,15 @@ internal object XrayProtocols {
     const val LOOPBACK = "loopback"
 }
 
-internal fun xraySniffingDestOverrides(enableFakeDns: Boolean): List<String> {
-    return buildList {
-        add("http")
-        add("tls")
-        add("quic")
-        if (enableFakeDns) {
-            add("fakedns")
-        }
-    }
+internal fun AppState.xraySniffing(): JsonObject = buildJsonObject {
+    put("enabled", enableSniffing)
+    put("destOverride", buildJsonArray {
+        add(JsonPrimitive("http"))
+        add(JsonPrimitive("tls"))
+        add(JsonPrimitive("quic"))
+        if (effectiveFakeDnsEnabled) add(JsonPrimitive("fakedns"))
+    })
+    put("routeOnly", enableSniffingRouteOnly)
 }
 
 internal fun Context.prepareXrayCoreLogPaths(): XrayCoreLogPaths {

@@ -494,7 +494,7 @@
 
     <!-- Local proxy -->
     <string name="settings_bpf2socks_bridge_port">Порт моста BPF2SOCKS</string>
-    <string name="settings_bpf2socks_socks5_port">Порт SOCKS5</string>
+    <string name="settings_root_socks5_port">Внутренний порт SOCKS5</string>
     <string name="settings_local_proxy">Настройки локального прокси</string>
     <string name="settings_local_proxy_dynamic_port">Динамический порт локального прокси</string>
     <string name="settings_local_proxy_dynamic_port_summary">Автоматически подбирать свободный порт при каждом запуске службы</string>
@@ -507,7 +507,6 @@
     <string name="settings_local_proxy_summary_fixed">127.0.0.1:{port}</string>
     <string name="settings_local_proxy_username">Имя пользователя локального прокси</string>
     <string name="settings_transparent_proxy_port">Порт прозрачного прокси</string>
-    <string name="settings_tun2socks_socks5_port">Порт TUN2SOCKS SOCKS5</string>
 
     <!-- Tethering -->
     <string name="settings_external_interfaces">Раздача интернета (Тетенринг)</string>

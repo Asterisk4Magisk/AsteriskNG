@@ -15,7 +15,10 @@ import engine.network.toPortOrNull
 import engine.proxy.FlowMetadataInboundTag
 import engine.proxy.ProxyEngineStartRequest
 import engine.proxy.flowMetadataOptions
-import engine.proxy.usesFlowMetadata
+import engine.proxy.flowMetadataPort
+import engine.proxy.buildLocalSocksInbound
+import engine.proxy.toLocalProxyOptions
+import engine.xray.XrayTags
 import engine.proxy.xrayStatsApiConfig
 import engine.vpn.xrayDnsHosts
 import engine.xray.XrayConfigFactory
@@ -42,26 +45,24 @@ internal class RootConfigBuildContext(
     private val outboundPlan: XrayOutboundPlan,
     private val statsApiConfig: XrayStatsApiConfig?,
 ) {
+    val localProxyOptions = appState.toLocalProxyOptions()
     val bridgeOptions by lazy {
-        androidContext.flowMetadataOptions()
+        androidContext.flowMetadataOptions(checkNotNull(appState.flowMetadataPort()))
     }
 
-    fun buildRootStartConfig(
-        inbounds: List<JsonObject>,
-        dnsHijackInboundTags: List<String>,
-    ): RootStartConfig {
+    fun buildRootStartConfig(tproxyInbound: JsonObject? = null): RootStartConfig {
+        val bridge = if (tproxyInbound == null) bridgeOptions else null
         val xrayConfigJson = XrayConfigFactory.buildXrayConfig(
-            androidContext,
+            bridge,
             XrayConfigRequest(
                 appState = appState,
                 selectedServer = selectedServer,
-                inbounds = inbounds,
+                inbounds = listOfNotNull(
+                    tproxyInbound,
+                    buildLocalSocksInbound(appState, XrayTags.LOCAL_SOCKS_INBOUND, localProxyOptions),
+                ),
                 dnsHosts = appState.xrayDnsHosts(outboundPlan.dnsHostServers),
-                dnsHijackInboundTags = if (appState.usesFlowMetadata()) {
-                    dnsHijackInboundTags + FlowMetadataInboundTag
-                } else {
-                    dnsHijackInboundTags
-                },
+                dnsHijackInboundTags = listOf(if (bridge != null) FlowMetadataInboundTag else XrayTags.TPROXY_INBOUND),
                 statsApiConfig = statsApiConfig,
             ),
             coreLogPaths = coreLogPaths,
@@ -136,10 +137,6 @@ private fun AppState.toRootStartConfig(
         runtimeEventReceiver = runtimeEventReceiver,
         statsApiPort = statsApiPort,
     )
-}
-
-internal fun AppState.tun2SocksInternalProxyPortValue(): Int {
-    return socks5ProxyPort.toPortOrNull() ?: DefaultRootTun2SocksProxyPort
 }
 
 internal fun AppState.bpf2SocksBridgePortValue(): Int {

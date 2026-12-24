@@ -7,6 +7,7 @@ import app.AppState
 import engine.network.isPort
 import engine.network.isTcpPortAvailable
 import engine.network.toPortOrNull
+import engine.proxy.flowMetadataPort
 import engine.root.RootModeEngine
 import engine.vpn.VpnDefaults
 import engine.xray.XrayStatsApiListenAddress
@@ -17,7 +18,7 @@ internal fun AppState.xrayStatsApiExcludedPorts(): Set<Int> {
         add(localProxyPort.toPortOrNull() ?: VpnDefaults.LOCAL_PROXY_PORT)
         add(transparentProxyPort.toPortOrNull() ?: RootModeEngine.DefaultTproxyPort)
         add(bpf2SocksBridgePort.toPortOrNull() ?: RootModeEngine.DefaultBpf2SocksBridgePort)
-        add(socks5ProxyPort.toPortOrNull() ?: RootModeEngine.DefaultTun2SocksProxyPort)
+        flowMetadataPort()?.let(::add)
     }
 }
 

@@ -4,13 +4,9 @@
 package engine.root.mode
 
 import app.AppState
-import app.effectiveFakeDnsEnabled
 import app.rootIpv6DataPathEnabled
 import engine.network.NetworkLimits
 import engine.network.toPortOrNull
-import engine.proxy.LocalProxyOptions
-import engine.proxy.buildLocalSocksInbound
-import engine.proxy.toLocalProxyOptions
 import engine.root.config.RootConfigBuildContext
 import engine.root.config.RootModeStartConfig
 import engine.root.config.buildAsteriskdConfig
@@ -18,8 +14,7 @@ import engine.root.daemon.config.AsteriskdMode
 import engine.root.daemon.config.AsteriskdModeOptions
 import engine.xray.XrayProtocols
 import engine.xray.XrayTags
-import utils.toJsonStringArray
-import engine.xray.xraySniffingDestOverrides
+import engine.xray.xraySniffing
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -28,13 +23,10 @@ internal fun RootConfigBuildContext.buildTproxyStartConfig(): RootModeStartConfi
     val appState = this.appState
     val tproxyPort = appState.tproxyPortValue()
     val iptablesConfig = buildRootIptablesConfig()
-    val rootStartConfig = buildRootStartConfig(
-            inbounds = appState.buildTproxyInbounds(appState.toLocalProxyOptions(), tproxyPort),
-            dnsHijackInboundTags = listOf(XrayTags.TPROXY_INBOUND),
-        )
+    val rootStartConfig = buildRootStartConfig(buildTproxyTunnelInbound(appState, tproxyPort))
     return RootModeStartConfig(
         root = rootStartConfig,
-        localProxyOptions = appState.toLocalProxyOptions(),
+        localProxyOptions = localProxyOptions,
         asteriskdConfig = rootStartConfig.buildAsteriskdConfig(
             mode = AsteriskdMode.Tproxy,
             iptablesConfig = iptablesConfig,
@@ -48,16 +40,6 @@ internal fun RootConfigBuildContext.buildTproxyStartConfig(): RootModeStartConfi
 }
 
 internal const val DefaultTproxyPort = NetworkLimits.PORT_MAX
-
-private fun AppState.buildTproxyInbounds(
-    localProxyOptions: LocalProxyOptions,
-    tproxyPort: Int,
-): List<JsonObject> {
-    return buildList {
-        add(buildTproxyTunnelInbound(this@buildTproxyInbounds, tproxyPort))
-        add(buildLocalSocksInbound(this@buildTproxyInbounds, XrayTags.LOCAL_SOCKS_INBOUND, localProxyOptions))
-    }
-}
 
 private fun buildTproxyTunnelInbound(
     appState: AppState,
@@ -90,14 +72,7 @@ private fun buildTproxyTunnelInbound(
             },
         )
         if (appState.enableSniffing) {
-            put(
-                "sniffing",
-                buildJsonObject {
-                    put("enabled", true)
-                    put("destOverride", xraySniffingDestOverrides(appState.effectiveFakeDnsEnabled).toJsonStringArray())
-                    put("routeOnly", appState.enableSniffingRouteOnly)
-                },
-            )
+            put("sniffing", appState.xraySniffing())
         }
     }
 }

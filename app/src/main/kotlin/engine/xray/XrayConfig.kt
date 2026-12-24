@@ -3,10 +3,9 @@
 
 package engine.xray
 
-import android.content.Context
 import app.AppState
 import app.ProxyServerState
-import engine.proxy.usesFlowMetadata
+import engine.proxy.LocalProxyOptions
 import features.proxy.server.model.Custom
 import features.proxy.server.model.ProxyServer
 import kotlinx.serialization.json.JsonObject
@@ -34,7 +33,7 @@ internal data class XrayProxyOutboundServer(
 
 internal object XrayConfigFactory {
     fun buildXrayConfig(
-        context: Context,
+        flowMetadata: LocalProxyOptions?,
         request: XrayConfigRequest,
         coreLogPaths: XrayCoreLogPaths,
         outboundPlan: XrayOutboundPlan,
@@ -45,8 +44,8 @@ internal object XrayConfigFactory {
         } else {
             buildGeneratedXrayConfig(request, coreLogPaths, outboundPlan).toJsonObject()
         }
-        if (request.appState.usesFlowMetadata()) {
-            return config.withFlowMetadata(context, request.appState).toString()
+        if (flowMetadata != null) {
+            return config.withFlowMetadata(flowMetadata, request.appState).toString()
         }
         return config.toString()
     }

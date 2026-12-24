@@ -4,12 +4,11 @@
 package engine.vpn
 
 import app.AppState
-import app.effectiveFakeDnsEnabled
 import app.effectiveLocalDnsEnabled
 import engine.xray.XrayProtocols
 import engine.xray.XrayTags
 import utils.toJsonStringArray
-import engine.xray.xraySniffingDestOverrides
+import engine.xray.xraySniffing
 import engine.network.NetworkCidrAddress
 import engine.network.isIpv4Address
 import engine.network.parseCidrAddressOrNull
@@ -52,14 +51,7 @@ internal fun buildVpnTunInbound(
         put("tag", XrayTags.VPN_TUN_INBOUND)
         put("protocol", XrayProtocols.TUN)
         put("settings", settings)
-        put(
-            "sniffing",
-            buildJsonObject {
-                put("enabled", appState.enableSniffing)
-                put("destOverride", xraySniffingDestOverrides(appState.effectiveFakeDnsEnabled).toJsonStringArray())
-                put("routeOnly", appState.enableSniffingRouteOnly)
-            },
-        )
+        put("sniffing", appState.xraySniffing())
     }
 }
 

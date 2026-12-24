@@ -493,7 +493,7 @@
 
     <!-- Local proxy -->
     <string name="settings_bpf2socks_bridge_port">BPF2SOCKS bridge 端口</string>
-    <string name="settings_bpf2socks_socks5_port">SOCKS5 端口</string>
+    <string name="settings_root_socks5_port">内部 SOCKS5 端口</string>
     <string name="settings_local_proxy">本地代理设置</string>
     <string name="settings_local_proxy_dynamic_port">动态本地代理端口</string>
     <string name="settings_local_proxy_dynamic_port_summary">启动服务时自动选择可用端口</string>
@@ -506,7 +506,6 @@
     <string name="settings_local_proxy_summary_fixed">127.0.0.1:{port}</string>
     <string name="settings_local_proxy_username">本地代理用户名</string>
     <string name="settings_transparent_proxy_port">透明代理端口</string>
-    <string name="settings_tun2socks_socks5_port">TUN2SOCKS SOCKS5 端口</string>
 
     <!-- Tethering -->
     <string name="settings_external_interfaces">网络共享设置</string>

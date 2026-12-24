@@ -6,6 +6,7 @@ package engine.vpn
 import android.content.Context
 import android.os.Process
 import app.AppState
+import app.modes.RunModeVpnService
 import app.effectiveLocalDnsEnabled
 import engine.hevtun.HevSocks5TunnelConfig
 import engine.hevtun.HevSocks5TunnelConfigFileName
@@ -17,6 +18,7 @@ import engine.proxy.LocalProxyOptions
 import engine.proxy.ProxyEngineStartRequest
 import engine.proxy.buildLocalSocksInbound
 import engine.proxy.flowMetadataOptions
+import engine.proxy.flowMetadataPort
 import engine.proxy.toLocalProxyOptions
 import engine.proxy.xrayStatsApiConfig
 import engine.xray.XrayConfigFactory
@@ -67,6 +69,7 @@ internal object VpnXrayConfigFactory {
         }
         val tunOptions = appState.toTunOptions()
         val localProxyOptions = appState.toLocalProxyOptions()
+        val bridge = appState.flowMetadataPort(RunModeVpnService)?.let(context::flowMetadataOptions)
         val appendHttpProxyOptions = appState.toVpnAppendHttpProxyOptions(localProxyOptions)
         val outboundPlan = appState.buildXrayOutboundPlan(request.selectedServer)
         val dnsHosts = appState.xrayDnsHosts(outboundPlan.dnsHostServers)
@@ -83,7 +86,7 @@ internal object VpnXrayConfigFactory {
             enableLocalDns = appState.effectiveLocalDnsEnabled,
             dnsServers = tunOptions.dnsServers,
             xrayConfigJson = XrayConfigFactory.buildXrayConfig(
-                context,
+                bridge,
                 XrayConfigRequest(
                     appState = appState,
                     selectedServer = request.selectedServer,
@@ -109,11 +112,7 @@ internal object VpnXrayConfigFactory {
             hevSocks5TunnelConfig = buildVpnHevSocks5TunnelConfig(
                 dataDir = resourceFilePaths.dataDir,
                 coreLogPaths = coreLogPaths,
-                localProxyOptions = if (appState.enableVpnHevTun) {
-                    context.flowMetadataOptions()
-                } else {
-                    localProxyOptions
-                },
+                localProxyOptions = bridge ?: localProxyOptions,
                 tunOptions = tunOptions,
                 enableIpv6 = appState.enableIpv6,
                 useHevTun = appState.enableVpnHevTun,

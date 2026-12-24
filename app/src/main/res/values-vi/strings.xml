@@ -493,7 +493,7 @@
 
     <!-- Local proxy -->
     <string name="settings_bpf2socks_bridge_port">Cổng Bridge BPF2SOCKS</string>
-    <string name="settings_bpf2socks_socks5_port">Cổng SOCKS5</string>
+    <string name="settings_root_socks5_port">Cổng SOCKS5 nội bộ</string>
     <string name="settings_local_proxy">Cài đặt proxy cục bộ</string>
     <string name="settings_local_proxy_dynamic_port">Cổng proxy cục bộ động</string>
     <string name="settings_local_proxy_dynamic_port_summary">Tự động chọn cổng khả dụng khi khởi động dịch vụ</string>
@@ -506,7 +506,6 @@
     <string name="settings_local_proxy_summary_fixed">127.0.0.1:{port}</string>
     <string name="settings_local_proxy_username">Tên đăng nhập proxy cục bộ</string>
     <string name="settings_transparent_proxy_port">Cổng proxy trong suốt</string>
-    <string name="settings_tun2socks_socks5_port">Cổng SOCKS5 TUN2SOCKS</string>
 
     <!-- Tethering -->
     <string name="settings_external_interfaces">Cài đặt chia sẻ điểm phát sóng</string>

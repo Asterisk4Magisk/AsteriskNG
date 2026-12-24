@@ -29,7 +29,6 @@ import top.yukonga.miuix.kmp.theme.ThemeColorSpec
 import top.yukonga.miuix.kmp.theme.ThemeController
 import top.yukonga.miuix.kmp.theme.ThemePaletteStyle
 
-val LocalColorMode = compositionLocalOf<Int> { ColorModeSystem }
 private val LocalResolvedDarkTheme = compositionLocalOf { false }
 
 @Composable
@@ -74,7 +73,6 @@ fun AppTheme(
         }
     }
     CompositionLocalProvider(
-        LocalColorMode provides colorMode,
         LocalResolvedDarkTheme provides resolvedDark,
     ) {
         MiuixTheme(controller) {
