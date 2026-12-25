@@ -135,20 +135,20 @@ class AndroidProxyEngine(
     suspend fun reconfigureServiceControl(nextState: AppState): AppState {
         val appliedState = operationMutex.withLock {
             val rootEngine = rootEnginesByRunMode[nextState.runMode] ?: return@withLock nextState
-            val resolvedState = nextState.withResolvedDynamicLocalProxyPort()
-            val selectedServer = resolvedState.proxyServers.firstOrNull { server ->
-                server.id == resolvedState.selectedProxyServerId
+            val selectedServer = nextState.proxyServers.firstOrNull { server ->
+                server.id == nextState.selectedProxyServerId
             }
             if (selectedServer == null) {
-                check(!resolvedState.serviceControl.enabled) {
+                check(!nextState.serviceControl.enabled) {
                     appContext.getString(R.string.settings_service_control_proxy_server_required)
                 }
                 withContext(Dispatchers.Default) {
                     rootEngine.disableServiceControlWithoutConfig()
                 }
                 activeEngine = null
-                return@withLock resolvedState.copy(proxyRunning = false)
+                return@withLock nextState.copy(proxyRunning = false)
             }
+            val resolvedState = nextState.withResolvedDynamicLocalProxyPort(selectedServer)
             val request = ProxyEngineStartRequest(resolvedState, selectedServer)
                 .withTrafficStatsConfig(appContext)
             val wasRunning = withContext(Dispatchers.Default) {
@@ -191,35 +191,20 @@ class AndroidProxyEngine(
         request: ProxyEngineStartRequest,
         explicitRestart: Boolean = false,
     ): ProxyEngineStatus = withContext(Dispatchers.Default) {
-        val requestedEngine = request.appState.runMode.engine()
-        val hasOtherActiveEngine = activeEngine.let { active -> active != null && active !== requestedEngine }
-        var rootResumeChecked = false
-        // A start that reaches an already running engine does not relaunch the core, so the
-        // ports it is running with must be kept instead of being resolved again. The VPN tunnel
-        // outlives this process, so a fresh process (no active engine yet) checks it as well.
-        if (!explicitRestart && requestedEngine is VpnXrayEngine &&
-            (activeEngine == null || activeEngine === requestedEngine)
-        ) {
-            val status = requestedEngine.status()
-            if (status.running) {
-                activeEngine = requestedEngine
+        val nextEngine = request.appState.runMode.engine()
+        val switching = activeEngine?.let { it !== nextEngine } == true
+        // Reuse a live engine before resolving ports that it may already own.
+        if (!explicitRestart && !switching) {
+            nextEngine.resumeIfRunning(request)?.let { status ->
+                activeEngine = nextEngine
                 status.withTrafficStatsReconciled(request.appState, restore = true)
                 return@withContext status.copy(appState = request.appState)
             }
-        }
-        if (shouldResumeRootBeforeResolvingPorts(explicitRestart, hasOtherActiveEngine, requestedEngine is RootModeEngine)) {
-            requestedEngine as RootModeEngine
-            requestedEngine.resumeIfRunning(request)?.let { status ->
-                activeEngine = requestedEngine
-                // The resumed runtime keeps its stats API, so the running notification is kept.
-                status.withTrafficStatsReconciled(request.appState, restore = true)
-                return@withContext status.copy(appState = request.appState)
-            }
-            rootResumeChecked = true
         }
         ProxyTrafficStatsService.reconcile(appContext, null)
-        val resolvedBaseRequest = request.copy(appState = request.appState.withResolvedDynamicLocalProxyPort())
-        val nextEngine = resolvedBaseRequest.appState.runMode.engine()
+        val resolvedBaseRequest = request.copy(
+            appState = request.appState.withResolvedDynamicLocalProxyPort(request.selectedServer),
+        )
         val currentEngine = activeEngine ?: findEngineToStop(resolvedBaseRequest.appState.runMode)
         val resolvedRequest = resolvedBaseRequest.withTrafficStatsConfig(
             context = appContext,
@@ -231,16 +216,11 @@ class AndroidProxyEngine(
         }
         activeEngine = nextEngine
         runCatching {
-            when {
-                explicitRestart && nextEngine is RootModeEngine -> nextEngine.restart(resolvedRequest)
-                explicitRestart && nextEngine is VpnXrayEngine -> nextEngine.restart(resolvedRequest)
-                shouldUsePreResolvedRootStart(
-                    explicitRestart = explicitRestart,
-                    resumeChecked = rootResumeChecked,
-                    nextEngineIsRoot = nextEngine is RootModeEngine,
-                ) -> (nextEngine as RootModeEngine).startAfterResumeCheck(resolvedRequest)
-                else -> nextEngine.start(resolvedRequest)
-            }
+            // During a mode switch the previous owner must stop before ROOT preflight.
+            val resumed = if (switching && !explicitRestart && nextEngine is RootModeEngine) {
+                nextEngine.resumeIfRunning(resolvedRequest)
+            } else null
+            (resumed ?: nextEngine.start(resolvedRequest, explicitRestart))
                 .copy(appState = resolvedRequest.appState)
         }.onSuccess { status ->
             val runtime = if (status.running) resolvedRequest.trafficStatsRuntime() else null
@@ -419,15 +399,3 @@ internal suspend fun <T> withRootRuntimeProbe(
     preferredRunMode: Int?,
     probe: suspend () -> T,
 ): T? = if (preferredRunMode == RunModeVpnService) null else probe()
-
-internal fun shouldResumeRootBeforeResolvingPorts(
-    explicitRestart: Boolean,
-    hasOtherActiveEngine: Boolean,
-    requestedIsRoot: Boolean,
-): Boolean = !explicitRestart && !hasOtherActiveEngine && requestedIsRoot
-
-internal fun shouldUsePreResolvedRootStart(
-    explicitRestart: Boolean,
-    resumeChecked: Boolean,
-    nextEngineIsRoot: Boolean,
-): Boolean = !explicitRestart && resumeChecked && nextEngineIsRoot

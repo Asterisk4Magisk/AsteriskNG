@@ -4,9 +4,6 @@
 package engine.xray
 
 import engine.network.isPort
-import features.proxy.server.model.Custom
-import features.proxy.server.model.ProxyServer
-import features.proxy.server.model.parseCustomXrayConfigJsonObject
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
@@ -33,14 +30,6 @@ internal data class XrayStatsApiConfig private constructor(
             return XrayStatsApiConfig(path, tcpPort, apiTag?.ifBlank { XrayStatsApiTag } ?: XrayStatsApiTag)
         }
     }
-}
-
-internal fun ProxyServer<*>.xrayStatsApiTag(): String {
-    val custom = this as? Custom ?: return XrayStatsApiTag
-    return parseCustomXrayConfigJsonObject(custom.configJson)
-        .objectValue("api")
-        ?.stringValue("tag")
-        ?: XrayStatsApiTag
 }
 
 internal fun JsonObject.withXrayStatsApiConfig(config: XrayStatsApiConfig?): JsonObject {

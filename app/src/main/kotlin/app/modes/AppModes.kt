@@ -23,8 +23,15 @@ fun Int.supportsRootEbpfMatcher(): Boolean {
 fun Int.supportsRootDeepSleep(): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isRootRunMode()
 
-fun Int.supportsAppListEnhancement(): Boolean =
-    this == RunModeTproxy || this == RunModeTun2Socks || this == RunModeBpf2Socks
+// AEN1 mode bits are independent of the application's run-mode identifiers.
+internal fun Int.enhancementModeBit(): Int = when (this) {
+    RunModeTproxy -> 1
+    RunModeTun2Socks -> 2
+    RunModeBpf2Socks -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) 4 else 0
+    else -> 0
+}
+
+fun Int.supportsAppListEnhancement(): Boolean = enhancementModeBit() != 0
 
 
 const val ProxyAppListModeBlacklist = 0

@@ -494,6 +494,7 @@
 
     <!-- Local proxy -->
     <string name="settings_bpf2socks_bridge_port">Порт моста BPF2SOCKS</string>
+    <string name="settings_proxy_ports_conflict">Порты прокси должны различаться.</string>
     <string name="settings_root_socks5_port">Внутренний порт SOCKS5</string>
     <string name="settings_local_proxy">Настройки локального прокси</string>
     <string name="settings_local_proxy_dynamic_port">Динамический порт локального прокси</string>

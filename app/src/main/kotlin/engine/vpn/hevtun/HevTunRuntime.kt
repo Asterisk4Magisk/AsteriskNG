@@ -3,18 +3,11 @@
 
 package engine.vpn.hevtun
 
-import engine.hevtun.HevSocks5TunnelConfig
-import engine.hevtun.writeConfigFile
-
-internal class HevTunRuntime(
-    private val nativeGateway: HevTunNativeGateway = HevTunNative,
-) {
+internal class HevTunRuntime {
     private var running = false
 
-    fun start(config: HevSocks5TunnelConfig, tunFd: Int) {
-        stop()
-        config.writeConfigFile()
-        check(nativeGateway.startService(config.configPath, tunFd)) {
+    fun start(configPath: String, tunFd: Int) {
+        check(HevTunNative.TProxyStartService(configPath, tunFd)) {
             "Failed to start Hev TUN native service"
         }
         running = true
@@ -23,7 +16,7 @@ internal class HevTunRuntime(
     fun stop() {
         if (!running) return
         try {
-            check(nativeGateway.stopService()) {
+            check(HevTunNative.TProxyStopService()) {
                 "Failed to stop Hev TUN native service"
             }
         } finally {

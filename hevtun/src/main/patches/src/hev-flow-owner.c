@@ -3,6 +3,7 @@
 
 #include "hev-flow-metadata.h"
 #include "hev-logger.h"
+#include <hev-task.h>
 #include <hev-task-io-poll.h>
 #include <lwip/udp.h>
 #include <arpa/inet.h>
@@ -147,8 +148,9 @@ static void retire_all(void) {
         while (owners[i]) retire(owners[i]);
 }
 
+// Return 1 when the batch budget was consumed, even on repeated ENOBUFS.
 static int drain_destroy_events(void) {
-    for (;;) {
+    for (unsigned i = 0; i < 128; ++i) {
         uint32_t buffer[2048];
         ssize_t n = recv(destroy_fd, buffer, sizeof(buffer), MSG_DONTWAIT | MSG_TRUNC);
         if (n < 0 && errno == EINTR) continue;
@@ -170,14 +172,22 @@ static int drain_destroy_events(void) {
             }
         }
     }
+    return 1;
 }
 
 void hev_flow_owner_wait(int stop_fd) {
     if (destroy_fd < 0) return;
     HevTaskIOPollFD fds[] = {{stop_fd, POLLIN, 0}, {destroy_fd, POLLIN, 0}};
-    while (hev_task_io_poll(fds, 2, -1) >= 0) {
-        if (fds[0].revents) break;
-        if (drain_destroy_events() < 0) break;
+    int timeout = -1;
+    for (;;) {
+        int count = hev_task_io_poll(fds, 2, timeout);
+        if (count < 0 && errno == EINTR) continue;
+        if (count < 0 || fds[0].revents) break;
+        int more = drain_destroy_events();
+        if (more < 0) break;
+        // Check for stop and continue without relying on a new edge.
+        timeout = more ? 0 : -1;
+        if (more) hev_task_yield(HEV_TASK_YIELD);
     }
     hev_task_del_fd(hev_task_self(), destroy_fd);
     hev_flow_owner_close();

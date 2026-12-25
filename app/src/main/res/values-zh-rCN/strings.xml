@@ -493,6 +493,7 @@
 
     <!-- Local proxy -->
     <string name="settings_bpf2socks_bridge_port">BPF2SOCKS bridge 端口</string>
+    <string name="settings_proxy_ports_conflict">代理端口不能重复。</string>
     <string name="settings_root_socks5_port">内部 SOCKS5 端口</string>
     <string name="settings_local_proxy">本地代理设置</string>
     <string name="settings_local_proxy_dynamic_port">动态本地代理端口</string>

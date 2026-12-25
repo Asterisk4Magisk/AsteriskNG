@@ -6,6 +6,7 @@ package engine.root.config
 import android.content.ComponentName
 import android.content.Context
 import app.AppState
+import app.modes.supportsAppListEnhancement
 import app.modes.supportsRootDeepSleep
 import app.ProxyServerState
 import app.effectiveFakeDnsEnabled
@@ -17,7 +18,9 @@ import engine.proxy.ProxyEngineStartRequest
 import engine.proxy.flowMetadataOptions
 import engine.proxy.flowMetadataPort
 import engine.proxy.buildLocalSocksInbound
-import engine.proxy.toLocalProxyOptions
+import engine.root.mode.buildTproxyTunnelInbound
+import engine.xray.CustomXrayConfig
+import engine.xray.configuredLocalProxy
 import engine.xray.XrayTags
 import engine.proxy.xrayStatsApiConfig
 import engine.vpn.xrayDnsHosts
@@ -34,32 +37,34 @@ import features.quicksettings.QuickSettingsTileRefreshReceiver
 import features.resources.runtime.XrayResourceFilePaths
 import features.resources.runtime.xrayRootResourceFilePaths
 import java.io.File
-import kotlinx.serialization.json.JsonObject
 
 internal class RootConfigBuildContext(
     private val androidContext: Context,
     val appState: AppState,
     private val selectedServer: ProxyServerState,
+    private val customConfig: CustomXrayConfig?,
     val resourceFilePaths: XrayResourceFilePaths,
     private val coreLogPaths: XrayCoreLogPaths,
     private val outboundPlan: XrayOutboundPlan,
     private val statsApiConfig: XrayStatsApiConfig?,
 ) {
-    val localProxyOptions = appState.toLocalProxyOptions()
+    val customInbounds = customConfig?.inbounds
+    val localProxyOptions = appState.configuredLocalProxy(customConfig)
     val bridgeOptions by lazy {
         androidContext.flowMetadataOptions(checkNotNull(appState.flowMetadataPort()))
     }
 
-    fun buildRootStartConfig(tproxyInbound: JsonObject? = null): RootStartConfig {
-        val bridge = if (tproxyInbound == null) bridgeOptions else null
+    fun buildRootStartConfig(tproxyPort: Int? = null): RootStartConfig {
+        val bridge = if (tproxyPort == null) bridgeOptions else null
         val xrayConfigJson = XrayConfigFactory.buildXrayConfig(
             bridge,
             XrayConfigRequest(
                 appState = appState,
                 selectedServer = selectedServer,
-                inbounds = listOfNotNull(
-                    tproxyInbound,
-                    buildLocalSocksInbound(appState, XrayTags.LOCAL_SOCKS_INBOUND, localProxyOptions),
+                customConfig = customConfig,
+                inbounds = if (customInbounds != null) emptyList() else listOfNotNull(
+                    tproxyPort?.let { buildTproxyTunnelInbound(appState, it) },
+                    localProxyOptions?.let { buildLocalSocksInbound(appState, XrayTags.LOCAL_SOCKS_INBOUND, it) },
                 ),
                 dnsHosts = appState.xrayDnsHosts(outboundPlan.dnsHostServers),
                 dnsHijackInboundTags = listOf(if (bridge != null) FlowMetadataInboundTag else XrayTags.TPROXY_INBOUND),
@@ -87,7 +92,11 @@ internal class RootConfigBuildContext(
 }
 
 internal fun Context.prepareRootConfigBuildContext(request: ProxyEngineStartRequest): RootConfigBuildContext {
-    val appState = request.appState
+    val appState = if (request.customConfig?.inbounds != null) {
+        request.appState.copy(enableVpnLocalDns = false)
+    } else {
+        request.appState
+    }
     val resourceFilePaths = xrayRootResourceFilePaths()
     if (request.selectedServer.server !is Custom) {
         appState.validateXrayExternalRoutingResources(resourceFilePaths.assetsDir)
@@ -97,9 +106,10 @@ internal fun Context.prepareRootConfigBuildContext(request: ProxyEngineStartRequ
         androidContext = applicationContext,
         appState = appState,
         selectedServer = request.selectedServer,
+        customConfig = request.customConfig,
         resourceFilePaths = resourceFilePaths,
         coreLogPaths = coreLogPaths,
-        outboundPlan = appState.buildXrayOutboundPlan(request.selectedServer),
+        outboundPlan = appState.buildXrayOutboundPlan(request.selectedServer, request.customConfig),
         statsApiConfig = request.xrayStatsApiConfig(),
     )
 }
@@ -127,7 +137,7 @@ private fun AppState.toRootStartConfig(
         directCidrIpv6Path = resourceFilePaths.directCidrIpv6Path,
         enableIpv6 = enableIpv6,
         enableRootIpv6Disabler = enableRootIpv6Disabler,
-        enableAppListEnhancement = enableAppListEnhancement,
+        enableAppListEnhancement = enableAppListEnhancement && runMode.supportsAppListEnhancement(),
         enableLocalDns = effectiveLocalDnsEnabled,
         enableFakeDns = effectiveFakeDnsEnabled,
         fakeDnsIpv4Pool = fakeDnsIpv4Pool.normalizedFakeIpIpv4Pool(),

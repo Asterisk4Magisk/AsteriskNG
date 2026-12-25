@@ -41,6 +41,6 @@ internal data class RootStartConfig(
 
 internal data class RootModeStartConfig(
     val root: RootStartConfig,
-    val localProxyOptions: LocalProxyOptions,
+    val localProxyOptions: LocalProxyOptions?,
     val asteriskdConfig: AsteriskdConfig,
 )

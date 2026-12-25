@@ -64,10 +64,6 @@ internal object AndroidLibXrayLiteRuntime {
         }
     }
 
-    fun isRunning(): Boolean {
-        return coreController?.isRunning == true
-    }
-
     private fun CoreController.clearProcessFinder() {
         synchronized(controllerLock) {
             // Native shutdown may outlive the service's bounded wait. The Go finder is global,

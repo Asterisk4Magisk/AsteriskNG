@@ -6,12 +6,22 @@ package features.proxy.server.usecase
 import android.content.Context
 import app.AppState
 import app.ProxyServerState
-import app.modes.RunModeBpf2Socks
-import app.modes.RunModeTun2Socks
 import app.modes.RunModeTproxy
-import engine.proxy.ProxyEngineStartRequest
-import engine.root.RootModeEngine
-import engine.vpn.VpnXrayConfigFactory
+import app.modes.RunModeVpnService
+import engine.proxy.buildLocalSocksInbound
+import engine.proxy.toLocalProxyOptions
+import engine.root.mode.buildTproxyTunnelInbound
+import engine.root.mode.tproxyPortValue
+import engine.vpn.VpnAppendHttpProxyOptions
+import engine.vpn.buildVpnXrayInbounds
+import engine.vpn.toTunOptions
+import engine.vpn.xrayDnsHosts
+import engine.xray.XrayConfigFactory
+import engine.xray.XrayConfigRequest
+import engine.xray.XrayTags
+import engine.xray.buildXrayOutboundPlan
+import engine.xray.customXrayConfig
+import engine.xray.prepareXrayCoreLogPaths
 import features.proxy.server.model.ChainProxy
 import features.proxy.server.model.ProxyServer
 import features.proxy.server.model.StrategyGroup
@@ -100,24 +110,38 @@ private fun Context.generatedProxyServerXrayConfig(
     selectedServer: ProxyServerState,
 ): String {
     val copyState = appState.withCopyTargetServer(selectedServer)
-    val request = ProxyEngineStartRequest(
-        appState = copyState,
-        selectedServer = selectedServer,
-    )
-    return when (copyState.runMode) {
-        RunModeTproxy,
-        RunModeTun2Socks,
-        RunModeBpf2Socks -> generatedRootProxyServerXrayConfig(copyState.runMode, request)
-
-        else -> VpnXrayConfigFactory.create(applicationContext, request).xrayConfigJson
+    // Portable exports never instantiate the runtime bridge or reserve device ports.
+    val proxy = copyState.toLocalProxyOptions()
+    val custom = selectedServer.customXrayConfig()
+    val plan = copyState.buildXrayOutboundPlan(selectedServer, custom)
+    val inbounds = if (custom?.inbounds != null) {
+        emptyList()
+    } else if (copyState.runMode == RunModeVpnService) {
+        buildVpnXrayInbounds(copyState, copyState.toTunOptions(), proxy, VpnAppendHttpProxyOptions.Disabled)
+    } else {
+        buildList {
+            if (copyState.runMode == RunModeTproxy) add(buildTproxyTunnelInbound(copyState, copyState.tproxyPortValue()))
+            add(buildLocalSocksInbound(copyState, XrayTags.LOCAL_SOCKS_INBOUND, proxy))
+        }
     }
-}
-
-private fun Context.generatedRootProxyServerXrayConfig(
-    runMode: Int,
-    request: ProxyEngineStartRequest,
-): String {
-    return RootModeEngine.generateCoreConfig(applicationContext, runMode, request)
+    val dnsInbound = when {
+        copyState.runMode == RunModeTproxy -> XrayTags.TPROXY_INBOUND
+        copyState.runMode == RunModeVpnService && !copyState.enableVpnHevTun -> XrayTags.VPN_TUN_INBOUND
+        else -> XrayTags.LOCAL_SOCKS_INBOUND
+    }
+    return XrayConfigFactory.buildXrayConfig(
+        flowMetadata = null,
+        request = XrayConfigRequest(
+            appState = copyState,
+            selectedServer = selectedServer,
+            customConfig = custom,
+            inbounds = inbounds,
+            dnsHosts = copyState.xrayDnsHosts(plan.dnsHostServers),
+            dnsHijackInboundTags = listOf(dnsInbound),
+        ),
+        coreLogPaths = prepareXrayCoreLogPaths(),
+        outboundPlan = plan,
+    )
 }
 
 private fun AppState.withCopyTargetServer(target: ProxyServerState): AppState {

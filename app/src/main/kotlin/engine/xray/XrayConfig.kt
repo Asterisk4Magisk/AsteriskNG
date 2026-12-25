@@ -6,7 +6,6 @@ package engine.xray
 import app.AppState
 import app.ProxyServerState
 import engine.proxy.LocalProxyOptions
-import features.proxy.server.model.Custom
 import features.proxy.server.model.ProxyServer
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -22,6 +21,7 @@ internal data class XrayConfigRequest(
     val dnsHosts: List<String> = appState.dnsHosts,
     val dnsHijackInboundTags: List<String> = listOf(XrayTags.VPN_TUN_INBOUND),
     val statsApiConfig: XrayStatsApiConfig? = null,
+    val customConfig: CustomXrayConfig? = selectedServer.customXrayConfig(),
 )
 
 internal data class XrayProxyOutboundServer(
@@ -38,9 +38,9 @@ internal object XrayConfigFactory {
         coreLogPaths: XrayCoreLogPaths,
         outboundPlan: XrayOutboundPlan,
     ): String {
-        val customServer = request.selectedServer.server as? Custom
-        val config = if (customServer != null) {
-            buildCustomXrayConfig(request, customServer)
+        val custom = request.customConfig
+        val config = if (custom != null) {
+            custom.buildConfig(request)
         } else {
             buildGeneratedXrayConfig(request, coreLogPaths, outboundPlan).toJsonObject()
         }
@@ -57,9 +57,9 @@ internal object XraySpeedTestConfigFactory {
     }
 
     fun buildXraySpeedTestConfig(request: XrayConfigRequest): String {
-        val customServer = request.selectedServer.server as? Custom
-        if (customServer != null) {
-            val config = buildCustomXrayConfig(request, customServer)
+        val custom = request.customConfig
+        if (custom != null) {
+            val config = custom.buildConfig(request)
             val logKeys = config.keys.filter { it.equals("log", ignoreCase = true) }.toSet()
             val speedTestConfig = config.updatedWithout(logKeys) {
                 put("log", logConfig)
@@ -128,10 +128,3 @@ private fun buildGeneratedXrayConfig(
         statsApiConfig = request.statsApiConfig,
     )
 }
-
-private fun buildCustomXrayConfig(
-    request: XrayConfigRequest,
-    server: Custom,
-): JsonObject =
-    CustomXrayConfigRewriter.rewrite(request, server)
-        .withXrayStatsApiConfig(request.statsApiConfig)

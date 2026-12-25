@@ -493,6 +493,7 @@
 
     <!-- Local proxy -->
     <string name="settings_bpf2socks_bridge_port">Cổng Bridge BPF2SOCKS</string>
+    <string name="settings_proxy_ports_conflict">Các cổng proxy phải khác nhau.</string>
     <string name="settings_root_socks5_port">Cổng SOCKS5 nội bộ</string>
     <string name="settings_local_proxy">Cài đặt proxy cục bộ</string>
     <string name="settings_local_proxy_dynamic_port">Cổng proxy cục bộ động</string>

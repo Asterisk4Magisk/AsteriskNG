@@ -9,35 +9,23 @@ import utils.objectValue
 import utils.stringValue
 import app.AppState
 import app.effectiveLocalDnsEnabled
-import features.proxy.server.model.Custom
-import features.proxy.server.model.customXrayConfigProxyServerHosts
-import features.proxy.server.model.parseCustomXrayConfigJsonObject
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-internal object CustomXrayConfigRewriter {
-    fun rewrite(
-        request: XrayConfigRequest,
-        server: Custom,
-    ): JsonObject {
-        val config = parseCustomXrayConfigJsonObject(server.configJson)
-        return if (server.overrideAsteriskInboundAndDns) {
-            config.overwriteAsteriskInboundDns(request, server)
-        } else {
-            config
-        }
-    }
+internal fun CustomXrayConfig.buildConfig(request: XrayConfigRequest): JsonObject {
+    val config = if (inbounds == null) json.overwriteAsteriskInboundDns(request, proxyHosts) else json
+    return config.withXrayStatsApiConfig(request.statsApiConfig)
 }
 
 private fun JsonObject.overwriteAsteriskInboundDns(
     request: XrayConfigRequest,
-    server: Custom,
+    proxyHosts: List<String>,
 ): JsonObject {
     val startupProxyServerDomains = if (request.appState.enableDirectDnsForProxyServerDomains) {
-        customXrayConfigProxyServerHosts(server.configJson).startupProxyServerHostDnsDomains()
+        proxyHosts.startupProxyServerHostDnsDomains()
     } else {
         emptyList()
     }

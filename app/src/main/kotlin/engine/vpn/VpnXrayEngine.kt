@@ -28,15 +28,7 @@ internal class VpnXrayEngine(
 ) : AndroidModeProxyEngine {
     override val runMode: Int = RunModeVpnService
 
-    override suspend fun start(request: ProxyEngineStartRequest): ProxyEngineStatus {
-        return startWithPolicy(request, explicitRestart = false)
-    }
-
-    suspend fun restart(request: ProxyEngineStartRequest): ProxyEngineStatus {
-        return startWithPolicy(request, explicitRestart = true)
-    }
-
-    private suspend fun startWithPolicy(
+    override suspend fun start(
         request: ProxyEngineStartRequest,
         explicitRestart: Boolean,
     ): ProxyEngineStatus {

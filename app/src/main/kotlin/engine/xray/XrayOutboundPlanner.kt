@@ -14,7 +14,6 @@ import features.proxy.server.model.ChainProxy
 import features.proxy.server.model.Custom
 import features.proxy.server.model.StrategyGroup
 import features.proxy.server.model.StrategyGroupConstants
-import features.proxy.server.model.customXrayConfigProxyServerHosts
 import features.proxy.server.model.isChainMember
 import features.proxy.server.model.isCustomProxyServer
 import features.proxy.server.model.serverHost
@@ -22,9 +21,10 @@ import features.subscription.SubscriptionGroupProxyUnavailableException
 import features.subscription.hasProxyChain
 import features.subscription.subscriptionGroupProxyChoices
 
-internal fun AppState.buildXrayOutboundPlan(selectedServer: ProxyServerState): XrayOutboundPlan {
-    return XrayOutboundPlanner(this).build(selectedServer)
-}
+internal fun AppState.buildXrayOutboundPlan(
+    selectedServer: ProxyServerState,
+    customConfig: CustomXrayConfig? = selectedServer.customXrayConfig(),
+): XrayOutboundPlan = XrayOutboundPlanner(this).build(selectedServer, customConfig)
 
 internal fun AppState.hasChangedSubscriptionProxyChainPlan(previous: AppState, selected: ProxyServerState): Boolean {
     if (selected.server.isCustomProxyServer() || subscriptionGroups.none { it.hasProxyChain }) return false
@@ -48,10 +48,12 @@ private class XrayOutboundPlanner(
     private val groupProxyChains = appState.subscriptionGroups.filter { it.hasProxyChain }.associateBy { it.id }
     private val groupProxyChoices by lazy { appState.subscriptionGroupProxyChoices().associateBy { it.id } }
 
-    fun build(selectedServer: ProxyServerState): XrayOutboundPlan {
-        addRouteTarget(XrayTags.PROXY, selectedServer)
+    fun build(selectedServer: ProxyServerState, customConfig: CustomXrayConfig?): XrayOutboundPlan {
+        addRouteTarget(XrayTags.PROXY, selectedServer, customConfig)
         appState.routeTargetServers().forEach { server ->
-            addRouteTarget(server.proxyServerOutboundTag(), server)
+            if (customConfig == null || server.id != selectedServer.id) {
+                addRouteTarget(server.proxyServerOutboundTag(), server)
+            }
         }
         addFixedRouteTargets()
         // Both observer types expose the same Xray feature. Reuse burst when leastLoad needs its samples.
@@ -85,12 +87,16 @@ private class XrayOutboundPlanner(
         }
     }
 
-    private fun addRouteTarget(tag: String, server: ProxyServerState) {
+    private fun addRouteTarget(tag: String, server: ProxyServerState, customConfig: CustomXrayConfig? = null) {
         val group = groupProxyChains[server.groupId]
         when (val proxyServer = server.server) {
             is StrategyGroup -> addStrategyGroup(tag, proxyServer)
             is ChainProxy -> addChainProxy(tag, proxyServer, group)
-            is Custom -> addCustomDnsHosts(proxyServer)
+            is Custom -> if (proxyServer.overrideAsteriskInboundAndDns) {
+                // A secondary route with invalid JSON cannot contribute DNS hosts.
+                val config = customConfig ?: runCatching { CustomXrayConfig(proxyServer) }.getOrNull()
+                dnsHostServers += config?.proxyHosts.orEmpty()
+            }
             else -> addGroupMember(tag, server, group)
         }
     }
@@ -114,12 +120,6 @@ private class XrayOutboundPlanner(
         val detour = group.detour?.let { resolve(it, "Pre-proxy") }
         val landing = group.landing?.let { resolve(it, "Exit proxy") }
         return withGroupProxyHops(detour, landing)
-    }
-
-    private fun addCustomDnsHosts(proxyServer: Custom) {
-        if (proxyServer.overrideAsteriskInboundAndDns) {
-            dnsHostServers += customXrayConfigProxyServerHosts(proxyServer.configJson)
-        }
     }
 
     private fun addNormalOutbound(

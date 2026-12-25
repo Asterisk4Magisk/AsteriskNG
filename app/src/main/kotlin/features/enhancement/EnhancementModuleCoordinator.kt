@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0
 package features.enhancement
 
+import app.modes.enhancementModeBit
 import app.modes.supportsAppListEnhancement
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.cancellation.CancellationException
@@ -125,7 +126,7 @@ internal class EnhancementModuleCoordinator(private val backendFactory: () -> En
                 if (installedVersionCodeAwaitingReboot == expected.versionCode) {
                     return@withLock publish(EnhancementModuleState(EnhancementModulePhase.PendingReboot))
                 }
-                var result = backend.inspect().classify(expected)
+                var result = backend.inspect().classify(expected, runMode)
                 if (!current()) return@withLock EnhancementModuleState()
                 if (install && (result.phase == EnhancementModulePhase.Missing || result.phase == EnhancementModulePhase.UpdateAvailable)) {
                     publish(EnhancementModuleState(EnhancementModulePhase.Installing))
@@ -155,11 +156,12 @@ internal class EnhancementModuleCoordinator(private val backendFactory: () -> En
 // AEN1 bits 1–3 require network discovery, DNS routes and release events. Bit 0 is reserved.
 private const val RequiredEnhancementFlags = 0b1110
 
-private fun EnhancementModuleRuntime?.classify(expected: EnhancementModuleImage): EnhancementModuleState {
+private fun EnhancementModuleRuntime?.classify(expected: EnhancementModuleImage, runMode: Int): EnhancementModuleState {
     val phase = when {
         this == null -> EnhancementModulePhase.Missing
         image.versionCode < expected.versionCode -> EnhancementModulePhase.UpdateAvailable
-        protocol != 7 || modes == 0 || flags != RequiredEnhancementFlags -> return EnhancementModuleState(EnhancementModulePhase.Failed, EnhancementModuleFailure.IncompatibleRuntime)
+        protocol != 7 || (modes and runMode.enhancementModeBit()) == 0 || flags != RequiredEnhancementFlags ->
+            return EnhancementModuleState(EnhancementModulePhase.Failed, EnhancementModuleFailure.IncompatibleRuntime)
         else -> EnhancementModulePhase.Current
     }
     return EnhancementModuleState(phase)

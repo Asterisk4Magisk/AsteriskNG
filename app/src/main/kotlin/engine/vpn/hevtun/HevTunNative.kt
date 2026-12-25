@@ -5,27 +5,23 @@ package engine.vpn.hevtun
 
 import androidx.annotation.Keep
 
-internal interface HevTunNativeGateway {
-    fun startService(configPath: String, fd: Int): Boolean
-    fun stopService(): Boolean
-    fun isRunning(): Boolean
-}
-
 @Keep
-internal object HevTunNative : HevTunNativeGateway {
+internal object HevTunNative {
     init {
         System.loadLibrary("hev-socks5-tunnel")
     }
 
     @JvmStatic
     @Suppress("FunctionName")
-    private external fun TProxyStartService(configPath: String, fd: Int): Boolean
+    external fun TProxyStartService(configPath: String, fd: Int): Boolean
 
     @JvmStatic
     @Suppress("FunctionName")
-    private external fun TProxyStopService(): Boolean
+    external fun TProxyStopService(): Boolean
 
+    // Upstream registers both methods in JNI_OnLoad even though the app never calls them.
     @JvmStatic
+    @Keep
     @Suppress("FunctionName")
     private external fun TProxyIsRunning(): Boolean
 
@@ -33,16 +29,4 @@ internal object HevTunNative : HevTunNativeGateway {
     @Keep
     @Suppress("FunctionName")
     private external fun TProxyGetStats(): LongArray
-
-    override fun startService(configPath: String, fd: Int): Boolean {
-        return TProxyStartService(configPath, fd)
-    }
-
-    override fun stopService(): Boolean {
-        return TProxyStopService()
-    }
-
-    override fun isRunning(): Boolean {
-        return TProxyIsRunning()
-    }
 }

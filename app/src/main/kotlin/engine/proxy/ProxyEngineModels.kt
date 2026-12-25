@@ -17,7 +17,9 @@ import engine.stats.resolveXrayStatsApiPort
 import engine.stats.xrayStatsApiExcludedPorts
 import engine.xray.XrayStatsApiConfig
 import engine.xray.xrayStatsApiSocketFile
-import engine.xray.xrayStatsApiTag
+import engine.xray.customXrayConfig
+import utils.objectValue
+import utils.stringValue
 
 /** Asks the user for VPN consent; returns whether it was granted. */
 typealias VpnPermissionRequester = suspend (Intent) -> Boolean
@@ -30,7 +32,9 @@ data class ProxyEngineStartRequest(
     val selectedServer: ProxyServerState,
     val xrayStatsApiSocketPath: String? = null,
     val xrayStatsApiPort: Int? = null,
-)
+) {
+    internal val customConfig by lazy { selectedServer.customXrayConfig() }
+}
 
 data class ProxyEngineStatus(
     val running: Boolean,
@@ -56,7 +60,7 @@ internal fun ProxyEngineStartRequest.xrayStatsApiConfig(): XrayStatsApiConfig? {
     return XrayStatsApiConfig.fromEndpoint(
         socketPath = xrayStatsApiSocketPath,
         port = xrayStatsApiPort,
-        apiTag = selectedServer.server.xrayStatsApiTag(),
+        apiTag = customConfig?.json?.objectValue("api")?.stringValue("tag"),
     )
 }
 

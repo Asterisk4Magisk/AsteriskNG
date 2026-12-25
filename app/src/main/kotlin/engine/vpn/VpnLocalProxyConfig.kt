@@ -4,9 +4,9 @@
 package engine.vpn
 
 import app.AppState
+import engine.network.findAvailableTcpPort
 import engine.proxy.LocalProxyLoopbackAddress
 import engine.proxy.LocalProxyOptions
-import engine.proxy.availablePort
 import engine.xray.XrayProtocols
 import engine.xray.XrayTags
 import kotlinx.serialization.json.JsonObject
@@ -31,7 +31,7 @@ internal fun AppState.toVpnAppendHttpProxyOptions(localProxyOptions: LocalProxyO
     }
     return VpnAppendHttpProxyOptions(
         enabled = true,
-        port = availablePort(
+        port = findAvailableTcpPort(
             listenAddress = LocalProxyLoopbackAddress,
             excludedPorts = setOf(localProxyOptions.port),
         ) ?: fallbackAppendHttpProxyPort(localProxyOptions.port),

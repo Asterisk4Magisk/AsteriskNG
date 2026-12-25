@@ -6,7 +6,9 @@ package features.subscription.usecase
 import utils.toLogHost
 import app.AppState
 import app.SubscriptionGroupState
-import engine.proxy.toLocalProxyOptions
+import engine.xray.configuredLocalProxy
+import engine.xray.customXrayConfig
+import engine.xray.usesCustomInbounds
 import features.logs.AndroidAppLogger
 import features.proxy.server.model.ChainProxy
 import features.proxy.server.model.ProxyServer
@@ -145,7 +147,11 @@ private val DefaultSubscriptionUpdateCoordinator = SubscriptionUpdateCoordinator
 internal fun AppState.toSubscriptionFetchOptions(group: SubscriptionGroupState): AndroidSubscriptionFetchOptions {
     return AndroidSubscriptionFetchOptions(
         useRunningProxy = group.updateViaProxy,
-        fallbackProxy = toLocalProxyOptions(),
+        fallbackProxy = {
+            val server = proxyServers.firstOrNull { it.id == selectedProxyServerId }
+            val custom = server?.takeIf { it.usesCustomInbounds }?.customXrayConfig()
+            configuredLocalProxy(custom)
+        },
         requestHeaders = group.requestHeaders,
         ageSecretKey = group.ageSecretKey,
     )

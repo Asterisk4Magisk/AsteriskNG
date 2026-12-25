@@ -12,41 +12,18 @@ import utils.writeAtomically
 import java.io.File
 
 internal data class HevSocks5TunnelConfig(
-    val executablePath: String = "",
     val configPath: String,
-    val pidPath: String = "",
     val logPath: String,
     val socksAddress: String,
     val socksPort: Int,
     val socksUsername: String = "",
     val socksPassword: String = "",
-    val mtu: Int,
-    val ipv4Address: String,
-    val ipv6Address: String?,
-    val tunnelName: String? = null,
-    val enableMultiQueue: Boolean = false,
-    val enableTcpFastOpen: Boolean = false,
-    val tcpReadWriteTimeoutMillis: Int = DefaultHevSocks5TunnelTcpReadWriteTimeoutMillis,
-    val udpReadWriteTimeoutMillis: Int = DefaultHevSocks5TunnelUdpReadWriteTimeoutMillis,
-    val logLevel: String = DefaultHevSocks5TunnelLogLevel,
 )
 
-internal fun HevSocks5TunnelConfig.writeConfigFile() {
-    writeAtomically(File(configPath)) { output ->
-        output.write(buildHevSocks5TunnelConfigYaml().toByteArray(Charsets.UTF_8))
-    }
-}
-
-private fun HevSocks5TunnelConfig.buildHevSocks5TunnelConfigYaml(): String {
-    return buildString {
+internal fun HevSocks5TunnelConfig.writeConfigFile(mtu: Int, ipv4Address: String, ipv6Address: String?) {
+    val yaml = buildString {
         appendLine("tunnel:")
-        tunnelName?.let { name ->
-            appendLine("  name: ${name.toYamlSingleQuotedString()}")
-        }
         appendLine("  mtu: $mtu")
-        if (enableMultiQueue) {
-            appendLine("  multi-queue: true")
-        }
         appendLine("  ipv4: ${ipv4Address.toYamlSingleQuotedString()}")
         ipv6Address?.let { address ->
             appendLine("  ipv6: ${address.toYamlSingleQuotedString()}")
@@ -59,15 +36,14 @@ private fun HevSocks5TunnelConfig.buildHevSocks5TunnelConfigYaml(): String {
             appendLine("  username: ${socksUsername.toYamlSingleQuotedString()}")
             appendLine("  password: ${socksPassword.toYamlSingleQuotedString()}")
         }
-        if (enableTcpFastOpen) {
-            appendLine("  tcp-fastopen: true")
-        }
+        appendLine("  tcp-fastopen: true")
         appendLine("misc:")
-        appendLine("  tcp-read-write-timeout: $tcpReadWriteTimeoutMillis")
-        appendLine("  udp-read-write-timeout: $udpReadWriteTimeoutMillis")
+        appendLine("  tcp-read-write-timeout: $DefaultHevSocks5TunnelTcpReadWriteTimeoutMillis")
+        appendLine("  udp-read-write-timeout: $DefaultHevSocks5TunnelUdpReadWriteTimeoutMillis")
         appendLine("  log-file: ${logPath.toYamlSingleQuotedString()}")
-        appendLine("  log-level: $logLevel")
+        appendLine("  log-level: $DefaultHevSocks5TunnelLogLevel")
     }
+    writeAtomically(File(configPath)) { output -> output.write(yaml.toByteArray(Charsets.UTF_8)) }
 }
 
 internal fun hevSocks5TunnelSocksTargetAddress(localProxyOptions: LocalProxyOptions): String {
