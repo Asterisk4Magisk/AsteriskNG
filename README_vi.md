@@ -4,6 +4,10 @@
 
 Ứng dụng khách Xray với giao diện đồ họa cho Android.
 
+## Google Play
+
+Bạn đã có thể thử nghiệm AsteriskNG trên Google Play. Hãy [tham gia nhóm thử nghiệm](https://groups.google.com/g/asterisk4magisk) trước, sau đó [đăng ký trên Google Play](https://play.google.com/apps/testing/org.asterisk.zcc.ang).
+
 ## Kênh Telegram
 
 [Asterisk4Magisk](https://t.me/Asterisk4Magisk)

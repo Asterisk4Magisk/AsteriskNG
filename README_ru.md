@@ -4,6 +4,10 @@
 
 Клиент Xray для Android с графическим интерфейсом.
 
+## Google Play
+
+Теперь AsteriskNG можно протестировать в Google Play. Сначала [вступите в группу тестировщиков](https://groups.google.com/g/asterisk4magisk), затем [запишитесь на тестирование в Google Play](https://play.google.com/apps/testing/org.asterisk.zcc.ang).
+
 ## Telegram-канал
 
 [Asterisk4Magisk](https://t.me/Asterisk4Magisk)

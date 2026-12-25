@@ -4,6 +4,10 @@ English | [简体中文](README_zh_CN.md) | [Русский](README_ru.md) | [Ti
 
 Android Xray GUI client.
 
+## Google Play
+
+AsteriskNG is now available for testing on Google Play. [Join the test group](https://groups.google.com/g/asterisk4magisk) first, then [sign up on Google Play](https://play.google.com/apps/testing/org.asterisk.zcc.ang).
+
 ## Telegram Channel
 
 [Asterisk4Magisk](https://t.me/Asterisk4Magisk)
