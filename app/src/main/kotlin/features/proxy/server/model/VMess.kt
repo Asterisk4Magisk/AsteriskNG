@@ -31,8 +31,7 @@ internal val VmessUrlCiphers = listOf("auto", "aes-128-gcm", "chacha20-poly1305"
 internal fun decodeLegacyVMess(payload: String): LegacyVMess {
     val json = ProxyServer.json
     val fields = json.parseToJsonElement(payload).jsonObject
-    require(ProxyUrlInsecureKeys.none { fields[it]?.jsonPrimitive?.content?.isEnabledFlag() == true })
-    return json.decodeFromJsonElement(buildJsonObject {
+    val legacy = json.decodeFromJsonElement<LegacyVMess>(buildJsonObject {
         fields.forEach { [key, value] ->
             when (key) {
                 "v", "port", "aid" -> put(key, value.jsonPrimitive.content)
@@ -41,6 +40,10 @@ internal fun decodeLegacyVMess(payload: String): LegacyVMess {
             }
         }
     })
+    if (ProxyUrlInsecureKeys.any { fields[it]?.jsonPrimitive?.content?.isEnabledFlag() == true }) {
+        requirePinnedTls(legacy.security.equals("tls", ignoreCase = true), legacy.pcs)
+    }
+    return legacy
 }
 
 @Serializable

@@ -147,8 +147,24 @@ internal val ProxyUrlInsecureKeys = setOf(
     "insecure", "allowInsecure", "allow_insecure", "allow-insecure", "skip-cert-verify", "skip_cert_verify",
 )
 
-internal fun Url.hasInsecureTlsFlag(): Boolean =
-    ProxyUrlInsecureKeys.any { key -> parameters.getAll(key).orEmpty().any(String::isEnabledFlag) }
+internal class InsecureTlsException : IllegalArgumentException("Insecure links require TLS with a valid SHA-256 certificate pin")
+
+internal fun requirePinnedTls(tls: Boolean, pin: String?) {
+    if (!tls || pin.isNullOrBlank() || !pin.splitToSequence(',').all { it.isSha256Pin() }) {
+        throw InsecureTlsException()
+    }
+}
+
+internal fun Url.tlsCertificatePin(key: String, tls: Boolean): String? {
+    val insecure = ProxyUrlInsecureKeys.any { parameters.getAll(it).orEmpty().any(String::isEnabledFlag) }
+    if (!insecure) return parameters[key]
+
+    // Xray still verifies the pin. Never guess between conflicting pins or enable TLS implicitly.
+    val pins = parameters.getAll("pcs").orEmpty() + parameters.getAll("pinSHA256").orEmpty()
+    val pin = pins.distinct().singleOrNull()
+    requirePinnedTls(tls, pin)
+    return pin
+}
 
 internal fun String.decodeProxyUrlBase64(): String =
     decodeFlexibleBase64StringOrNull() ?: throw IllegalArgumentException("Bad proxy URL base64")
@@ -247,9 +263,6 @@ data class V2RayParameters(
     var xdriveExtra: String? = null,
 ) {
     fun parse(url: Url, defaultType: String, defaultSecurity: String): V2RayParameters {
-        require(!url.hasInsecureTlsFlag()) {
-            "Xray does not support insecure TLS"
-        }
         this.type = (url.parameters["type"] ?: url.parameters["network"]).toCanonicalV2RayTransportType(defaultType)
         val securityValues = url.parameters.getAll("security").orEmpty()
             .filter(String::isNotBlank).map { it.lowercase() }.distinct()
@@ -268,6 +281,7 @@ data class V2RayParameters(
         }
         this.security = explicitSecurity ?: tls.singleOrNull()?.let { if (it) "tls" else "none" } ?: defaultSecurity
         require(security in setOf("tls", "reality", "none"))
+        this.pcs = url.tlsCertificatePin("pcs", tls = security == "tls")
         require(security == "tls" || listOf("ech", "pcs", "vcn").all { url.parameters[it].isNullOrBlank() })
         this.fm = url.parameters["fm"]
         when (this.type) {
@@ -327,7 +341,6 @@ data class V2RayParameters(
                 this.sni = url.parameters["sni"] ?: url.parameters["peer"]
                 this.alpn = url.parameters["alpn"]
                 this.ech = url.parameters["ech"]?.replace(' ', '+')
-                this.pcs = url.parameters["pcs"]
                 this.vcn = url.parameters["vcn"]
             }
 

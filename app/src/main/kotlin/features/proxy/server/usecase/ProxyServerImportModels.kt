@@ -9,6 +9,7 @@ import features.proxy.server.usecase.importer.MihomoProviderOptions
 internal data class ProxyServerImportResult(
     val urlCount: Int,
     val servers: List<ProxyServer<*>>,
+    val skippedInsecureCount: Int = 0,
 )
 
 internal enum class ProxyServerImportSource(

@@ -4,6 +4,7 @@
 package features.proxy.server.usecase.importer
 
 import features.logs.AndroidAppLogger
+import features.proxy.server.model.InsecureTlsException
 import features.proxy.server.model.ProxyServer
 import features.proxy.server.model.ProxyServerConstants
 import features.proxy.server.usecase.ProxyServerImportContext
@@ -18,6 +19,7 @@ internal suspend fun parseProxyServersFromUrls(
     val seenUrls = linkedSetOf<String>()
     val candidates = mutableListOf<ProxyUrlImportCandidate>()
     var urlCount = 0
+    var skippedInsecureCount = 0
 
     fun importCandidate(url: String): Boolean {
         // Do not consume HTTPS subscription or web links as proxy nodes.
@@ -36,7 +38,7 @@ internal suspend fun parseProxyServersFromUrls(
                 options.isEmpty() && '#' in url && authority.substringAfterLast(':', "").toIntOrNull() in 1..65535
             if ('/' in authority || ('@' !in authority && !proxyOption && !taggedPort)) return false
         }
-        if (!seenUrls.add(url)) return false
+        if (!seenUrls.add(url)) return true
         if (url.startsWith(V2rayNSharePrefix, ignoreCase = true)) {
             val candidate = runCatching { parseV2rayNImportCandidate(url, urlCount) }.getOrElse {
                 // Decoder exceptions can contain the private JSON payload.
@@ -47,14 +49,20 @@ internal suspend fun parseProxyServersFromUrls(
             candidate?.let(candidates::add)
             return candidate != null
         }
-        val server = parseProxyServerUrlOrNull(
+        val result = parseProxyServerUrl(
             url = url.withMihomoProviderUrlOverrides(context.mihomoProviderOptions),
             index = urlCount,
             source = source,
         )
         urlCount += 1
-        server?.let { candidates += ProxyUrlImportCandidate(it) }
-        return server != null
+        if (result.exceptionOrNull() is InsecureTlsException) {
+            // Consume the whole link so embedded URL extraction cannot trim an invalid trailing pin.
+            skippedInsecureCount++
+            return true
+        }
+        val server = result.getOrNull() ?: return false
+        candidates += ProxyUrlImportCandidate(server)
+        return true
     }
 
     text.lineSequence().flatMap { NextUrlBoundary.splitToSequence(it) }.forEach { rawLine ->
@@ -76,14 +84,15 @@ internal suspend fun parseProxyServersFromUrls(
         urlCount = urlCount,
         servers = resolveV2rayNImportCandidates(candidates)
             .applyMihomoProviderServerOptions(context.mihomoProviderOptions),
+        skippedInsecureCount = skippedInsecureCount,
     )
 }
 
-private fun parseProxyServerUrlOrNull(
+private fun parseProxyServerUrl(
     url: String,
     index: Int,
     source: ProxyServerImportSource,
-): ProxyServer<*>? {
+): Result<ProxyServer<*>> {
     return runCatching {
         val server = ProxyServer.parse(url)
         val issues = server.validateBasic()
@@ -92,7 +101,9 @@ private fun parseProxyServerUrlOrNull(
         }
         server
     }
-        .onFailure {
+        .onFailure { error ->
+            // The caller reports these skips together without logging every rejected link.
+            if (error is InsecureTlsException) return@onFailure
             AndroidAppLogger.warn(
                 ProxyServerImportLogTag,
                 url.importFailureMessage(index = index, source = source),
@@ -100,7 +111,6 @@ private fun parseProxyServerUrlOrNull(
                 null,
             )
         }
-        .getOrNull()
 }
 
 private fun String.importFailureMessage(

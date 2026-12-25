@@ -36,6 +36,7 @@ internal data class ProxyServerListSubscriptionUpdate(
     val servers: List<ProxyServer<*>>,
     // Decoded `Content-Disposition` filename of the subscription response.
     val remoteName: String? = null,
+    val skippedInsecureCount: Int = 0,
 )
 
 internal data class SubscriptionGroupFetchIdentity(
