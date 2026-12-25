@@ -32,8 +32,8 @@ jobs:
       - name: Set up JDK
         uses: actions/setup-java@v6
         with:
-          distribution: temurin
-          java-version: "26"
+          distribution: corretto
+          java-version: "27"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
