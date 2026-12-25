@@ -18,11 +18,17 @@
     <string name="common_edit">Редактировать</string>
     <string name="common_edit_all">Редактировать все</string>
     <string name="common_empty">Здесь пока ничего нет~~~</string>
+    <string name="common_error_integer_range">Введите целое число от %1$d до %2$d</string>
+    <string name="common_error_invalid_cidr">Некорректный формат CIDR</string>
+    <string name="common_error_invalid_regex">Недопустимое регулярное выражение</string>
+    <string name="common_error_invalid_url">Введите действительный URL HTTP или HTTPS</string>
     <string name="common_error_update_interval">Введите значение не менее 0,25 часа</string>
     <string name="common_export_to_clipboard">Экспортировать в буфер обмена</string>
+    <string name="common_failed">Ошибка</string>
     <string name="common_import_from_clipboard">Импортировать из буфера обмена</string>
     <string name="common_merge_import">Объединить при импорте</string>
     <string name="common_more">Еще</string>
+    <string name="common_more_actions">Другие действия</string>
     <string name="common_ok">OK</string>
     <string name="common_replace">Заменить</string>
     <string name="common_replace_existing">Заменить существующие</string>
@@ -34,12 +40,13 @@
     <string name="editor_switch_discard">Отменить изменения и перейти</string>
     <string name="editor_switch_cancel">Продолжить редактирование</string>
     <string name="editor_switch_save_failed">Не удалось сохранить изменения. Они остались в редакторе.</string>
-    <string name="editor_switch_target_unavailable">Эта запись больше недоступна.</string>
     <string name="common_share">Поделиться</string>
+    <string name="common_unavailable">Недоступно</string>
     <string name="common_unknown_group">Неизвестная группа</string>
     <string name="common_unsupported">Не поддерживается</string>
     <string name="common_update">Обновить</string>
     <string name="deletion_confirmation_summary">Это действие нельзя отменить</string>
+    <string name="string_list_empty">Записи не добавлены</string>
     <string name="string_list_item_empty">Запись не может быть пустой</string>
     <string name="string_list_line_error">Строка %1$d: %2$s</string>
     <string name="string_list_pending_value">Завершите добавление или редактирование значения перед сохранением</string>
@@ -84,12 +91,10 @@
     <string name="proxy_server_list_invalid_deleted">Удалено нерабочих конфигураций: {count}</string>
     <string name="proxy_server_list_joined">Сервер {name} добавлен в список</string>
     <string name="proxy_server_list_latency_done">Тест задержки рукопожатия завершен для {count} серверов</string>
-    <string name="proxy_server_list_latency_failed">Тайм-аут</string>
     <string name="proxy_server_list_latency_result">{name} пинг: {latency}</string>
     <string name="proxy_server_list_latency_test">Тест задержки рукопожатия</string>
     <string name="proxy_server_list_latency_handshake_unsupported">Н/Д</string>
     <string name="proxy_server_list_manual_input">Ручной ввод</string>
-    <string name="proxy_server_list_more">Другие действия</string>
     <string name="proxy_server_list_no_duplicates">Дубликаты прокси-серверов не найдены</string>
     <string name="proxy_server_list_no_invalid">Нерабочие конфигурации не найдены</string>
     <string name="proxy_server_list_no_servers_to_delete">Нет прокси-серверов для удаления</string>
@@ -160,7 +165,6 @@
     <string name="proxy_editor_local_address_optional">Локальный адрес (опционально IPv4/IPv6, через запятую)</string>
     <string name="proxy_editor_masque_host_optional">Host (необязательно)</string>
     <string name="proxy_editor_masque_path_optional">Путь (необязательно, по умолчанию /.well-known/masque/ip/{target}/{ipproto}/)</string>
-    <string name="proxy_editor_masque_remote_dns_optional">Удалённый DNS (необязательно, IPv4/IPv6 через запятую; по умолчанию Cloudflare)</string>
     <string name="proxy_editor_masque_warp_address">Адрес устройства WARP (IPv4/IPv6 CIDR через запятую)</string>
     <string name="proxy_editor_masque_warp_settings">Настройки WARP (необязательно)</string>
     <string name="proxy_editor_method">Метод шифрования</string>
@@ -267,7 +271,6 @@
     <string name="proxy_validation_xray_user_id_invalid">User ID должен быть в формате UUID либо короче {max} байт</string>
 
     <!-- Subscription groups -->
-    <string name="deletion_confirmation_delete_subscription_group">Удалить группу подписки</string>
     <string name="settings_group_management">Управление группами</string>
     <string name="settings_group_management_summary">Редактирование URL-адресов подписок, имен групп и их состояния</string>
     <string name="subscription_add">Добавить подписку</string>
@@ -287,7 +290,6 @@
     <string name="subscription_group_detour">Предварительный прокси</string>
     <string name="subscription_group_landing_proxy">Выходной прокси</string>
     <string name="subscription_group_proxy_not_specified">Не задано</string>
-    <string name="subscription_group_proxy_unavailable">Недоступно</string>
     <string name="subscription_group_proxy_changes_pending">Настройки прокси вступят в силу после перезапуска службы.</string>
     <string name="subscription_http_warning_confirm">Все равно сохранить</string>
     <string name="subscription_http_warning_message">Данный URL использует незащищенную передачу данных по HTTP cleartext. Содержимое конфигураций может быть перехвачено или изменено злоумышленниками в процессе транспортировки. Сохраняйте подписку только в том случае, если полностью доверяете этому источнику</string>
@@ -312,7 +314,6 @@
     <string name="subscription_update_via_proxy_summary">Задействовать локальное ядро прокси для отправки запросов обновления подписок</string>
     <string name="subscription_url">URL подписки (оставьте пустым для ручных групп)</string>
     <string name="subscription_alias_filter">Фильтр имён по регулярному выражению</string>
-    <string name="subscription_alias_filter_invalid">Недопустимое регулярное выражение.</string>
     <string name="subscription_user_agent">Идентификатор клиента (User-Agent)</string>
     <string name="subscription_user_agent_clash_meta">Clash Meta</string>
     <string name="subscription_user_agent_custom">Кастомный User-Agent</string>
@@ -323,14 +324,11 @@
     <!-- DNS -->
     <string name="settings_direct_dns">Прямой DNS (Direct DNS)</string>
     <string name="settings_direct_dns_domains">Домены для прямого DNS</string>
-    <string name="settings_direct_dns_domains_empty">Правила доменов для прямого DNS не добавлены</string>
-    <string name="settings_direct_dns_empty">Прямой DNS не добавлен</string>
     <string name="settings_direct_dns_resolve_proxy_server_domains">Разрешать прокси через прямой DNS</string>
     <string name="settings_direct_dns_resolve_proxy_server_domains_summary">Разрешать доменные имена прокси-серверов строго через прямой DNS</string>
     <string name="settings_dns">DNS</string>
     <string name="settings_dns_domain_invalid">Недопустимое правило DNS-домена</string>
     <string name="settings_dns_hosts">DNS hosts</string>
-    <string name="settings_dns_hosts_empty">Локальные записи DNS hosts не добавлены</string>
     <string name="settings_dns_hosts_format">Формат: domain:address1,address2,…</string>
     <string name="settings_dns_hosts_invalid">Некорректная запись DNS hosts</string>
     <string name="settings_dns_parallel_query">Параллельные запросы DNS</string>
@@ -345,7 +343,6 @@
     <string name="settings_fake_dns_summary">Включить подмену адресов FakeDNS</string>
     <string name="settings_fake_ip_pool_invalid">Введите IPv4 CIDR с длиной префикса от /1 до /30</string>
     <string name="settings_proxy_dns">DNS для прокси-серверов</string>
-    <string name="settings_proxy_dns_empty">DNS для прокси не добавлен</string>
     <string name="settings_resolve_proxy_server_domain">Разрешать домены прокси-серверов</string>
     <string name="settings_resolve_proxy_server_domain_summary">Записывать IP-адреса прокси-серверов в DNS hosts локально</string>
 
@@ -371,7 +368,6 @@
     <string name="routing_imported">Импортировано правил маршрутизации: {count}</string>
     <string name="routing_ip_invalid">Недопустимое IP-правило</string>
     <string name="routing_ip_label">Правила IP</string>
-    <string name="routing_list_empty">Записи не добавлены</string>
     <string name="routing_network_invalid">Выберите поддерживаемый тип сети</string>
     <string name="routing_network_label">Тип сети</string>
     <string name="routing_network_unrestricted">Любая сеть</string>
@@ -393,7 +389,6 @@
     <!-- Run mode and proxy service -->
     <string name="error_android_lib_xray_lite_data_dir_missing">Отсутствует директория данных AndroidLibXrayLite</string>
     <string name="error_android_lib_xray_lite_start_failed">Не удалось запустить AndroidLibXrayLite: %1$s</string>
-    <string name="proxy_error_dialog_copied">Скопировано в буфер обмена</string>
     <string name="proxy_error_dialog_copy">Копировать журнал</string>
     <string name="proxy_error_dialog_details">Сведения об ошибке</string>
     <string name="proxy_error_dialog_device_info">Устройство и система</string>
@@ -521,7 +516,6 @@
 
     <!-- Interface exclusions -->
     <string name="settings_ignored_interfaces">Игнорируемые интерфейсы</string>
-    <string name="settings_ignored_interfaces_empty">Игнорируемые интерфейсы не настроены</string>
     <string name="settings_ignored_interfaces_input">Селекторы интерфейсов</string>
     <string name="settings_ignored_interfaces_invalid">Используйте 1–15 букв, цифр или символов _, . и -. Один знак + допускается только в конце.</string>
     <string name="settings_ignored_interfaces_none">Не выбрано</string>
@@ -530,9 +524,7 @@
 
     <!-- Private addresses -->
     <string name="settings_private_addresses">Приватные адреса</string>
-    <string name="settings_private_addresses_empty">Диапазоны CIDR не добавлены</string>
     <string name="settings_private_addresses_input">Диапазон CIDR</string>
-    <string name="settings_private_addresses_invalid">Некорректный формат CIDR</string>
     <string name="settings_private_addresses_none">Не сконфигурировано</string>
     <string name="settings_private_addresses_selected">Записей: {count}</string>
     <string name="settings_private_addresses_summary">Трафик приватных адресов не направляется в ядро прокси. Вы можете настроить их ниже</string>
@@ -583,9 +575,7 @@
     <!-- Connection test -->
     <string name="settings_connection_test">Проверка подключения</string>
     <string name="settings_connection_test_concurrent">Параллельные проверки реального подключения</string>
-    <string name="settings_connection_test_concurrent_invalid">Введите целое число от %1$d до %2$d</string>
     <string name="settings_connection_test_url">URL проверки реального подключения</string>
-    <string name="settings_connection_test_url_invalid">Введите действительный URL HTTP или HTTPS</string>
 
     <!-- Connection observatory -->
     <string name="settings_observatory">Наблюдение за подключениями</string>
@@ -597,7 +587,6 @@
     <string name="settings_observatory_least_load_timeout">Тайм-аут проверки leastLoad</string>
     <string name="settings_observatory_least_ping_interval">Интервал проверки leastPing</string>
     <string name="settings_observatory_least_ping_interval_summary">Игнорируется в конфигурациях с leastLoad или аварийным переключением</string>
-    <string name="settings_observatory_sampling_invalid">Введите целое число от %1$d до %2$d</string>
 
     <!-- Service control -->
     <string name="settings_service_control">Управление сервисом</string>
@@ -679,7 +668,6 @@
     <string name="proxy_app_list_mode_global">Глобальный режим (Все приложения)</string>
     <string name="proxy_app_list_fake_dns_requires_global">FakeDNS в режиме ROOT требует режима для всех приложений</string>
     <string name="proxy_app_list_mode_whitelist">Белый список (Только выбранные)</string>
-    <string name="proxy_app_list_more_actions">Другие действия</string>
     <string name="proxy_app_list_pick_installed_apps">Выбрать из установленных приложений</string>
     <string name="proxy_app_list_picker_title">Выбор приложений</string>
     <string name="proxy_app_list_refreshing">Обновление списка…</string>
@@ -818,11 +806,9 @@
     <string name="settings_hide_launcher_icon_confirm">Приложение исчезнет с рабочего стола. Наберите %1$s в приложении «Телефон», чтобы открыть его. На некоторых OEM-системах требуется разрешение на автозапуск/работу в фоне</string>
 
     <!-- Logs -->
-    <string name="access_logs_title">Логи доступа</string>
     <string name="core_logs_title">Логи ядра</string>
     <string name="error_log_export_launcher_missing">Компонент экспорта логов не зарегистрирован</string>
     <string name="logcat_logs_title">Logcat</string>
-    <string name="logs_copied_to_clipboard">Логи скопированы в буфер обмена</string>
     <string name="logs_count">Записей: {count}</string>
     <string name="logs_export">Экспорт логов</string>
     <string name="logs_export_failed">Не удалось экспортировать логи</string>

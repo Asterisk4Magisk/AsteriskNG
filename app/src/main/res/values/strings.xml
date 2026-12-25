@@ -17,11 +17,17 @@
     <string name="common_edit">Edit</string>
     <string name="common_edit_all">Edit all</string>
     <string name="common_empty">Nothing here yet~~~</string>
+    <string name="common_error_integer_range">Enter an integer from %1$d to %2$d</string>
+    <string name="common_error_invalid_cidr">Invalid CIDR</string>
+    <string name="common_error_invalid_regex">Invalid regular expression</string>
+    <string name="common_error_invalid_url">Enter a valid HTTP or HTTPS URL</string>
     <string name="common_error_update_interval">Enter at least 0.25 hours</string>
     <string name="common_export_to_clipboard">Export to clipboard</string>
+    <string name="common_failed">Failed</string>
     <string name="common_import_from_clipboard">Import from clipboard</string>
     <string name="common_merge_import">Merge import</string>
     <string name="common_more">More</string>
+    <string name="common_more_actions">More actions</string>
     <string name="common_ok">OK</string>
     <string name="common_replace">Replace</string>
     <string name="common_replace_existing">Replace existing</string>
@@ -33,12 +39,13 @@
     <string name="editor_switch_discard">Discard and switch</string>
     <string name="editor_switch_cancel">Keep editing</string>
     <string name="editor_switch_save_failed">Unable to save changes. Your edits are still open.</string>
-    <string name="editor_switch_target_unavailable">This entry is no longer available.</string>
     <string name="common_share">Share</string>
+    <string name="common_unavailable">Unavailable</string>
     <string name="common_unknown_group">Unknown group</string>
     <string name="common_unsupported">Unsupported</string>
     <string name="common_update">Update</string>
     <string name="deletion_confirmation_summary">This action cannot be undone</string>
+    <string name="string_list_empty">No entries added</string>
     <string name="string_list_item_empty">Entry cannot be empty</string>
     <string name="string_list_line_error">Line %1$d: %2$s</string>
     <string name="string_list_pending_value">Finish adding or editing this value before saving</string>
@@ -83,12 +90,10 @@
     <string name="proxy_server_list_invalid_deleted">Deleted {count} invalid proxy servers</string>
     <string name="proxy_server_list_joined">{name} added to server list</string>
     <string name="proxy_server_list_latency_done">Completed handshake latency test for {count} servers</string>
-    <string name="proxy_server_list_latency_failed">Failed</string>
     <string name="proxy_server_list_latency_result">{name} latency {latency}</string>
     <string name="proxy_server_list_latency_test">Handshake latency test</string>
     <string name="proxy_server_list_latency_handshake_unsupported">N/A</string>
     <string name="proxy_server_list_manual_input">Manual input</string>
-    <string name="proxy_server_list_more">More actions</string>
     <string name="proxy_server_list_no_duplicates">No duplicate proxy servers found</string>
     <string name="proxy_server_list_no_invalid">No invalid proxy servers found</string>
     <string name="proxy_server_list_no_servers_to_delete">No proxy servers to delete</string>
@@ -159,7 +164,6 @@
     <string name="proxy_editor_local_address_optional">Local address (optional IPv4/IPv6, comma-separated)</string>
     <string name="proxy_editor_masque_host_optional">Host (optional)</string>
     <string name="proxy_editor_masque_path_optional">Path (optional, default /.well-known/masque/ip/{target}/{ipproto}/)</string>
-    <string name="proxy_editor_masque_remote_dns_optional">Remote DNS (optional, comma-separated IPv4/IPv6; default Cloudflare)</string>
     <string name="proxy_editor_masque_warp_address">WARP device address (IPv4/IPv6 CIDR, comma-separated)</string>
     <string name="proxy_editor_masque_warp_settings">WARP settings (optional)</string>
     <string name="proxy_editor_method">Method</string>
@@ -266,7 +270,6 @@
     <string name="proxy_validation_xray_user_id_invalid">User ID must be a UUID or shorter than {max} bytes</string>
 
     <!-- Subscription groups -->
-    <string name="deletion_confirmation_delete_subscription_group">Delete subscription group</string>
     <string name="settings_group_management">Group management</string>
     <string name="settings_group_management_summary">Edit subscription URLs, group names, and enabled state</string>
     <string name="subscription_add">Add subscription</string>
@@ -286,7 +289,6 @@
     <string name="subscription_group_detour">Pre-proxy</string>
     <string name="subscription_group_landing_proxy">Exit proxy</string>
     <string name="subscription_group_proxy_not_specified">Not specified</string>
-    <string name="subscription_group_proxy_unavailable">Unavailable</string>
     <string name="subscription_group_proxy_changes_pending">Proxy changes take effect when you restart the service.</string>
     <string name="subscription_http_warning_confirm">Save anyway</string>
     <string name="subscription_http_warning_message">This subscription URL uses HTTP cleartext transport. The configuration content may be read or modified in transit. Save only if you trust this source</string>
@@ -311,7 +313,6 @@
     <string name="subscription_update_via_proxy_summary">Use the local proxy for subscription requests</string>
     <string name="subscription_url">Subscription URL, leave empty for manual groups</string>
     <string name="subscription_alias_filter">Alias regex filter</string>
-    <string name="subscription_alias_filter_invalid">Invalid regular expression.</string>
     <string name="subscription_user_agent">User-Agent</string>
     <string name="subscription_user_agent_clash_meta">Clash Meta</string>
     <string name="subscription_user_agent_custom">Custom</string>
@@ -322,14 +323,11 @@
     <!-- DNS -->
     <string name="settings_direct_dns">Direct DNS</string>
     <string name="settings_direct_dns_domains">Direct DNS domains</string>
-    <string name="settings_direct_dns_domains_empty">No direct DNS domain rules added</string>
-    <string name="settings_direct_dns_empty">No direct DNS added</string>
     <string name="settings_direct_dns_resolve_proxy_server_domains">Use direct DNS to resolve proxy servers</string>
     <string name="settings_direct_dns_resolve_proxy_server_domains_summary">Resolve proxy domains via direct DNS</string>
     <string name="settings_dns">DNS settings</string>
     <string name="settings_dns_domain_invalid">Invalid DNS domain rule</string>
     <string name="settings_dns_hosts">DNS hosts</string>
-    <string name="settings_dns_hosts_empty">No DNS hosts added</string>
     <string name="settings_dns_hosts_format">Format: domain:address1,address2,…</string>
     <string name="settings_dns_hosts_invalid">Invalid DNS hosts entry</string>
     <string name="settings_dns_parallel_query">DNS parallel queries</string>
@@ -344,7 +342,6 @@
     <string name="settings_fake_dns_summary">Enable FakeDNS</string>
     <string name="settings_fake_ip_pool_invalid">Enter an IPv4 CIDR with a prefix from /1 to /30</string>
     <string name="settings_proxy_dns">Proxy DNS</string>
-    <string name="settings_proxy_dns_empty">No proxy DNS added</string>
     <string name="settings_resolve_proxy_server_domain">Resolve proxy server domains</string>
     <string name="settings_resolve_proxy_server_domain_summary">Write proxy server IPs to DNS hosts</string>
 
@@ -370,7 +367,6 @@
     <string name="routing_imported">Imported {count} routing rules</string>
     <string name="routing_ip_invalid">Invalid IP rule</string>
     <string name="routing_ip_label">IP rules</string>
-    <string name="routing_list_empty">No entries added</string>
     <string name="routing_network_invalid">Select a supported network type</string>
     <string name="routing_network_label">Network type</string>
     <string name="routing_network_unrestricted">Any network</string>
@@ -392,7 +388,6 @@
     <!-- Run mode and proxy service -->
     <string name="error_android_lib_xray_lite_data_dir_missing">AndroidLibXrayLite data directory is missing</string>
     <string name="error_android_lib_xray_lite_start_failed">Failed to start AndroidLibXrayLite: %1$s</string>
-    <string name="proxy_error_dialog_copied">Copied to clipboard</string>
     <string name="proxy_error_dialog_copy">Copy log</string>
     <string name="proxy_error_dialog_details">Error details</string>
     <string name="proxy_error_dialog_device_info">Device &amp; system</string>
@@ -520,7 +515,6 @@
 
     <!-- Interface exclusions -->
     <string name="settings_ignored_interfaces">Ignored interfaces</string>
-    <string name="settings_ignored_interfaces_empty">No ignored interfaces configured</string>
     <string name="settings_ignored_interfaces_input">Interface selectors</string>
     <string name="settings_ignored_interfaces_invalid">Use 1–15 UTF-8 bytes. Avoid spaces, control characters, slashes, quotes and backslashes. Enter a name before +.</string>
     <string name="settings_ignored_interfaces_none">Not selected</string>
@@ -529,9 +523,7 @@
 
     <!-- Private addresses -->
     <string name="settings_private_addresses">Private addresses</string>
-    <string name="settings_private_addresses_empty">No CIDR ranges added</string>
     <string name="settings_private_addresses_input">CIDR range</string>
-    <string name="settings_private_addresses_invalid">Invalid CIDR</string>
     <string name="settings_private_addresses_none">Not configured</string>
     <string name="settings_private_addresses_selected">{count} entries</string>
     <string name="settings_private_addresses_summary">Private addresses do not enter the proxy core. Add them below if needed</string>
@@ -582,9 +574,7 @@
     <!-- Connection test -->
     <string name="settings_connection_test">Connection test</string>
     <string name="settings_connection_test_concurrent">Real connection test concurrency</string>
-    <string name="settings_connection_test_concurrent_invalid">Enter an integer from %1$d to %2$d</string>
     <string name="settings_connection_test_url">Real connection test URL</string>
-    <string name="settings_connection_test_url_invalid">Enter a valid HTTP or HTTPS URL</string>
 
     <!-- Connection observatory -->
     <string name="settings_observatory">Connection observatory</string>
@@ -596,7 +586,6 @@
     <string name="settings_observatory_least_load_timeout">leastLoad probe timeout</string>
     <string name="settings_observatory_least_ping_interval">leastPing probe interval</string>
     <string name="settings_observatory_least_ping_interval_summary">Ignored when the configuration uses leastLoad or failover</string>
-    <string name="settings_observatory_sampling_invalid">Enter an integer from %1$d to %2$d</string>
 
     <!-- Service control -->
     <string name="settings_service_control">Service control</string>
@@ -678,7 +667,6 @@
     <string name="proxy_app_list_mode_global">All-app mode</string>
     <string name="proxy_app_list_fake_dns_requires_global">FakeDNS in ROOT mode requires all-app mode</string>
     <string name="proxy_app_list_mode_whitelist">Whitelist mode</string>
-    <string name="proxy_app_list_more_actions">More actions</string>
     <string name="proxy_app_list_pick_installed_apps">Choose from installed apps</string>
     <string name="proxy_app_list_picker_title">Select apps</string>
     <string name="proxy_app_list_refreshing">Refreshing…</string>
@@ -817,11 +805,9 @@
     <string name="settings_hide_launcher_icon_confirm">The app will disappear from the launcher. Dial %1$s in the phone app to open it. Some OEM systems require the auto-start/background activity permission</string>
 
     <!-- Logs -->
-    <string name="access_logs_title">Access logs</string>
     <string name="core_logs_title">Core logs</string>
     <string name="error_log_export_launcher_missing">Log export launcher is not registered</string>
     <string name="logcat_logs_title">Logcat</string>
-    <string name="logs_copied_to_clipboard">Copied to clipboard</string>
     <string name="logs_count">{count} entries</string>
     <string name="logs_export">Export logs</string>
     <string name="logs_export_failed">Failed to export logs</string>

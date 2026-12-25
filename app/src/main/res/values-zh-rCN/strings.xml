@@ -17,11 +17,17 @@
     <string name="common_edit">编辑</string>
     <string name="common_edit_all">编辑全部</string>
     <string name="common_empty">这里空空的~~~</string>
+    <string name="common_error_integer_range">请输入 %1$d 至 %2$d 之间的整数</string>
+    <string name="common_error_invalid_cidr">无效 CIDR</string>
+    <string name="common_error_invalid_regex">正则表达式无效</string>
+    <string name="common_error_invalid_url">请输入有效的 HTTP 或 HTTPS 地址</string>
     <string name="common_error_update_interval">请输入不少于 0.25 小时的数值</string>
     <string name="common_export_to_clipboard">导出到剪贴板</string>
+    <string name="common_failed">失败</string>
     <string name="common_import_from_clipboard">从剪贴板导入</string>
     <string name="common_merge_import">合并导入</string>
     <string name="common_more">更多</string>
+    <string name="common_more_actions">更多操作</string>
     <string name="common_ok">确定</string>
     <string name="common_replace">替换</string>
     <string name="common_replace_existing">替换现有</string>
@@ -33,12 +39,13 @@
     <string name="editor_switch_discard">放弃修改并切换</string>
     <string name="editor_switch_cancel">继续编辑</string>
     <string name="editor_switch_save_failed">保存失败，当前修改仍保留在编辑页。</string>
-    <string name="editor_switch_target_unavailable">该条目已不可用。</string>
     <string name="common_share">分享</string>
+    <string name="common_unavailable">不可用</string>
     <string name="common_unknown_group">未知分组</string>
     <string name="common_unsupported">不支持</string>
     <string name="common_update">更新</string>
     <string name="deletion_confirmation_summary">此操作无法撤销</string>
+    <string name="string_list_empty">还没有添加条目</string>
     <string name="string_list_item_empty">条目不能为空</string>
     <string name="string_list_line_error">第 %1$d 行：%2$s</string>
     <string name="string_list_pending_value">请先完成当前值的添加或编辑，再保存</string>
@@ -83,12 +90,10 @@
     <string name="proxy_server_list_invalid_deleted">已删除 {count} 个无效代理节点</string>
     <string name="proxy_server_list_joined">{name} 已加入节点列表</string>
     <string name="proxy_server_list_latency_done">已完成 {count} 个节点的握手延迟测试</string>
-    <string name="proxy_server_list_latency_failed">失败</string>
     <string name="proxy_server_list_latency_result">{name} 延迟 {latency}</string>
     <string name="proxy_server_list_latency_test">握手延迟测试</string>
     <string name="proxy_server_list_latency_handshake_unsupported">不支持</string>
     <string name="proxy_server_list_manual_input">手动输入</string>
-    <string name="proxy_server_list_more">更多功能</string>
     <string name="proxy_server_list_no_duplicates">未发现重复代理节点</string>
     <string name="proxy_server_list_no_invalid">未发现无效代理节点</string>
     <string name="proxy_server_list_no_servers_to_delete">没有可删除的代理节点</string>
@@ -159,7 +164,6 @@
     <string name="proxy_editor_local_address_optional">本地地址（可选，IPv4/IPv6 用逗号分隔）</string>
     <string name="proxy_editor_masque_host_optional">Host（可选）</string>
     <string name="proxy_editor_masque_path_optional">路径（可选，默认 /.well-known/masque/ip/{target}/{ipproto}/）</string>
-    <string name="proxy_editor_masque_remote_dns_optional">远程 DNS（可选，IPv4/IPv6 用逗号分隔，默认 Cloudflare）</string>
     <string name="proxy_editor_masque_warp_address">WARP 设备地址（IPv4/IPv6 CIDR，逗号分隔）</string>
     <string name="proxy_editor_masque_warp_settings">WARP 设置（可选）</string>
     <string name="proxy_editor_method">加密方式</string>
@@ -266,7 +270,6 @@
     <string name="proxy_validation_xray_user_id_invalid">用户 ID 必须是 UUID 或小于 {max} 字节的字符串</string>
 
     <!-- Subscription groups -->
-    <string name="deletion_confirmation_delete_subscription_group">删除订阅分组</string>
     <string name="settings_group_management">分组管理</string>
     <string name="settings_group_management_summary">编辑订阅地址、分组名称和启用状态</string>
     <string name="subscription_add">添加订阅</string>
@@ -286,7 +289,6 @@
     <string name="subscription_group_detour">前置代理</string>
     <string name="subscription_group_landing_proxy">落地代理</string>
     <string name="subscription_group_proxy_not_specified">未指定</string>
-    <string name="subscription_group_proxy_unavailable">不可用</string>
     <string name="subscription_group_proxy_changes_pending">分组代理设置将在重启服务后生效。</string>
     <string name="subscription_http_warning_confirm">仍然保存</string>
     <string name="subscription_http_warning_message">当前订阅 URL 使用 HTTP 明文传输，配置内容可能在传输过程中被读取或篡改。仅在你信任该来源时继续保存</string>
@@ -311,7 +313,6 @@
     <string name="subscription_update_via_proxy_summary">通过本地代理请求订阅地址</string>
     <string name="subscription_url">订阅地址，手动分组可留空</string>
     <string name="subscription_alias_filter">别名正则过滤</string>
-    <string name="subscription_alias_filter_invalid">正则表达式无效。</string>
     <string name="subscription_user_agent">User-Agent</string>
     <string name="subscription_user_agent_clash_meta">Clash Meta</string>
     <string name="subscription_user_agent_custom">自定义</string>
@@ -322,14 +323,11 @@
     <!-- DNS -->
     <string name="settings_direct_dns">直连 DNS</string>
     <string name="settings_direct_dns_domains">直连 DNS 适用域名</string>
-    <string name="settings_direct_dns_domains_empty">还没有添加直连 DNS 适用域名</string>
-    <string name="settings_direct_dns_empty">还没有添加直连 DNS</string>
     <string name="settings_direct_dns_resolve_proxy_server_domains">使用直连 DNS 解析节点</string>
     <string name="settings_direct_dns_resolve_proxy_server_domains_summary">使用直连 DNS 解析代理节点域名</string>
     <string name="settings_dns">DNS 设置</string>
     <string name="settings_dns_domain_invalid">无效 DNS 域名规则</string>
     <string name="settings_dns_hosts">DNS hosts</string>
-    <string name="settings_dns_hosts_empty">还没有添加 DNS hosts</string>
     <string name="settings_dns_hosts_format">格式：「域名:地址1,地址2,…」</string>
     <string name="settings_dns_hosts_invalid">无效 DNS hosts 条目</string>
     <string name="settings_dns_parallel_query">DNS 并行查询</string>
@@ -344,7 +342,6 @@
     <string name="settings_fake_dns_summary">启用 FakeDNS</string>
     <string name="settings_fake_ip_pool_invalid">请输入前缀长度为 /1 至 /30 的 IPv4 CIDR</string>
     <string name="settings_proxy_dns">代理 DNS</string>
-    <string name="settings_proxy_dns_empty">还没有添加代理 DNS</string>
     <string name="settings_resolve_proxy_server_domain">解析节点域名</string>
     <string name="settings_resolve_proxy_server_domain_summary">将代理节点 IP 写入 DNS hosts</string>
 
@@ -370,7 +367,6 @@
     <string name="routing_imported">已导入 {count} 条路由规则</string>
     <string name="routing_ip_invalid">无效 IP 规则</string>
     <string name="routing_ip_label">IP 规则</string>
-    <string name="routing_list_empty">还没有添加条目</string>
     <string name="routing_network_invalid">请选择受支持的网络类型</string>
     <string name="routing_network_label">网络类型</string>
     <string name="routing_network_unrestricted">不限</string>
@@ -392,7 +388,6 @@
     <!-- Run mode and proxy service -->
     <string name="error_android_lib_xray_lite_data_dir_missing">AndroidLibXrayLite 数据目录缺失</string>
     <string name="error_android_lib_xray_lite_start_failed">AndroidLibXrayLite 启动失败：%1$s</string>
-    <string name="proxy_error_dialog_copied">已复制到剪贴板</string>
     <string name="proxy_error_dialog_copy">复制日志</string>
     <string name="proxy_error_dialog_details">错误详情</string>
     <string name="proxy_error_dialog_device_info">设备与系统</string>
@@ -520,7 +515,6 @@
 
     <!-- Interface exclusions -->
     <string name="settings_ignored_interfaces">忽略接口设置</string>
-    <string name="settings_ignored_interfaces_empty">尚未配置忽略接口</string>
     <string name="settings_ignored_interfaces_input">接口名称</string>
     <string name="settings_ignored_interfaces_invalid">请输入 1–15 个 UTF-8 字节，不能包含空格、控制字符、斜杠、引号或反斜杠。使用 + 匹配前缀时，前面需要有名称。</string>
     <string name="settings_ignored_interfaces_none">未选择</string>
@@ -529,9 +523,7 @@
 
     <!-- Private addresses -->
     <string name="settings_private_addresses">私有地址设置</string>
-    <string name="settings_private_addresses_empty">还没有添加 CIDR 地址</string>
     <string name="settings_private_addresses_input">CIDR 地址</string>
-    <string name="settings_private_addresses_invalid">无效 CIDR</string>
     <string name="settings_private_addresses_none">未配置</string>
     <string name="settings_private_addresses_selected">已配置 {count} 条</string>
     <string name="settings_private_addresses_summary">私有地址不会进入代理核心，若需要请添加到下方</string>
@@ -582,9 +574,7 @@
     <!-- Connection test -->
     <string name="settings_connection_test">连接测试</string>
     <string name="settings_connection_test_concurrent">真连接测试并发</string>
-    <string name="settings_connection_test_concurrent_invalid">请输入 %1$d 至 %2$d 之间的整数</string>
     <string name="settings_connection_test_url">真连接测试 URL</string>
-    <string name="settings_connection_test_url_invalid">请输入有效的 HTTP 或 HTTPS URL</string>
 
     <!-- Connection observatory -->
     <string name="settings_observatory">连接观测</string>
@@ -596,7 +586,6 @@
     <string name="settings_observatory_least_load_timeout">leastLoad 探测超时</string>
     <string name="settings_observatory_least_ping_interval">leastPing 探测间隔</string>
     <string name="settings_observatory_least_ping_interval_summary">配置含 leastLoad 或故障转移时忽略此间隔</string>
-    <string name="settings_observatory_sampling_invalid">请输入 %1$d 至 %2$d 之间的整数</string>
 
     <!-- Service control -->
     <string name="settings_service_control">服务控制</string>
@@ -678,7 +667,6 @@
     <string name="proxy_app_list_mode_global">全应用模式</string>
     <string name="proxy_app_list_fake_dns_requires_global">ROOT 模式开启 FakeDNS 时仅支持全应用模式</string>
     <string name="proxy_app_list_mode_whitelist">白名单模式</string>
-    <string name="proxy_app_list_more_actions">更多操作</string>
     <string name="proxy_app_list_pick_installed_apps">从已安装应用中选择</string>
     <string name="proxy_app_list_picker_title">选择应用</string>
     <string name="proxy_app_list_refreshing">正在刷新…</string>
@@ -817,11 +805,9 @@
     <string name="settings_hide_launcher_icon_confirm">应用将从桌面消失。在拨号界面输入 %1$s 可打开应用，部分 OEM 系统需要「允许自启动/后台运行」权限</string>
 
     <!-- Logs -->
-    <string name="access_logs_title">访问日志</string>
     <string name="core_logs_title">核心日志</string>
     <string name="error_log_export_launcher_missing">日志导出请求器未注册</string>
     <string name="logcat_logs_title">Logcat</string>
-    <string name="logs_copied_to_clipboard">已复制到剪贴板</string>
     <string name="logs_count">{count} 条</string>
     <string name="logs_export">导出日志</string>
     <string name="logs_export_failed">日志导出失败</string>

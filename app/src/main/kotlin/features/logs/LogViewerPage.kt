@@ -77,7 +77,7 @@ fun AccessLogsPage(
     val context = LocalContext.current
     LogViewerPage(
         padding = padding,
-        title = stringResource(R.string.access_logs_title),
+        title = stringResource(R.string.settings_access_logs),
         repository = services.accessLogRepository,
         onClear = { context.clearCoreLogFile(XrayLogFile.Access) },
     )
@@ -117,7 +117,7 @@ private fun LogViewerPage(
     var logEntries by remember(repository) { mutableStateOf(repository.entries.value) }
     var paused by remember { mutableStateOf(false) }
     val displayedLogEntries = remember(logEntries) { logEntries.asReversed() }
-    val copiedMessage = stringResource(R.string.logs_copied_to_clipboard)
+    val copiedMessage = stringResource(R.string.common_copied)
     val exportDescription = stringResource(R.string.logs_export)
     val exportedMessage = stringResource(R.string.logs_exported)
     val exportFailedMessage = stringResource(R.string.logs_export_failed)

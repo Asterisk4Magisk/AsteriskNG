@@ -289,7 +289,7 @@ internal fun ProxyServerListToolsMenu(
 ) {
     IconDropdownMenu(
         symbol = MiuixIcons.Symbol.More,
-        contentDescription = stringResource(R.string.proxy_server_list_more),
+        contentDescription = stringResource(R.string.common_more_actions),
         entries = if (selectionOnly) {
             proxyServerSelectionMenuEntries(layout = null, sort = sort)
         } else {

@@ -301,7 +301,7 @@ internal fun SubscriptionGroupEditorDialog(
                                     .keepSubscriptionFieldVisible(viewportHeight),
                             )
                             AnimatedFieldMessage(
-                                stringResource(R.string.subscription_alias_filter_invalid).takeUnless { validAliasFilter },
+                                stringResource(R.string.common_error_invalid_regex).takeUnless { validAliasFilter },
                             ) {
                                 Text(
                                     text = it,
@@ -445,7 +445,7 @@ private fun SubscriptionGroupProxyPicker(
     val unavailable = selected != null && selected !in choices
     val ids = listOf(null) + choices.keys + listOfNotNull(selected.takeIf { unavailable })
     val notSpecified = stringResource(R.string.subscription_group_proxy_not_specified)
-    val unavailableLabel = stringResource(R.string.subscription_group_proxy_unavailable)
+    val unavailableLabel = stringResource(R.string.common_unavailable)
     DeferredDropdownPreference(
         title = title,
         items = ids.map { id ->

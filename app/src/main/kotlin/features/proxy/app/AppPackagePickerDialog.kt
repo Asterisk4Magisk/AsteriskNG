@@ -170,7 +170,7 @@ internal fun AppPackagePickerDialog(
                     actions = {
                         IconDropdownMenu(
                             symbol = MiuixIcons.Symbol.More,
-                            contentDescription = stringResource(R.string.proxy_app_list_more_actions),
+                            contentDescription = stringResource(R.string.common_more_actions),
                             entries = listOf(
                                 IconDropdownMenuEntry(
                                     title = stringResource(R.string.proxy_app_list_show_system_apps),

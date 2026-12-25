@@ -63,7 +63,7 @@ internal fun ProbeSettingsBottomSheet(
                     value = draft.url,
                     onValueChange = { onDraftChange(draft.copy(url = it)) },
                     label = stringResource(R.string.settings_connection_test_url),
-                    errorText = if (urlValid) null else stringResource(R.string.settings_connection_test_url_invalid),
+                    errorText = if (urlValid) null else stringResource(R.string.common_error_invalid_url),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 )
                 SettingsTextField(
@@ -71,7 +71,7 @@ internal fun ProbeSettingsBottomSheet(
                     onValueChange = { onDraftChange(draft.copy(concurrent = it)) },
                     label = stringResource(R.string.settings_connection_test_concurrent),
                     errorText = if (concurrent != null) null else stringResource(
-                        R.string.settings_connection_test_concurrent_invalid,
+                        R.string.common_error_integer_range,
                         ConnectionTestConcurrentRange.first,
                         ConnectionTestConcurrentRange.last,
                     ),
@@ -109,7 +109,7 @@ internal fun ProbeSettingsBottomSheet(
                     onValueChange = { onDraftChange(draft.copy(sampling = it)) },
                     label = stringResource(R.string.settings_observatory_least_load_sampling),
                     errorText = if (sampling != null) null else stringResource(
-                        R.string.settings_observatory_sampling_invalid,
+                        R.string.common_error_integer_range,
                         ObservatorySamplingRange.first,
                         ObservatorySamplingRange.last,
                     ),

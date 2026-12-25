@@ -38,7 +38,6 @@ internal fun IgnoredInterfacesBottomSheet(
                 description = stringResource(R.string.settings_ignored_interfaces_summary),
                 values = selectedInterfaces,
                 onValuesChange = onSelectedInterfacesChange,
-                emptyText = stringResource(R.string.settings_ignored_interfaces_empty),
                 validateInput = { value ->
                     if (isIgnoredInterfaceSelector(value)) null else invalidMessage
                 },

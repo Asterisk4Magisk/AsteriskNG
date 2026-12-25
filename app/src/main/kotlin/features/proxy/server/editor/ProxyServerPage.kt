@@ -113,7 +113,7 @@ fun ProxyServerPage(
     val allGroupsLabel = stringResource(R.string.proxy_editor_strategy_group_all_groups)
     val defaultProxyServerTemplate = stringResource(R.string.routing_default_proxy_server)
     val saveFailedMessage = stringResource(R.string.editor_switch_save_failed)
-    val targetUnavailableMessage = stringResource(R.string.editor_switch_target_unavailable)
+    val targetUnavailableMessage = stringResource(R.string.common_unavailable)
 
     val editingEntry = remember(activeServerId) {
         stateStore.state.value.proxyServers.firstOrNull { it.id == activeServerId }

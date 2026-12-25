@@ -37,7 +37,7 @@ internal fun LazyListScope.masqueProxyServer(masqueEdit: Masque) {
         ProxyEditorTextField("Headers", masqueEdit.headers, multiLine = true) {
             masqueEdit.headers = it
         }
-        ProxyEditorTextField(stringResource(R.string.proxy_editor_masque_remote_dns_optional), masqueEdit.remoteDNS) {
+        ProxyEditorTextField(stringResource(R.string.proxy_editor_remote_dns_optional), masqueEdit.remoteDNS) {
             masqueEdit.remoteDNS = it
         }
     }
