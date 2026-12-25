@@ -9,6 +9,7 @@ import features.proxy.server.usecase.importer.MihomoProviderOptions
 internal data class ProxyServerImportResult(
     val urlCount: Int,
     val servers: List<ProxyServer<*>>,
+    val skippedInsecureCount: Int = 0,
 )
 
 internal enum class ProxyServerImportSource(
@@ -37,7 +38,12 @@ internal data class ProxyServerImportContext(
     val providerDepth: Int = 0,
     val fetchedProviderUrls: Set<String> = emptySet(),
     val mihomoProviderOptions: List<MihomoProviderOptions> = emptyList(),
+    val tlsCertificatePinResolver: TlsCertificatePinResolver? = null,
 )
+
+internal fun interface TlsCertificatePinResolver {
+    suspend fun resolve(host: String, port: Int, sni: String?): String?
+}
 
 internal typealias ProxyServerPayloadParser = suspend (String, ProxyServerImportContext) -> ProxyServerImportResult
 

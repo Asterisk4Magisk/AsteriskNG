@@ -52,11 +52,13 @@ internal fun subscriptionInstallMessage(
     existingUrlTemplate: String,
     successTemplate: String,
     failedTemplate: String,
+    skippedInsecureTemplate: String,
 ): String {
     val updateMessage = subscriptionUpdateMessage(
         result = result.updateResult,
         successTemplate = successTemplate,
         failedTemplate = failedTemplate,
+        skippedInsecureTemplate = skippedInsecureTemplate,
     )
     val existingGroupName = result.existingGroupName ?: return updateMessage
     return listOf(

@@ -122,10 +122,7 @@ data class Hysteria2(
         require(url.parameters["security"].orEmpty().lowercase() in setOf("", "none", "tls")) {
             "Unsupported Hysteria2 security"
         }
-        require(!url.hasInsecureTlsFlag()) {
-            "Hysteria2 insecure is not supported"
-        }
-        this.pinSHA256 = url.parameters["pinSHA256"] ?: ""
+        this.pinSHA256 = url.tlsCertificatePin("pinSHA256", tls = true).orEmpty()
         this.alpn = url.parameters["alpn"].orEmpty()
         this.fp = url.parameters["fp"].orEmpty()
         this.ech = url.parameters["ech"].orEmpty().replace(' ', '+')

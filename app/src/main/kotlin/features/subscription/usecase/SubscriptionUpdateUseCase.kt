@@ -33,6 +33,8 @@ import kotlin.time.Clock
 
 private const val LogTag = "SubscriptionUpdateUseCase"
 
+private class EmptySubscriptionException(val skippedInsecureCount: Int, message: String) : IllegalArgumentException(message)
+
 internal suspend fun updateSubscriptions(
     groups: List<SubscriptionGroupState>,
     subscriptionFetcher: AndroidSubscriptionFetcher,
@@ -96,9 +98,12 @@ private suspend fun updateSubscriptionGroup(
                 ).text
             },
         )
-        require(importResult.servers.isNotEmpty()) {
-            "Subscription update imported no proxy servers " +
-                "parsedProxyServerCount=${importResult.urlCount} responseLength=${text.length}"
+        if (importResult.servers.isEmpty()) {
+            throw EmptySubscriptionException(
+                importResult.skippedInsecureCount,
+                "Subscription update imported no proxy servers parsedProxyServerCount=${importResult.urlCount} " +
+                    "skippedInsecureCount=${importResult.skippedInsecureCount} responseLength=${text.length}",
+            )
         }
         ProxyServerListSubscriptionUpdate(
             groupId = group.id,
@@ -106,6 +111,7 @@ private suspend fun updateSubscriptionGroup(
             urlCount = importResult.urlCount,
             servers = aliasFilter?.let(importResult.servers::filterSubscriptionAliases) ?: importResult.servers,
             remoteName = response.remoteName,
+            skippedInsecureCount = importResult.skippedInsecureCount,
         )
     }.onFailure { error ->
         AndroidAppLogger.warn(
@@ -161,13 +167,17 @@ internal fun subscriptionUpdateMessage(
     result: ProxyServerListSubscriptionUpdateResult,
     successTemplate: String,
     failedTemplate: String,
+    skippedInsecureTemplate: String,
 ): String {
     val template = if (result.failedGroupCount > 0) failedTemplate else successTemplate
-    return template.formatTemplate(
+    val message = template.formatTemplate(
         "groupCount" to result.updatedGroupCount,
         "failedCount" to result.failedGroupCount,
         "serverCount" to result.importedServerCount,
     )
+    val skipped = result.updates.sumOf { it.skippedInsecureCount } +
+        result.failures.sumOf { (it.error as? EmptySubscriptionException)?.skippedInsecureCount ?: 0 }
+    return if (skipped > 0) message + "\n" + skippedInsecureTemplate.formatTemplate("count" to skipped) else message
 }
 
 private fun SubscriptionGroupState.logIdentity(): String {

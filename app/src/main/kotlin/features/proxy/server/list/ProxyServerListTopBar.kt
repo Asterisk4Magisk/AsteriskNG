@@ -364,6 +364,7 @@ private suspend fun installSubscriptionFromText(
                 existingUrlTemplate = messages.subscriptionInstallExistingUrlTemplate,
                 successTemplate = messages.subscriptionUpdateResultTemplate,
                 failedTemplate = messages.subscriptionUpdateResultWithFailedTemplate,
+                skippedInsecureTemplate = messages.skippedInsecureTemplate,
             ),
         )
     }.onFailure { error ->
@@ -406,9 +407,13 @@ private suspend fun importProxyServers(
         }
     }
     tipNotifier.show(
-        messages.importResultTemplate.formatTemplate(
-            "serverCount" to importedCount,
-        ) + if (importResult.servers.any { it.usesXdrive }) "\n${messages.xdriveNotice}" else "",
+        buildList {
+            add(messages.importResultTemplate.formatTemplate("serverCount" to importedCount))
+            if (importResult.skippedInsecureCount > 0) {
+                add(messages.skippedInsecureTemplate.formatTemplate("count" to importResult.skippedInsecureCount))
+            }
+            if (importResult.servers.any { it.usesXdrive }) add(messages.xdriveNotice)
+        }.joinToString("\n"),
     )
 }
 
@@ -630,6 +635,7 @@ private fun updateSubscriptionGroups(
                 result = result,
                 successTemplate = messages.subscriptionUpdateResultTemplate,
                 failedTemplate = messages.subscriptionUpdateResultWithFailedTemplate,
+                skippedInsecureTemplate = messages.skippedInsecureTemplate,
             ),
         )
     }
