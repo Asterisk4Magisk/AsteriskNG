@@ -1,7 +1,7 @@
 // Copyright 2026, AsteriskNG contributors
 // SPDX-License-Identifier: GPL-3.0
 
-package utils
+package features.qr
 
 import android.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap

@@ -22,10 +22,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import utils.isEnabledFlag
-import utils.proxyUrlHost
-import utils.proxyUrlRemarks
-import utils.setProxyUrlHost
-import utils.toProxyUrlRemarks
 
 internal val VmessUrlCiphers = listOf("auto", "aes-128-gcm", "chacha20-poly1305")
 

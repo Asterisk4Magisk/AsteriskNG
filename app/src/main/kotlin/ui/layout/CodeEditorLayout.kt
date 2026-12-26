@@ -48,8 +48,6 @@ internal class CodeEditorFocusState(
 internal fun rememberCodeEditorFocusState(
     editorFocused: Boolean,
     clearEditorFocus: () -> Unit,
-    searchActive: Boolean = false,
-    backEnabled: Boolean = true,
 ): CodeEditorFocusState {
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -66,7 +64,7 @@ internal fun rememberCodeEditorFocusState(
     val backState = rememberNavigationEventState(NavigationEventInfo.None)
     NavigationBackHandler(
         state = backState,
-        isBackEnabled = backEnabled && expanded && !searchActive,
+        isBackEnabled = expanded,
         onBackCompleted = exit,
     )
     return CodeEditorFocusState(expanded, exit)

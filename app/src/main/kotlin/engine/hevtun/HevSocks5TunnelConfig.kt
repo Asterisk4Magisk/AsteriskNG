@@ -11,6 +11,13 @@ import engine.xray.logDirectoryPath
 import utils.writeAtomically
 import java.io.File
 
+internal const val HevSocks5TunnelConfigFileName = "tun2socks.yml"
+internal const val HevSocks5TunnelLogFileName = "tun2socks.log"
+
+private const val DefaultHevSocks5TunnelTcpReadWriteTimeoutMillis = 300_000
+private const val DefaultHevSocks5TunnelUdpReadWriteTimeoutMillis = 60_000
+private const val DefaultHevSocks5TunnelLogLevel = "warn"
+
 internal data class HevSocks5TunnelConfig(
     val configPath: String,
     val logPath: String,

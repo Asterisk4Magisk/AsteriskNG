@@ -11,7 +11,7 @@ import app.R
 import app.SubscriptionGroupState
 import features.proxy.server.model.StrategyGroupConstants
 import ui.text.formatTemplate
-import utils.nameFromSubscriptionUrl
+import features.subscription.nameFromSubscriptionUrl
 
 @Composable
 internal fun strategyGroupLabels(): Map<String, String> = mapOf(
@@ -50,4 +50,18 @@ internal fun ProxyServerState.displayNameWithGroup(
     }
     val groupName = groupNames[groupId] ?: unknownGroupName
     return "$proxyServerName ($groupName)"
+}
+
+/**
+ * Protocol label for proxy server cards. Compact (multi-column) cards use the same
+ * abbreviations as AsteriskMETA and AsteriskBOX; other names are returned unchanged.
+ */
+internal fun String.displayProxyServerProtocolName(compact: Boolean = false): String {
+    if (!compact) return this
+    return when (trim().lowercase().replace("_", "-").replace(" ", "-")) {
+        "ss", "shadowsocks" -> "SS"
+        "hysteria2", "hy2" -> "HY2"
+        "wireguard", "wire-guard", "wg" -> "WG"
+        else -> this
+    }
 }

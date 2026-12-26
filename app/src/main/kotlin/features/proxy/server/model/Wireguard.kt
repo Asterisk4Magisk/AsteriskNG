@@ -14,12 +14,8 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import utils.proxyUrlHost
-import utils.proxyUrlRemarks
 import utils.putIfNotBlank
-import utils.setProxyUrlHost
 import utils.toCsvValues
-import utils.toHostPortAddress
 
 @Serializable
 data class WireguardPeer(

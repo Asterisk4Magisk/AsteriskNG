@@ -13,8 +13,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import utils.decodeFlexibleBase64StringOrNull
 import utils.isEnabledFlag
-import utils.parseHostPort
-import utils.toProxyUrlRemarks
 
 object ProxyServerConstants {
     const val PROTOCOL_HTTP = "http"

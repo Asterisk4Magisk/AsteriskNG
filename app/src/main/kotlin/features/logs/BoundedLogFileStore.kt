@@ -5,6 +5,9 @@ package features.logs
 
 import java.io.File
 
+const val CoreLogMaxEntries = 8_000
+const val LogFileTrimExtraLines = 500
+
 internal class BoundedLogFileStore(
     private val file: () -> File?,
     private val logTag: String,

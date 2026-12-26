@@ -45,7 +45,6 @@ internal class JsonCodeEditorState(
 ) {
     private var editor: CodeEditor? = null
     private var retainedText = initialText
-    private var moveCursorToEnd = true
 
     var documentVersion by mutableIntStateOf(0)
         private set
@@ -84,22 +83,17 @@ internal class JsonCodeEditorState(
 
     fun snapshotText(): String = editor?.text?.toString() ?: retainedText
 
-    fun replaceText(text: String, placeCursorAtEnd: Boolean = true) {
+    fun replaceText(text: String) {
         if (text == retainedText && editor?.text?.toString() == text) return
         retainedText = text
-        moveCursorToEnd = placeCursorAtEnd
         editor?.let(::applyRetainedText)
         documentVersion += 1
     }
 
     private fun applyRetainedText(editor: CodeEditor) {
         editor.setText(retainedText)
-        if (moveCursorToEnd) {
-            val lastLine = editor.lineCount - 1
-            editor.setSelection(lastLine, editor.text.getColumnCount(lastLine), false)
-        } else {
-            editor.setSelection(0, 0, false)
-        }
+        val lastLine = editor.lineCount - 1
+        editor.setSelection(lastLine, editor.text.getColumnCount(lastLine), false)
     }
 }
 
@@ -107,7 +101,6 @@ internal class JsonCodeEditorState(
 internal fun JsonCodeEditor(
     state: JsonCodeEditorState,
     modifier: Modifier = Modifier,
-    readOnly: Boolean = false,
 ) {
     val colors = rememberJsonEditorColors()
     val colorScheme = remember(colors) { colors.toSoraColorScheme() }
@@ -138,7 +131,7 @@ internal fun JsonCodeEditor(
                 editor.isEnabled = true
                 editor.isFocusable = true
                 editor.isFocusableInTouchMode = true
-                editor.isEditable = !readOnly
+                editor.isEditable = true
             },
             onRelease = { editor ->
                 editor.bindState(null)

@@ -10,18 +10,22 @@ import engine.network.toSocksProxy
 import android.content.Context
 import data.AppSettingsPreferences
 import features.subscription.DefaultSubscriptionUserAgent
-import features.subscription.SubscriptionHttpException
 import features.subscription.hasSameSubscriptionOrigin
 import features.subscription.isSubscriptionRedirect
 import features.subscription.resolveSubscriptionRedirect
 import features.subscription.toSubscriptionRequestUrl
 import features.proxy.server.usecase.readProxyServerImportText
 import features.proxy.server.usecase.requireProxyServerImportSize
-import utils.decodeContentDispositionFilename
+import java.io.IOException
+import features.subscription.decodeContentDispositionFilename
 import utils.runCancellableHttpRequest
 import utils.encodeBase64
 import java.net.HttpURLConnection
 import java.net.URI
+
+internal class SubscriptionHttpException(
+    val statusCode: Int,
+) : IOException("HTTP $statusCode")
 
 internal class AndroidSubscriptionFetcher(
     private val installationHwid: String,

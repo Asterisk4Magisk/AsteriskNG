@@ -8,8 +8,19 @@ import features.proxy.server.usecase.ProxyServerImportContext
 import features.proxy.server.usecase.ProxyServerImportResult
 import features.proxy.server.usecase.ProxyServerImportSource
 import features.proxy.server.usecase.ProxyServerPayloadParser
+import utils.decodeFlexibleBase64StringOrNull
 
 private const val MaxMihomoProviderDepth = 2
+
+internal fun String.importPayloads(source: ProxyServerImportSource): List<String> {
+    return if (source.decodeBase64) {
+        listOfNotNull(trimStart(ImportByteOrderMark).decodeFlexibleBase64StringOrNull(), this).distinct()
+    } else {
+        listOf(this)
+    }
+}
+
+internal const val ImportByteOrderMark = '\uFEFF'
 
 internal suspend fun parseProxyServersFromPayloads(
     payloads: List<String>,

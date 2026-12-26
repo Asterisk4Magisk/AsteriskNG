@@ -9,10 +9,7 @@ import io.ktor.http.Url
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import utils.proxyUrlHost
-import utils.proxyUrlRemarks
 import utils.putIfNotBlank
-import utils.setProxyUrlHost
 
 internal val VlessFlows = listOf("", "xtls-rprx-vision", "xtls-rprx-vision-udp443")
 

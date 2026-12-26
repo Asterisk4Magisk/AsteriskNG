@@ -6,8 +6,6 @@ package features.proxy.server.model
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import kotlinx.serialization.Serializable
-import utils.proxyUrlHost
-import utils.proxyUrlRemarks
 
 @Serializable
 data class Socks(

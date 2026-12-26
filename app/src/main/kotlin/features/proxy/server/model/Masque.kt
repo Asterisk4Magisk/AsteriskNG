@@ -17,10 +17,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import utils.encodeBase64
-import utils.proxyUrlHost
-import utils.proxyUrlRemarks
 import utils.putIfNotBlank
-import utils.setProxyUrlHost
 import utils.toCsvValues
 
 /**

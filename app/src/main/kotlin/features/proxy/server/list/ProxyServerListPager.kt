@@ -79,7 +79,6 @@ internal fun ProxyServerListPager(
     tipNotifier: AndroidToastTipNotifier,
     scope: CoroutineScope,
     messages: ProxyServerListMessages,
-    resultKey: String,
     onSelectedServerIdChange: (Int) -> Unit,
     testingServerIds: Set<Int>,
     onTestServer: (ProxyServerState) -> Unit,
@@ -181,15 +180,13 @@ internal fun ProxyServerListPager(
             onDeleteServer = onDeleteServer,
             onCopy = ::copyServer,
             onEdit = { server ->
-                navigator?.navigateForResult(
-                    route = Route.ProxyServerEditor(
+                navigator?.push(
+                    Route.ProxyServerEditor(
                         ps = server.server,
                         serverId = server.id,
                         groupId = server.groupId,
                         returnGroupId = pageGroupId,
-                        resultKey = resultKey,
                     ),
-                    requestKey = resultKey,
                 )
             },
         )

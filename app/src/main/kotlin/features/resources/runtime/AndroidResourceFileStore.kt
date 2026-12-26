@@ -257,11 +257,9 @@ internal class AndroidResourceFileStore(
         }
     }
 
-    fun preparePaths(restoreBundledFiles: Boolean = true): XrayResourceFilePaths {
+    fun preparePaths(): XrayResourceFilePaths {
         dataDir.mkdirs()
-        if (restoreBundledFiles) {
-            ensureBundledFiles()
-        }
+        ensureBundledFiles()
         return currentPaths()
     }
 
@@ -341,10 +339,8 @@ internal fun Context.xrayResourceFilesDir(): File {
     return File(filesDir, "xray")
 }
 
-internal fun Context.prepareXrayResourceFilePaths(
-    restoreBundledFiles: Boolean = true,
-): XrayResourceFilePaths {
-    return AndroidResourceFileStore(this).preparePaths(restoreBundledFiles = restoreBundledFiles)
+internal fun Context.prepareXrayResourceFilePaths(): XrayResourceFilePaths {
+    return AndroidResourceFileStore(this).preparePaths()
 }
 
 internal fun Context.xrayResourceFilePaths(): XrayResourceFilePaths {

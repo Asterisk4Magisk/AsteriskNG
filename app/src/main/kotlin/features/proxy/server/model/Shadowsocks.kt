@@ -16,11 +16,6 @@ import utils.decodeFlexibleBase64ToStringOrRaw
 import utils.encodeBase64
 import utils.encodeUrlSafeBase64NoPadding
 import utils.isEnabledFlag
-import utils.parseHostPort
-import utils.proxyUrlHost
-import utils.proxyUrlRemarks
-import utils.setProxyUrlHost
-import utils.userInfoOrNull
 
 internal val ShadowsocksMethods = listOf(
     "aes-256-gcm",

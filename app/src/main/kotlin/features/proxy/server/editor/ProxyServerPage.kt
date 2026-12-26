@@ -86,7 +86,6 @@ fun ProxyServerPage(
     serverId: Int,
     groupId: Int? = null,
     returnGroupId: Int? = null,
-    resultKey: String,
 ) {
     val stateStore = LocalAppStateStore.current
     val appState by stateStore.collectAppState()
@@ -183,8 +182,7 @@ fun ProxyServerPage(
                 }
             }
         } else {
-            navigator.setResult(
-                resultKey,
+            navigator.finishProxyServerEdit(
                 ProxyServerEditResult(
                     serverId = activeServerId,
                     server = serverDraft,

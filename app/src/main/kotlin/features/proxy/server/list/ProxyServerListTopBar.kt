@@ -39,8 +39,8 @@ import features.proxy.server.usecase.ProxyServerImportFileUseCase
 import features.proxy.server.usecase.ProxyServerImportSource
 import features.proxy.server.usecase.createProxyServer
 import features.proxy.server.usecase.deleteDuplicateServersInGroup
-import features.proxy.server.usecase.deleteInvalidServersInGroup
 import features.proxy.server.usecase.importProxyServersFromText
+import features.proxy.server.usecase.invalidServerIdsInGroup
 import features.proxy.server.usecase.updatableSubscriptionGroups
 import features.proxy.server.usecase.withDeletedProxyServers
 import features.proxy.server.usecase.withImportedProxyServers
@@ -86,7 +86,6 @@ internal fun ProxyServerListTopBar(
     scope: CoroutineScope,
     backgroundScope: CoroutineScope,
     messages: ProxyServerListMessages,
-    resultKey: String,
     serviceOperationInProgress: Boolean,
     runProxyServiceOperation: (suspend () -> Unit) -> Unit,
     onSelectedGroupIdChange: (Int) -> Unit,
@@ -145,7 +144,6 @@ internal fun ProxyServerListTopBar(
                     scope = scope,
                     backgroundScope = backgroundScope,
                     messages = messages,
-                    resultKey = resultKey,
                 )
             }
             ProxyServerListToolsMenu(
@@ -219,25 +217,40 @@ private fun handleProxyServerListAddAction(
     scope: CoroutineScope,
     backgroundScope: CoroutineScope,
     messages: ProxyServerListMessages,
-    resultKey: String,
 ) {
+    fun importInBackground(text: String, source: ProxyServerImportSource) {
+        backgroundScope.launch {
+            runCatching {
+                if (
+                    installSubscriptionFromText(
+                        text = text,
+                        stateStore = stateStore,
+                        subscriptionFetcher = subscriptionFetcher,
+                        tipNotifier = tipNotifier,
+                        messages = messages,
+                    )
+                ) {
+                    return@runCatching
+                }
+                importProxyServers(
+                    text = text,
+                    source = source,
+                    groupState = groupState,
+                    subscriptionFetcher = subscriptionFetcher,
+                    updateAppState = updateAppState,
+                    tipNotifier = tipNotifier,
+                    messages = messages,
+                )
+            }.onFailure { error -> tipNotifier.showError(error) }
+        }
+    }
+
     when (action) {
         ProxyServerListAddAction.ScanQrCode -> {
             scope.launch {
                 runCatching { qrScanner() }
-                    .onSuccess { scanText ->
-                        if (scanText.isNullOrBlank()) return@onSuccess
-                        importProxyServersInBackground(
-                            text = scanText,
-                            source = ProxyServerImportSource.QrCode,
-                            groupState = groupState,
-                            stateStore = stateStore,
-                            subscriptionFetcher = subscriptionFetcher,
-                            updateAppState = updateAppState,
-                            tipNotifier = tipNotifier,
-                            backgroundScope = backgroundScope,
-                            messages = messages,
-                        )
+                    .onSuccess { text ->
+                        if (!text.isNullOrBlank()) importInBackground(text, ProxyServerImportSource.QrCode)
                     }
                     .onFailure { error -> tipNotifier.showError(error) }
             }
@@ -245,18 +258,7 @@ private fun handleProxyServerListAddAction(
 
         ProxyServerListAddAction.Clipboard -> {
             scope.launch {
-                val text = clipboard.getPlainText().orEmpty()
-                importProxyServersInBackground(
-                    text = text,
-                    source = ProxyServerImportSource.Clipboard,
-                    groupState = groupState,
-                    stateStore = stateStore,
-                    subscriptionFetcher = subscriptionFetcher,
-                    updateAppState = updateAppState,
-                    tipNotifier = tipNotifier,
-                    backgroundScope = backgroundScope,
-                    messages = messages,
-                )
+                importInBackground(clipboard.getPlainText().orEmpty(), ProxyServerImportSource.Clipboard)
             }
         }
 
@@ -264,19 +266,7 @@ private fun handleProxyServerListAddAction(
             scope.launch {
                 runCatching { proxyServerImportFileUseCase.readText() }
                     .onSuccess { text ->
-                        text?.let {
-                            importProxyServersInBackground(
-                                text = it,
-                                source = ProxyServerImportSource.File,
-                                groupState = groupState,
-                                stateStore = stateStore,
-                                subscriptionFetcher = subscriptionFetcher,
-                                updateAppState = updateAppState,
-                                tipNotifier = tipNotifier,
-                                backgroundScope = backgroundScope,
-                                messages = messages,
-                            )
-                        }
+                        if (text != null) importInBackground(text, ProxyServerImportSource.File)
                     }
                     .onFailure { error -> tipNotifier.showError(error) }
             }
@@ -284,8 +274,8 @@ private fun handleProxyServerListAddAction(
 
         else -> {
             val serverId = proxyListState.nextProxyServerId
-            navigator.navigateForResult(
-                route = Route.ProxyServerEditor(
+            navigator.push(
+                Route.ProxyServerEditor(
                     ps = createProxyServer(action),
                     serverId = serverId,
                     groupId = if (groupState.isAllGroupsSelected) {
@@ -294,48 +284,9 @@ private fun handleProxyServerListAddAction(
                         groupState.selectedGroup.id
                     },
                     returnGroupId = groupState.selectedTabId,
-                    resultKey = resultKey,
                 ),
-                requestKey = resultKey,
             )
         }
-    }
-}
-
-private fun importProxyServersInBackground(
-    text: String,
-    source: ProxyServerImportSource,
-    groupState: ProxyServerListGroups,
-    stateStore: AndroidAppStateStore,
-    subscriptionFetcher: AndroidSubscriptionFetcher,
-    updateAppState: ((AppState) -> AppState) -> Unit,
-    tipNotifier: AndroidToastTipNotifier,
-    backgroundScope: CoroutineScope,
-    messages: ProxyServerListMessages,
-) {
-    backgroundScope.launch {
-        runCatching {
-            if (
-                installSubscriptionFromText(
-                    text = text,
-                    stateStore = stateStore,
-                    subscriptionFetcher = subscriptionFetcher,
-                    tipNotifier = tipNotifier,
-                    messages = messages,
-                )
-            ) {
-                return@runCatching
-            }
-            importProxyServers(
-                text = text,
-                source = source,
-                groupState = groupState,
-                subscriptionFetcher = subscriptionFetcher,
-                updateAppState = updateAppState,
-                tipNotifier = tipNotifier,
-                messages = messages,
-            )
-        }.onFailure { error -> tipNotifier.showError(error) }
     }
 }
 
@@ -522,33 +473,27 @@ private fun handleProxyServerListToolAction(
             )
         }
 
-        ProxyServerListToolAction.DeleteInvalidServers -> {
-            deleteInvalidServers(
-                servers = groupState.currentGroupServers,
+        ProxyServerListToolAction.DeleteInvalidServers,
+        ProxyServerListToolAction.DeleteAllServers,
+        -> {
+            val proxyServiceUseCase = services?.proxyServiceUseCase ?: return
+            val invalidOnly = action == ProxyServerListToolAction.DeleteInvalidServers
+            val servers = if (!invalidOnly && groupState.isAllGroupsSelected) {
+                proxyListState.proxyServers
+            } else {
+                groupState.currentGroupServers
+            }
+            val serverIds = servers.mapTo(mutableSetOf()) { it.id }
+            deleteServersByIds(
+                serverIds = if (invalidOnly) stateStore.state.value.proxyServers.invalidServerIdsInGroup(serverIds) else serverIds,
                 stateStore = stateStore,
                 updateAppState = updateAppState,
-                proxyServiceUseCase = services?.proxyServiceUseCase ?: return,
+                proxyServiceUseCase = proxyServiceUseCase,
                 tipNotifier = tipNotifier,
                 scope = scope,
-                messages = messages,
-                serviceOperationInProgress = serviceOperationInProgress,
-                runProxyServiceOperation = runProxyServiceOperation,
-            )
-        }
-
-        ProxyServerListToolAction.DeleteAllServers -> {
-            deleteAllServers(
-                servers = if (groupState.isAllGroupsSelected) {
-                    proxyListState.proxyServers
-                } else {
-                    groupState.currentGroupServers
-                },
-                stateStore = stateStore,
-                updateAppState = updateAppState,
-                proxyServiceUseCase = services?.proxyServiceUseCase ?: return,
-                tipNotifier = tipNotifier,
-                scope = scope,
-                messages = messages,
+                deletedTemplate = if (invalidOnly) messages.invalidServersDeletedTemplate else messages.allServersDeletedTemplate,
+                emptyMessage = if (invalidOnly) messages.noInvalidServers else messages.noServersToDelete,
+                serviceStoppedMessage = messages.serviceStopped,
                 serviceOperationInProgress = serviceOperationInProgress,
                 runProxyServiceOperation = runProxyServiceOperation,
             )
@@ -658,60 +603,6 @@ private fun copyCurrentGroupUrls(
     }
 }
 
-private fun deleteInvalidServers(
-    servers: List<ProxyServerState>,
-    stateStore: AndroidAppStateStore,
-    updateAppState: ((AppState) -> AppState) -> Unit,
-    proxyServiceUseCase: ProxyServiceUseCase,
-    tipNotifier: AndroidToastTipNotifier,
-    scope: CoroutineScope,
-    messages: ProxyServerListMessages,
-    serviceOperationInProgress: Boolean,
-    runProxyServiceOperation: (suspend () -> Unit) -> Unit,
-) {
-    val currentGroupServerIds = servers.map { server -> server.id }.toSet()
-    val previewResult = stateStore.state.value.proxyServers.deleteInvalidServersInGroup(currentGroupServerIds)
-    deleteServersByIds(
-        serverIds = previewResult.removedServerIds,
-        stateStore = stateStore,
-        updateAppState = updateAppState,
-        proxyServiceUseCase = proxyServiceUseCase,
-        tipNotifier = tipNotifier,
-        scope = scope,
-        deletedTemplate = messages.invalidServersDeletedTemplate,
-        emptyMessage = messages.noInvalidServers,
-        serviceStoppedMessage = messages.serviceStopped,
-        serviceOperationInProgress = serviceOperationInProgress,
-        runProxyServiceOperation = runProxyServiceOperation,
-    )
-}
-
-private fun deleteAllServers(
-    servers: List<ProxyServerState>,
-    stateStore: AndroidAppStateStore,
-    updateAppState: ((AppState) -> AppState) -> Unit,
-    proxyServiceUseCase: ProxyServiceUseCase,
-    tipNotifier: AndroidToastTipNotifier,
-    scope: CoroutineScope,
-    messages: ProxyServerListMessages,
-    serviceOperationInProgress: Boolean,
-    runProxyServiceOperation: (suspend () -> Unit) -> Unit,
-) {
-    deleteServersByIds(
-        serverIds = servers.map { server -> server.id }.toSet(),
-        stateStore = stateStore,
-        updateAppState = updateAppState,
-        proxyServiceUseCase = proxyServiceUseCase,
-        tipNotifier = tipNotifier,
-        scope = scope,
-        deletedTemplate = messages.allServersDeletedTemplate,
-        emptyMessage = messages.noServersToDelete,
-        serviceStoppedMessage = messages.serviceStopped,
-        serviceOperationInProgress = serviceOperationInProgress,
-        runProxyServiceOperation = runProxyServiceOperation,
-    )
-}
-
 private fun deleteServersByIds(
     serverIds: Set<Int>,
     stateStore: AndroidAppStateStore,
@@ -725,12 +616,13 @@ private fun deleteServersByIds(
     serviceOperationInProgress: Boolean,
     runProxyServiceOperation: (suspend () -> Unit) -> Unit,
 ) {
-    val stateSnapshot = stateStore.state.value
-    val existingServerIds = stateSnapshot.proxyServers
-        .asSequence()
+    fun AppState.existingTargetIds() = proxyServers.asSequence()
         .map { server -> server.id }
         .filter { serverId -> serverId in serverIds }
         .toSet()
+
+    val stateSnapshot = stateStore.state.value
+    val existingServerIds = stateSnapshot.existingTargetIds()
     if (existingServerIds.isEmpty()) {
         scope.launch { tipNotifier.show(emptyMessage) }
         return
@@ -739,11 +631,7 @@ private fun deleteServersByIds(
     fun applyDeleteAndNotify() {
         var removedCount = 0
         updateAppState { state ->
-            val deletedServerIds = state.proxyServers
-                .asSequence()
-                .map { server -> server.id }
-                .filter { serverId -> serverId in serverIds }
-                .toSet()
+            val deletedServerIds = state.existingTargetIds()
             removedCount = deletedServerIds.size
             state.withDeletedProxyServers(deletedServerIds)
         }

@@ -11,6 +11,11 @@ import system.toAndroidUserId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+data class AndroidUserSpace(
+    val id: Int,
+    val name: String,
+)
+
 class AndroidUserSpaceRepository(context: Context) {
     private val appContext = context.applicationContext
 

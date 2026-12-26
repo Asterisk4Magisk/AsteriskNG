@@ -16,6 +16,8 @@ import android.os.Build
 import app.R
 import system.AndroidLauncherIcon
 
+internal const val ResourceFileDownloadCancelAction = "app.action.CANCEL_RESOURCE_FILE_DOWNLOAD"
+
 internal class AndroidResourceFileDownloadNotifier(
     context: Context,
 ) {
@@ -55,7 +57,7 @@ internal class AndroidResourceFileDownloadNotifier(
         }
         lastProgressNotifyAt = now
         notificationManager.notify(
-            ResourceFileDownloadNotificationId,
+            NotificationId,
             baseBuilder(
                 icon = android.R.drawable.stat_sys_download,
                 title = appContext.getString(R.string.resource_file_download_notification_title),
@@ -78,13 +80,13 @@ internal class AndroidResourceFileDownloadNotifier(
 
     /** Completed and cancelled updates leave nothing behind; only failures stay visible. */
     fun dismiss() {
-        notificationManager.cancel(ResourceFileDownloadNotificationId)
+        notificationManager.cancel(NotificationId)
     }
 
     fun showFailed(message: String) {
         if (!canNotify()) return
         notificationManager.notify(
-            ResourceFileDownloadNotificationId,
+            NotificationId,
             terminalBuilder(
                 icon = android.R.drawable.stat_notify_error,
                 title = appContext.getString(R.string.resource_file_download_notification_title),
@@ -99,7 +101,7 @@ internal class AndroidResourceFileDownloadNotifier(
         title: String,
         text: String,
     ): Notification.Builder {
-        return Notification.Builder(appContext, ResourceFileDownloadNotificationChannelId)
+        return Notification.Builder(appContext, ChannelId)
             .setSmallIcon(icon)
             .setContentTitle(title)
             .setContentText(text)
@@ -126,7 +128,8 @@ internal class AndroidResourceFileDownloadNotifier(
     }
 
     private companion object {
-        private const val ChannelId = ResourceFileDownloadNotificationChannelId
-        private const val ProgressNotifyIntervalMillis = ResourceFileDownloadProgressNotifyIntervalMillis
+        private const val ChannelId = "resource_file_download"
+        private const val NotificationId = 2001
+        private const val ProgressNotifyIntervalMillis = 500L
     }
 }

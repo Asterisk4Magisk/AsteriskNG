@@ -29,7 +29,7 @@ import ui.layout.LocalPageBackdrop
 import app.R
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import utils.generateQrCodeImageBitmap
+import features.qr.generateQrCodeImageBitmap
 
 @Composable
 internal fun ProxyServerQrCodeDialog(

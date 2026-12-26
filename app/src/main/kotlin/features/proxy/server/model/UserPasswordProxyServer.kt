@@ -13,7 +13,6 @@ import kotlinx.serialization.json.put
 import utils.decodeFlexibleBase64ToStringOrRaw
 import utils.encodeUrlSafeBase64NoPadding
 import utils.putIfNotBlank
-import utils.setProxyUrlHost
 
 // Shared by the HTTP and SOCKS servers, which carry the same address and optional credentials.
 

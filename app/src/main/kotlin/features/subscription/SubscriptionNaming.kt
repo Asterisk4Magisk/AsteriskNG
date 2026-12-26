@@ -1,9 +1,10 @@
 // Copyright 2026, AsteriskNG contributors
 // SPDX-License-Identifier: GPL-3.0
 
-package utils
+package features.subscription
 
 import java.net.URI
+import utils.decodeUrlComponentPreservingPlus
 
 /**
  * Resolve a display name for a subscription group from a remote HTTP response.

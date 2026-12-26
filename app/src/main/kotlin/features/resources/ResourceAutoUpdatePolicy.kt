@@ -4,11 +4,9 @@
 package features.resources
 
 import java.math.BigDecimal
-import java.net.SocketException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import utils.isTransientDownloadFailure
 
 internal fun resourceAutoUpdateIntervalMillis(enabled: Boolean, hours: String): Long? {
     if (!enabled || hours.length > 64) return null
@@ -18,14 +16,7 @@ internal fun resourceAutoUpdateIntervalMillis(enabled: Boolean, hours: String): 
 }
 
 internal fun isTransientResourceUpdateFailure(error: Throwable): Boolean =
-    generateSequence(error) { it.cause }.take(16).any { cause ->
-        cause is SocketException || cause is SocketTimeoutException || cause is UnknownHostException ||
-            HttpStatus.find(cause.message.orEmpty())?.groupValues?.get(1)?.toIntOrNull()?.let { code ->
-                code == 408 || code == 429 || code in 500..599
-            } == true
-    }
-
-private val HttpStatus = Regex("""(?i)\bHTTP\s+(\d{3})\b""")
+    generateSequence(error) { it.cause }.take(16).any(Throwable::isTransientDownloadFailure)
 
 internal enum class ResourceAutoUpdateOutcome { Success, Retry, Failed, Cancelled }
 
@@ -33,8 +24,8 @@ internal class ResourceAutoUpdateRunner(
     private val completed: (String) -> Boolean,
     private val record: (String) -> Unit,
     private val shouldContinue: () -> Boolean,
-    private val attempts: (String) -> Int = { 0 },
-    private val recordAttempt: (String) -> Unit = {},
+    private val attempts: (String) -> Int,
+    private val recordAttempt: (String) -> Unit,
     private val update: suspend (String) -> ResourceAutoUpdateOutcome,
 ) {
     suspend fun run(targets: List<String>): ResourceAutoUpdateOutcome {

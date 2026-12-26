@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.AppState
 import app.LocalAppServices
 import app.LocalAppStateStore
 import app.LocalNavigator
@@ -50,6 +51,7 @@ import engine.proxy.latency.AndroidProxyLatencyTester
 import engine.proxy.latency.ProxyServerLatencyTestMode
 import features.proxy.server.usecase.restartProxyServiceAfterSelection
 import features.proxy.server.usecase.runProxyServerLatencyTest
+import features.proxy.server.usecase.withSavedProxyServer
 import features.subscription.DefaultSubscriptionGroupId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -68,8 +70,6 @@ import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageListPadding
 import ui.layout.pageReadableWidth
 import ui.text.formatTemplate
-
-private const val ProxyServerEditResultKey = "proxy-server-edit-result"
 
 @Composable
 fun ProxyServerListPage(
@@ -285,7 +285,6 @@ internal fun ProxyServerListContent(
 
     if (navigator != null) ProxyServerEditResultHandler(
         navigator = navigator,
-        resultKey = ProxyServerEditResultKey,
         messages = messages,
         updateAppState = updateAppState,
         tipNotifier = tipNotifier,
@@ -415,7 +414,6 @@ internal fun ProxyServerListContent(
                 scope = scope,
                 backgroundScope = appScope,
                 messages = messages,
-                resultKey = ProxyServerEditResultKey,
                 serviceOperationInProgress = serviceOperationInProgress,
                 runProxyServiceOperation = ::runProxyServiceOperation,
                 onSelectedGroupIdChange = { selectedGroupId = it },
@@ -462,7 +460,6 @@ internal fun ProxyServerListContent(
                     tipNotifier = tipNotifier,
                     scope = scope,
                     messages = messages,
-                    resultKey = ProxyServerEditResultKey,
                     onSelectedServerIdChange = ::selectServer,
                     testingServerIds = testingServers.keys,
                     onTestServer = ::testServer,
@@ -482,5 +479,38 @@ internal fun ProxyServerListContent(
                 deleteProxyServer(server)
             },
         )
+    }
+}
+
+@Composable
+internal fun ProxyServerEditResultHandler(
+    navigator: Navigator,
+    messages: ProxyServerListMessages,
+    updateAppState: ((AppState) -> AppState) -> Unit,
+    tipNotifier: AndroidToastTipNotifier,
+    onSelectedGroupIdChange: (Int) -> Unit,
+) {
+    LaunchedEffect(navigator, tipNotifier, messages.savedTemplate, messages.joinedTemplate) {
+        navigator.collectProxyServerEdits { result ->
+            var existingGroupId = result.groupId
+            var wasExisting = false
+            updateAppState { state ->
+                val applyResult = state.withSavedProxyServer(
+                    serverId = result.serverId,
+                    server = result.server,
+                    groupId = result.groupId,
+                )
+                wasExisting = applyResult.wasExisting
+                existingGroupId = applyResult.existingGroupId
+                applyResult.state
+            }
+            if (wasExisting) {
+                onSelectedGroupIdChange(result.returnGroupId ?: existingGroupId ?: DefaultSubscriptionGroupId)
+                tipNotifier.show(messages.savedTemplate.formatTemplate("name" to result.server.getInfo().remarks))
+            } else if (result.groupId != null) {
+                onSelectedGroupIdChange(result.returnGroupId ?: result.groupId)
+                tipNotifier.show(messages.joinedTemplate.formatTemplate("name" to result.server.getInfo().remarks))
+            }
+        }
     }
 }

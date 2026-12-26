@@ -13,11 +13,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import utils.proxyUrlHost
-import utils.proxyUrlRemarks
 import utils.putIfNotBlank
-import utils.setProxyUrlHost
-import utils.userInfoOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

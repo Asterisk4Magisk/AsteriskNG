@@ -7,7 +7,7 @@ import features.proxy.server.model.Wireguard
 import features.proxy.server.usecase.EmptyProxyServerImportResult
 import features.proxy.server.usecase.ProxyServerImportContext
 import features.proxy.server.usecase.ProxyServerImportResult
-import utils.parseHostPort
+import features.proxy.server.model.parseHostPort
 
 internal suspend fun parseWireguardConfig(text: String, context: ProxyServerImportContext): ProxyServerImportResult {
     val lines = text.removePrefix("\uFEFF").lineSequence()

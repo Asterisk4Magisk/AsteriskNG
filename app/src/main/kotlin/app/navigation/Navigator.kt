@@ -3,15 +3,15 @@
 
 package app.navigation
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import top.yukonga.miuix.kmp.nav.core.NavKey
 
 class Navigator(
     val backStack: MutableList<NavKey>,
 ) {
-    private val resultBus = mutableMapOf<String, MutableSharedFlow<Any>>()
+    private val pendingProxyServerEdit = MutableStateFlow<ProxyServerEditResult?>(null)
 
     /**
      * Push a key onto the back stack.
@@ -32,34 +32,18 @@ class Navigator(
         }
     }
 
-    /**
-     * Navigate expecting a result. Caller should subscribe via observeResult(requestKey).
-     */
-    fun navigateForResult(route: Route, requestKey: String) {
-        ensureChannel(requestKey)
-        push(route)
-    }
-
-    /**
-     * Set a result for the given request and then pop.
-     */
-    fun <T : Any> setResult(requestKey: String, value: T) {
-        ensureChannel(requestKey).tryEmit(value)
+    fun finishProxyServerEdit(result: ProxyServerEditResult) {
+        pendingProxyServerEdit.value = result
         pop()
     }
 
-    /**
-     * Observe results for a given request key as a SharedFlow.
-     */
-    @Suppress("UNCHECKED_CAST")
-    fun <T : Any> observeResult(requestKey: String): SharedFlow<T> = ensureChannel(requestKey) as SharedFlow<T>
-
-    /**
-     * Clear the last emitted result for the request key.
-     */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    fun clearResult(requestKey: String) {
-        ensureChannel(requestKey).resetReplayCache()
+    suspend fun collectProxyServerEdits(onEdit: suspend (ProxyServerEditResult) -> Unit) {
+        // Claim one save at a time, even when consecutive edits have identical values.
+        val edits = pendingProxyServerEdit.filterNotNull()
+        while (true) {
+            val result = edits.first()
+            if (pendingProxyServerEdit.compareAndSet(result, null)) onEdit(result)
+        }
     }
 
     internal fun selectMainPage(select: () -> Unit) {
@@ -70,6 +54,4 @@ class Navigator(
     fun current() = backStack.lastOrNull()
 
     fun backStackSize() = backStack.size
-
-    private fun ensureChannel(key: String): MutableSharedFlow<Any> = resultBus.getOrPut(key) { MutableSharedFlow(replay = 1, extraBufferCapacity = 0) }
 }

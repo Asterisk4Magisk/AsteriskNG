@@ -61,6 +61,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Replace
 import top.yukonga.miuix.kmp.icon.symbol.Reset
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import ui.components.DropdownPreference
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
@@ -311,34 +312,8 @@ internal fun ResourceFileCard(
                 onClick = onUpdate,
             )
         }
-        IconButton(
-            enabled = cardActionsEnabled,
-            onClick = onReplace,
-        ) {
-            Icon(
-                painter = rememberSymbolPainter(MiuixIcons.Symbol.Replace),
-                contentDescription = stringResource(R.string.common_replace),
-                tint = if (!cardActionsEnabled) {
-                    MiuixTheme.colorScheme.disabledOnSecondaryVariant
-                } else {
-                    MiuixTheme.colorScheme.onSurface
-                },
-            )
-        }
-        IconButton(
-            enabled = cardActionsEnabled,
-            onClick = onRestore,
-        ) {
-            Icon(
-                painter = rememberSymbolPainter(MiuixIcons.Symbol.Reset),
-                contentDescription = stringResource(R.string.common_restore),
-                tint = if (!cardActionsEnabled) {
-                    MiuixTheme.colorScheme.disabledOnSecondaryVariant
-                } else {
-                    MiuixTheme.colorScheme.onSurface
-                },
-            )
-        }
+        ResourceFileActionButton(MiuixIcons.Symbol.Replace, R.string.common_replace, cardActionsEnabled, onReplace)
+        ResourceFileActionButton(MiuixIcons.Symbol.Reset, R.string.common_restore, cardActionsEnabled, onRestore)
     }
 }
 
@@ -525,48 +500,31 @@ internal fun CustomResourceFileCard(
                 onClick = { onUpdate(fileStatus.file) },
             )
         }
-        IconButton(
-            enabled = cardActionsEnabled,
-            onClick = { onReplace(fileStatus.file) },
-        ) {
-            Icon(
-                painter = rememberSymbolPainter(MiuixIcons.Symbol.Replace),
-                contentDescription = stringResource(R.string.common_replace),
-                tint = if (!cardActionsEnabled) {
-                    MiuixTheme.colorScheme.disabledOnSecondaryVariant
-                } else {
-                    MiuixTheme.colorScheme.onSurface
-                },
-            )
+        ResourceFileActionButton(MiuixIcons.Symbol.Replace, R.string.common_replace, cardActionsEnabled) {
+            onReplace(fileStatus.file)
         }
-        IconButton(
-            enabled = cardActionsEnabled,
-            onClick = { onEdit(fileStatus.file) },
-        ) {
-            Icon(
-                painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit),
-                contentDescription = stringResource(R.string.common_edit),
-                tint = if (!cardActionsEnabled) {
-                    MiuixTheme.colorScheme.disabledOnSecondaryVariant
-                } else {
-                    MiuixTheme.colorScheme.onSurface
-                },
-            )
+        ResourceFileActionButton(MiuixIcons.Symbol.Edit, R.string.common_edit, cardActionsEnabled) {
+            onEdit(fileStatus.file)
         }
-        IconButton(
-            enabled = cardActionsEnabled,
-            onClick = { onDelete(fileStatus.file) },
-        ) {
-            Icon(
-                painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                contentDescription = stringResource(R.string.common_delete),
-                tint = if (!cardActionsEnabled) {
-                    MiuixTheme.colorScheme.disabledOnSecondaryVariant
-                } else {
-                    MiuixTheme.colorScheme.onSurface
-                },
-            )
+        ResourceFileActionButton(MiuixIcons.Symbol.Delete, R.string.common_delete, cardActionsEnabled) {
+            onDelete(fileStatus.file)
         }
+    }
+}
+
+@Composable
+private fun ResourceFileActionButton(
+    symbol: VariableSymbol,
+    descriptionResId: Int,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    IconButton(enabled = enabled, onClick = onClick) {
+        Icon(
+            painter = rememberSymbolPainter(symbol),
+            contentDescription = stringResource(descriptionResId),
+            tint = if (enabled) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.disabledOnSecondaryVariant,
+        )
     }
 }
 
@@ -577,20 +535,12 @@ private fun ResourceFileUpdateAction(
     onClick: () -> Unit,
 ) {
     when (updateState) {
-        ResourceFileUpdateDisplayState.Idle -> IconButton(
+        ResourceFileUpdateDisplayState.Idle -> ResourceFileActionButton(
+            symbol = MiuixIcons.Symbol.Refresh,
+            descriptionResId = R.string.common_update,
             enabled = enabled,
             onClick = onClick,
-        ) {
-            Icon(
-                painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
-                contentDescription = stringResource(R.string.common_update),
-                tint = if (enabled) {
-                    MiuixTheme.colorScheme.onSurface
-                } else {
-                    MiuixTheme.colorScheme.disabledOnSecondaryVariant
-                },
-            )
-        }
+        )
 
         ResourceFileUpdateDisplayState.Queued -> IconButton(
             enabled = false,

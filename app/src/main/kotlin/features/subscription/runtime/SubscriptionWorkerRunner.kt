@@ -5,7 +5,8 @@ package features.subscription.runtime
 
 import app.AppState
 import features.proxy.server.usecase.ProxyServerListSubscriptionUpdateResult
-import features.subscription.isTransientSubscriptionFailure
+import utils.isRetryableHttpStatus
+import utils.isTransientConnectionFailure
 
 internal enum class SubscriptionWorkerResult {
     SUCCESS,
@@ -33,3 +34,9 @@ internal class SubscriptionWorkerRunner(
         }
     }
 }
+
+private fun isTransientSubscriptionFailure(error: Throwable): Boolean =
+    generateSequence(error) { it.cause }.any { cause ->
+        cause.isTransientConnectionFailure() ||
+            (cause is SubscriptionHttpException && isRetryableHttpStatus(cause.statusCode))
+    }

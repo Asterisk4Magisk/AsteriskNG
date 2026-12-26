@@ -9,10 +9,6 @@ import io.ktor.http.Url
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import utils.proxyUrlHost
-import utils.proxyUrlRemarks
-import utils.setProxyUrlHost
-import utils.userInfoOrNull
 
 @Serializable
 data class Trojan(
