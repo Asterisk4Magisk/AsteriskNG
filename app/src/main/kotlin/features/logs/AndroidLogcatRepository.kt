@@ -106,7 +106,7 @@ internal object AndroidLogcatRepository : InMemoryCoreLogRepository() {
             replaceEntries(readPersistedEntries())
             return
         }
-        lines.mapNotNull(::decodeLogLine).forEach { entry ->
+        lines.mapNotNull(::decodeLogcatLine).forEach { entry ->
             // Already persisted, so only shown here.
             super.append(entry.level, entry.message, entry.time)
         }
@@ -126,7 +126,7 @@ internal object AndroidLogcatRepository : InMemoryCoreLogRepository() {
     private fun readPersistedEntries(): List<CoreLogEntry> {
         return logFile.readAllLines()
             .mapIndexedNotNull { index, line ->
-                decodeLogLine(line)?.copy(id = index + 1L)
+                decodeLogcatLine(line)?.copy(id = index + 1L)
             }
     }
 }
@@ -244,7 +244,7 @@ private fun encodeLogLine(time: String, level: String, message: String): String 
     return listOf(time, level, message.encodeBase64()).joinToString(LogcatFieldSeparator.toString())
 }
 
-private fun decodeLogLine(line: String): CoreLogEntry? {
+internal fun decodeLogcatLine(line: String): CoreLogEntry? {
     val fields = line.split(LogcatFieldSeparator, limit = 3)
     if (fields.size != 3) {
         return null

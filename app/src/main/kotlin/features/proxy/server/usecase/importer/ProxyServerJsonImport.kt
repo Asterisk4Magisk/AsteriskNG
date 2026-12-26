@@ -51,7 +51,6 @@ internal suspend fun parseProxyServersFromJsonConfig(
         return EmptyProxyServerImportResult
     }
 
-    var failedCount = 0
     val servers = configs.mapIndexedNotNull { index, config ->
         runCatching {
             val server = Custom(
@@ -63,19 +62,13 @@ internal suspend fun parseProxyServersFromJsonConfig(
                 throw IllegalArgumentException("Basic validation failed: ${issues.joinToString { it.error.name }}")
             }
             server
-        }.onFailure { error ->
-            failedCount += 1
-            AndroidAppLogger.warn(
-                LogTag,
-                "Failed to import custom ${source.logName} JSON config index=$index",
-                error,
-            )
         }.getOrNull()
     }
+    val failedCount = configs.size - servers.size
     if (failedCount > 0) {
         AndroidAppLogger.warn(
             LogTag,
-            "Imported ${servers.size} ${source.logName} custom JSON configs, skipped $failedCount/${configs.size} failed configs",
+            "JSON import skipped entries | source=${source.logName} imported=${servers.size} skipped=$failedCount",
         )
     }
     return ProxyServerImportResult(

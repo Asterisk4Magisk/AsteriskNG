@@ -138,6 +138,7 @@ class ProxyTrafficStatsService : Service() {
         monitor.start {
             var lastPollAt = SystemClock.elapsedRealtime()
             var failures = 0
+            var failureLogged = false
             // The first query returns bytes counted before sampling (re)started, e.g. while the
             // screen was off; they belong to the total, not to the current speed.
             var catchUp = true
@@ -166,13 +167,17 @@ class ProxyTrafficStatsService : Service() {
                                 ),
                             )
                         }
+                        failureLogged = false
                     } catch (error: Exception) {
                         if (error is CancellationException) throw error
                         currentCoroutineContext().ensureActive()
                         failures += 1
-                        AndroidAppLogger.warn(LogTag, "Failed to query Xray traffic stats", error)
+                        if (!failureLogged) {
+                            failureLogged = true
+                            AndroidAppLogger.warn(LogTag, "Traffic stats update failed", error)
+                        }
                         if (failures >= MaxConsecutiveFailures) {
-                            AndroidAppLogger.warn(LogTag, "Stopping traffic stats notification after repeated failures")
+                            AndroidAppLogger.warn(LogTag, "Traffic stats notification stopped | failures=$failures")
                             publish {
                                 stopStats()
                                 // A newer start request keeps the service alive and is still

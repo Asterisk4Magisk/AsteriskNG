@@ -5,7 +5,6 @@ package features.automation
 
 import app.AsteriskApplication
 import app.R
-import features.logs.AndroidAppLogger
 import features.proxy.server.usecase.withUpdatedSubscriptionServers
 import features.subscription.usecase.toSubscriptionFetchOptions
 import features.subscription.usecase.updateSubscriptions
@@ -21,6 +20,7 @@ internal suspend fun AsteriskApplication.updateBroadcastSubscriptions(progress: 
         val group = stateStore.state.value.subscriptionGroups.firstOrNull { it.id == id } ?: continue
         if (group.url.isBlank()) continue
         val result = updateSubscriptions(
+            logFailures = false, // The worker reports the entire broadcast once.
             groups = listOf(group),
             subscriptionFetcher = subscriptionFetcher,
             fetchOptions = { stateStore.state.value.toSubscriptionFetchOptions(it) },
@@ -38,7 +38,6 @@ internal suspend fun AsteriskApplication.updateBroadcastSubscriptions(progress: 
         stateStore.awaitPersistence()
         progress.record(id.toString(), result.failures.isEmpty())
         failures += result.failedGroupCount
-        AndroidAppLogger.info("BroadcastControl", "Subscription item=$id success=${result.failures.isEmpty()}")
     }
     return failures == 0 && progress.succeeded()
 }

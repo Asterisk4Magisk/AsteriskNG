@@ -40,7 +40,7 @@ internal class AndroidPackageRepository(
             val applicationInfo = applicationInfoCache.getOrPut(entry.packageName) {
                 runCatching { packageManager.getApplicationInfoCompat(entry.packageName) }
                     .onFailure { error ->
-                        AndroidAppLogger.warn(LogTag, "Failed to load application info for ${entry.packageName}", error)
+                        AndroidAppLogger.warn(LogTag, "Failed to load application info", error)
                     }
                     .getOrNull()
             }
@@ -88,7 +88,7 @@ internal class AndroidPackageRepository(
             } else {
                 AndroidAppLogger.warn(
                     LogTag,
-                    "Failed to list packages for user ${user.id}: ${result.stderr.ifBlank { "errno=${result.errno}" }}",
+                    "Failed to list packages | exit_code=${result.errno}",
                 )
                 emptyList()
             }

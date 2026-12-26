@@ -33,7 +33,7 @@ private fun String.resolveHostAddresses(): List<String> {
             .filter(String::isNotBlank)
             .distinct()
     }.onFailure { error ->
-        AndroidAppLogger.warn(LogTag, "Failed to resolve proxy server host: $host", error)
+        AndroidAppLogger.warn(LogTag, "Proxy host lookup failed", error)
     }.getOrDefault(emptyList())
 }
 

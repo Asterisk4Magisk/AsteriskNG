@@ -8,8 +8,8 @@ import features.logs.AndroidAppLogger
 internal object AndroidResourceFileLogger {
     private const val Tag = "AndroidResourceFiles"
 
-    fun info(message: String) {
-        AndroidAppLogger.info(Tag, message)
+    fun debug(message: String) {
+        AndroidAppLogger.debug(Tag, message)
     }
 
     fun warn(message: String, error: Throwable? = null) {

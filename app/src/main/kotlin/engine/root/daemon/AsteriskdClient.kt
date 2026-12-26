@@ -78,7 +78,9 @@ internal class AsteriskdClient(
                 stream::accept,
             )
             if (result.stderr.isNotBlank()) {
-                val _ = runCatching { AndroidAppLogger.warn(LogTag, "root_watch exit=${result.errno}") }
+                val _ = runCatching {
+                    AndroidAppLogger.warn(LogTag, "ROOT startup watch wrote to stderr | exit=${result.errno}")
+                }
             }
             stream.runningSnapshot?.let { return it }
             if (stream.retryWhenUnbound) {
@@ -106,7 +108,8 @@ internal class AsteriskdClient(
         }.getOrElse { error ->
             AndroidAppLogger.error(
                 LogTag,
-                "invalid_control_response request=$requestId errno=${result.errno} type=${error.javaClass.simpleName}",
+                "Invalid ROOT control response | request=$requestId | exit=${result.errno}",
+                error,
             )
             throw error
         }
@@ -164,7 +167,7 @@ internal class AsteriskdClient(
             if (terminalEventReceived) return WatchTermination.FinalEvent
             if (notRunningReceived) return WatchTermination.NotRunning
             if (!initialReceived && result.stderr.isNotBlank()) {
-                AndroidAppLogger.warn(LogTag, "asteriskd watch disconnected errno=${result.errno}")
+                AndroidAppLogger.warn(LogTag, "ROOT status watch disconnected | exit=${result.errno}")
             }
             return WatchTermination.Disconnected
         }

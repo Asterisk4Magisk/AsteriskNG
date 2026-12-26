@@ -4,63 +4,52 @@
 package features.logs
 
 import android.util.Log
+import app.BuildConfig
+import engine.proxy.DiagnosticRedaction
 
 internal object AndroidAppLogger {
+    // File errors must never recurse into the shared log.
     fun platformWarn(tag: String, message: String, error: Throwable? = null) {
-        if (error == null) {
-            Log.w(tag, message)
-        } else {
-            Log.w(tag, message, error)
-        }
+        Log.w(tag, diagnostic(message, error))
+    }
+
+    inline fun debug(tag: String, message: () -> String) {
+        if (BuildConfig.DEBUG) write(Log.DEBUG, "debug", tag, message(), null)
     }
 
     fun debug(tag: String, message: String, error: Throwable? = null) {
-        if (error == null) {
-            Log.d(tag, message)
-        } else {
-            Log.d(tag, message, error)
-        }
-        AndroidLogcatRepository.append("debug", logcatMessage(tag, message, error))
+        if (BuildConfig.DEBUG) write(Log.DEBUG, "debug", tag, message, error)
     }
 
     fun info(tag: String, message: String, error: Throwable? = null) {
-        if (error == null) {
-            Log.i(tag, message)
-        } else {
-            Log.i(tag, message, error)
-        }
-        AndroidLogcatRepository.append("info", logcatMessage(tag, message, error))
+        write(Log.INFO, "info", tag, message, error)
     }
 
     fun warn(tag: String, message: String, error: Throwable? = null) {
-        if (error == null) {
-            Log.w(tag, message)
-        } else {
-            Log.w(tag, message, error)
-        }
-        AndroidLogcatRepository.append("warning", logcatMessage(tag, message, error))
+        write(Log.WARN, "warning", tag, message, error)
     }
 
     fun error(tag: String, message: String, error: Throwable? = null) {
-        if (error == null) {
-            Log.e(tag, message)
-        } else {
-            Log.e(tag, message, error)
-        }
-        AndroidLogcatRepository.append("error", logcatMessage(tag, message, error))
+        write(Log.ERROR, "error", tag, message, error)
     }
 
-    private fun logcatMessage(tag: String, message: String, error: Throwable?): String {
+    private fun write(priority: Int, level: String, tag: String, message: String, error: Throwable?) {
+        val text = diagnostic(message, error)
+        Log.println(priority, tag, text)
+        AndroidLogcatRepository.append(level, "$tag: $text")
+    }
+
+    // Exception messages can contain entire profiles. Keep the cause and debug
+    // frames without passing the raw throwable to either output.
+    private fun diagnostic(message: String, error: Throwable?): String {
+        val text = DiagnosticRedaction.redact(message)
+        if (error == null) return text
         return buildString {
-            append(tag)
-            append(": ")
-            append(message)
-            if (error != null) {
-                val stackTrace = Log.getStackTraceString(error).trim()
-                if (stackTrace.isNotEmpty()) {
-                    append('\n')
-                    append(stackTrace)
-                }
+            append(text)
+            append(" | type=").append(error.javaClass.simpleName)
+            error.cause?.let { append(" | cause=").append(it.javaClass.simpleName) }
+            if (BuildConfig.DEBUG) {
+                error.stackTrace.take(12).forEach { frame -> append("\n    at ").append(frame) }
             }
         }
     }

@@ -36,7 +36,7 @@ internal object AndroidRootShell {
                         .setTimeout(10),
                 )
             }.onFailure { error ->
-                AndroidAppLogger.warn(LogTag, "Root shell was already initialized; keeping the existing builder", error)
+                AndroidAppLogger.warn(LogTag, "ROOT shell already initialized", error)
             }
             configured = true
         }
@@ -49,10 +49,7 @@ internal object AndroidRootShell {
             .to(stdout, stderr)
             .exec()
         if (options.logFailure && result.code != 0) {
-            AndroidAppLogger.warn(
-                LogTag,
-                "Shell command failed with code ${result.code}: $command\n${stderr.joinToString("\n")}",
-            )
+            AndroidAppLogger.warn(LogTag, "ROOT shell command failed | exit=${result.code}")
         }
         ShellExecResult(
             errno = result.code,
@@ -120,11 +117,7 @@ internal object AndroidRootShell {
                 callbackExecutor.submit {}.get()
                 callbackFailure.get()?.let { throw it }
                 if (options.logFailure && result.code != 0) {
-                    AndroidAppLogger.warn(
-                        LogTag,
-                        "Streaming shell command failed with code ${result.code}: $command\n" +
-                            synchronized(stderr) { stderr.joinToString("\n") },
-                    )
+                    AndroidAppLogger.warn(LogTag, "Streaming ROOT shell command failed | exit=${result.code}")
                 }
                 val value = ShellExecResult(
                     errno = result.code,
@@ -148,7 +141,7 @@ internal object AndroidRootShell {
 
     suspend fun hasRootAccess(): Boolean = withContext(Dispatchers.IO) {
         runCatching { Shell.getShell().isRoot }
-            .onFailure { error -> AndroidAppLogger.warn(LogTag, "Failed to check root access", error) }
+            .onFailure { error -> AndroidAppLogger.warn(LogTag, "Failed to check ROOT access", error) }
             .getOrDefault(false)
     }
 
@@ -157,7 +150,7 @@ internal object AndroidRootShell {
             runCatching {
                 Shell.cmd("kill -TERM $processId 2>/dev/null || true").exec()
             }.onFailure { error ->
-                AndroidAppLogger.warn(LogTag, "Failed to terminate streaming process $processId", error)
+                AndroidAppLogger.warn(LogTag, "Failed to terminate streaming process | pid=$processId", error)
             }
         }
     }

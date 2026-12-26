@@ -225,7 +225,7 @@ class PortraitQrCaptureActivity : ComponentActivity() {
                 runCatching {
                     decodeQrCodeFromImage(this@PortraitQrCaptureActivity, uri)
                 }.onFailure { error ->
-                    AndroidAppLogger.warn(LogTag, "Failed to decode QR code from selected image: $uri", error)
+                    AndroidAppLogger.warn(LogTag, "Failed to decode QR image", error)
                 }.getOrNull()
             }
             if (text.isNullOrBlank()) {

@@ -51,29 +51,31 @@ internal object AndroidLibXrayLiteRuntime {
         }
     }
 
-    fun stop() {
-        val controller = coreController ?: return
-        runCatching {
+    fun stop(): Boolean {
+        val controller = coreController ?: return true
+        val stopped = runCatching {
             controller.stopLoop()
         }.onFailure { error ->
-            AndroidAppLogger.error(LogTag, "Failed to stop AndroidLibXrayLite", error)
-        }
-        controller.clearProcessFinder()
+            AndroidAppLogger.error(LogTag, "Xray stop failed", error)
+        }.isSuccess
+        val cleared = controller.clearProcessFinder()
         synchronized(controllerLock) {
             if (coreController === controller) coreController = null
         }
+        return stopped && cleared
     }
 
-    private fun CoreController.clearProcessFinder() {
+    private fun CoreController.clearProcessFinder(): Boolean {
         synchronized(controllerLock) {
             // Native shutdown may outlive the service's bounded wait. The Go finder is global,
             // so an old controller must never unregister a replacement controller's finder.
-            if (processFinderOwner !== this) return
-            runCatching { registerProcessFinder(null) }
+            if (processFinderOwner !== this) return true
+            val result = runCatching { registerProcessFinder(null) }
                 .onFailure { error ->
                     AndroidAppLogger.warn(LogTag, "Failed to unregister Android process finder", error)
                 }
             processFinderOwner = null
+            return result.isSuccess
         }
     }
 
@@ -81,21 +83,11 @@ internal object AndroidLibXrayLiteRuntime {
 }
 
 private class AndroidLibXrayLiteCallbackHandler : CoreCallbackHandler {
-    override fun startup(): Long {
-        AndroidAppLogger.info("AndroidLibXrayLite", "AndroidLibXrayLite started")
-        return 0
-    }
+    override fun startup(): Long = 0
+    override fun shutdown(): Long = 0
 
-    override fun shutdown(): Long {
-        AndroidAppLogger.info("AndroidLibXrayLite", "AndroidLibXrayLite stopped")
-        return 0
-    }
-
-    override fun onEmitStatus(code: Long, message: String?): Long {
-        val text = message.orEmpty().ifBlank { "status code: $code" }
-        AndroidAppLogger.info("AndroidLibXrayLite", text)
-        return 0
-    }
+    // Native status text can contain the configuration. The service reports lifecycle events.
+    override fun onEmitStatus(code: Long, message: String?): Long = 0
 }
 
 private fun Throwable.readableMessage(): String {

@@ -4,8 +4,8 @@
 package features.proxy.app
 
 import android.content.pm.PackageManager
-import android.util.Log
 import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile
+import features.logs.AndroidAppLogger
 import features.proxy.app.AppScanner.CHINA_APP_PREFIX_LIST
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -112,7 +112,6 @@ internal object AppScanner {
         }
 
         if (packageName.matches(chinaAppRegex)) {
-            Log.d(TAG, "Match package name: $packageName")
             return true
         }
 
@@ -128,25 +127,21 @@ internal object AppScanner {
 
             packageInfo.services?.forEach { service ->
                 if (service.name.matches(chinaAppRegex)) {
-                    Log.d(TAG, "Match service ${service.name} in $packageName")
                     return true
                 }
             }
             packageInfo.activities?.forEach { activity ->
                 if (activity.name.matches(chinaAppRegex)) {
-                    Log.d(TAG, "Match activity ${activity.name} in $packageName")
                     return true
                 }
             }
             packageInfo.receivers?.forEach { receiver ->
                 if (receiver.name.matches(chinaAppRegex)) {
-                    Log.d(TAG, "Match receiver ${receiver.name} in $packageName")
                     return true
                 }
             }
             packageInfo.providers?.forEach { provider ->
                 if (provider.name.matches(chinaAppRegex)) {
-                    Log.d(TAG, "Match provider ${provider.name} in $packageName")
                     return true
                 }
             }
@@ -166,14 +161,13 @@ internal object AppScanner {
                         continue
                     }
                     if (entry.size > LARGE_DEX_SIZE_BYTES) {
-                        Log.d(TAG, "Skip large dex ${entry.name} in $packageName")
                         continue
                     }
                     val input = BufferedInputStream(zip.getInputStream(entry), 65536)
                     val dexFile = try {
                         input.use { DexBackedDexFile.fromInputStream(null, it) }
                     } catch (error: Exception) {
-                        Log.e(TAG, "Error reading dex file for $packageName", error)
+                        AndroidAppLogger.platformWarn(TAG, "Failed to read DEX during app scan", error)
                         return false
                     }
                     for (clazz in dexFile.classes) {
@@ -184,7 +178,6 @@ internal object AppScanner {
                             .replace("/", ".")
                             .replace("$", ".")
                         if (clazzName.matches(chinaAppRegex)) {
-                            Log.d(TAG, "Match $clazzName in $packageName")
                             return true
                         }
                     }
@@ -193,7 +186,7 @@ internal object AppScanner {
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            Log.e(TAG, "Error scanning package $packageName", error)
+            AndroidAppLogger.platformWarn(TAG, "Failed to scan application", error)
         }
         return false
     }

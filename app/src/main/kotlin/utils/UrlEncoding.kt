@@ -6,7 +6,6 @@ package utils
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 import io.ktor.http.decodeURLQueryComponent
-import java.net.URI
 
 internal fun String.decodeUrlComponentPreservingPlus(): String {
     return runCatching {
@@ -54,11 +53,4 @@ internal fun Url.proxyUrlRemarks(): String {
 
 internal fun String.toProxyUrlRemarks(): String {
     return decodeUrlComponentPreservingPlus().ifBlank { "none" }
-}
-
-internal fun String.toLogHost(): String {
-    return runCatching { URI(this).host }
-        .getOrNull()
-        ?.takeIf(String::isNotBlank)
-        ?: "<unknown>"
 }

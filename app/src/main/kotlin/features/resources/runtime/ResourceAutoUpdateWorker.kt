@@ -96,8 +96,6 @@ internal class ResourceAutoUpdateWorker(context: Context, parameters: WorkerPara
                     is ResourceFileUpdateResult.Success -> ResourceAutoUpdateOutcome.Success
                     is ResourceFileUpdateResult.Cancelled -> ResourceAutoUpdateOutcome.Cancelled
                     is ResourceFileUpdateResult.Failure -> {
-                        // Do not log URLs, credentials, or exception messages from remote servers.
-                        AndroidAppLogger.warn(LogTag, "Resource update failed: ${result.error.javaClass.simpleName}")
                         if (isTransientResourceUpdateFailure(result.error)) ResourceAutoUpdateOutcome.Retry
                         else ResourceAutoUpdateOutcome.Failed
                     }
@@ -110,10 +108,16 @@ internal class ResourceAutoUpdateWorker(context: Context, parameters: WorkerPara
             val outcome = withTimeoutOrNull((8 * 60 * 1000L).milliseconds) { runner.run(requests.keys.toList()) }
                 ?: ResourceAutoUpdateOutcome.Retry
             if (outcome == ResourceAutoUpdateOutcome.Retry) {
+                AndroidAppLogger.debug(LogTag, "Resource auto update will retry")
                 Result.retry()
             } else {
                 progress.clear()
-                AndroidAppLogger.info(LogTag, "Resource auto update completed: $outcome")
+                val summary = "Resource auto update attempt finished | outcome=$outcome"
+                if (outcome == ResourceAutoUpdateOutcome.Failed) {
+                    AndroidAppLogger.warn(LogTag, summary)
+                } else {
+                    AndroidAppLogger.info(LogTag, summary)
+                }
                 Result.success() // Permanent errors wait for the next scheduled cycle.
             }
         } catch (error: CancellationException) {

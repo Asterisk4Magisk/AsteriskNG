@@ -23,6 +23,7 @@ internal suspend fun parseProxyServersFromUrls(
     val seenUrls = linkedSetOf<String>()
     val candidates = mutableListOf<ProxyUrlImportCandidate>()
     var urlCount = 0
+    var failedCount = 0
     val pending = mutableMapOf<Int, Deferred<String?>>()
 
     fun importCandidate(url: String): Boolean {
@@ -45,22 +46,20 @@ internal suspend fun parseProxyServersFromUrls(
         if (!seenUrls.add(url)) return true
         if (url.startsWith(V2rayNSharePrefix, ignoreCase = true)) {
             val candidate = runCatching { parseV2rayNImportCandidate(url, urlCount) }.getOrElse {
-                // Decoder exceptions can contain the private JSON payload.
-                AndroidAppLogger.warn(ProxyServerImportLogTag, "Failed to import v2rayN share index=$urlCount source=${source.logName}")
+                failedCount++
                 null
             }
             urlCount += 1
             candidate?.let(candidates::add)
             return candidate != null
         }
-        val result = parseProxyServerUrl(
-            url = url.withMihomoProviderUrlOverrides(context.mihomoProviderOptions),
-            index = urlCount,
-            source = source,
-        )
+        val result = parseProxyServerUrl(url.withMihomoProviderUrlOverrides(context.mihomoProviderOptions))
         urlCount += 1
         val parsed = result.getOrElse { error ->
-            if (error !is InvalidTlsPinException) return false
+            if (error !is InvalidTlsPinException) {
+                failedCount++
+                return false
+            }
             // Do not retry an invalid pin as an embedded URL with the last comma removed.
             context.tlsPins.skipInvalid()
             return true
@@ -94,6 +93,12 @@ internal suspend fun parseProxyServersFromUrls(
         candidate.server.setCertificatePin(pin)
         true
     }
+    if (failedCount > 0) {
+        AndroidAppLogger.warn(
+            ProxyServerImportLogTag,
+            "Proxy link import skipped entries | source=${source.logName} skipped=$failedCount total=$urlCount",
+        )
+    }
     ProxyServerImportResult(
         urlCount = urlCount,
         servers = resolveV2rayNImportCandidates(ready)
@@ -101,11 +106,7 @@ internal suspend fun parseProxyServersFromUrls(
     )
 }
 
-private fun parseProxyServerUrl(
-    url: String,
-    index: Int,
-    source: ProxyServerImportSource,
-): Result<ParsedProxyUrl> {
+private fun parseProxyServerUrl(url: String): Result<ParsedProxyUrl> {
     return runCatching {
         val parsed = ProxyServer.parseForImport(url)
         val issues = parsed.server.validateBasic()
@@ -114,24 +115,6 @@ private fun parseProxyServerUrl(
         }
         parsed
     }
-        .onFailure { error ->
-            // The caller reports these skips together without logging every rejected link.
-            if (error is InvalidTlsPinException) return@onFailure
-            AndroidAppLogger.warn(
-                ProxyServerImportLogTag,
-                url.importFailureMessage(index = index, source = source),
-                // URI exceptions can include credentials and private keys.
-                null,
-            )
-        }
-}
-
-private fun String.importFailureMessage(
-    index: Int,
-    source: ProxyServerImportSource,
-): String {
-    val protocol = substringBefore("://", missingDelimiterValue = "").ifBlank { "<blank>" }
-    return "Failed to import proxy server URL source=${source.logName} index=$index protocol=$protocol length=$length"
 }
 
 private fun String.embeddedProxyServerUrls(): Sequence<String> {

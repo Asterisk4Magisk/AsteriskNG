@@ -42,7 +42,7 @@ internal class AndroidAppIconFetcher(
                     dataSource = DataSource.DISK,
                 )
             }.onFailure { error ->
-                AndroidAppLogger.warn(LogTag, "Failed to load app icon for ${data.packageName}", error)
+                AndroidAppLogger.warn(LogTag, "Failed to load app icon", error)
             }.getOrNull()
         }
     }

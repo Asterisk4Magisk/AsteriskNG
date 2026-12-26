@@ -103,10 +103,13 @@ internal fun resolveV2rayNImportCandidates(candidates: List<ProxyUrlImportCandid
                 }
                 else -> candidate
             }
-        }.getOrElse {
-            AndroidAppLogger.warn("ProxyServerV2rayNImport", "Skipped v2rayN share with unresolved group members")
-            null
-        }
+        }.getOrNull()
+    }
+    if (resolved.size < unique.size) {
+        AndroidAppLogger.warn(
+            "ProxyServerV2rayNImport",
+            "Unresolved v2rayN groups | skipped=${unique.size - resolved.size}",
+        )
     }
     return resolved.map { candidate ->
         val server = candidate.server

@@ -171,7 +171,7 @@ internal class RootSupervisorController(
         // Only an actual ROOT launch may arm diagnostics; constructing engines also happens in VPN.
         RootFailureWatcher.ensureStarted(appContext, shell, runtimeLayout, explicitRootAction = true, running = false)
         var stage = "prepare_directories"
-        val _ = runCatching { AndroidAppLogger.info(LogTag, "root_start mode=${config.mode.wireValue} launch=$launchMode stage=$stage") }
+        val target = if (launchMode == RootPublicationLaunchMode.Monitor) "ROOT monitor" else "ROOT service"
         try {
             preparePublication()
             stage = "encode_config"
@@ -194,7 +194,6 @@ internal class RootSupervisorController(
             }
             stage = "config_write"
             RootPublicationWriter.write(runtimeLayout, root.xrayConfigJson.toByteArray(Charsets.UTF_8), daemonConfigBytes)
-            val _ = runCatching { AndroidAppLogger.info(LogTag, "root_start stage=config_write result=ok") }
             stage = "launch"
             val launchResult = shell.exec(
                 RootPublicationCommand.buildLaunch(publication),
@@ -204,7 +203,6 @@ internal class RootSupervisorController(
                 throw launchFailure(launchResult)
             }
             stage = "await_ready"
-            val _ = runCatching { AndroidAppLogger.info(LogTag, "root_start stage=launch result=sent") }
             val snapshot = withTimeoutOrNull(StartTimeoutMilliseconds.milliseconds) {
                 when (launchMode) {
                     RootPublicationLaunchMode.Service -> client.awaitRunning(runtimeLayout.asteriskdPath)
@@ -220,12 +218,18 @@ internal class RootSupervisorController(
                 // A resident supervisor waiting for a trigger has no running core to monitor.
                 RootFailureWatcher.stop()
             }
-            val _ = runCatching { AndroidAppLogger.info(LogTag, "root_start stage=ready phase=${snapshot.phase}") }
+            val _ = runCatching { AndroidAppLogger.info(LogTag, "$target ready | mode=${config.mode.wireValue}") }
             return snapshot
         } catch (error: Exception) {
             withContext(NonCancellable) { RootFailureWatcher.stop() }
             val outcome = if (error is kotlinx.coroutines.CancellationException) "cancelled" else "failed"
-            val _ = runCatching { AndroidAppLogger.warn(LogTag, "root_start stage=$stage result=$outcome type=${error.javaClass.simpleName}") }
+            val _ = runCatching {
+                AndroidAppLogger.warn(
+                    LogTag,
+                    "$target startup $outcome | mode=${config.mode.wireValue} | stage=$stage",
+                    error,
+                )
+            }
             throw error
         }
     }
@@ -317,7 +321,7 @@ internal class RootSupervisorController(
     }
 
     private fun launchFailure(result: ShellExecResult): IllegalStateException {
-        val _ = runCatching { AndroidAppLogger.warn(LogTag, "root_launcher exit=${result.errno} stderr=${sanitizeLauncherStderr(result.stderr).take(512)}") }
+        val _ = runCatching { AndroidAppLogger.warn(LogTag, "ROOT publication failed | exit=${result.errno}") }
         val controlResponse = result.controlResponseOrNull()
         controlResponse?.result?.snapshot?.rejectBound(AsteriskdOwner.AsteriskNg)
         val message = controlResponse?.result?.message ?: sanitizeLauncherStderr(result.stderr)
@@ -336,11 +340,10 @@ internal class RootSupervisorController(
     }
 
     private fun reportServiceLogCleanupFailures(stderr: String) {
-        stderr.lineSequence()
-            .filter { line -> line.startsWith(RootServiceLogCleanupWarningPrefix) }
-            .forEach { warning ->
-                val _ = runCatching { AndroidAppLogger.warn(LogTag, warning) }
-            }
+        val failures = stderr.lineSequence().count { it.startsWith(RootServiceLogCleanupWarningPrefix) }
+        if (failures > 0) {
+            val _ = runCatching { AndroidAppLogger.warn(LogTag, "Service log cleanup failed | files=$failures") }
+        }
     }
 
 }

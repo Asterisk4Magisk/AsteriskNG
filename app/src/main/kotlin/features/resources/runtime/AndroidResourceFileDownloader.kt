@@ -34,7 +34,7 @@ internal class AndroidResourceFileDownloader {
             }
             try {
                 if (proxy != null) {
-                    AndroidResourceFileLogger.info("Resource file update will use local proxy ${proxy.host}:${proxy.port}")
+                    AndroidResourceFileLogger.debug("Downloading resource via local proxy")
                 }
                 proxy.withProxyAuthenticator {
                     downloadWithRedirects(url, target, proxy, onProgress)
@@ -47,7 +47,7 @@ internal class AndroidResourceFileDownloader {
                     delay(RetryBackoffMs * (1L shl (attempt - 1)))
                 } else {
                     if (!viaProxy) throw error
-                    AndroidResourceFileLogger.info("Proxy download failed, falling back to direct connection")
+                    AndroidResourceFileLogger.debug("Retrying resource download directly")
                     viaProxy = false
                     attempt = 0
                 }

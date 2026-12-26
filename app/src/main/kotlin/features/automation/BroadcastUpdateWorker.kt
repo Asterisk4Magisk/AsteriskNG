@@ -63,10 +63,9 @@ internal class BroadcastUpdateWorker(
             it.name == inputData.getString(BroadcastUpdateKindKey)
         } ?: return Result.failure()
         if (!application.stateStore.state.value.enableBroadcastControl) {
-            AndroidAppLogger.info(LogTag, "Ignored $kind update because broadcast control is disabled")
+            AndroidAppLogger.debug(LogTag) { "Broadcast control disabled | kind=$kind" }
             return Result.success()
         }
-        AndroidAppLogger.info(LogTag, "Broadcast $kind update started")
         val checkpoint = BroadcastUpdateProgress(applicationContext, kind.name, id.toString())
         return try {
             val foreground = try {
@@ -74,7 +73,7 @@ internal class BroadcastUpdateWorker(
                 true
             } catch (error: IllegalStateException) {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || error !is ForegroundServiceStartNotAllowedException) throw error
-                AndroidAppLogger.info(LogTag, "Foreground update unavailable; continuing as checkpointed background work")
+                AndroidAppLogger.debug(LogTag) { "Broadcast update running in background | kind=$kind" }
                 false
             }
             // Leave time for cancellation and persistence before the ordinary Worker deadline.
@@ -107,7 +106,7 @@ internal class BroadcastUpdateWorker(
                                 application.resourceFileUpdateCoordinator.enqueueAndAwait(request)
                             }
                         }
-                        AndroidAppLogger.info(LogTag, "Broadcast resource result=${result?.javaClass?.simpleName ?: "TimedOut"}")
+                        if (result == null) AndroidAppLogger.debug(LogTag, "Resource update timed out")
                         if (result is ResourceFileUpdateResult.Cancelled) throw CancellationException("Resource update cancelled")
                         checkpoint.record(key, result is ResourceFileUpdateResult.Success)
                     }
@@ -116,13 +115,18 @@ internal class BroadcastUpdateWorker(
             } } ?: return Result.retry()
             checkpoint.clear()
 
-            AndroidAppLogger.info(LogTag, "Broadcast $kind update completed: success=$success")
-            if (success) Result.success() else Result.failure()
+            if (success) {
+                AndroidAppLogger.info(LogTag, "Broadcast update completed | kind=$kind")
+                Result.success()
+            } else {
+                AndroidAppLogger.warn(LogTag, "Broadcast update finished with failures | kind=$kind")
+                Result.failure()
+            }
         } catch (error: CancellationException) {
-            AndroidAppLogger.info(LogTag, "Broadcast $kind update cancelled")
+            AndroidAppLogger.info(LogTag, "Broadcast update cancelled | kind=$kind")
             throw error
         } catch (error: Throwable) {
-            AndroidAppLogger.error(LogTag, "Broadcast $kind update failed", error)
+            AndroidAppLogger.error(LogTag, "Broadcast update failed | kind=$kind", error)
             Result.failure()
         } finally {
             withContext(NonCancellable) { application.stateStore.awaitPersistence() }

@@ -8,7 +8,6 @@ import android.content.Intent
 import android.net.VpnService
 import app.modes.RunModeVpnService
 import app.R
-import engine.proxy.DiagnosticRedaction
 import engine.proxy.mode.AndroidModeProxyEngine
 import engine.proxy.ProxyEngineStartRequest
 import engine.proxy.ProxyEngineStatus
@@ -54,10 +53,7 @@ internal class VpnXrayEngine(
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             // The service may run in another process and does not write this process' log.
-            AndroidAppLogger.error(
-                LogTag,
-                "Failed to start VPN Service: ${DiagnosticRedaction.startFailureMessage(error)}",
-            )
+            AndroidAppLogger.error(LogTag, "VPN start request failed", error)
             throw error
         }
     }

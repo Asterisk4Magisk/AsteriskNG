@@ -6,7 +6,6 @@ package features.boot
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import engine.proxy.DiagnosticRedaction
 import features.logs.AndroidAppLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,10 +28,7 @@ class VpnResumeReceiver : BroadcastReceiver() {
                 BootAutoConnect.resume(appContext)
             } catch (error: Throwable) {
                 if (error is CancellationException) throw error
-                AndroidAppLogger.error(
-                    LogTag,
-                    "Failed to resume the VPN Service: ${DiagnosticRedaction.startFailureMessage(error)}",
-                )
+                AndroidAppLogger.error(LogTag, "VPN resume failed", error)
             } finally {
                 pendingResult.finish()
             }

@@ -4,22 +4,23 @@
 package engine.root.runtime
 
 import android.content.Context
+import android.content.pm.PackageInfo
 import android.os.Build
 import android.system.Os
 import android.system.OsConstants
 import androidx.core.content.pm.PackageInfoCompat
 import engine.proxy.DiagnosticRedaction
 import engine.root.publication.RootRuntimeLayout
-import engine.root.runtime.RootFailureReport.Companion.AppLogWindowMillis
+import features.logs.decodeLogcatLine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import system.RootShellGateway
 import system.ShellExecOptions
 import system.getPackageInfoCompat
-import utils.decodeBase64StringOrNull
 import utils.shellQuote
 import java.io.File
+import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -56,21 +57,24 @@ internal data class RootFailureReport(
             shell: RootShellGateway,
             layout: RootRuntimeLayout,
             occurredAtEpochMillis: Long,
-        ): RootFailureReport = RootFailureReport(
-            deviceInfo = buildDeviceInfo(context, shell),
-            // Paths in the service log are redacted before the text can reach the dialog or the
-            // clipboard: this report is meant to be pasted into a public issue.
-            serviceLog = DiagnosticRedaction.redact(
-                buildServiceLog(shell, layout, occurredAtEpochMillis),
-            ),
-        )
+        ): RootFailureReport {
+            val info = runCatching { context.packageManager.getPackageInfoCompat(context.packageName) }.getOrNull()
+            // Older builds may have logged profile details. Never copy their records into a report.
+            val appLogWindow = info?.let {
+                maxOf(it.lastUpdateTime, occurredAtEpochMillis - AppLogWindowMillis)..occurredAtEpochMillis
+            } ?: LongRange.EMPTY
+            return RootFailureReport(
+                deviceInfo = buildDeviceInfo(info, shell),
+                serviceLog = DiagnosticRedaction.redact(buildServiceLog(shell, layout, appLogWindow)),
+            )
+        }
 
         // --- device / system ---------------------------------------------------------
 
-        private suspend fun buildDeviceInfo(context: Context, shell: RootShellGateway): String {
+        private suspend fun buildDeviceInfo(info: PackageInfo?, shell: RootShellGateway): String {
             val lines = mutableListOf<String>()
 
-            appVersion(context)?.let { lines += "app: $it" }
+            if (info != null) lines += "app: ${info.versionName} (${PackageInfoCompat.getLongVersionCode(info)})"
             lines += "model: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})"
             lines += "android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
             Build.DISPLAY.takeIf { it.isNotBlank() }?.let { lines += "build: $it" }
@@ -84,12 +88,6 @@ internal data class RootFailureReport(
 
             return lines.joinToString("\n")
         }
-
-        private fun appVersion(context: Context): String? = runCatching {
-            val info = context.packageManager.getPackageInfoCompat(context.packageName)
-            val code = PackageInfoCompat.getLongVersionCode(info)
-            "${info.versionName} ($code)"
-        }.getOrNull()
 
         private fun kernelVersion(): String? =
             System.getProperty("os.version")?.takeIf { it.isNotBlank() }
@@ -143,7 +141,7 @@ internal data class RootFailureReport(
         private suspend fun buildServiceLog(
             shell: RootShellGateway,
             layout: RootRuntimeLayout,
-            occurredAtEpochMillis: Long,
+            appLogWindow: LongRange,
         ): String {
             // error.log and asteriskd.log describe the attempt that just failed and are cleared on
             // every start, so they are the most valuable part of the report. They are collected
@@ -157,14 +155,22 @@ internal data class RootFailureReport(
             }.filter { it.isNotBlank() }.joinToString("\n")
 
             val appLogBudget = (ServiceLogCharCap - attemptLogs.length).coerceAtLeast(0)
+            val timestampFormat = SimpleDateFormat(AppLogTimestampPattern, Locale.getDefault()).apply {
+                isLenient = false
+            }
             val appLog = readText(
                 shell,
                 "${layout.logDirectoryPath}/logcat.log",
                 tailLines = LogcatTailLines
             )?.lineSequence()
-                ?.filter { it.isNotBlank() }
-                ?.filter { line -> isWithinWindow(line, occurredAtEpochMillis) }
-                ?.joinToString("\n") { decodeAppLogLine(it) }
+                ?.mapNotNull(::decodeLogcatLine)
+                ?.mapNotNull { entry ->
+                    val position = ParsePosition(0)
+                    val timestamp = timestampFormat.parse(entry.time, position)?.time ?: return@mapNotNull null
+                    if (position.index != entry.time.length || timestamp !in appLogWindow) return@mapNotNull null
+                    "${entry.time} ${entry.level} ${entry.message}"
+                }
+                ?.joinToString("\n")
                 ?.takeLast(appLogBudget)
                 ?.takeIf { it.isNotBlank() }
                 .orEmpty()
@@ -172,30 +178,6 @@ internal data class RootFailureReport(
             return listOf(attemptLogs, appLog)
                 .filter { it.isNotBlank() }
                 .joinToString("\n")
-        }
-
-        /**
-         * Keep only app-log lines timestamped within [AppLogWindowMillis] before the failure.
-         * Lines whose timestamp cannot be parsed are dropped: for a bug report, a line that
-         * cannot be placed in time is not worth the noise.
-         */
-        private fun isWithinWindow(line: String, occurredAtEpochMillis: Long): Boolean {
-            val first = line.substringBefore('\t')
-            val parsed = runCatching {
-                SimpleDateFormat(AppLogTimestampPattern, Locale.getDefault()).parse(first)?.time
-            }.getOrNull() ?: return false
-            return parsed in (occurredAtEpochMillis - AppLogWindowMillis)..occurredAtEpochMillis
-        }
-
-        /**
-         * `logcat.log` lines are `timestamp<TAB>level<TAB>base64(message)` — the app encodes the
-         * message so that newlines inside it cannot break the line format. Decode for display.
-         */
-        private fun decodeAppLogLine(line: String): String {
-            val parts = line.split('\t')
-            if (parts.size < 3) return line
-            val decoded = parts[2].decodeBase64StringOrNull() ?: return line
-            return "${parts[0]} ${parts[1]} $decoded"
         }
 
         // --- io ----------------------------------------------------------------------

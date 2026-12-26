@@ -5,6 +5,7 @@ package features.proxy.server.usecase
 
 import app.AppState
 import app.ProxyServerState
+import features.logs.AndroidAppLogger
 import features.proxy.server.model.strategyGroupMembers
 import features.proxy.server.model.StrategyGroup
 import kotlinx.coroutines.CoroutineScope
@@ -146,7 +147,7 @@ internal fun runProxyServerLatencyTest(
                 }
             }
             val reportedServers = (testedServers + targetServers).distinctBy(ProxyServerState::id)
-            reportedServers.map { server ->
+            val outcomes = reportedServers.map { server ->
                 async {
                     val result = groupMembers[server.id]
                         ?.map { member -> results.getValue(member.id).await() }
@@ -168,8 +169,22 @@ internal fun runProxyServerLatencyTest(
                             ),
                         )
                     }
+                    // A group and its members may all receive results. Count only requested targets.
+                    result.takeIf { server.id in targetIds }
                 }
-            }.awaitAll()
+            }.awaitAll().filterNotNull()
+            val failed = outcomes.count { it == ProxyServerLatencyTestResult.Failed }
+            if (failed > 0) {
+                AndroidAppLogger.warn(
+                    "ProxyLatencyTest",
+                    "Latency test completed | mode=$mode | total=${outcomes.size} | failed=$failed",
+                )
+            } else {
+                AndroidAppLogger.debug("ProxyLatencyTest") {
+                    val unsupported = outcomes.count { it == ProxyServerLatencyTestResult.Unsupported }
+                    "Latency test completed | mode=$mode | total=${outcomes.size} | unsupported=$unsupported"
+                }
+            }
         }
 
         if (!showSingleResult) {

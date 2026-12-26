@@ -101,7 +101,7 @@ internal class RootQuickSettingsOperationService : Service() {
 
     private suspend fun runTileToggle(runMode: Int, shouldRun: Boolean) {
         val _ = runCatching {
-            AndroidAppLogger.info(LogTag, "root_tile_foreground runMode=$runMode shouldRun=$shouldRun")
+            AndroidAppLogger.debug(LogTag) { "ROOT tile toggle | mode=$runMode | should_run=$shouldRun" }
         }
         ProxyQuickSettingsTileService.runToggle(this, runMode, shouldRun)
     }

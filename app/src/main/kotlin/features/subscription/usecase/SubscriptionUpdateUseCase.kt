@@ -3,7 +3,6 @@
 
 package features.subscription.usecase
 
-import utils.toLogHost
 import app.AppState
 import app.SubscriptionGroupState
 import engine.xray.configuredLocalProxy
@@ -38,10 +37,12 @@ private const val LogTag = "SubscriptionUpdateUseCase"
 internal suspend fun updateSubscriptions(
     groups: List<SubscriptionGroupState>,
     subscriptionFetcher: AndroidSubscriptionFetcher,
+    logFailures: Boolean = true,
     fetchOptions: (SubscriptionGroupState) -> AndroidSubscriptionFetchOptions,
 ): ProxyServerListSubscriptionUpdateResult = updateSubscriptions(
     groups = groups,
     fetchOptions = fetchOptions,
+    logFailures = logFailures,
     fetchResponse = { url, userAgent, options ->
         subscriptionFetcher.fetchSubscription(url, userAgent, options)
     },
@@ -52,6 +53,7 @@ internal suspend fun updateSubscriptions(
     fetchOptions: (SubscriptionGroupState) -> AndroidSubscriptionFetchOptions,
     fetchResponse: suspend (String, String, AndroidSubscriptionFetchOptions) -> AndroidSubscriptionResponse,
     coordinator: SubscriptionUpdateCoordinator = DefaultSubscriptionUpdateCoordinator,
+    logFailures: Boolean = true,
 ): ProxyServerListSubscriptionUpdateResult = supervisorScope {
     val results = groups.map { group ->
         async {
@@ -64,9 +66,18 @@ internal suspend fun updateSubscriptions(
             }
         }
     }.awaitAll()
+    val failures = results.filterIsInstance<ProxyServerListSubscriptionFailure>()
+    if (logFailures && failures.isNotEmpty()) {
+        val first = failures.first()
+        AndroidAppLogger.warn(
+            LogTag,
+            "Subscription update failures | failed=${failures.size} total=${results.size} " +
+                "firstType=${first.error.javaClass.simpleName}",
+        )
+    }
     ProxyServerListSubscriptionUpdateResult(
         updates = results.filterIsInstance<ProxyServerListSubscriptionUpdate>(),
-        failures = results.filterIsInstance<ProxyServerListSubscriptionFailure>(),
+        failures = failures,
         updatedAtMillis = Clock.System.now().toEpochMilliseconds(),
     )
 }
@@ -108,7 +119,6 @@ private suspend fun updateSubscriptionGroup(
     } catch (error: CancellationException) {
         throw error
     } catch (error: Exception) {
-        AndroidAppLogger.warn(LogTag, "Subscription update failed ${group.logIdentity()}", error)
         ProxyServerListSubscriptionFailure(group.id, error, skippedInsecureCount)
     }
 }
@@ -168,9 +178,4 @@ internal fun subscriptionUpdateMessage(
     )
     val skipped = result.skippedInsecureCount
     return if (skipped > 0) message + "\n" + skippedInsecureTemplate.formatTemplate("count" to skipped) else message
-}
-
-private fun SubscriptionGroupState.logIdentity(): String {
-    return "groupId=$id groupName=${name.ifBlank { "<blank>" }} " +
-        "urlHost=${url.toLogHost()} userAgent=${userAgent.ifBlank { "<blank>" }}"
 }

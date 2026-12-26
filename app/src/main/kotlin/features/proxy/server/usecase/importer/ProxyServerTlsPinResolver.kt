@@ -80,7 +80,7 @@ internal class TlsPinBatch(private val resolver: TlsCertificatePinResolver) {
         if (count > 0) {
             AndroidAppLogger.warn(
                 "ProxyServerImport",
-                "Skipped TLS links source=${source.logName} invalid=$invalid unsupported=$unsupported " +
+                "Skipped TLS links | source=${source.logName} invalid=$invalid unsupported=$unsupported " +
                     "overLimit=$overLimit failed=$failed probes=${probes.size}",
             )
         }
