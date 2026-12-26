@@ -25,22 +25,34 @@ import utils.isEnabledFlag
 import utils.proxyUrlHost
 import utils.proxyUrlRemarks
 import utils.setProxyUrlHost
+import utils.toProxyUrlRemarks
 
 internal val VmessUrlCiphers = listOf("auto", "aes-128-gcm", "chacha20-poly1305")
 
-internal fun decodeLegacyVMess(payload: String): LegacyVMess {
+internal fun decodeLegacyVMess(payload: String, fragment: String = ""): ParsedProxyUrl {
     val json = ProxyServer.json
     val fields = json.parseToJsonElement(payload).jsonObject
-    require(ProxyUrlInsecureKeys.none { fields[it]?.jsonPrimitive?.content?.isEnabledFlag() == true })
-    return json.decodeFromJsonElement(buildJsonObject {
+    val insecure = ProxyUrlInsecureKeys.any { fields[it]?.jsonPrimitive?.content?.isEnabledFlag() == true }
+    val checkPins = insecure || fields["pinSHA256"]?.let { it !is JsonNull } == true
+    val legacy = json.decodeFromJsonElement<LegacyVMess>(buildJsonObject {
         fields.forEach { [key, value] ->
             when (key) {
                 "v", "port", "aid" -> put(key, value.jsonPrimitive.content)
+                "pcs" -> if (!checkPins) put(key, value)
                 "headers" -> if (value !is JsonNull) put(key, if (value is JsonPrimitive) value.content else value.toString())
                 else -> put(key, value)
             }
         }
     })
+    if (legacy.remarks.isBlank()) legacy.remarks = fragment.toProxyUrlRemarks()
+    val server = legacy.convertToAEAD()
+    if (!checkPins) return ParsedProxyUrl(server)
+    val pins = listOf("pcs", "pinSHA256").mapNotNull { key ->
+        val value = fields[key] ?: return@mapNotNull null
+        if (value !is JsonPrimitive || !value.isString) throw InvalidTlsPinException()
+        value.content
+    }
+    return server.withTlsPins(pins)
 }
 
 @Serializable

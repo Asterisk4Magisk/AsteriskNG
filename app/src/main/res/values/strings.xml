@@ -87,6 +87,7 @@
     <string name="proxy_server_list_duplicates_deleted">Deleted {count} duplicate proxy servers</string>
     <string name="proxy_server_list_import_file">Import from file</string>
     <string name="proxy_server_list_import_result">Imported {serverCount} proxy servers</string>
+    <string name="proxy_server_list_skipped_insecure">Skipped {count} nodes whose certificates could not be verified</string>
     <string name="proxy_server_list_invalid_deleted">Deleted {count} invalid proxy servers</string>
     <string name="proxy_server_list_joined">{name} added to server list</string>
     <string name="proxy_server_list_latency_done">Completed handshake latency test for {count} servers</string>

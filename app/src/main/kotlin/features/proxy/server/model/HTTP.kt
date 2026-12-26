@@ -11,7 +11,7 @@ import utils.proxyUrlRemarks
 
 private val HttpProxyOptions = setOf(
     "type", "network", "headertype", "header_type", "security", "tls", "sni", "peer",
-    "fp", "alpn", "ech", "pcs", "vcn",
+    "fp", "alpn", "ech", "pcs", "pinsha256", "vcn",
 ) + ProxyUrlInsecureKeys.map { it.lowercase() }
 
 @Serializable

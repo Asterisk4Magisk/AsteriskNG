@@ -29,6 +29,8 @@ import features.proxy.server.usecase.importer.ImportedExplicitGroup
 import ui.text.formatTemplate
 import utils.resolveSubscriptionName
 
+internal sealed interface SubscriptionGroupUpdateResult
+
 internal data class ProxyServerListSubscriptionUpdate(
     val groupId: Int,
     val sourceIdentity: SubscriptionGroupFetchIdentity,
@@ -36,7 +38,8 @@ internal data class ProxyServerListSubscriptionUpdate(
     val servers: List<ProxyServer<*>>,
     // Decoded `Content-Disposition` filename of the subscription response.
     val remoteName: String? = null,
-)
+    val skippedInsecureCount: Int = 0,
+) : SubscriptionGroupUpdateResult
 
 internal data class SubscriptionGroupFetchIdentity(
     val url: String,
@@ -65,7 +68,8 @@ internal fun SubscriptionGroupState.subscriptionFetchIdentity(): SubscriptionGro
 internal data class ProxyServerListSubscriptionFailure(
     val groupId: Int,
     val error: Throwable,
-)
+    val skippedInsecureCount: Int = 0,
+) : SubscriptionGroupUpdateResult
 
 internal data class ProxyServerListSubscriptionUpdateResult(
     val updates: List<ProxyServerListSubscriptionUpdate>,
@@ -75,6 +79,7 @@ internal data class ProxyServerListSubscriptionUpdateResult(
     val updatedGroupCount: Int = updates.size
     val failedGroupCount: Int = failures.size
     val importedServerCount: Int = updates.sumOf { update -> update.servers.size }
+    val skippedInsecureCount: Int = updates.sumOf { it.skippedInsecureCount } + failures.sumOf { it.skippedInsecureCount }
 }
 
 internal data class ProxyServerListDuplicateDeleteResult(
