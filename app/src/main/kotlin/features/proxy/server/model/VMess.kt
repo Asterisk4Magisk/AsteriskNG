@@ -25,32 +25,34 @@ import utils.isEnabledFlag
 import utils.proxyUrlHost
 import utils.proxyUrlRemarks
 import utils.setProxyUrlHost
+import utils.toProxyUrlRemarks
 
 internal val VmessUrlCiphers = listOf("auto", "aes-128-gcm", "chacha20-poly1305")
 
-internal fun decodeLegacyVMess(payload: String): LegacyVMess {
+internal fun decodeLegacyVMess(payload: String, fragment: String = ""): ParsedProxyUrl {
     val json = ProxyServer.json
     val fields = json.parseToJsonElement(payload).jsonObject
+    val insecure = ProxyUrlInsecureKeys.any { fields[it]?.jsonPrimitive?.content?.isEnabledFlag() == true }
+    val checkPins = insecure || fields["pinSHA256"]?.let { it !is JsonNull } == true
     val legacy = json.decodeFromJsonElement<LegacyVMess>(buildJsonObject {
         fields.forEach { [key, value] ->
             when (key) {
                 "v", "port", "aid" -> put(key, value.jsonPrimitive.content)
+                "pcs" -> if (!checkPins) put(key, value)
                 "headers" -> if (value !is JsonNull) put(key, if (value is JsonPrimitive) value.content else value.toString())
                 else -> put(key, value)
             }
         }
     })
-    val insecure = ProxyUrlInsecureKeys.any { fields[it]?.jsonPrimitive?.content?.isEnabledFlag() == true }
-    val alias = when (val value = fields["pinSHA256"]) {
-        null, JsonNull -> null
-        is JsonPrimitive if value.isString -> value.content
-        else -> throw InsecureTlsException()
+    if (legacy.remarks.isBlank()) legacy.remarks = fragment.toProxyUrlRemarks()
+    val server = legacy.convertToAEAD()
+    if (!checkPins) return ParsedProxyUrl(server)
+    val pins = listOf("pcs", "pinSHA256").mapNotNull { key ->
+        val value = fields[key] ?: return@mapNotNull null
+        if (value !is JsonPrimitive || !value.isString) throw InvalidTlsPinException()
+        value.content
     }
-    if (insecure || !alias.isNullOrBlank()) {
-        val pins = listOfNotNull(legacy.pcs, alias)
-        legacy.pcs = requirePinnedTls(legacy.security.equals("tls", ignoreCase = true), pins)
-    }
-    return legacy
+    return server.withTlsPins(pins)
 }
 
 @Serializable

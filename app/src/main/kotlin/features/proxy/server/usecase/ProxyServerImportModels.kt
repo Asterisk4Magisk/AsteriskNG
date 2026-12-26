@@ -3,8 +3,10 @@
 
 package features.proxy.server.usecase
 
+import engine.xray.CertificateEndpoint
 import features.proxy.server.model.ProxyServer
 import features.proxy.server.usecase.importer.MihomoProviderOptions
+import features.proxy.server.usecase.importer.TlsPinBatch
 
 internal data class ProxyServerImportResult(
     val urlCount: Int,
@@ -34,15 +36,15 @@ internal fun interface ProxyServerProviderUrlFetcher {
 
 internal data class ProxyServerImportContext(
     val source: ProxyServerImportSource,
+    val tlsPins: TlsPinBatch,
     val providerUrlFetcher: ProxyServerProviderUrlFetcher? = null,
     val providerDepth: Int = 0,
     val fetchedProviderUrls: Set<String> = emptySet(),
     val mihomoProviderOptions: List<MihomoProviderOptions> = emptyList(),
-    val tlsCertificatePinResolver: TlsCertificatePinResolver? = null,
 )
 
 internal fun interface TlsCertificatePinResolver {
-    suspend fun resolve(host: String, port: Int, sni: String?): String?
+    suspend fun resolve(endpoint: CertificateEndpoint, timeoutMs: Long): String?
 }
 
 internal typealias ProxyServerPayloadParser = suspend (String, ProxyServerImportContext) -> ProxyServerImportResult

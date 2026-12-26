@@ -101,10 +101,9 @@ data class Hysteria2(
         )
     }
 
-    override fun parse(url: Url): Hysteria2 = parse(url.toString())
+    override fun parse(url: Url): Hysteria2 = parse(parseHysteria2Url(url.toString()))
 
-    internal fun parse(value: String): Hysteria2 {
-        val parsed = parseHysteria2Url(value)
+    internal fun parse(parsed: Hysteria2Url): Hysteria2 {
         val url = parsed.url
         //standard
         this.remarks = url.proxyUrlRemarks()
@@ -122,7 +121,7 @@ data class Hysteria2(
         require(url.parameters["security"].orEmpty().lowercase() in setOf("", "none", "tls")) {
             "Unsupported Hysteria2 security"
         }
-        this.pinSHA256 = url.tlsCertificatePin("pinSHA256", tls = true).orEmpty()
+        this.pinSHA256 = url.parameters["pinSHA256"].orEmpty()
         this.alpn = url.parameters["alpn"].orEmpty()
         this.fp = url.parameters["fp"].orEmpty()
         this.ech = url.parameters["ech"].orEmpty().replace(' ', '+')

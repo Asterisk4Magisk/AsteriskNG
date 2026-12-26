@@ -49,6 +49,12 @@ interface ProxyServer<T : ProxyServer<T>> {
         }
 
         fun parse(str: String): ProxyServer<*> {
+            val parsed = parseForImport(str)
+            require(!parsed.needsTlsPin) { "Missing TLS certificate pin" }
+            return parsed.server
+        }
+
+        internal fun parseForImport(str: String): ParsedProxyUrl {
             val value = str.trim()
             parseLegacyProxyServerUrl(value)?.let { server ->
                 return server
@@ -58,7 +64,8 @@ interface ProxyServer<T : ProxyServer<T>> {
             if (scheme.equals(ProxyServerConstants.PROTOCOL_HY2, ignoreCase = true) ||
                 scheme.equals(ProxyServerConstants.PROTOCOL_HYSTERIA2, ignoreCase = true)
             ) {
-                return Hysteria2().parse(value)
+                val parsed = parseHysteria2Url(value)
+                return Hysteria2().parse(parsed).withUrlPins(parsed.url)
             }
 
             // Ktor represents both an omitted port and an explicit zero as 0.
@@ -79,7 +86,7 @@ interface ProxyServer<T : ProxyServer<T>> {
                 ProxyServerConstants.PROTOCOL_VMESS -> {
                     if (url.user == null) {
                         val originJson = url.host.decodeProxyUrlBase64()
-                        decodeLegacyVMess(originJson).convertToAEAD()
+                        return decodeLegacyVMess(originJson)
                     } else {
                         VMess().parse(url)
                     }
@@ -92,10 +99,10 @@ interface ProxyServer<T : ProxyServer<T>> {
                 ProxyServerConstants.PROTOCOL_MASQUE -> Masque().parse(url)
                 else -> throw ParseException("Unsupported ProxyServer url protocol: ${url.protocol.name}")
             }
-            return server
+            return server.withUrlPins(url)
         }
 
-        private fun parseLegacyProxyServerUrl(value: String): ProxyServer<*>? {
+        private fun parseLegacyProxyServerUrl(value: String): ParsedProxyUrl? {
             val scheme = value.substringBefore("://", missingDelimiterValue = "")
             val payload = value.substringAfter("://", missingDelimiterValue = "")
             val body = payload.substringBefore("#")
@@ -105,9 +112,7 @@ interface ProxyServer<T : ProxyServer<T>> {
                     !body.contains('@') &&
                     !body.contains('?') -> {
                     val originJson = body.decodeProxyUrlBase64()
-                    decodeLegacyVMess(originJson).apply {
-                        if (remarks.isBlank()) remarks = payload.substringAfter("#", "").toProxyUrlRemarks()
-                    }.convertToAEAD()
+                    decodeLegacyVMess(originJson, payload.substringAfter("#", ""))
                 }
 
                 scheme.lowercase() in setOf("socks", "socks5", "socks5h") &&
@@ -118,17 +123,18 @@ interface ProxyServer<T : ProxyServer<T>> {
                     val credentials = decoded.substringBeforeLast('@')
                     require(':' in credentials)
                     val [host, port] = requireNotNull(parseHostPort(decoded.substringAfterLast('@')))
-                    Socks(
+                    val server = Socks(
                         payload.substringAfter("#", "").toProxyUrlRemarks(), host, port,
                         credentials.substringBefore(':'), credentials.substringAfter(':'),
                     )
+                    ParsedProxyUrl(server)
                 }
 
                 scheme.equals(ProxyServerConstants.PROTOCOL_SS, ignoreCase = true) &&
                     !body.contains('@') -> {
                     val remarks = payload.substringAfter("#", missingDelimiterValue = "").toProxyUrlRemarks()
                     val decoded = body.decodeProxyUrlBase64()
-                    Shadowsocks().parseLegacy(decoded, remarks)
+                    ParsedProxyUrl(Shadowsocks().parseLegacy(decoded, remarks))
                 }
 
                 else -> null
@@ -147,23 +153,52 @@ internal val ProxyUrlInsecureKeys = setOf(
     "insecure", "allowInsecure", "allow_insecure", "allow-insecure", "skip-cert-verify", "skip_cert_verify",
 )
 
-internal class InsecureTlsException : IllegalArgumentException("Insecure links require TLS with a valid SHA-256 certificate pin")
+internal class InvalidTlsPinException : IllegalArgumentException("Invalid or conflicting TLS certificate pins")
 
-internal fun requirePinnedTls(tls: Boolean, pins: List<String>): String {
-    // Xray still verifies the pin. Never guess between conflicting pins or enable TLS implicitly.
-    val pin = pins.distinct().singleOrNull()
-    if (!tls || pin.isNullOrBlank() || !pin.splitToSequence(',').all { it.isSha256Pin() }) {
-        throw InsecureTlsException()
+/** Keep unresolved pins out of stored profiles and ordinary, synchronous URL parsing. */
+internal class ParsedProxyUrl(val server: ProxyServer<*>, val needsTlsPin: Boolean = false)
+
+private fun Url.hasInsecureTlsFlag(): Boolean =
+    ProxyUrlInsecureKeys.any { key -> parameters.getAll(key).orEmpty().any(String::isEnabledFlag) }
+
+private fun ProxyServer<*>.withUrlPins(url: Url): ParsedProxyUrl {
+    if (!url.hasInsecureTlsFlag()) return ParsedProxyUrl(this)
+    val parameters = url.parameters
+    val pins = listOf("pcs", "pinSHA256").flatMap { key ->
+        val values = parameters.getAll(key) ?: return@flatMap emptyList()
+        if (values.isEmpty()) throw InvalidTlsPinException()
+        values
     }
-    return pin
+    return withTlsPins(pins)
 }
 
-internal fun Url.tlsCertificatePin(key: String, tls: Boolean): String? {
-    val insecure = ProxyUrlInsecureKeys.any { parameters.getAll(it).orEmpty().any(String::isEnabledFlag) }
-    if (!insecure) return parameters[key]
+internal val ProxyServer<*>.tlsParameters: V2RayParameters?
+    get() = when (this) {
+        is VLESS -> parms
+        is VMess -> parms
+        is Trojan -> parms
+        is HTTP -> parms
+        else -> null
+    }?.takeIf { it.security == "tls" }
 
-    val pins = parameters.getAll("pcs").orEmpty() + parameters.getAll("pinSHA256").orEmpty()
-    return requirePinnedTls(tls, pins)
+internal fun ProxyServer<*>.setCertificatePin(pin: String) {
+    if (this is Hysteria2) pinSHA256 = pin else requireNotNull(tlsParameters).pcs = pin
+}
+
+internal fun ProxyServer<*>.withTlsPins(pins: List<String>): ParsedProxyUrl {
+    if (this !is Hysteria2 && tlsParameters == null) throw InvalidTlsPinException()
+    if (pins.isEmpty()) return ParsedProxyUrl(this, needsTlsPin = true)
+
+    // Xray accepts several fingerprints and OpenSSL notation. Compare normalized sets
+    // so spelling and order cannot turn equivalent aliases into a conflict.
+    val normalized = pins.map { list ->
+        list.split(',').map { pin ->
+            pin.normalizedSha256PinOrNull() ?: throw InvalidTlsPinException()
+        }.toSet()
+    }
+    if (normalized.distinct().size != 1) throw InvalidTlsPinException()
+    setCertificatePin(pins.first())
+    return ParsedProxyUrl(this)
 }
 
 internal fun String.decodeProxyUrlBase64(): String =
@@ -281,7 +316,7 @@ data class V2RayParameters(
         }
         this.security = explicitSecurity ?: tls.singleOrNull()?.let { if (it) "tls" else "none" } ?: defaultSecurity
         require(security in setOf("tls", "reality", "none"))
-        this.pcs = url.tlsCertificatePin("pcs", tls = security == "tls")
+        if (security != "tls" && url.hasInsecureTlsFlag()) throw InvalidTlsPinException()
         require(security == "tls" || listOf("ech", "pcs", "vcn").all { url.parameters[it].isNullOrBlank() })
         this.fm = url.parameters["fm"]
         when (this.type) {
@@ -341,6 +376,7 @@ data class V2RayParameters(
                 this.sni = url.parameters["sni"] ?: url.parameters["peer"]
                 this.alpn = url.parameters["alpn"]
                 this.ech = url.parameters["ech"]?.replace(' ', '+')
+                this.pcs = url.parameters["pcs"]
                 this.vcn = url.parameters["vcn"]
             }
 

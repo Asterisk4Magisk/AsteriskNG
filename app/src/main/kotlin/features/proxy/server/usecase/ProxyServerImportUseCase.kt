@@ -3,7 +3,7 @@
 
 package features.proxy.server.usecase
 
-import features.proxy.server.usecase.importer.DefaultTlsCertificatePinResolver
+import features.proxy.server.usecase.importer.TlsPinBatch
 import features.proxy.server.usecase.importer.importPayloads
 import features.proxy.server.usecase.importer.parseProxyServersFromPayloads
 import java.io.ByteArrayOutputStream
@@ -15,17 +15,21 @@ internal suspend fun importProxyServersFromText(
     text: String,
     source: ProxyServerImportSource,
     providerUrlFetcher: ProxyServerProviderUrlFetcher? = null,
-    tlsCertificatePinResolver: TlsCertificatePinResolver? = DefaultTlsCertificatePinResolver,
+    tlsCertificatePinResolver: TlsCertificatePinResolver = TlsCertificatePinResolver { endpoint, timeoutMs ->
+        val result = endpoint.probe(timeoutMs)
+        result.sha256.takeIf { result.error.isBlank() }
+    },
 ): ProxyServerImportResult {
     val context = ProxyServerImportContext(
         source = source,
         providerUrlFetcher = providerUrlFetcher,
-        tlsCertificatePinResolver = tlsCertificatePinResolver,
+        tlsPins = TlsPinBatch(tlsCertificatePinResolver),
     )
-    return parseProxyServersFromPayloads(
+    val result = parseProxyServersFromPayloads(
         payloads = text.importPayloads(source),
         context = context,
     )
+    return result.copy(skippedInsecureCount = context.tlsPins.skippedCount(source))
 }
 
 internal fun requireProxyServerImportSize(sizeBytes: Long) {

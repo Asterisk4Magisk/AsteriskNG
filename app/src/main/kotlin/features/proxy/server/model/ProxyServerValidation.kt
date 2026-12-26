@@ -295,16 +295,16 @@ internal fun MutableList<ProxyServerValidationIssue>.validateOptionalBandwidth(v
     }
 }
 
-internal fun String.isSha256Pin(): Boolean {
-    val normalized = trim().replace(":", "")
-    return normalized.length == 64 && HexRegex.matches(normalized)
+internal fun String.normalizedSha256PinOrNull(): String? {
+    val hex = trim().replace(":", "")
+    return hex.takeIf { it.length == 64 && HexRegex.matches(it) }?.lowercase()
 }
 
 internal fun MutableList<ProxyServerValidationIssue>.validateOptionalSha256(value: String?, fieldName: String) {
     val hash = value.orEmpty()
     if (hash.isBlank()) return
     hash.split(",").forEach { item ->
-        if (!item.isSha256Pin()) {
+        if (item.normalizedSha256PinOrNull() == null) {
             addIssue(ProxyServerValidationError.Sha256Invalid, fieldName)
         }
     }

@@ -4,26 +4,28 @@
 package features.proxy.server.usecase.importer
 
 import features.logs.AndroidAppLogger
-import features.proxy.server.model.InsecureTlsException
+import features.proxy.server.model.InvalidTlsPinException
+import features.proxy.server.model.ParsedProxyUrl
 import features.proxy.server.model.ProxyServer
 import features.proxy.server.model.ProxyServerConstants
+import features.proxy.server.model.setCertificatePin
 import features.proxy.server.usecase.ProxyServerImportContext
 import features.proxy.server.usecase.ProxyServerImportResult
 import features.proxy.server.usecase.ProxyServerImportSource
-import features.proxy.server.usecase.TlsCertificatePinResolver
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.coroutineScope
 
 internal suspend fun parseProxyServersFromUrls(
     text: String,
     context: ProxyServerImportContext,
-): ProxyServerImportResult {
+): ProxyServerImportResult = coroutineScope {
     val source = context.source
     val seenUrls = linkedSetOf<String>()
     val candidates = mutableListOf<ProxyUrlImportCandidate>()
     var urlCount = 0
-    var skippedInsecureCount = 0
-    var pinResolveAttempts = 0
+    val pending = mutableMapOf<Int, Deferred<String?>>()
 
-    suspend fun importCandidate(url: String): Boolean {
+    fun importCandidate(url: String): Boolean {
         // Do not consume HTTPS subscription or web links as proxy nodes.
         if (url.startsWith("https://", ignoreCase = true)) {
             val address = url.substringBefore('#')
@@ -57,22 +59,16 @@ internal suspend fun parseProxyServersFromUrls(
             source = source,
         )
         urlCount += 1
-        if (result.exceptionOrNull() is InsecureTlsException) {
-            val resolver = context.tlsCertificatePinResolver
-            if (resolver != null && pinResolveAttempts < MaxInsecurePinResolutions) {
-                pinResolveAttempts += 1
-                val recovered = recoverPinnedProxyServer(url, resolver)
-                if (recovered != null) {
-                    candidates += ProxyUrlImportCandidate(recovered)
-                    return true
-                }
-            }
-            // Consume the whole link so embedded URL extraction cannot trim an invalid trailing pin.
-            skippedInsecureCount++
+        val parsed = result.getOrElse { error ->
+            if (error !is InvalidTlsPinException) return false
+            // Do not retry an invalid pin as an embedded URL with the last comma removed.
+            context.tlsPins.skipInvalid()
             return true
         }
-        val server = result.getOrNull() ?: return false
-        candidates += ProxyUrlImportCandidate(server)
+        if (parsed.needsTlsPin) {
+            pending[candidates.size] = context.tlsPins.request(this, parsed.server) ?: return true
+        }
+        candidates += ProxyUrlImportCandidate(parsed.server)
         return true
     }
 
@@ -91,11 +87,17 @@ internal suspend fun parseProxyServersFromUrls(
             }
     }
 
-    return ProxyServerImportResult(
+    // Resolve in input order before assigning v2rayN group and chain member indexes.
+    val ready = if (pending.isEmpty()) candidates else candidates.filterIndexed { index, candidate ->
+        val probe = pending[index] ?: return@filterIndexed true
+        val pin = context.tlsPins.awaitPin(probe) ?: return@filterIndexed false
+        candidate.server.setCertificatePin(pin)
+        true
+    }
+    ProxyServerImportResult(
         urlCount = urlCount,
-        servers = resolveV2rayNImportCandidates(candidates)
+        servers = resolveV2rayNImportCandidates(ready)
             .applyMihomoProviderServerOptions(context.mihomoProviderOptions),
-        skippedInsecureCount = skippedInsecureCount,
     )
 }
 
@@ -103,18 +105,18 @@ private fun parseProxyServerUrl(
     url: String,
     index: Int,
     source: ProxyServerImportSource,
-): Result<ProxyServer<*>> {
+): Result<ParsedProxyUrl> {
     return runCatching {
-        val server = ProxyServer.parse(url)
-        val issues = server.validateBasic()
+        val parsed = ProxyServer.parseForImport(url)
+        val issues = parsed.server.validateBasic()
         if (issues.isNotEmpty()) {
             throw IllegalArgumentException("Basic validation failed: ${issues.joinToString { it.error.name }}")
         }
-        server
+        parsed
     }
         .onFailure { error ->
             // The caller reports these skips together without logging every rejected link.
-            if (error is InsecureTlsException) return@onFailure
+            if (error is InvalidTlsPinException) return@onFailure
             AndroidAppLogger.warn(
                 ProxyServerImportLogTag,
                 url.importFailureMessage(index = index, source = source),
@@ -161,7 +163,7 @@ private val ProxyServerUrlPrefixes = listOf(
     "${ProxyServerConstants.PROTOCOL_MASQUE}://",
 )
 
-private val HttpsProxyOptions = setOf("sni", "peer", "fp", "alpn", "ech", "pcs", "vcn")
+private val HttpsProxyOptions = setOf("sni", "peer", "fp", "alpn", "ech", "pcs", "pinsha256", "vcn")
 private val NextUrlBoundary = Regex("""(?<!\s)\s+(?=[a-zA-Z][a-zA-Z0-9+.-]*://)""")
 
 private val ProxyServerUrlRegex = Regex(

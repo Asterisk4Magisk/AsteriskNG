@@ -8,6 +8,7 @@ import android.os.SystemClock
 import app.AppState
 import app.ProxyServerState
 import features.logs.AndroidAppLogger
+import engine.xray.CertificateEndpoint
 import engine.xray.XrayConfigRequest
 import engine.xray.XraySpeedTestConfigFactory
 import engine.xray.initializeAndroidXrayCoreEnvironment
@@ -84,12 +85,12 @@ internal class AndroidProxyLatencyTester(
             AndroidAppLogger.debug(LogTag, "Unknown host for QUIC latency test: ${target.host}")
             return ProxyServerLatencyTestResult.Failed
         }
-        val request = quicHandshakeRequestJson(address, target.port, target.serverName, HandshakeTimeoutMillis)
+        val endpoint = CertificateEndpoint(address, target.port, target.serverName, quic = true)
         var bestMillis = FailedDelayMillis
         repeat(HandshakeAttempts) {
             currentCoroutineContext().ensureActive()
             val startedAt = System.nanoTime()
-            val error = runCatching { quicHandshakeError(Libv2ray.fetchQuicCertSha256(request)) }
+            val error = runCatching { endpoint.probe(HandshakeTimeoutMillis).error.ifBlank { null } }
                 .getOrElse { error -> error.logSummary() }
             val millis = (System.nanoTime() - startedAt) / NanosPerMilli
             if (error != null) {

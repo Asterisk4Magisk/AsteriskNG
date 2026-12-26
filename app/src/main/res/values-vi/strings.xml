@@ -87,7 +87,7 @@
     <string name="proxy_server_list_duplicates_deleted">Đã xóa {count} nút proxy trùng lặp</string>
     <string name="proxy_server_list_import_file">Nhập từ tệp</string>
     <string name="proxy_server_list_import_result">Đã nhập thành công {serverCount} nút proxy</string>
-    <string name="proxy_server_list_skipped_insecure">Đã bỏ qua {count} liên kết không an toàn. Không thể tự lấy dấu vân tay chứng chỉ; hãy kiểm tra TLS và kết nối máy chủ hoặc nhập dấu vân tay SHA-256 thủ công.</string>
+    <string name="proxy_server_list_skipped_insecure">Đã bỏ qua {count} nút không xác minh được chứng chỉ</string>
     <string name="proxy_server_list_invalid_deleted">Đã xóa {count} nút proxy không hợp lệ</string>
     <string name="proxy_server_list_joined">{name} đã được thêm vào danh sách nút</string>
     <string name="proxy_server_list_latency_done">Đã hoàn tất kiểm tra độ trễ bắt tay cho {count} nút</string>
