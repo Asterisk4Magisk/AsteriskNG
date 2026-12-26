@@ -36,6 +36,8 @@ import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageListPadding
 import ui.layout.pageScrollModifiers
 import ui.layout.singleColumnPageWidth
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun AboutPage(
@@ -92,7 +94,7 @@ private fun AboutGlow() {
     val phase = remember { Animatable(0f) }
     LaunchedEffect(dark) {
         while (true) {
-            delay(if (dark) 4000 else 2500)
+            delay(if (dark) 4.seconds else 2_500.milliseconds)
             phase.animateTo(1f - phase.value, tween(1800))
         }
     }

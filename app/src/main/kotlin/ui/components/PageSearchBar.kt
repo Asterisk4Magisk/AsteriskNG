@@ -39,7 +39,7 @@ internal fun PageSearchBar(
     val topBar = checkNotNull(LocalPageTopBar.current)
     val focusManager = LocalFocusManager.current
     val backdrop = topBar.backdrop
-    val (expanded, setExpanded) = remember { mutableStateOf(false) }
+    val [expanded, setExpanded] = remember { mutableStateOf(false) }
 
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
         if (topBar.searchFocused) focusManager.clearFocus(force = true)

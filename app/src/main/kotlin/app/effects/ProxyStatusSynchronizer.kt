@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 internal fun ProxyStatusSynchronizer(
@@ -104,7 +105,7 @@ internal fun ProxyStatusSynchronizer(
                         }
                         status?.let(::applyStatus)
                         if (!target.expectedRunning || !isCurrentTarget()) break
-                        delay(RootStatusWatchRetryMillis)
+                        delay(RootStatusWatchRetryMillis.milliseconds)
                     }
                 }
         }

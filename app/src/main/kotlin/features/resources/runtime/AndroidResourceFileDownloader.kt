@@ -14,6 +14,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 import features.resources.runtime.writeResourceAtomically as writeAtomically
 
 internal class AndroidResourceFileDownloader {
@@ -44,7 +45,7 @@ internal class AndroidResourceFileDownloader {
                 AndroidResourceFileDownloadCancellation.throwIfCancelled()
                 if (error !is IOException) throw error
                 if (++attempt < MaxRetries) {
-                    delay(RetryBackoffMs * (1L shl (attempt - 1)))
+                    delay((RetryBackoffMs * (1L shl (attempt - 1))).milliseconds)
                 } else {
                     if (!viaProxy) throw error
                     AndroidResourceFileLogger.debug("Retrying resource download directly")
