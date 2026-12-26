@@ -3,11 +3,9 @@
          Keep section and resource order aligned across translations and sibling apps. -->
 
     <!-- Common -->
-    <string name="app_name">AsteriskNG</string>
-    <string name="common_refresh_complete">Refresh complete</string>
-    <string name="common_release_to_refresh">Release to refresh</string>
-    <string name="common_pull_to_refresh">Pull down to refresh</string>
+    <string name="app_name" translatable="false">AsteriskNG</string>
     <string name="common_add">Add</string>
+    <string name="common_back">Back</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_clipboard_empty">Clipboard is empty</string>
     <string name="common_clipboard_unsupported_format">Unsupported clipboard format</string>
@@ -29,22 +27,25 @@
     <string name="common_more">More</string>
     <string name="common_more_actions">More actions</string>
     <string name="common_ok">OK</string>
+    <string name="common_pull_to_refresh">Pull down to refresh</string>
+    <string name="common_refresh_complete">Refresh complete</string>
+    <string name="common_release_to_refresh">Release to refresh</string>
     <string name="common_replace">Replace</string>
     <string name="common_replace_existing">Replace existing</string>
     <string name="common_restore">Restore</string>
     <string name="common_save">Save</string>
-    <string name="editor_switch_unsaved_title">Unsaved changes</string>
-    <string name="editor_switch_unsaved_message">Save or discard your changes before switching to another entry</string>
-    <string name="editor_switch_save">Save and switch</string>
-    <string name="editor_switch_discard">Discard and switch</string>
-    <string name="editor_switch_cancel">Keep editing</string>
-    <string name="editor_switch_save_failed">Unable to save changes. Your edits are still open.</string>
     <string name="common_share">Share</string>
     <string name="common_unavailable">Unavailable</string>
     <string name="common_unknown_group">Unknown group</string>
     <string name="common_unsupported">Unsupported</string>
     <string name="common_update">Update</string>
     <string name="deletion_confirmation_summary">This action cannot be undone</string>
+    <string name="editor_switch_cancel">Keep editing</string>
+    <string name="editor_switch_discard">Discard and switch</string>
+    <string name="editor_switch_save">Save and switch</string>
+    <string name="editor_switch_save_failed">Unable to save changes. Your edits are still open.</string>
+    <string name="editor_switch_unsaved_message">Save or discard your changes before switching to another entry</string>
+    <string name="editor_switch_unsaved_title">Unsaved changes</string>
     <string name="string_list_empty">No entries added</string>
     <string name="string_list_item_empty">Entry cannot be empty</string>
     <string name="string_list_line_error">Line %1$d: %2$s</string>
@@ -67,6 +68,7 @@
     <string name="proxy_server_list_add_custom">Add Custom</string>
     <string name="proxy_server_list_add_http">Add HTTP</string>
     <string name="proxy_server_list_add_hysteria2">Add Hysteria2</string>
+    <string name="proxy_server_list_add_masque">Add MASQUE</string>
     <string name="proxy_server_list_add_shadowsocks">Add Shadowsocks</string>
     <string name="proxy_server_list_add_socks">Add Socks</string>
     <string name="proxy_server_list_add_strategy_group">Add Strategy Group</string>
@@ -74,7 +76,6 @@
     <string name="proxy_server_list_add_vless">Add VLESS</string>
     <string name="proxy_server_list_add_vmess">Add VMess</string>
     <string name="proxy_server_list_add_wireguard">Add WireGuard</string>
-    <string name="proxy_server_list_add_masque">Add MASQUE</string>
     <string name="proxy_server_list_all">All</string>
     <string name="proxy_server_list_all_deleted">Deleted {count} proxy servers</string>
     <string name="proxy_server_list_chain_proxy_summary">{count} hops</string>
@@ -87,19 +88,20 @@
     <string name="proxy_server_list_duplicates_deleted">Deleted {count} duplicate proxy servers</string>
     <string name="proxy_server_list_import_file">Import from file</string>
     <string name="proxy_server_list_import_result">Imported {serverCount} proxy servers</string>
-    <string name="proxy_server_list_skipped_insecure">Skipped {count} nodes whose certificates could not be verified</string>
     <string name="proxy_server_list_invalid_deleted">Deleted {count} invalid proxy servers</string>
     <string name="proxy_server_list_joined">{name} added to server list</string>
     <string name="proxy_server_list_latency_done">Completed handshake latency test for {count} servers</string>
+    <string name="proxy_server_list_latency_handshake_unsupported">N/A</string>
     <string name="proxy_server_list_latency_result">{name} latency {latency}</string>
     <string name="proxy_server_list_latency_test">Handshake latency test</string>
-    <string name="proxy_server_list_latency_handshake_unsupported">N/A</string>
     <string name="proxy_server_list_manual_input">Manual input</string>
     <string name="proxy_server_list_no_duplicates">No duplicate proxy servers found</string>
     <string name="proxy_server_list_no_invalid">No invalid proxy servers found</string>
     <string name="proxy_server_list_no_servers_to_delete">No proxy servers to delete</string>
     <string name="proxy_server_list_no_subscription_updates">No subscriptions to update</string>
     <string name="proxy_server_list_no_testable">No proxy servers to test</string>
+    <string name="proxy_server_list_not_tested">Not tested</string>
+    <string name="proxy_server_list_open_main">Open main screen</string>
     <string name="proxy_server_list_option_layout">Layout</string>
     <string name="proxy_server_list_option_layout_auto">Automatic</string>
     <string name="proxy_server_list_option_layout_double">Double</string>
@@ -119,22 +121,19 @@
     <string name="proxy_server_list_service_restarted">Proxy service restarted</string>
     <string name="proxy_server_list_service_started">Proxy service started</string>
     <string name="proxy_server_list_service_stopped">Proxy service stopped</string>
+    <string name="proxy_server_list_skipped_insecure">Skipped {count} nodes whose certificates could not be verified</string>
     <string name="proxy_server_list_start_proxy">Start proxy</string>
     <string name="proxy_server_list_stop_proxy">Stop proxy</string>
     <string name="proxy_server_list_strategy_group_summary">{strategy} · {group}</string>
     <string name="proxy_server_list_strategy_group_summary_with_filter">{strategy} · {group} · Filter: {filter}</string>
     <string name="proxy_server_list_subscription_update_result">Updated {groupCount} subscription groups, imported {serverCount} proxy servers</string>
     <string name="proxy_server_list_subscription_update_result_with_failed">Updated {groupCount} subscription groups, {failedCount} failed, imported {serverCount} proxy servers</string>
-    <string name="proxy_server_list_title">Proxy servers</string>
-    <string name="proxy_server_list_open_main">Open main screen</string>
-    <string name="proxy_server_list_not_tested">Not tested</string>
     <string name="proxy_server_list_testing">Testing</string>
+    <string name="proxy_server_list_title">Proxy servers</string>
     <string name="proxy_server_list_update_subscriptions">Update subscriptions</string>
     <string name="proxy_server_qr_generate_failed">Unable to generate QR code</string>
     <string name="proxy_server_share_summary">{status} · Links {count} · Skipped {skipped}</string>
     <string name="proxy_server_share_xdrive_notice">XDRIVE links omit storage settings and secrets. Complete them after import.</string>
-    <string name="settings_enable_all_proxy_group">Enable "All" group</string>
-    <string name="settings_enable_all_proxy_group_summary">Show the "All" group when multiple groups are enabled</string>
 
     <!-- Proxy editor -->
     <string name="proxy_editor_auth">Password (auth)</string>
@@ -158,6 +157,8 @@
     <string name="proxy_editor_flow">Flow</string>
     <string name="proxy_editor_full_validation_warning_summary">Some checks did not pass. You can continue saving, but the config may not work correctly</string>
     <string name="proxy_editor_full_validation_warning_title">Configuration has issues</string>
+    <string name="proxy_editor_gecko_max_packet_size">Gecko maximum packet size (bytes)</string>
+    <string name="proxy_editor_gecko_min_packet_size">Gecko minimum packet size (bytes)</string>
     <string name="proxy_editor_grpc_mode">gRPC transport mode</string>
     <string name="proxy_editor_header_type">Header type</string>
     <string name="proxy_editor_http_headers">Headers (JSON)</string>
@@ -173,10 +174,8 @@
     <string name="proxy_editor_mport">Hop ports (overrides server port)</string>
     <string name="proxy_editor_mport_hop_interval">Port hop interval (e.g. 10s or 5s-24s)</string>
     <string name="proxy_editor_mtu_optional">MTU (optional, default 1420)</string>
-    <string name="proxy_editor_obfs_type">Obfuscation</string>
     <string name="proxy_editor_obfs_password">Obfs password</string>
-    <string name="proxy_editor_gecko_min_packet_size">Gecko minimum packet size (bytes)</string>
-    <string name="proxy_editor_gecko_max_packet_size">Gecko maximum packet size (bytes)</string>
+    <string name="proxy_editor_obfs_type">Obfuscation</string>
     <string name="proxy_editor_password">Password</string>
     <string name="proxy_editor_password_optional">Password (optional)</string>
     <string name="proxy_editor_port">Server port</string>
@@ -190,10 +189,10 @@
     <string name="proxy_editor_security">Transport security</string>
     <string name="proxy_editor_server">Server address</string>
     <string name="proxy_editor_strategy_group_all_groups">All groups</string>
+    <string name="proxy_editor_strategy_group_failover">Failover (node order)</string>
     <string name="proxy_editor_strategy_group_filter">Remarks regex filter</string>
     <string name="proxy_editor_strategy_group_least_load">Least Load</string>
     <string name="proxy_editor_strategy_group_least_ping">Least ping</string>
-    <string name="proxy_editor_strategy_group_failover">Failover (node order)</string>
     <string name="proxy_editor_strategy_group_random">Random</string>
     <string name="proxy_editor_strategy_group_round_robin">Round robin</string>
     <string name="proxy_editor_strategy_group_source_group">Subscription group</string>
@@ -214,12 +213,12 @@
     <string name="proxy_editor_user_id">User ID</string>
     <string name="proxy_editor_username_optional">Username (optional)</string>
     <string name="proxy_editor_wireguard_peer">Peer {index}</string>
-    <string name="proxy_editor_xhttp_extra">XHTTP Extra raw JSON, format: { XHTTPObject }</string>
-    <string name="proxy_editor_xdrive_service">Storage service</string>
-    <string name="proxy_editor_xdrive_service_default">Default</string>
+    <string name="proxy_editor_xdrive_extra">XDRIVE Extra raw JSON, format: { XDRIVEObject }</string>
     <string name="proxy_editor_xdrive_remote_folder">Remote folder</string>
     <string name="proxy_editor_xdrive_secrets">Secrets (comma-separated)</string>
-    <string name="proxy_editor_xdrive_extra">XDRIVE Extra raw JSON, format: { XDRIVEObject }</string>
+    <string name="proxy_editor_xdrive_service">Storage service</string>
+    <string name="proxy_editor_xdrive_service_default">Default</string>
+    <string name="proxy_editor_xhttp_extra">XHTTP Extra raw JSON, format: { XHTTPObject }</string>
     <string name="proxy_editor_xhttp_mode">XHTTP mode</string>
     <string name="proxy_validation_chain_proxy_member_count_invalid">Proxy chain requires at least two members</string>
     <string name="proxy_validation_hysteria_gecko_packet_size_invalid">Gecko packet sizes must be between 1 and 2048 bytes. The minimum cannot exceed the maximum.</string>
@@ -234,6 +233,9 @@
     <string name="proxy_validation_json_object_required">{field} must be a JSON object</string>
     <string name="proxy_validation_local_address_cidr_required">Local address must use CIDR format</string>
     <string name="proxy_validation_local_address_prefix_number_required">Local address CIDR prefix must be a number</string>
+    <string name="proxy_validation_masque_remote_dns_invalid">Remote DNS must contain comma-separated IPv4/IPv6 addresses</string>
+    <string name="proxy_validation_masque_warp_address_family_duplicate">WARP device address takes at most one IPv4 and one IPv6 address</string>
+    <string name="proxy_validation_masque_warp_credentials_conflict">Username and password cannot be used with WARP</string>
     <string name="proxy_validation_mtu_number_required">MTU must be a number</string>
     <string name="proxy_validation_mtu_out_of_range">MTU must be {min}–{max}</string>
     <string name="proxy_validation_number_required">Value must be a number</string>
@@ -261,9 +263,6 @@
     <string name="proxy_validation_vless_padding_format_invalid" tools:ignore="TypographyDashes">VLESS padding or delay must be probability-min-max</string>
     <string name="proxy_validation_vless_padding_range_invalid">Invalid VLESS padding or delay range</string>
     <string name="proxy_validation_vless_vision_flow_unsupported">VLESS Vision flow only supports RAW + TLS/REALITY</string>
-    <string name="proxy_validation_masque_remote_dns_invalid">Remote DNS must contain comma-separated IPv4/IPv6 addresses</string>
-    <string name="proxy_validation_masque_warp_address_family_duplicate">WARP device address takes at most one IPv4 and one IPv6 address</string>
-    <string name="proxy_validation_masque_warp_credentials_conflict">Username and password cannot be used with WARP</string>
     <string name="proxy_validation_wireguard_key_invalid">WireGuard key must be a valid base64 key</string>
     <string name="proxy_validation_wireguard_remote_dns_invalid">Remote DNS must contain comma-separated IPv4/IPv6 addresses</string>
     <string name="proxy_validation_wireguard_reserved_count_invalid">Reserved must contain three comma-separated numbers</string>
@@ -275,32 +274,32 @@
     <string name="settings_group_management_summary">Edit subscription URLs, group names, and enabled state</string>
     <string name="subscription_add">Add subscription</string>
     <string name="subscription_age_secret_key">Mihomo Age secret key</string>
+    <string name="subscription_alias_filter">Alias regex filter</string>
     <string name="subscription_auto_update_interval">Auto update interval (hours)</string>
     <string name="subscription_custom_user_agent">Custom User-Agent</string>
     <string name="subscription_default_group">Default</string>
     <string name="subscription_delete_group">Delete subscription group</string>
     <string name="subscription_edit">Edit subscription</string>
-    <string name="subscription_edit_group">Edit subscription group</string>
-    <string name="subscription_group_list">Group list</string>
+    <string name="subscription_group_detour">Pre-proxy</string>
+    <string name="subscription_group_landing_proxy">Exit proxy</string>
     <string name="subscription_group_list_count">{count} groups</string>
     <string name="subscription_group_list_title">Subscription groups</string>
     <string name="subscription_group_name">Group name</string>
-    <string name="subscription_group_name_duplicate">{name}({ordinal})</string>
+    <string name="subscription_group_name_duplicate" translatable="false">{name}({ordinal})</string>
     <string name="subscription_group_name_placeholder">Group name (leave blank to auto-assign on first sync)</string>
-    <string name="subscription_group_detour">Pre-proxy</string>
-    <string name="subscription_group_landing_proxy">Exit proxy</string>
-    <string name="subscription_group_proxy_not_specified">Not specified</string>
     <string name="subscription_group_proxy_changes_pending">Proxy changes take effect when you restart the service.</string>
+    <string name="subscription_group_proxy_not_specified">Not specified</string>
+    <string name="subscription_group_summary">{source} · {count} nodes</string>
     <string name="subscription_http_warning_confirm">Save anyway</string>
     <string name="subscription_http_warning_message">This subscription URL uses HTTP cleartext transport. The configuration content may be read or modified in transit. Save only if you trust this source</string>
     <string name="subscription_http_warning_title">HTTP subscription warning</string>
-    <string name="subscription_request_headers">Custom request headers (JSON)</string>
-    <string name="subscription_request_headers_invalid">Enter a JSON object with unique, valid header names and string values.</string>
     <string name="subscription_install_config_failed">Failed to import subscription</string>
     <string name="subscription_install_config_invalid">Invalid subscription link</string>
     <string name="subscription_install_existing_url">A matching subscription URL already exists in {name}; updating that group</string>
     <string name="subscription_invalid_url">Invalid subscription URL</string>
     <string name="subscription_manual_group">Manual proxy server group</string>
+    <string name="subscription_request_headers">Custom request headers (JSON)</string>
+    <string name="subscription_request_headers_invalid">Enter a JSON object with unique, valid header names and string values.</string>
     <string name="subscription_share_export_failed">Unable to export the group</string>
     <string name="subscription_share_export_file">Export links to file</string>
     <string name="subscription_share_exported">Group exported</string>
@@ -313,13 +312,11 @@
     <string name="subscription_update_via_proxy">Update via proxy</string>
     <string name="subscription_update_via_proxy_summary">Use the local proxy for subscription requests</string>
     <string name="subscription_url">Subscription URL, leave empty for manual groups</string>
-    <string name="subscription_alias_filter">Alias regex filter</string>
     <string name="subscription_user_agent">User-Agent</string>
-    <string name="subscription_user_agent_clash_meta">Clash Meta</string>
+    <string name="subscription_user_agent_clash_meta" translatable="false">Clash Meta</string>
     <string name="subscription_user_agent_custom">Custom</string>
     <string name="subscription_user_agent_custom_summary">Enter a custom value</string>
-    <string name="subscription_user_agent_v2rayng">v2rayNG</string>
-    <string name="subscription_user_agent_value">User-Agent: {userAgent}</string>
+    <string name="subscription_user_agent_v2rayng" translatable="false">v2rayNG</string>
 
     <!-- DNS -->
     <string name="settings_direct_dns">Direct DNS</string>
@@ -333,9 +330,9 @@
     <string name="settings_dns_hosts_invalid">Invalid DNS hosts entry</string>
     <string name="settings_dns_parallel_query">DNS parallel queries</string>
     <string name="settings_dns_parallel_query_summary">Query multiple DNS servers at once</string>
-    <string name="settings_dns_server_invalid">Invalid Xray DNS server</string>
     <string name="settings_dns_serve_stale">DNS serve stale</string>
     <string name="settings_dns_serve_stale_summary">Return expired cached answers and refresh them in the background</string>
+    <string name="settings_dns_server_invalid">Invalid Xray DNS server</string>
     <string name="settings_dns_summary">FakeDNS, direct DNS, proxy DNS, DNS hosts</string>
     <string name="settings_dns_validate_region">Validate region</string>
     <string name="settings_dns_validate_region_summary">Use proxy DNS if the direct DNS answer does not match the region rule</string>
@@ -349,7 +346,6 @@
     <!-- Routing -->
     <string name="deletion_confirmation_delete_route">Delete route</string>
     <string name="routing_add_rule">Add routing rule</string>
-    <string name="routing_default_outbound_subtitle">Default outbound proxy tag: {tag}</string>
     <string name="routing_default_outbound_tag">Default outbound proxy tag</string>
     <string name="routing_default_proxy_server">Proxy server {id}</string>
     <string name="routing_delete">Delete route</string>
@@ -358,7 +354,6 @@
     <string name="routing_domain_label">Domain rules</string>
     <string name="routing_domain_policy">Domain policy</string>
     <string name="routing_domain_strategy">Domain strategy</string>
-    <string name="routing_edit">Edit route</string>
     <string name="routing_edit_rule">Edit routing rule</string>
     <string name="routing_empty">No routing rules yet. Tap the top-right button to add one.</string>
     <string name="routing_export_empty">No routing rules to export</string>
@@ -396,9 +391,9 @@
     <string name="proxy_error_dialog_mode_title">Mode: %1$s</string>
     <string name="proxy_error_dialog_occurred_at">Time: %1$s</string>
     <string name="proxy_error_dialog_service_log">Start log</string>
-    <string name="proxy_start_failed_open_app">Proxy failed to start. Open the app for details.</string>
     <string name="proxy_error_dialog_title">Failed to start proxy</string>
     <string name="proxy_service_auto_apply_failed">Unable to apply the update to the running service</string>
+    <string name="proxy_start_failed_open_app">Proxy failed to start. Open the app for details.</string>
     <string name="settings_proxy_bpf2socks">Proxy settings (BPF2SOCKS)</string>
     <string name="settings_proxy_tproxy">Proxy settings (TPROXY)</string>
     <string name="settings_proxy_tun2socks">Proxy settings (TUN2SOCKS)</string>
@@ -407,45 +402,44 @@
     <string name="settings_run_mode_bpf2socks">BPF2SOCKS (ROOT)</string>
     <string name="settings_run_mode_tproxy">TPROXY (ROOT)</string>
     <string name="settings_run_mode_tun2socks">TUN2SOCKS (ROOT)</string>
-    <string name="settings_run_mode_vpn_service">VPN Service</string>
+    <string name="settings_run_mode_vpn_service" translatable="false">VPN Service</string>
 
     <!-- VPN -->
+    <string name="auto_connect_permission_text">Tap to grant permission and start the VPN Service</string>
     <string name="error_vpn_permission_denied">VPN permission was not granted. VPN Service cannot be started</string>
     <string name="error_vpn_permission_launcher_missing">VPN permission launcher is not registered</string>
+    <string name="error_vpn_session_unavailable">Unable to publish the VPN session; the tunnel was not started</string>
     <string name="error_vpn_start_config_missing">VPN Service start configuration is missing</string>
     <string name="error_vpn_tun_fd_unavailable">VPN TUN file descriptor is unavailable</string>
-    <string name="error_vpn_session_unavailable">Unable to publish the VPN session; the tunnel was not started</string>
     <string name="error_vpn_tunnel_establish_failed">Unable to establish VPN tunnel</string>
-    <string name="settings_vpn_bypass_private_addresses">Bypass private addresses</string>
-    <string name="settings_vpn_bypass_private_addresses_summary">Exclude private addresses from the proxy core</string>
+    <string name="settings_auto_connect_summary">Start the VPN service on boot and restore its state after app updates</string>
     <string name="settings_vpn_append_http_proxy">Append HTTP proxy</string>
     <string name="settings_vpn_append_http_proxy_summary">Supported apps use HTTP proxy directly</string>
+    <string name="settings_vpn_bypass_private_addresses">Bypass private addresses</string>
+    <string name="settings_vpn_bypass_private_addresses_summary">Exclude private addresses from the proxy core</string>
     <string name="settings_vpn_hev_tun">Use Hev TUN</string>
     <string name="settings_vpn_hev_tun_summary">Use hev-socks5-tunnel to create the TUN device</string>
-    <string name="settings_auto_connect_summary">Start the VPN service on boot and restore its state after app updates</string>
-    <string name="auto_connect_permission_text">Tap to grant permission and start the VPN Service</string>
     <string name="settings_vpn_local_dns">Enable DNS hijacking</string>
     <string name="settings_vpn_local_dns_summary">Use the core to handle DNS requests</string>
 
     <!-- ROOT -->
+    <string name="error_app_list_enhancement_private_dns">Turn off Private DNS to use application list enhancement</string>
     <string name="error_bpf2socks_root_required">ROOT access is required for BPF2SOCKS mode</string>
     <string name="error_bpf2socks_start_failed">Failed to start BPF2SOCKS mode: %1$s</string>
     <string name="error_tproxy_root_required">ROOT access is required for TPROXY mode</string>
     <string name="error_tproxy_start_failed">Failed to start TPROXY mode: %1$s</string>
     <string name="error_tun2socks_root_required">ROOT access is required for TUN2SOCKS mode</string>
     <string name="error_tun2socks_start_failed">Failed to start TUN2SOCKS mode: %1$s</string>
-    <string name="root_runtime_busy">The ROOT proxy service is busy. Try again in a moment.</string>
     <string name="root_foreign_owner_conflict">The ROOT proxy service is being used by %1$s. Stop it in %1$s and try again.</string>
+    <string name="root_runtime_busy">The ROOT proxy service is busy. Try again in a moment.</string>
     <string name="settings_app_list_enhancement">Application list enhancement</string>
     <string name="settings_app_list_enhancement_summary">Route system DNS by app list; isolate caches</string>
-    <string name="error_app_list_enhancement_private_dns">Turn off Private DNS to use application list enhancement</string>
-    <string name="settings_start_on_boot">Start on boot</string>
     <string name="settings_root_boot_script_failed">Failed to update start on boot</string>
     <string name="settings_root_boot_script_summary">Generate service.d startup script</string>
-    <string name="settings_root_ebpf_bypass_direct_cidrs">Bypass direct addresses</string>
-    <string name="settings_root_ebpf_bypass_direct_cidrs_summary">China lists by default; edit in Resource Management</string>
     <string name="settings_root_deep_sleep">Enable deep sleep</string>
     <string name="settings_root_deep_sleep_summary">Pause the core when the system enters deep sleep (experimental)</string>
+    <string name="settings_root_ebpf_bypass_direct_cidrs">Bypass direct addresses</string>
+    <string name="settings_root_ebpf_bypass_direct_cidrs_summary">China lists by default; edit in Resource Management</string>
     <string name="settings_root_ebpf_matcher">Enable eBPF matcher</string>
     <string name="settings_root_ebpf_matcher_summary">Faster large app lists and address filtering</string>
     <string name="settings_root_fake_icmp">Enable ICMP interception</string>
@@ -453,6 +447,7 @@
     <string name="settings_root_ipv6_disabler">Disable system IPv6</string>
     <string name="settings_root_ipv6_disabler_summary">Prevent WebRTC IPv6 address leaks</string>
     <string name="settings_root_required">No ROOT access detected!</string>
+    <string name="settings_start_on_boot">Start on boot</string>
 
     <!-- Enhancement module -->
     <string name="enhancement_module_acknowledge">OK</string>
@@ -477,20 +472,18 @@
     <!-- TUN -->
     <string name="settings_tun">TUN settings</string>
     <string name="settings_tun_dns_invalid">VPN DNS must be an IPv4 address</string>
-    <string name="settings_tun_ipv4_cidr">IPv4 CIDR</string>
+    <string name="settings_tun_ipv4_cidr" translatable="false">IPv4 CIDR</string>
     <string name="settings_tun_ipv4_cidr_invalid">Invalid IPv4 CIDR</string>
-    <string name="settings_tun_ipv6_cidr">IPv6 CIDR</string>
+    <string name="settings_tun_ipv6_cidr" translatable="false">IPv6 CIDR</string>
     <string name="settings_tun_ipv6_cidr_invalid">Invalid IPv6 CIDR</string>
-    <string name="settings_tun_mtu">MTU</string>
+    <string name="settings_tun_mtu" translatable="false">MTU</string>
     <string name="settings_tun_mtu_invalid">MTU must be 1280–65535</string>
     <string name="settings_tun_summary">MTU {mtu}, VPN DNS {vpnDns}, IPv4 {ipv4}, IPv6 {ipv6}</string>
     <string name="settings_tun_summary_without_dns">MTU {mtu}, IPv4 {ipv4}, IPv6 {ipv6}</string>
-    <string name="settings_tun_vpn_dns">VPN DNS</string>
+    <string name="settings_tun_vpn_dns" translatable="false">VPN DNS</string>
 
     <!-- Local proxy -->
     <string name="settings_bpf2socks_bridge_port">BPF2SOCKS bridge port</string>
-    <string name="settings_proxy_ports_conflict">The proxy ports must be different.</string>
-    <string name="settings_root_socks5_port">Internal SOCKS5 port</string>
     <string name="settings_local_proxy">Local proxy settings</string>
     <string name="settings_local_proxy_dynamic_port">Dynamic local proxy port</string>
     <string name="settings_local_proxy_dynamic_port_summary">Automatically choose an available port when starting the service</string>
@@ -499,9 +492,11 @@
     <string name="settings_local_proxy_password">Local proxy password</string>
     <string name="settings_local_proxy_port">Local proxy port</string>
     <string name="settings_local_proxy_port_invalid">Port must be 1–65535</string>
-    <string name="settings_local_proxy_summary_all_interfaces">0.0.0.0:{port}</string>
-    <string name="settings_local_proxy_summary_fixed">127.0.0.1:{port}</string>
+    <string name="settings_local_proxy_summary_all_interfaces" translatable="false">0.0.0.0:{port}</string>
+    <string name="settings_local_proxy_summary_fixed" translatable="false">127.0.0.1:{port}</string>
     <string name="settings_local_proxy_username">Local proxy username</string>
+    <string name="settings_proxy_ports_conflict">The proxy ports must be different.</string>
+    <string name="settings_root_socks5_port">Internal SOCKS5 port</string>
     <string name="settings_transparent_proxy_port">Transparent proxy port</string>
 
     <!-- Tethering -->
@@ -643,14 +638,29 @@
     <string name="quick_settings_tile_toggle_failed">Failed to toggle proxy</string>
     <string name="quick_settings_tile_vpn_permission_required">Grant VPN permission, then tap again to start</string>
 
+    <!-- Proxy toggle widget -->
+    <string name="widget_toggle_connecting">Connecting…</string>
+    <string name="widget_toggle_description">Tap to turn the proxy on or off.</string>
+    <string name="widget_toggle_disconnecting">Disconnecting…</string>
+    <string name="widget_toggle_error">Error</string>
+    <string name="widget_toggle_error_badge" translatable="false">!</string>
+    <string name="widget_toggle_error_description">Proxy error. Tap the badge to see details.</string>
+    <string name="widget_toggle_error_details">Show error details</string>
+    <string name="widget_toggle_no_server">No server</string>
+    <string name="widget_toggle_running">Proxy is running. Tap to stop.</string>
+    <string name="widget_toggle_running_with_node">Proxy is running: %1$s. Tap to stop.</string>
+    <string name="widget_toggle_stopped">Proxy is stopped. Tap to start.</string>
+    <string name="widget_toggle_unknown">Proxy status is unknown.</string>
+
     <!-- Proxy apps -->
     <string name="proxy_app_list_clear_done">Selection cleared</string>
     <string name="proxy_app_list_clear_selection">Clear selection</string>
-    <string name="proxy_app_list_entry_summary">{package}</string>
+    <string name="proxy_app_list_fake_dns_requires_global">FakeDNS in ROOT mode requires all-app mode</string>
     <string name="proxy_app_list_help">Help</string>
     <string name="proxy_app_list_help_blacklist">Blacklist mode: apps on the blacklist bypass the proxy; everything else uses it.</string>
     <string name="proxy_app_list_help_global">All-app mode: every app uses the proxy.</string>
     <string name="proxy_app_list_help_title">App proxy modes</string>
+    <string name="proxy_app_list_help_user_spaces">VPN Service only manages apps for the current user. Use a ROOT mode to manage apps for other users, including cloned apps.</string>
     <string name="proxy_app_list_help_whitelist">Whitelist mode: only apps on the whitelist use the proxy; everything else bypasses it.</string>
     <string name="proxy_app_list_import_clipboard_message">Detected {count} apps. Choose how to import.</string>
     <string name="proxy_app_list_import_clipboard_title">Import app list</string>
@@ -666,7 +676,6 @@
     <string name="proxy_app_list_mode">App proxy mode</string>
     <string name="proxy_app_list_mode_blacklist">Blacklist mode</string>
     <string name="proxy_app_list_mode_global">All-app mode</string>
-    <string name="proxy_app_list_fake_dns_requires_global">FakeDNS in ROOT mode requires all-app mode</string>
     <string name="proxy_app_list_mode_whitelist">Whitelist mode</string>
     <string name="proxy_app_list_pick_installed_apps">Choose from installed apps</string>
     <string name="proxy_app_list_picker_title">Select apps</string>
@@ -677,8 +686,8 @@
     <string name="proxy_app_list_scan_china_progress">Scanned %1$d of %2$d, matched %3$d</string>
     <string name="proxy_app_list_scan_china_skipped_global">Skipped in all-app mode</string>
     <string name="proxy_app_list_search_label">Search apps</string>
-    <string name="proxy_app_list_show_system_apps">Show system apps</string>
     <string name="proxy_app_list_selected_apps">Selected apps (%1$d)</string>
+    <string name="proxy_app_list_show_system_apps">Show system apps</string>
     <string name="proxy_app_list_title">Proxy app list</string>
 
     <!-- Resource management -->
@@ -760,25 +769,28 @@
 
     <!-- Settings overview -->
     <string name="settings_advanced">Advanced settings</string>
-    <string name="settings_core">Core settings</string>
     <string name="settings_general">General</string>
     <string name="settings_title">Settings</string>
 
     <!-- Appearance and language -->
     <string name="option_dark">Dark</string>
-    <string name="option_english">English</string>
+    <string name="option_english" translatable="false">English</string>
     <string name="option_follow_system">Follow system</string>
     <string name="option_light">Light</string>
-    <string name="option_russian">Русский</string>
-    <string name="option_simplified_chinese">中文（简体）</string>
+    <string name="option_russian" translatable="false">Русский</string>
+    <string name="option_simplified_chinese" translatable="false">中文（简体）</string>
     <string name="option_theme_dark">Dark (Monet)</string>
     <string name="option_theme_light">Light (Monet)</string>
     <string name="option_theme_system">Follow system (Monet)</string>
-    <string name="option_vietnamese">Tiếng Việt</string>
+    <string name="option_vietnamese" translatable="false">Tiếng Việt</string>
+    <string name="settings_app">Appearance</string>
     <string name="settings_color_mode">Theme</string>
+    <string name="settings_deletion_confirmation">Deletion confirmation</string>
+    <string name="settings_deletion_confirmation_summary">Require confirmation before deleting servers, routes, groups, or resources</string>
+    <string name="settings_enable_all_proxy_group">Enable "All" group</string>
+    <string name="settings_enable_all_proxy_group_summary">Show the "All" group when multiple groups are enabled</string>
     <string name="settings_language">Language</string>
     <string name="settings_privacy">Privacy</string>
-    <string name="settings_theme">Theme</string>
     <string name="settings_theme_color">Accent color</string>
     <string name="theme_color_blue">Default blue</string>
     <string name="theme_color_coffee">Coffee brown</string>
@@ -791,8 +803,6 @@
     <string name="theme_color_yellow">Warm yellow</string>
 
     <!-- General preferences -->
-    <string name="settings_deletion_confirmation">Deletion confirmation</string>
-    <string name="settings_deletion_confirmation_summary">Require confirmation before deleting servers, routes, groups, or resources</string>
     <string name="settings_hide_recent_tasks">Hide from recent tasks</string>
     <string name="settings_hide_recent_tasks_summary">Hide the app from the recent tasks list</string>
 
@@ -802,13 +812,13 @@
 
     <!-- Hide launcher icon -->
     <string name="settings_hide_launcher_icon">Hide launcher icon</string>
-    <string name="settings_hide_launcher_icon_summary">Open by dialing %1$s or long-pressing the QS tile</string>
     <string name="settings_hide_launcher_icon_confirm">The app will disappear from the launcher. Dial %1$s in the phone app to open it. Some OEM systems require the auto-start/background activity permission</string>
+    <string name="settings_hide_launcher_icon_summary">Open by dialing %1$s or long-pressing the QS tile</string>
 
     <!-- Logs -->
     <string name="core_logs_title">Core logs</string>
     <string name="error_log_export_launcher_missing">Log export launcher is not registered</string>
-    <string name="logcat_logs_title">Logcat</string>
+    <string name="logcat_logs_title" translatable="false">Logcat</string>
     <string name="logs_count">{count} entries</string>
     <string name="logs_export">Export logs</string>
     <string name="logs_export_failed">Failed to export logs</string>
@@ -832,17 +842,4 @@
     <string name="license_title">Third Party Licenses</string>
     <string name="settings_about_project">About project</string>
     <string name="settings_open_source_licenses">Open source licenses</string>
-
-    <string name="widget_toggle_description">Tap to turn the proxy on or off.</string>
-    <string name="widget_toggle_running">Proxy is running. Tap to stop.</string>
-    <string name="widget_toggle_running_with_node">Proxy is running: %1$s. Tap to stop.</string>
-    <string name="widget_toggle_stopped">Proxy is stopped. Tap to start.</string>
-    <string name="widget_toggle_unknown">Proxy status is unknown.</string>
-    <string name="widget_toggle_connecting">Connecting…</string>
-    <string name="widget_toggle_disconnecting">Disconnecting…</string>
-    <string name="widget_toggle_error">Error</string>
-    <string name="widget_toggle_error_badge">!</string>
-    <string name="widget_toggle_error_details">Show error details</string>
-    <string name="widget_toggle_error_description">Proxy error. Tap the badge to see details.</string>
-    <string name="widget_toggle_no_server">No server</string>
 </resources>

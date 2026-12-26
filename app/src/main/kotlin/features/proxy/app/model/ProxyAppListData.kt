@@ -42,9 +42,10 @@ internal data class ProxyAppListUserSpaceTabUi(
 internal data class ProxyAppListItem(
     val key: String,
     val app: AppPackageEntry,
-    val sharedUid: Boolean,
     val selectionKeys: List<String>,
-)
+) {
+    fun isSelected(selectedAppKeys: Set<String>): Boolean = selectionKeys.any { it in selectedAppKeys }
+}
 
 @Immutable
 internal data class ProxyAppListPreparedData(
@@ -63,25 +64,14 @@ internal suspend fun AndroidPackageProvider.loadProxyAppListPackages(
     excludedPackageName: String,
 ): List<AppPackageEntry> = withContext(Dispatchers.Default) {
     val scope = if (showSystemApps) ANDROID_PACKAGE_SCOPE_ALL else ANDROID_PACKAGE_SCOPE_USER
-    if (currentUserOnly) {
-        return@withContext getCurrentUserPackagesInfo(scope)
-            .map(InstalledPackageInfo::toAppPackageEntry)
-            .filterNot { entry -> entry.packageName == excludedPackageName }
-            .distinctBy { entry -> "${entry.userId}:${entry.uid}:${entry.packageName}" }
-            .sortedWith(
-                compareBy<AppPackageEntry> { entry -> entry.userId ?: 0 }
-                    .thenBy { entry -> entry.name },
-            )
+    val packages = if (currentUserOnly) {
+        getCurrentUserPackagesInfo(scope)
+    } else {
+        val packageNames = listPackages(scope).normalizedPackageNames()
+        if (packageNames.isEmpty()) return@withContext emptyList()
+        getPackagesInfo(packageNames)
     }
-
-    val packageNames = listPackages(scope)
-        .normalizedPackageNames()
-
-    if (packageNames.isEmpty()) {
-        return@withContext emptyList()
-    }
-
-    getPackagesInfo(packageNames)
+    packages
         .map(InstalledPackageInfo::toAppPackageEntry)
         .filterNot { entry -> entry.packageName == excludedPackageName }
         .distinctBy { entry -> "${entry.userId}:${entry.uid}:${entry.packageName}" }
@@ -93,6 +83,9 @@ internal suspend fun AndroidPackageProvider.loadProxyAppListPackages(
 
 internal val AppPackageEntry.name: String
     get() = appLabel?.ifBlank { packageName } ?: packageName
+
+internal fun AppPackageEntry.matchesSearch(query: String): Boolean =
+    name.contains(query, ignoreCase = true) || packageName.contains(query, ignoreCase = true)
 
 internal fun AndroidUser.toAndroidUserSpace(): AndroidUserSpace {
     return AndroidUserSpace(id = id, name = name)
@@ -146,9 +139,7 @@ internal suspend fun ProxyAppListPreparedData.toUserSpaceTabs(
     displayedUserSpaces.map { user ->
         val userItems = allItemsByUser[user.id].orEmpty()
         user.toUserSpaceTab(
-            checkedCount = userItems.count { item ->
-                item.selectionKeys.any { key -> key in selectedAppKeys }
-            },
+            checkedCount = userItems.count { it.isSelected(selectedAppKeys) },
         )
     }
 }
@@ -190,20 +181,13 @@ private fun List<AppPackageEntry>.toListItems(
     searchValue: String,
     selectionInfo: AppSelectionInfo,
 ): List<ProxyAppListItem> {
-    val keyword = searchValue.trim()
     return asSequence()
-        .filter { app ->
-            keyword.isEmpty() ||
-                app.name.contains(keyword, ignoreCase = true) ||
-                app.packageName.contains(keyword, ignoreCase = true)
-        }
+        .filter { searchValue.isEmpty() || it.matchesSearch(searchValue) }
         .map { app ->
-            val selectionKeys = app.selectionKeys(selectionInfo)
             ProxyAppListItem(
                 key = app.selectionKey(),
                 app = app,
-                sharedUid = app.uid in selectionInfo.sharedUids,
-                selectionKeys = selectionKeys,
+                selectionKeys = app.selectionKeys(selectionInfo),
             )
         }
         .distinctBy { item -> item.key }

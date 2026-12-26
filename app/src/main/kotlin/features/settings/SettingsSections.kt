@@ -37,7 +37,7 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 
 @Composable
-internal fun SettingsThemeSection(
+internal fun SettingsAppearanceSection(
     colorModeOptions: List<String>,
     colorMode: Int,
     keyColorOptions: List<String>,
@@ -45,11 +45,15 @@ internal fun SettingsThemeSection(
     languageOptions: List<String>,
     languageMode: Int,
     isThemeColorMode: Boolean,
+    enableAllProxyGroup: Boolean,
+    enableDeletionConfirmation: Boolean,
     onColorModeChange: (Int) -> Unit,
     onSeedIndexChange: (Int) -> Unit,
     onLanguageModeChange: (Int) -> Unit,
+    onEnableAllProxyGroupChange: (Boolean) -> Unit,
+    onEnableDeletionConfirmationChange: (Boolean) -> Unit,
 ) {
-    SmallTitle(text = stringResource(R.string.settings_theme))
+    SmallTitle(text = stringResource(R.string.settings_app))
     SettingsSectionCard {
         DropdownPreference(
             title = stringResource(R.string.settings_color_mode),
@@ -74,30 +78,6 @@ internal fun SettingsThemeSection(
             items = languageOptions.map { DropdownItem(text = it) },
             selectedIndex = languageMode,
             onSelectedIndexChange = onLanguageModeChange,
-        )
-    }
-}
-
-@Composable
-internal fun SettingsSubscriptionsSection(
-    enableAllProxyGroup: Boolean,
-    enableDeletionConfirmation: Boolean,
-    onOpenGroupManagement: () -> Unit,
-    onOpenResourceManagement: () -> Unit,
-    onEnableAllProxyGroupChange: (Boolean) -> Unit,
-    onEnableDeletionConfirmationChange: (Boolean) -> Unit,
-) {
-    SmallTitle(text = stringResource(R.string.settings_general))
-    SettingsSectionCard {
-        ArrowPreference(
-            title = stringResource(R.string.settings_group_management),
-            summary = stringResource(R.string.settings_group_management_summary),
-            onClick = onOpenGroupManagement,
-        )
-        ArrowPreference(
-            title = stringResource(R.string.settings_resource_management),
-            summary = stringResource(R.string.settings_resource_management_summary),
-            onClick = onOpenResourceManagement,
         )
         SwitchPreference(
             title = stringResource(R.string.settings_enable_all_proxy_group),
@@ -180,7 +160,9 @@ private fun HideLauncherIconPreference(
 }
 
 @Composable
-internal fun SettingsCoreSection(
+internal fun SettingsGeneralSection(
+    onOpenGroupManagement: () -> Unit,
+    onOpenResourceManagement: () -> Unit,
     enableSniffing: Boolean,
     enableSniffingRouteOnly: Boolean,
     coreLogLevel: Int,
@@ -193,8 +175,18 @@ internal fun SettingsCoreSection(
     onCoreLogLevelChange: (Int) -> Unit,
     onEnableAccessLogChange: (Boolean) -> Unit,
 ) {
-    SmallTitle(text = stringResource(R.string.settings_core))
+    SmallTitle(text = stringResource(R.string.settings_general))
     SettingsSectionCard {
+        ArrowPreference(
+            title = stringResource(R.string.settings_group_management),
+            summary = stringResource(R.string.settings_group_management_summary),
+            onClick = onOpenGroupManagement,
+        )
+        ArrowPreference(
+            title = stringResource(R.string.settings_resource_management),
+            summary = stringResource(R.string.settings_resource_management_summary),
+            onClick = onOpenResourceManagement,
+        )
         ArrowPreference(
             title = stringResource(R.string.settings_dns),
             summary = stringResource(R.string.settings_dns_summary),

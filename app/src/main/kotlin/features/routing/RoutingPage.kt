@@ -3,6 +3,11 @@
 
 package features.routing
 
+import androidx.compose.foundation.layout.Arrangement
+import sh.calvin.reorderable.rememberReorderableLazyListState
+import ui.layout.CenterListNotice
+import ui.layout.PageNotice
+import ui.layout.PageGap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
@@ -18,13 +23,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.DefaultRouteOutboundTag
 import app.LocalAppServices
 import app.LocalAppStateStore
-import app.LocalIsWideScreen
 import app.LocalUpdateAppState
 import app.R
 import app.collectAppState
@@ -45,7 +48,6 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.More
-import top.yukonga.miuix.kmp.icon.symbol.Tune
 import ui.clipboard.ClipboardImportException
 import ui.clipboard.ClipboardImportFailure
 import ui.clipboard.ClipboardImportMode
@@ -58,12 +60,11 @@ import ui.components.IconDropdownMenuEntry
 import ui.components.ImportModeDialog
 import ui.components.NavigationIcon
 import ui.components.longPressReorderDragHandle
-import ui.components.rememberAsteriskReorderableLazyListState
 import ui.components.rememberReorderPreview
 import ui.components.reorderByIds
 import ui.layout.AdaptiveTopAppBar
 import ui.layout.InlineEditorLayout
-import ui.layout.LocalAdaptiveWindow
+import ui.layout.canShowTwoColumns
 import ui.layout.PageScaffold
 import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
@@ -90,7 +91,6 @@ private enum class RoutingClipboardAction {
 fun RoutingPage(
     padding: PaddingValues,
 ) {
-    val isWideScreen = LocalIsWideScreen.current
     val stateStore = LocalAppStateStore.current
     val appState by stateStore.collectAppState()
     val updateAppState = LocalUpdateAppState.current
@@ -138,9 +138,8 @@ fun RoutingPage(
         outboundOptions.associate { option -> option.tag to option.label }
     }
     val defaultOutboundTag = appState.defaultRouteOutboundTag.effectiveDefaultOutboundTag(outboundOptions)
-    val defaultOutboundLabel = outboundLabels[defaultOutboundTag] ?: defaultOutboundTag
 
-    val useInlineEditor = LocalAdaptiveWindow.current.showTwoColumns && LocalDensity.current.fontScale <= 1.3f
+    val useInlineEditor = canShowTwoColumns()
     var editingRule by remember { mutableStateOf<RouteRule?>(null) }
     var showRuleEditor by remember { mutableStateOf(false) }
     var editorSession by remember { mutableIntStateOf(0) }
@@ -228,18 +227,8 @@ fun RoutingPage(
         topBar = {
             AdaptiveTopAppBar(
                 title = stringResource(R.string.routing_title),
-                subtitle = stringResource(R.string.routing_default_outbound_subtitle)
-                    .formatTemplate("tag" to defaultOutboundLabel),
-                isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 actions = {
-                    RoutingDefaultOutboundMenu(
-                        outboundOptions = outboundOptions,
-                        selectedTag = defaultOutboundTag,
-                        onSelectedTagChange = { tag ->
-                            updateAppState { state -> state.copy(defaultRouteOutboundTag = tag) }
-                        },
-                    )
                     NavigationIcon(
                         onClick = { if (!showRuleEditor) openRule(null) },
                         symbol = MiuixIcons.Symbol.Add,
@@ -281,26 +270,23 @@ fun RoutingPage(
             )
         },
     ) { innerPadding ->
-        val contentPadding = pageContentPaddingWithCutout(
-            innerPadding = innerPadding,
-            outerPadding = padding,
-            isWideScreen = isWideScreen,
-        )
+        val contentPadding = pageContentPaddingWithCutout(innerPadding, padding)
         val listPadding = pageListPadding(contentPadding)
         val lazyListState = rememberLazyListState()
-        val preview = rememberReorderPreview(rules, { it.id }) { ids ->
+        val preview = rememberReorderPreview(
+            rules,
+            { it.id },
+            itemIndexOffset = RouteRuleListHeaderItemCount,
+        ) { ids ->
             updateAppState { state ->
                 state.copy(routeRules = state.routeRules.reorderByIds(ids, { it.id }))
             }
             true
         }
-        val reorderableLazyListState = rememberAsteriskReorderableLazyListState(
+        val reorderableLazyListState = rememberReorderableLazyListState(
             lazyListState = lazyListState,
-            itemCount = rules.size,
-            itemIndexOffset = RouteRuleListHeaderItemCount,
             scrollThresholdPadding = listPadding,
-            onMove = preview.onMove,
-        )
+        ) { from, to -> preview.onMove(from.index, to.index) }
 
         val showInlineEditor = useInlineEditor && showRuleEditor
         InlineEditorLayout(
@@ -311,10 +297,14 @@ fun RoutingPage(
                     state = lazyListState,
                     modifier = Modifier.pageScrollModifiers(topAppBarScrollBehavior),
                     contentPadding = listPadding,
+                    verticalArrangement = if (rules.isEmpty()) CenterListNotice else Arrangement.Top,
                 ) {
                     item(key = RoutingPolicyItemKey) {
                         SmallTitle(text = stringResource(R.string.routing_domain_policy))
                         RoutingPolicyCard(
+                            outboundOptions = outboundOptions,
+                            defaultOutboundTag = defaultOutboundTag,
+                            onDefaultChange = { tag -> updateAppState { it.copy(defaultRouteOutboundTag = tag) } },
                             domainStrategyOptions = DomainStrategyOptions,
                             selectedDomainStrategy = appState.routeDomainStrategy,
                             onDomainStrategyChange = { index ->
@@ -328,8 +318,8 @@ fun RoutingPage(
                     itemsIndexed(
                         items = preview.items,
                         key = { _, rule -> rule.id },
-                    ) { _, rule ->
-                        ReorderableItem(reorderableLazyListState.reorderableState, key = rule.id) { isDragging ->
+                    ) { index, rule ->
+                        ReorderableItem(reorderableLazyListState, key = rule.id) { isDragging ->
                             RouteRuleCard(
                                 rule = rule,
                                 outboundLabel = outboundLabels[rule.outboundTag] ?: rule.outboundTag,
@@ -337,9 +327,7 @@ fun RoutingPage(
                                 dragModifier = Modifier.longPressReorderDragHandle(
                                     scope = this,
                                     enabled = rules.size > 1,
-                                    state = reorderableLazyListState,
-                                    onDragStarted = preview.onDragStarted,
-                                    onDragStopped = preview.onDragStopped,
+                                    preview = preview,
                                 ),
                                 onToggle = { enabled ->
                                     updateAppState { state ->
@@ -353,9 +341,8 @@ fun RoutingPage(
                                 onEdit = { requestRuleSwitch(rule) },
                                 onDelete = { requestRouteDeletion(rule) },
                                 editEnabled = !showRuleEditor || (useInlineEditor && editingRule?.id != rule.id),
-                                quickSelection = useInlineEditor,
                                 editing = showInlineEditor && editingRule?.id == rule.id,
-                                modifier = Modifier.animateItem(
+                                modifier = Modifier.padding(top = if (index > 0) PageGap else 0.dp).animateItem(
                                     fadeInSpec = null,
                                     fadeOutSpec = null,
                                     placementSpec = folmeSpring(damping = 0.9f, response = 0.38f),
@@ -363,10 +350,8 @@ fun RoutingPage(
                             )
                         }
                     }
-                    item(key = "routing_empty") {
-                        if (rules.isEmpty()) {
-                            RoutingEmptyCard()
-                        }
+                    if (rules.isEmpty()) {
+                        item(key = "routing_empty") { PageNotice(stringResource(R.string.routing_empty)) }
                     }
                 }
                 PageScrollBar(lazyListState, contentPadding, topAppBarScrollBehavior)
@@ -448,26 +433,6 @@ private fun fixedRouteRuleOutboundOptions(): List<RouteRuleOutboundOption> {
         RouteRuleOutboundOption(tag = DefaultRouteOutboundTag, label = stringResource(R.string.routing_outbound_proxy)),
         RouteRuleOutboundOption(tag = "direct", label = stringResource(R.string.routing_outbound_direct)),
         RouteRuleOutboundOption(tag = "block", label = stringResource(R.string.routing_outbound_block)),
-    )
-}
-
-@Composable
-private fun RoutingDefaultOutboundMenu(
-    outboundOptions: List<RouteRuleOutboundOption>,
-    selectedTag: String,
-    onSelectedTagChange: (String) -> Unit,
-) {
-    IconDropdownMenu(
-        symbol = MiuixIcons.Symbol.Tune,
-        contentDescription = stringResource(R.string.routing_default_outbound_tag),
-        entries = outboundOptions.map { option ->
-            IconDropdownMenuEntry(
-                title = option.label,
-                selected = option.tag == selectedTag,
-                action = option.tag,
-            )
-        },
-        onAction = onSelectedTagChange,
     )
 }
 

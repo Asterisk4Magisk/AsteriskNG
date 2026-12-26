@@ -28,7 +28,6 @@ import app.CustomResourceFileState
 import app.CustomResourceFileStatus
 import app.LocalAppServices
 import app.LocalAppStateStore
-import app.LocalIsWideScreen
 import app.LocalNavigator
 import app.LocalUpdateAppState
 import app.R
@@ -61,7 +60,6 @@ import ui.text.formatTemplate
 fun ResourceManagementPage(
     padding: PaddingValues,
 ) {
-    val isWideScreen = LocalIsWideScreen.current
     val navigator = LocalNavigator.current
     val appState by LocalAppStateStore.current.collectAppState()
     val updateAppState = LocalUpdateAppState.current
@@ -292,7 +290,6 @@ fun ResourceManagementPage(
         topBar = {
             AdaptiveTopAppBar(
                 title = stringResource(R.string.settings_resource_management),
-                isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 navigationIcon = {
                     BackNavigationIcon(onClick = { navigator.pop() })
@@ -312,13 +309,9 @@ fun ResourceManagementPage(
         },
     ) { innerPadding ->
         val lazyListState = rememberLazyListState()
-        val contentPadding = pageContentPaddingWithCutout(
-            innerPadding = innerPadding,
-            outerPadding = padding,
-            isWideScreen = isWideScreen,
-        )
-        val listPadding = pageListPadding(contentPadding)
+        val contentPadding = pageContentPaddingWithCutout(innerPadding, padding)
         val useResourceGrid = useWideResourceLayout()
+        val listPadding = if (useResourceGrid) pageListPadding(contentPadding) else contentPadding
         val dataFiles = ResourceFileKind.entries.filterNot { it == ResourceFileKind.XrayCore }
         val builtInFiles = if (useResourceGrid) listOf(ResourceFileKind.XrayCore) + dataFiles else dataFiles
         val customFiles = appState.customResourceFiles
@@ -422,7 +415,7 @@ fun ResourceManagementPage(
         @Composable
         fun SourceCard() {
             ResourceFileSourceCard(
-                modifier = if (useResourceGrid) Modifier else Modifier.padding(horizontal = 12.dp),
+                modifier = if (useResourceGrid) Modifier else Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                 sourceOptions = sourceOptions,
                 selectedSource = appState.resourceFileSource,
                 enableResourceAutoUpdate = appState.enableResourceAutoUpdate,

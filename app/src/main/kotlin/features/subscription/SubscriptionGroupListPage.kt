@@ -7,7 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,14 +19,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.AppServices
 import app.AppState
 import app.LocalAppServices
 import app.LocalAppStateStore
-import app.LocalIsWideScreen
 import app.LocalNavigator
 import app.LocalUpdateAppState
 import app.R
@@ -45,6 +43,7 @@ import features.subscription.usecase.updateSubscriptions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -56,12 +55,12 @@ import ui.components.DeleteConfirmationDialog
 import ui.components.WarningConfirmDialog
 import ui.components.NavigationIcon
 import ui.components.longPressReorderDragHandle
-import ui.components.rememberAsteriskReorderableLazyListState
 import ui.components.rememberReorderPreview
 import ui.components.reorderByIds
 import ui.layout.AdaptiveTopAppBar
 import ui.layout.InlineEditorLayout
-import ui.layout.LocalAdaptiveWindow
+import ui.layout.canShowTwoColumns
+import ui.layout.PageGap
 import ui.layout.PageScaffold
 import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
@@ -75,7 +74,6 @@ private const val SubscriptionGroupListHeaderItemCount = 1
 fun SubscriptionGroupListPage(
     padding: PaddingValues,
 ) {
-    val isWideScreen = LocalIsWideScreen.current
     val navigator = LocalNavigator.current
     val stateStore = LocalAppStateStore.current
     val services = LocalAppServices.current
@@ -96,7 +94,7 @@ fun SubscriptionGroupListPage(
     var showGroupEditor by remember { mutableStateOf(false) }
     var editorSession by remember { mutableIntStateOf(0) }
     var groupEditorDirty by remember { mutableStateOf(false) }
-    val useInlineEditor = LocalAdaptiveWindow.current.showTwoColumns && LocalDensity.current.fontScale <= 1.3f
+    val useInlineEditor = canShowTwoColumns()
     val showInlineEditor = showGroupEditor && useInlineEditor
     var pendingGroupSwitchId by remember { mutableStateOf<Int?>(null) }
     var pendingGroupDeletion by remember { mutableStateOf<SubscriptionGroupState?>(null) }
@@ -260,8 +258,6 @@ fun SubscriptionGroupListPage(
         topBar = {
             AdaptiveTopAppBar(
                 title = stringResource(R.string.subscription_group_list_title),
-                subtitle = stringResource(R.string.subscription_group_list_count).formatTemplate("count" to groups.size),
-                isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 navigationIcon = {
                     BackNavigationIcon(
@@ -276,19 +272,20 @@ fun SubscriptionGroupListPage(
                             }
                         },
                         symbol = MiuixIcons.Symbol.Add,
+                        contentDescription = stringResource(R.string.subscription_add),
                     )
                 },
             )
         },
     ) { innerPadding ->
         val lazyListState = rememberLazyListState()
-        val contentPadding = pageContentPaddingWithCutout(
-            innerPadding = innerPadding,
-            outerPadding = padding,
-            isWideScreen = isWideScreen,
-        )
+        val contentPadding = pageContentPaddingWithCutout(innerPadding, padding)
         val listPadding = pageListPadding(contentPadding)
-        val preview = rememberReorderPreview(groups, SubscriptionGroupState::id) { ids ->
+        val preview = rememberReorderPreview(
+            groups,
+            SubscriptionGroupState::id,
+            itemIndexOffset = SubscriptionGroupListHeaderItemCount,
+        ) { ids ->
             updateAppState { state ->
                 state.copy(
                     subscriptionGroups = state.subscriptionGroups.reorderByIds(ids, SubscriptionGroupState::id),
@@ -296,13 +293,10 @@ fun SubscriptionGroupListPage(
             }
             true
         }
-        val reorderableLazyListState = rememberAsteriskReorderableLazyListState(
+        val reorderableLazyListState = rememberReorderableLazyListState(
             lazyListState = lazyListState,
-            itemCount = groups.size,
-            itemIndexOffset = SubscriptionGroupListHeaderItemCount,
             scrollThresholdPadding = listPadding,
-            onMove = preview.onMove,
-        )
+        ) { from, to -> preview.onMove(from.index, to.index) }
 
         InlineEditorLayout(
             expanded = showInlineEditor,
@@ -314,22 +308,24 @@ fun SubscriptionGroupListPage(
                     contentPadding = listPadding,
                 ) {
                     item(key = "subscription_title") {
-                        SmallTitle(text = stringResource(R.string.subscription_group_list))
+                        SmallTitle(
+                            text = stringResource(R.string.subscription_group_list_count)
+                                .formatTemplate("count" to groups.size),
+                        )
                     }
-                    items(
+                    itemsIndexed(
                         items = preview.items,
-                        key = { it.id },
-                    ) { group ->
-                        ReorderableItem(reorderableLazyListState.reorderableState, key = group.id) { isDragging ->
+                        key = { _, group -> group.id },
+                    ) { index, group ->
+                        ReorderableItem(reorderableLazyListState, key = group.id) { isDragging ->
                             SubscriptionGroupCard(
                                 group = group,
+                                serverCount = serverCountsByGroup[group.id] ?: 0,
                                 isDragging = isDragging,
                                 dragModifier = Modifier.longPressReorderDragHandle(
                                     scope = this,
                                     enabled = groups.size > 1,
-                                    state = reorderableLazyListState,
-                                    onDragStarted = preview.onDragStarted,
-                                    onDragStopped = preview.onDragStopped,
+                                    preview = preview,
                                 ),
                                 onToggle = { enabled ->
                                     updateAppState { state ->
@@ -364,10 +360,9 @@ fun SubscriptionGroupListPage(
                                 onEdit = { requestGroupSwitch(group.id) },
                                 editing = showInlineEditor && group.id == editingGroupId,
                                 editEnabled = !showGroupEditor || (useInlineEditor && group.id != editingGroupId),
-                                quickSelection = useInlineEditor,
                                 deleteEnabled = !showInlineEditor || group.id != editingGroupId,
                                 onDelete = { requestGroupDeletion(group) },
-                                modifier = Modifier.animateItem(
+                                modifier = Modifier.padding(top = if (index > 0) PageGap else 0.dp).animateItem(
                                     fadeInSpec = null,
                                     fadeOutSpec = null,
                                     placementSpec = folmeSpring(damping = 0.9f, response = 0.38f),
@@ -417,7 +412,7 @@ fun SubscriptionGroupListPage(
                 onConfirm = {
                     pendingGroupSwitchId = null
                     if (stateStore.state.value.subscriptionGroups.any { it.id == targetId }) {
-                    openGroupEditor(targetId)
+                        openGroupEditor(targetId)
                     }
                 },
             )

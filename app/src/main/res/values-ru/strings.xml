@@ -4,11 +4,8 @@
          Keep section and resource order aligned across translations and sibling apps. -->
 
     <!-- Common -->
-    <string name="app_name">AsteriskNG</string>
-    <string name="common_refresh_complete">Обновление завершено</string>
-    <string name="common_release_to_refresh">Отпустите для обновления</string>
-    <string name="common_pull_to_refresh">Потяните вниз для обновления</string>
     <string name="common_add">Добавить</string>
+    <string name="common_back">Назад</string>
     <string name="common_cancel">Отмена</string>
     <string name="common_clipboard_empty">Буфер обмена пуст</string>
     <string name="common_clipboard_unsupported_format">Неподдерживаемый формат в буфере обмена</string>
@@ -30,22 +27,25 @@
     <string name="common_more">Еще</string>
     <string name="common_more_actions">Другие действия</string>
     <string name="common_ok">OK</string>
+    <string name="common_pull_to_refresh">Потяните вниз для обновления</string>
+    <string name="common_refresh_complete">Обновление завершено</string>
+    <string name="common_release_to_refresh">Отпустите для обновления</string>
     <string name="common_replace">Заменить</string>
     <string name="common_replace_existing">Заменить существующие</string>
     <string name="common_restore">Восстановить</string>
     <string name="common_save">Сохранить</string>
-    <string name="editor_switch_unsaved_title">Несохранённые изменения</string>
-    <string name="editor_switch_unsaved_message">Сохраните или отмените изменения перед переходом к другой записи</string>
-    <string name="editor_switch_save">Сохранить и перейти</string>
-    <string name="editor_switch_discard">Отменить изменения и перейти</string>
-    <string name="editor_switch_cancel">Продолжить редактирование</string>
-    <string name="editor_switch_save_failed">Не удалось сохранить изменения. Они остались в редакторе.</string>
     <string name="common_share">Поделиться</string>
     <string name="common_unavailable">Недоступно</string>
     <string name="common_unknown_group">Неизвестная группа</string>
     <string name="common_unsupported">Не поддерживается</string>
     <string name="common_update">Обновить</string>
     <string name="deletion_confirmation_summary">Это действие нельзя отменить</string>
+    <string name="editor_switch_cancel">Продолжить редактирование</string>
+    <string name="editor_switch_discard">Отменить изменения и перейти</string>
+    <string name="editor_switch_save">Сохранить и перейти</string>
+    <string name="editor_switch_save_failed">Не удалось сохранить изменения. Они остались в редакторе.</string>
+    <string name="editor_switch_unsaved_message">Сохраните или отмените изменения перед переходом к другой записи</string>
+    <string name="editor_switch_unsaved_title">Несохранённые изменения</string>
     <string name="string_list_empty">Записи не добавлены</string>
     <string name="string_list_item_empty">Запись не может быть пустой</string>
     <string name="string_list_line_error">Строка %1$d: %2$s</string>
@@ -68,6 +68,7 @@
     <string name="proxy_server_list_add_custom">Добавить кастомный JSON</string>
     <string name="proxy_server_list_add_http">Добавить HTTP</string>
     <string name="proxy_server_list_add_hysteria2">Добавить Hysteria2</string>
+    <string name="proxy_server_list_add_masque">Добавить MASQUE</string>
     <string name="proxy_server_list_add_shadowsocks">Добавить Shadowsocks</string>
     <string name="proxy_server_list_add_socks">Добавить Socks</string>
     <string name="proxy_server_list_add_strategy_group">Добавить группу стратегий (Strategy Group)</string>
@@ -75,7 +76,6 @@
     <string name="proxy_server_list_add_vless">Добавить VLESS</string>
     <string name="proxy_server_list_add_vmess">Добавить VMess</string>
     <string name="proxy_server_list_add_wireguard">Добавить Wireguard</string>
-    <string name="proxy_server_list_add_masque">Добавить MASQUE</string>
     <string name="proxy_server_list_all">Все</string>
     <string name="proxy_server_list_all_deleted">Удалено прокси-серверов: {count}</string>
     <string name="proxy_server_list_chain_proxy_summary">Узлов в цепочке: {count}</string>
@@ -88,19 +88,20 @@
     <string name="proxy_server_list_duplicates_deleted">Удалено дубликатов серверов: {count}</string>
     <string name="proxy_server_list_import_file">Импортировать из файла</string>
     <string name="proxy_server_list_import_result">Успешно импортировано серверов: {serverCount}</string>
-    <string name="proxy_server_list_skipped_insecure">Пропущено узлов без подтверждённого сертификата: {count}</string>
     <string name="proxy_server_list_invalid_deleted">Удалено нерабочих конфигураций: {count}</string>
     <string name="proxy_server_list_joined">Сервер {name} добавлен в список</string>
     <string name="proxy_server_list_latency_done">Тест задержки рукопожатия завершен для {count} серверов</string>
+    <string name="proxy_server_list_latency_handshake_unsupported">Н/Д</string>
     <string name="proxy_server_list_latency_result">{name} пинг: {latency}</string>
     <string name="proxy_server_list_latency_test">Тест задержки рукопожатия</string>
-    <string name="proxy_server_list_latency_handshake_unsupported">Н/Д</string>
     <string name="proxy_server_list_manual_input">Ручной ввод</string>
     <string name="proxy_server_list_no_duplicates">Дубликаты прокси-серверов не найдены</string>
     <string name="proxy_server_list_no_invalid">Нерабочие конфигурации не найдены</string>
     <string name="proxy_server_list_no_servers_to_delete">Нет прокси-серверов для удаления</string>
     <string name="proxy_server_list_no_subscription_updates">Нет доступных подписок для обновления</string>
     <string name="proxy_server_list_no_testable">Нет прокси-серверов для тестирования</string>
+    <string name="proxy_server_list_not_tested">Нет замера</string>
+    <string name="proxy_server_list_open_main">Открыть главный экран</string>
     <string name="proxy_server_list_option_layout">Отображение</string>
     <string name="proxy_server_list_option_layout_auto">Автоматически</string>
     <string name="proxy_server_list_option_layout_double">В два столбца</string>
@@ -120,22 +121,19 @@
     <string name="proxy_server_list_service_restarted">Служба прокси перезапущена</string>
     <string name="proxy_server_list_service_started">Служба прокси запущена</string>
     <string name="proxy_server_list_service_stopped">Служба прокси остановлена</string>
+    <string name="proxy_server_list_skipped_insecure">Пропущено узлов без подтверждённого сертификата: {count}</string>
     <string name="proxy_server_list_start_proxy">Запустить прокси</string>
     <string name="proxy_server_list_stop_proxy">Остановить прокси</string>
     <string name="proxy_server_list_strategy_group_summary">{strategy} · {group}</string>
     <string name="proxy_server_list_strategy_group_summary_with_filter">{strategy} · {group} · Фильтр: {filter}</string>
     <string name="proxy_server_list_subscription_update_result">Обновлено групп подписок: {groupCount}, успешно импортировано серверов: {serverCount}</string>
     <string name="proxy_server_list_subscription_update_result_with_failed">Обновлено групп подписок: {groupCount} (ошибок: {failedCount}), импортировано серверов: {serverCount}</string>
-    <string name="proxy_server_list_title">Прокси-серверы</string>
-    <string name="proxy_server_list_open_main">Открыть главный экран</string>
-    <string name="proxy_server_list_not_tested">Нет замера</string>
     <string name="proxy_server_list_testing">Проверка</string>
+    <string name="proxy_server_list_title">Прокси-серверы</string>
     <string name="proxy_server_list_update_subscriptions">Обновить подписки</string>
     <string name="proxy_server_qr_generate_failed">Невозможно сгенерировать QR-код</string>
     <string name="proxy_server_share_summary">{status} · Ссылок {count}, пропущено {skipped}</string>
     <string name="proxy_server_share_xdrive_notice">Ссылки XDRIVE не содержат настроек хранилища и ключей. Укажите их после импорта.</string>
-    <string name="settings_enable_all_proxy_group">Включить группу «Все»</string>
-    <string name="settings_enable_all_proxy_group_summary">Показывать общую группу «Все», когда активно несколько групп</string>
 
     <!-- Proxy editor -->
     <string name="proxy_editor_auth">Аутентификация (auth/пароль)</string>
@@ -159,6 +157,8 @@
     <string name="proxy_editor_flow">Управление потоком (Flow)</string>
     <string name="proxy_editor_full_validation_warning_summary">Некоторые проверки конфигурации не прошли. Вы можете принудительно сохранить ее, но корректная работа не гарантируется</string>
     <string name="proxy_editor_full_validation_warning_title">Конфигурация содержит ошибки</string>
+    <string name="proxy_editor_gecko_max_packet_size">Максимальный размер пакета Gecko (байт)</string>
+    <string name="proxy_editor_gecko_min_packet_size">Минимальный размер пакета Gecko (байт)</string>
     <string name="proxy_editor_grpc_mode">Режим транспорта gRPC</string>
     <string name="proxy_editor_header_type">Тип заголовка (Header type)</string>
     <string name="proxy_editor_http_headers">Заголовки (JSON)</string>
@@ -174,10 +174,8 @@
     <string name="proxy_editor_mport">Порты перескока (Переопределяют порт сервера)</string>
     <string name="proxy_editor_mport_hop_interval">Интервал смены портов (10s или 5s-24s)</string>
     <string name="proxy_editor_mtu_optional">MTU (опционально, по умолчанию 1420)</string>
-    <string name="proxy_editor_obfs_type">Тип обфускации</string>
     <string name="proxy_editor_obfs_password">Пароль маскировки (Obfs password)</string>
-    <string name="proxy_editor_gecko_min_packet_size">Минимальный размер пакета Gecko (байт)</string>
-    <string name="proxy_editor_gecko_max_packet_size">Максимальный размер пакета Gecko (байт)</string>
+    <string name="proxy_editor_obfs_type">Тип обфускации</string>
     <string name="proxy_editor_password">Пароль</string>
     <string name="proxy_editor_password_optional">Пароль (опционально)</string>
     <string name="proxy_editor_port">Портр сервера</string>
@@ -191,10 +189,10 @@
     <string name="proxy_editor_security">Безопасность транспорта</string>
     <string name="proxy_editor_server">Адрес сервера</string>
     <string name="proxy_editor_strategy_group_all_groups">Все группы</string>
+    <string name="proxy_editor_strategy_group_failover">Переключение при сбое (по порядку узлов)</string>
     <string name="proxy_editor_strategy_group_filter">Фильтр имен по регулярному выражению (Regex)</string>
     <string name="proxy_editor_strategy_group_least_load">Наименьшая нагрузка (Least Load)</string>
     <string name="proxy_editor_strategy_group_least_ping">Наименьший пинг (Least ping)</string>
-    <string name="proxy_editor_strategy_group_failover">Переключение при сбое (по порядку узлов)</string>
     <string name="proxy_editor_strategy_group_random">Случайный выбор (Random)</string>
     <string name="proxy_editor_strategy_group_round_robin">Циклический перебор (Round robin)</string>
     <string name="proxy_editor_strategy_group_source_group">Группа подписки</string>
@@ -215,12 +213,12 @@
     <string name="proxy_editor_user_id">ID пользователя (UUID)</string>
     <string name="proxy_editor_username_optional">Имя пользователя (опционально)</string>
     <string name="proxy_editor_wireguard_peer">Пир {index}</string>
-    <string name="proxy_editor_xhttp_extra">Дополнительный сырой JSON для XHTTP, формат: { XHTTPObject }</string>
-    <string name="proxy_editor_xdrive_service">Сервис хранения</string>
-    <string name="proxy_editor_xdrive_service_default">По умолчанию</string>
+    <string name="proxy_editor_xdrive_extra">Сырой JSON для XDRIVE Extra, формат: { XDRIVEObject }</string>
     <string name="proxy_editor_xdrive_remote_folder">Удалённая папка</string>
     <string name="proxy_editor_xdrive_secrets">Секреты (через запятую)</string>
-    <string name="proxy_editor_xdrive_extra">Сырой JSON для XDRIVE Extra, формат: { XDRIVEObject }</string>
+    <string name="proxy_editor_xdrive_service">Сервис хранения</string>
+    <string name="proxy_editor_xdrive_service_default">По умолчанию</string>
+    <string name="proxy_editor_xhttp_extra">Дополнительный сырой JSON для XHTTP, формат: { XHTTPObject }</string>
     <string name="proxy_editor_xhttp_mode">Режим XHTTP</string>
     <string name="proxy_validation_chain_proxy_member_count_invalid">Цепочка прокси должна состоять как минимум из двух участников</string>
     <string name="proxy_validation_hysteria_gecko_packet_size_invalid">Размер пакета Gecko должен составлять от 1 до 2048 байт. Минимум не может превышать максимум.</string>
@@ -235,6 +233,9 @@
     <string name="proxy_validation_json_object_required">Поле {field} должно быть валидным JSON-объектом</string>
     <string name="proxy_validation_local_address_cidr_required">Локальный адрес должен быть указан в формате CIDR</string>
     <string name="proxy_validation_local_address_prefix_number_required">Префикс CIDR локального адреса должен быть числом</string>
+    <string name="proxy_validation_masque_remote_dns_invalid">Удалённый DNS должен содержать адреса IPv4/IPv6 через запятую</string>
+    <string name="proxy_validation_masque_warp_address_family_duplicate">Адрес устройства WARP может содержать не более одного адреса IPv4 и одного IPv6</string>
+    <string name="proxy_validation_masque_warp_credentials_conflict">Имя пользователя и пароль нельзя использовать вместе с WARP</string>
     <string name="proxy_validation_mtu_number_required">Значение MTU должно быть числом</string>
     <string name="proxy_validation_mtu_out_of_range">Значение MTU должно быть в диапазоне {min}–{max}</string>
     <string name="proxy_validation_number_required">Значение должно быть числовым</string>
@@ -262,9 +263,6 @@
     <string name="proxy_validation_vless_padding_format_invalid" tools:ignore="TypographyDashes">Паддинг или задержка VLESS должны задаваться в формате: probability-min-max</string>
     <string name="proxy_validation_vless_padding_range_invalid">Недопустимый диапазон паддинга или задержки VLESS</string>
     <string name="proxy_validation_vless_vision_flow_unsupported">Поток VLESS Vision поддерживает работу только в связке RAW + TLS/REALITY</string>
-    <string name="proxy_validation_masque_remote_dns_invalid">Удалённый DNS должен содержать адреса IPv4/IPv6 через запятую</string>
-    <string name="proxy_validation_masque_warp_address_family_duplicate">Адрес устройства WARP может содержать не более одного адреса IPv4 и одного IPv6</string>
-    <string name="proxy_validation_masque_warp_credentials_conflict">Имя пользователя и пароль нельзя использовать вместе с WARP</string>
     <string name="proxy_validation_wireguard_key_invalid">Ключ WireGuard должен быть валидным base64 ключом</string>
     <string name="proxy_validation_wireguard_remote_dns_invalid">Удалённый DNS должен содержать IPv4/IPv6 через запятую</string>
     <string name="proxy_validation_wireguard_reserved_count_invalid">Поле Reserved должно содержать три числа, разделенные запятыми</string>
@@ -276,32 +274,31 @@
     <string name="settings_group_management_summary">Редактирование URL-адресов подписок, имен групп и их состояния</string>
     <string name="subscription_add">Добавить подписку</string>
     <string name="subscription_age_secret_key">Секретный ключ Age для Mihomo</string>
+    <string name="subscription_alias_filter">Фильтр имён по регулярному выражению</string>
     <string name="subscription_auto_update_interval">Интервал автообновления (в часах)</string>
     <string name="subscription_custom_user_agent">Пользовательский User-Agent</string>
     <string name="subscription_default_group">По умолчанию</string>
     <string name="subscription_delete_group">Удалить группу подписки</string>
     <string name="subscription_edit">Редактировать подписку</string>
-    <string name="subscription_edit_group">Редактировать группу подписки</string>
-    <string name="subscription_group_list">Список групп</string>
+    <string name="subscription_group_detour">Предварительный прокси</string>
+    <string name="subscription_group_landing_proxy">Выходной прокси</string>
     <string name="subscription_group_list_count">Групп: {count}</string>
     <string name="subscription_group_list_title">Группы подписок</string>
     <string name="subscription_group_name">Имя группы</string>
-    <string name="subscription_group_name_duplicate">{name}({ordinal})</string>
     <string name="subscription_group_name_placeholder">Имя группы (оставьте пустым — будет задано при первой синхронизации)</string>
-    <string name="subscription_group_detour">Предварительный прокси</string>
-    <string name="subscription_group_landing_proxy">Выходной прокси</string>
-    <string name="subscription_group_proxy_not_specified">Не задано</string>
     <string name="subscription_group_proxy_changes_pending">Настройки прокси вступят в силу после перезапуска службы.</string>
+    <string name="subscription_group_proxy_not_specified">Не задано</string>
+    <string name="subscription_group_summary">{source} · узлов: {count}</string>
     <string name="subscription_http_warning_confirm">Все равно сохранить</string>
     <string name="subscription_http_warning_message">Данный URL использует незащищенную передачу данных по HTTP cleartext. Содержимое конфигураций может быть перехвачено или изменено злоумышленниками в процессе транспортировки. Сохраняйте подписку только в том случае, если полностью доверяете этому источнику</string>
     <string name="subscription_http_warning_title">Предупреждение: незащищенный протокол HTTP</string>
-    <string name="subscription_request_headers">Пользовательские заголовки запроса (JSON)</string>
-    <string name="subscription_request_headers_invalid">Введите объект JSON с уникальными допустимыми именами заголовков и строковыми значениями.</string>
     <string name="subscription_install_config_failed">Не удалось импортировать подписку</string>
     <string name="subscription_install_config_invalid">Недопустимая ссылка на подписку</string>
     <string name="subscription_install_existing_url">Совпадающий URL подписки уже найден в группе «{name}»; обновляем эту группу</string>
     <string name="subscription_invalid_url">Некорректный URL-адрес подписки</string>
     <string name="subscription_manual_group">Ручная группа прокси-серверов</string>
+    <string name="subscription_request_headers">Пользовательские заголовки запроса (JSON)</string>
+    <string name="subscription_request_headers_invalid">Введите объект JSON с уникальными допустимыми именами заголовков и строковыми значениями.</string>
     <string name="subscription_share_export_failed">Не удалось экспортировать группу</string>
     <string name="subscription_share_export_file">Экспортировать ссылки в файл</string>
     <string name="subscription_share_exported">Группа экспортирована</string>
@@ -314,13 +311,9 @@
     <string name="subscription_update_via_proxy">Обновлять через прокси</string>
     <string name="subscription_update_via_proxy_summary">Задействовать локальное ядро прокси для отправки запросов обновления подписок</string>
     <string name="subscription_url">URL подписки (оставьте пустым для ручных групп)</string>
-    <string name="subscription_alias_filter">Фильтр имён по регулярному выражению</string>
     <string name="subscription_user_agent">Идентификатор клиента (User-Agent)</string>
-    <string name="subscription_user_agent_clash_meta">Clash Meta</string>
     <string name="subscription_user_agent_custom">Кастомный User-Agent</string>
     <string name="subscription_user_agent_custom_summary">Введите собственное значение заголовка User-Agent</string>
-    <string name="subscription_user_agent_v2rayng">v2rayNG</string>
-    <string name="subscription_user_agent_value">User-Agent: {userAgent}</string>
 
     <!-- DNS -->
     <string name="settings_direct_dns">Прямой DNS (Direct DNS)</string>
@@ -334,9 +327,9 @@
     <string name="settings_dns_hosts_invalid">Некорректная запись DNS hosts</string>
     <string name="settings_dns_parallel_query">Параллельные запросы DNS</string>
     <string name="settings_dns_parallel_query_summary">Одновременно запрашивать несколько DNS-серверов</string>
-    <string name="settings_dns_server_invalid">Недопустимый сервер DNS Xray</string>
     <string name="settings_dns_serve_stale">Устаревшие ответы DNS</string>
     <string name="settings_dns_serve_stale_summary">Возвращать просроченные ответы из кеша и обновлять их в фоне</string>
+    <string name="settings_dns_server_invalid">Недопустимый сервер DNS Xray</string>
     <string name="settings_dns_summary">FakeDNS, прямой DNS, DNS для прокси, DNS hosts</string>
     <string name="settings_dns_validate_region">Проверять регион</string>
     <string name="settings_dns_validate_region_summary">Использовать DNS через прокси, если ответ прямого DNS не соответствует региональному правилу</string>
@@ -350,7 +343,6 @@
     <!-- Routing -->
     <string name="deletion_confirmation_delete_route">Удалить правило маршрутизации</string>
     <string name="routing_add_rule">Добавить правило маршрутизации</string>
-    <string name="routing_default_outbound_subtitle">Исходящий тег по умолчанию: {tag}</string>
     <string name="routing_default_outbound_tag">Тег прокси по умолчанию</string>
     <string name="routing_default_proxy_server">Прокси-сервер {id}</string>
     <string name="routing_delete">Удалить правило</string>
@@ -359,7 +351,6 @@
     <string name="routing_domain_label">Правила доменов</string>
     <string name="routing_domain_policy">Политика доменов</string>
     <string name="routing_domain_strategy">Стратегия доменов</string>
-    <string name="routing_edit">Редактировать правило</string>
     <string name="routing_edit_rule">Редактировать</string>
     <string name="routing_empty">Правила маршрутизации отсутствуют. Нажмите кнопку в правом верхнем углу для их создания.</string>
     <string name="routing_export_empty">Нет правил маршрутизации для экспорта</string>
@@ -397,9 +388,9 @@
     <string name="proxy_error_dialog_mode_title">Режим: %1$s</string>
     <string name="proxy_error_dialog_occurred_at">Время: %1$s</string>
     <string name="proxy_error_dialog_service_log">Журнал запуска</string>
-    <string name="proxy_start_failed_open_app">Не удалось запустить прокси. Откройте приложение для просмотра подробностей.</string>
     <string name="proxy_error_dialog_title">Не удалось запустить прокси</string>
     <string name="proxy_service_auto_apply_failed">Не удалось применить обновление к работающей службе</string>
+    <string name="proxy_start_failed_open_app">Не удалось запустить прокси. Откройте приложение для просмотра подробностей.</string>
     <string name="settings_proxy_bpf2socks">Настройки прокси (BPF2SOCKS)</string>
     <string name="settings_proxy_tproxy">Настройки прокси (TPROXY)</string>
     <string name="settings_proxy_tun2socks">Настройки прокси (TUN2SOCKS)</string>
@@ -408,45 +399,43 @@
     <string name="settings_run_mode_bpf2socks">BPF2SOCKS (ROOT)</string>
     <string name="settings_run_mode_tproxy">TPROXY (ROOT)</string>
     <string name="settings_run_mode_tun2socks">TUN2SOCKS (ROOT)</string>
-    <string name="settings_run_mode_vpn_service">VPN Service</string>
 
     <!-- VPN -->
+    <string name="auto_connect_permission_text">Нажмите, чтобы выдать разрешение и запустить VPN Service</string>
     <string name="error_vpn_permission_denied">Не предоставлено разрешение на запуск VPN. Служба VPN не может быть запущена</string>
     <string name="error_vpn_permission_launcher_missing">Компонент запроса разрешений VPN не зарегистрирован</string>
+    <string name="error_vpn_session_unavailable">Не удалось опубликовать состояние VPN-сеанса; туннель не запущен</string>
     <string name="error_vpn_start_config_missing">Отсутствует конфигурация для запуска службы VPN</string>
     <string name="error_vpn_tun_fd_unavailable">Дескриптор файла VPN TUN недоступен</string>
-    <string name="error_vpn_session_unavailable">Не удалось опубликовать состояние VPN-сеанса; туннель не запущен</string>
     <string name="error_vpn_tunnel_establish_failed">Не удалось установить VPN-туннель</string>
-    <string name="settings_vpn_bypass_private_addresses">Обход приватных адресов</string>
-    <string name="settings_vpn_bypass_private_addresses_summary">Трафик к приватным адресам не проходит через ядро прокси</string>
+    <string name="settings_auto_connect_summary">Запускать службу VPN при включении устройства и восстанавливать её состояние после обновления приложения</string>
     <string name="settings_vpn_append_http_proxy">Добавить HTTP-прокси</string>
     <string name="settings_vpn_append_http_proxy_summary">Поддерживаемые приложения будут использовать HTTP-прокси напрямую</string>
+    <string name="settings_vpn_bypass_private_addresses">Обход приватных адресов</string>
+    <string name="settings_vpn_bypass_private_addresses_summary">Трафик к приватным адресам не проходит через ядро прокси</string>
     <string name="settings_vpn_hev_tun">Использовать Hev TUN</string>
     <string name="settings_vpn_hev_tun_summary">Использовать стек hev-socks5-tunnel для создания интерфейса TUN</string>
-    <string name="settings_auto_connect_summary">Запускать службу VPN при включении устройства и восстанавливать её состояние после обновления приложения</string>
-    <string name="auto_connect_permission_text">Нажмите, чтобы выдать разрешение и запустить VPN Service</string>
     <string name="settings_vpn_local_dns">Включить перехват DNS</string>
     <string name="settings_vpn_local_dns_summary">Использовать встроенное ядро для обработки DNS-запросов</string>
 
     <!-- ROOT -->
+    <string name="error_app_list_enhancement_private_dns">Отключите частный DNS для расширенной обработки списка приложений</string>
     <string name="error_bpf2socks_root_required">Для работы режима BPF2SOCKS требуются права ROOT</string>
     <string name="error_bpf2socks_start_failed">Не удалось запустить режим BPF2SOCKS: %1$s</string>
     <string name="error_tproxy_root_required">Для работы режима TPROXY требуются права ROOT</string>
     <string name="error_tproxy_start_failed">Не удалось запустить режим TPROXY: %1$s</string>
     <string name="error_tun2socks_root_required">Для работы режима TUN2SOCKS требуются права ROOT</string>
     <string name="error_tun2socks_start_failed">Не удалось запустить режим TUN2SOCKS: %1$s</string>
-    <string name="root_runtime_busy">Служба ROOT-прокси занята. Повторите попытку чуть позже.</string>
     <string name="root_foreign_owner_conflict">ROOT-прокси уже используется приложением %1$s. Остановите сервис в %1$s и повторите попытку.</string>
+    <string name="root_runtime_busy">Служба ROOT-прокси занята. Повторите попытку чуть позже.</string>
     <string name="settings_app_list_enhancement">Расширенная обработка списка приложений</string>
     <string name="settings_app_list_enhancement_summary">Системный DNS по списку приложений, изоляция кэша</string>
-    <string name="error_app_list_enhancement_private_dns">Отключите частный DNS для расширенной обработки списка приложений</string>
-    <string name="settings_start_on_boot">Автозапуск при загрузке</string>
     <string name="settings_root_boot_script_failed">Не удалось обновить скрипт автозапуска</string>
     <string name="settings_root_boot_script_summary">Генерировать скрипт инициализации в service.d (Magisk/KernelSU)</string>
-    <string name="settings_root_ebpf_bypass_direct_cidrs">Обходить прямые адреса</string>
-    <string name="settings_root_ebpf_bypass_direct_cidrs_summary">По умолчанию списки Китая; см. Управление ресурсами</string>
     <string name="settings_root_deep_sleep">Включить глубокий сон</string>
     <string name="settings_root_deep_sleep_summary">Приостанавливать работу ядра при переходе системы в режим глубокого сна (экспериментальная функция)</string>
+    <string name="settings_root_ebpf_bypass_direct_cidrs">Обходить прямые адреса</string>
+    <string name="settings_root_ebpf_bypass_direct_cidrs_summary">По умолчанию списки Китая; см. Управление ресурсами</string>
     <string name="settings_root_ebpf_matcher">Включить модуль сопоставления eBPF</string>
     <string name="settings_root_ebpf_matcher_summary">Быстрее с большими списками; фильтрация адресов</string>
     <string name="settings_root_fake_icmp">Включить перехват ICMP</string>
@@ -454,6 +443,7 @@
     <string name="settings_root_ipv6_disabler">Отключить системный IPv6</string>
     <string name="settings_root_ipv6_disabler_summary">Предотвращает утечки IPv6-адресов через протокол WebRTC</string>
     <string name="settings_root_required">Права ROOT не обнаружены!</string>
+    <string name="settings_start_on_boot">Автозапуск при загрузке</string>
 
     <!-- Enhancement module -->
     <string name="enhancement_module_acknowledge">Понятно</string>
@@ -478,20 +468,14 @@
     <!-- TUN -->
     <string name="settings_tun">Настройки TUN</string>
     <string name="settings_tun_dns_invalid">VPN DNS должен быть валидным IPv4-адресом</string>
-    <string name="settings_tun_ipv4_cidr">IPv4 CIDR</string>
     <string name="settings_tun_ipv4_cidr_invalid">Некорректный IPv4 CIDR</string>
-    <string name="settings_tun_ipv6_cidr">IPv6 CIDR</string>
     <string name="settings_tun_ipv6_cidr_invalid">Некорректный IPv6 CIDR</string>
-    <string name="settings_tun_mtu">MTU</string>
     <string name="settings_tun_mtu_invalid">MTU должен быть в диапазоне 1280–65535</string>
     <string name="settings_tun_summary">MTU {mtu}, VPN DNS {vpnDns}, IPv4 {ipv4}, IPv6 {ipv6}</string>
     <string name="settings_tun_summary_without_dns">MTU {mtu}, IPv4 {ipv4}, IPv6 {ipv6}</string>
-    <string name="settings_tun_vpn_dns">VPN DNS</string>
 
     <!-- Local proxy -->
     <string name="settings_bpf2socks_bridge_port">Порт моста BPF2SOCKS</string>
-    <string name="settings_proxy_ports_conflict">Порты прокси должны различаться.</string>
-    <string name="settings_root_socks5_port">Внутренний порт SOCKS5</string>
     <string name="settings_local_proxy">Настройки локального прокси</string>
     <string name="settings_local_proxy_dynamic_port">Динамический порт локального прокси</string>
     <string name="settings_local_proxy_dynamic_port_summary">Автоматически подбирать свободный порт при каждом запуске службы</string>
@@ -500,9 +484,9 @@
     <string name="settings_local_proxy_password">Пароль локального прокси</string>
     <string name="settings_local_proxy_port">Порт локального прокси</string>
     <string name="settings_local_proxy_port_invalid">Порт должен быть в диапазоне 1–65535</string>
-    <string name="settings_local_proxy_summary_all_interfaces">0.0.0.0:{port}</string>
-    <string name="settings_local_proxy_summary_fixed">127.0.0.1:{port}</string>
     <string name="settings_local_proxy_username">Имя пользователя локального прокси</string>
+    <string name="settings_proxy_ports_conflict">Порты прокси должны различаться.</string>
+    <string name="settings_root_socks5_port">Внутренний порт SOCKS5</string>
     <string name="settings_transparent_proxy_port">Порт прозрачного прокси</string>
 
     <!-- Tethering -->
@@ -644,14 +628,28 @@
     <string name="quick_settings_tile_toggle_failed">Не удалось переключить прокси</string>
     <string name="quick_settings_tile_vpn_permission_required">Предоставьте разрешение на VPN, затем нажмите снова для запуска</string>
 
+    <!-- Proxy toggle widget -->
+    <string name="widget_toggle_connecting">Включаюсь…</string>
+    <string name="widget_toggle_description">Нажмите, чтобы включить или выключить прокси.</string>
+    <string name="widget_toggle_disconnecting">Выключаюсь…</string>
+    <string name="widget_toggle_error">Ошибка</string>
+    <string name="widget_toggle_error_description">Ошибка прокси. Нажмите на значок, чтобы посмотреть подробности.</string>
+    <string name="widget_toggle_error_details">Показать подробности ошибки</string>
+    <string name="widget_toggle_no_server">Нет сервера</string>
+    <string name="widget_toggle_running">Прокси работает. Нажмите, чтобы остановить.</string>
+    <string name="widget_toggle_running_with_node">Прокси работает: %1$s. Нажмите, чтобы остановить.</string>
+    <string name="widget_toggle_stopped">Прокси остановлен. Нажмите, чтобы запустить.</string>
+    <string name="widget_toggle_unknown">Статус прокси неизвестен.</string>
+
     <!-- Proxy apps -->
     <string name="proxy_app_list_clear_done">Выбор очищен</string>
     <string name="proxy_app_list_clear_selection">Очистить выбор</string>
-    <string name="proxy_app_list_entry_summary">{package}</string>
+    <string name="proxy_app_list_fake_dns_requires_global">FakeDNS в режиме ROOT требует режима для всех приложений</string>
     <string name="proxy_app_list_help">Справка</string>
     <string name="proxy_app_list_help_blacklist">Черный список: приложения из списка обходят прокси, остальные используют его.</string>
     <string name="proxy_app_list_help_global">Глобальный режим: все приложения используют прокси.</string>
     <string name="proxy_app_list_help_title">Режимы прокси для приложений</string>
+    <string name="proxy_app_list_help_user_spaces">VPN Service управляет только приложениями текущего пользователя. Для управления клонами и приложениями других пользователей выберите режим ROOT.</string>
     <string name="proxy_app_list_help_whitelist">Белый список: только приложения из списка используют прокси, остальные обходят его.</string>
     <string name="proxy_app_list_import_clipboard_message">Обнаружено приложений: {count}. Выберите вариант импорта.</string>
     <string name="proxy_app_list_import_clipboard_title">Импорт списка приложений</string>
@@ -667,7 +665,6 @@
     <string name="proxy_app_list_mode">Режим проксирования</string>
     <string name="proxy_app_list_mode_blacklist">Черный список (Исключения)</string>
     <string name="proxy_app_list_mode_global">Глобальный режим (Все приложения)</string>
-    <string name="proxy_app_list_fake_dns_requires_global">FakeDNS в режиме ROOT требует режима для всех приложений</string>
     <string name="proxy_app_list_mode_whitelist">Белый список (Только выбранные)</string>
     <string name="proxy_app_list_pick_installed_apps">Выбрать из установленных приложений</string>
     <string name="proxy_app_list_picker_title">Выбор приложений</string>
@@ -678,8 +675,8 @@
     <string name="proxy_app_list_scan_china_progress">Проверено %1$d из %2$d, найдено %3$d</string>
     <string name="proxy_app_list_scan_china_skipped_global">Пропущено в режиме всех приложений</string>
     <string name="proxy_app_list_search_label">Поиск приложений</string>
-    <string name="proxy_app_list_show_system_apps">Показывать системные приложения</string>
     <string name="proxy_app_list_selected_apps">Выбранные приложения (%1$d)</string>
+    <string name="proxy_app_list_show_system_apps">Показывать системные приложения</string>
     <string name="proxy_app_list_title">Проксирование приложений</string>
 
     <!-- Resource management -->
@@ -761,25 +758,24 @@
 
     <!-- Settings overview -->
     <string name="settings_advanced">Расширенные настройки</string>
-    <string name="settings_core">Настройки ядра</string>
     <string name="settings_general">Общие</string>
     <string name="settings_title">Настройки</string>
 
     <!-- Appearance and language -->
     <string name="option_dark">Тёмная</string>
-    <string name="option_english">English</string>
     <string name="option_follow_system">Системный</string>
     <string name="option_light">Светлая</string>
-    <string name="option_russian">Русский</string>
-    <string name="option_simplified_chinese">中文（简体）</string>
     <string name="option_theme_dark">Тёмная (Monet)</string>
     <string name="option_theme_light">Светлая (Monet)</string>
     <string name="option_theme_system">Системный (Monet)</string>
-    <string name="option_vietnamese">Tiếng Việt</string>
+    <string name="settings_app">Внешний вид</string>
     <string name="settings_color_mode">Цветовой режим</string>
+    <string name="settings_deletion_confirmation">Подтверждение удаления</string>
+    <string name="settings_deletion_confirmation_summary">Запрашивать подтверждение перед удалением серверов, правил, групп или ресурсов</string>
+    <string name="settings_enable_all_proxy_group">Включить группу «Все»</string>
+    <string name="settings_enable_all_proxy_group_summary">Показывать общую группу «Все», когда активно несколько групп</string>
     <string name="settings_language">Язык</string>
     <string name="settings_privacy">Конфиденциальность</string>
-    <string name="settings_theme">Тема оформления</string>
     <string name="settings_theme_color">Цветовой акцент</string>
     <string name="theme_color_blue">Классический синий</string>
     <string name="theme_color_coffee">Кофейный</string>
@@ -792,8 +788,6 @@
     <string name="theme_color_yellow">Тёплый жёлтый</string>
 
     <!-- General preferences -->
-    <string name="settings_deletion_confirmation">Подтверждение удаления</string>
-    <string name="settings_deletion_confirmation_summary">Запрашивать подтверждение перед удалением серверов, правил, групп или ресурсов</string>
     <string name="settings_hide_recent_tasks">Скрывать из недавних задач</string>
     <string name="settings_hide_recent_tasks_summary">Не показывать приложение в списке недавних задач</string>
 
@@ -803,13 +797,12 @@
 
     <!-- Hide launcher icon -->
     <string name="settings_hide_launcher_icon">Скрыть значок приложения</string>
-    <string name="settings_hide_launcher_icon_summary">Наберите %1$s или удерживайте плитку быстрых настроек</string>
     <string name="settings_hide_launcher_icon_confirm">Приложение исчезнет с рабочего стола. Наберите %1$s в приложении «Телефон», чтобы открыть его. На некоторых OEM-системах требуется разрешение на автозапуск/работу в фоне</string>
+    <string name="settings_hide_launcher_icon_summary">Наберите %1$s или удерживайте плитку быстрых настроек</string>
 
     <!-- Logs -->
     <string name="core_logs_title">Логи ядра</string>
     <string name="error_log_export_launcher_missing">Компонент экспорта логов не зарегистрирован</string>
-    <string name="logcat_logs_title">Logcat</string>
     <string name="logs_count">Записей: {count}</string>
     <string name="logs_export">Экспорт логов</string>
     <string name="logs_export_failed">Не удалось экспортировать логи</string>
@@ -833,17 +826,4 @@
     <string name="license_title">Сторонние лицензии</string>
     <string name="settings_about_project">О проекте</string>
     <string name="settings_open_source_licenses">Лицензии ПО с открытым исходным кодом</string>
-
-    <string name="widget_toggle_description">Нажмите, чтобы включить или выключить прокси.</string>
-    <string name="widget_toggle_running">Прокси работает. Нажмите, чтобы остановить.</string>
-    <string name="widget_toggle_running_with_node">Прокси работает: %1$s. Нажмите, чтобы остановить.</string>
-    <string name="widget_toggle_stopped">Прокси остановлен. Нажмите, чтобы запустить.</string>
-    <string name="widget_toggle_unknown">Статус прокси неизвестен.</string>
-    <string name="widget_toggle_connecting">Включаюсь…</string>
-    <string name="widget_toggle_disconnecting">Выключаюсь…</string>
-    <string name="widget_toggle_error">Ошибка</string>
-    <string name="widget_toggle_error_badge">!</string>
-    <string name="widget_toggle_error_details">Показать подробности ошибки</string>
-    <string name="widget_toggle_error_description">Ошибка прокси. Нажмите на значок, чтобы посмотреть подробности.</string>
-    <string name="widget_toggle_no_server">Нет сервера</string>
 </resources>

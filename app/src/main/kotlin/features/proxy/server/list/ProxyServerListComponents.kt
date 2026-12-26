@@ -4,6 +4,7 @@
 package features.proxy.server.list
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
@@ -14,7 +15,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -32,13 +32,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,14 +43,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.stringResource
@@ -70,7 +64,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.sp
 import app.R
-import features.proxy.server.display.displayProxyServerProtocolName
 import app.modes.ProxyServerListLayoutAuto
 import app.modes.ProxyServerListLayoutDouble
 import app.modes.ProxyServerListLayoutMultiple
@@ -78,14 +71,19 @@ import app.modes.ProxyServerListLayoutSingle
 import app.modes.ProxyServerListSortDefault
 import app.modes.ProxyServerListSortLatency
 import app.modes.ProxyServerListSortName
+import features.proxy.server.display.displayProxyServerProtocolName
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
-import top.yukonga.miuix.kmp.basic.FloatingToolbar
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.glass.GlassFloatingToolbar
+import top.yukonga.miuix.kmp.glass.GlassIconDropdownMenu
+import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
+import top.yukonga.miuix.kmp.glass.glassPopupAnchor
+import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Copy
@@ -98,175 +96,31 @@ import top.yukonga.miuix.kmp.icon.symbol.Stopwatch
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.glass.GlassIconDropdownMenu
-import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
-import top.yukonga.miuix.kmp.glass.glassPopupAnchor
-import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
-import ui.components.MenuPopup
-import ui.components.MenuPopupState
-import ui.components.menuPopupVisuals
-import ui.layout.LocalPageBackdrop
-import ui.isInDarkTheme
 import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
+import ui.components.MenuPopup
+import ui.components.MenuPopupState
 import ui.components.animateDraggedCardLift
 import ui.components.draggedCardLift
+import ui.components.menuPopupVisuals
 import ui.components.toDropdownItems
-import kotlin.math.floor
-import kotlin.math.roundToInt
+import ui.isInDarkTheme
+import ui.layout.LocalPageBackdrop
+import ui.layout.PageGap
+import ui.selectionTint
 
 private val proxyServerLatencyNumberRegex = Regex("""\d+""")
-private val ProxyServerListFloatingToolbarButtonSize = 52.dp
-private val ProxyServerListFloatingToolbarVerticalPadding = 8.dp
-private val ProxyServerListFloatingToolbarBottomSpacing = 16.dp
-private val ProxyServerListFloatingToolbarContentGap = 12.dp
-private val ProxyServerListGroupTabHeight = 36.dp
-private val ProxyServerListGroupTabSpacing = 8.dp
+private val ToolbarHeight = 68.dp
+private val ToolbarButtonWidth = 72.dp
+private val ToolbarSplitButtonWidth = 66.dp
+private val ToolbarBottomGap = 24.dp
 // Compact (multi-column) cards fit a two-line title, a 2dp gap and the protocol/latency row.
 private val ProxyServerListCompactCardHeight = 80.dp
 private val ProxyServerListCompactCardPadding = 10.dp
 private val ProxyServerTestRowHeight = 24.dp
 private val ProxyServerChipShape = RoundedCornerShape(8.dp)
 internal val ProxyServerListFloatingToolbarReservedBottomPadding =
-    ProxyServerListFloatingToolbarButtonSize +
-        ProxyServerListFloatingToolbarVerticalPadding +
-        ProxyServerListFloatingToolbarVerticalPadding +
-        ProxyServerListFloatingToolbarBottomSpacing +
-        ProxyServerListFloatingToolbarContentGap
-
-private data class ProxyServerListGroupTabBounds(
-    val leftPx: Int,
-    val widthPx: Int,
-)
-
-private fun linearInterpolate(start: Int, end: Int, fraction: Float): Int {
-    return (start + (end - start) * fraction).roundToInt()
-}
-
-@Composable
-internal fun ProxyServerListGroupTabs(
-    groups: List<ProxyServerListGroupTabUi>,
-    selectedGroupId: Int,
-    pagerPage: Int,
-    pagerOffsetFraction: Float,
-    onGroupSelected: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (groups.isEmpty()) return
-    val density = LocalDensity.current
-    val tabScrollState = rememberScrollState()
-    var viewportWidthPx by remember { mutableIntStateOf(0) }
-    var tabBounds by remember { mutableStateOf<Map<Int, ProxyServerListGroupTabBounds>>(emptyMap()) }
-    val selectedIndex = groups.indexOfFirst { group -> group.id == selectedGroupId }
-    val selectedBounds = tabBounds[selectedGroupId]
-    val pagerPosition = (pagerPage + pagerOffsetFraction)
-        .coerceIn(0f, groups.lastIndex.toFloat())
-    val startIndex = floor(pagerPosition).toInt().coerceIn(0, groups.lastIndex)
-    val endIndex = (startIndex + 1).coerceAtMost(groups.lastIndex)
-    val indicatorStartBounds = tabBounds[groups[startIndex].id]
-    val indicatorEndBounds = tabBounds[groups[endIndex].id] ?: indicatorStartBounds
-    val indicatorFraction = pagerPosition - startIndex
-    val indicatorLeftPx = if (indicatorStartBounds != null && indicatorEndBounds != null) {
-        linearInterpolate(
-            start = indicatorStartBounds.leftPx,
-            end = indicatorEndBounds.leftPx,
-            fraction = indicatorFraction,
-        )
-    } else {
-        selectedBounds?.leftPx
-    }
-    val indicatorWidthPx = if (indicatorStartBounds != null && indicatorEndBounds != null) {
-        linearInterpolate(
-            start = indicatorStartBounds.widthPx,
-            end = indicatorEndBounds.widthPx,
-            fraction = indicatorFraction,
-        )
-    } else {
-        selectedBounds?.widthPx
-    }
-    val indicatorOffset = with(density) { (indicatorLeftPx ?: 0).toDp() }
-    val indicatorWidth = with(density) { (indicatorWidthPx ?: 0).toDp() }
-
-    LaunchedEffect(selectedIndex, selectedBounds, viewportWidthPx) {
-        if (selectedIndex < 0 || selectedBounds == null || viewportWidthPx <= 0) return@LaunchedEffect
-        val visibleStart = tabScrollState.value
-        val visibleEnd = visibleStart + viewportWidthPx
-        val tabStart = selectedBounds.leftPx
-        val tabEnd = selectedBounds.leftPx + selectedBounds.widthPx
-        val targetScroll = when {
-            tabStart < visibleStart -> tabStart
-            tabEnd > visibleEnd -> tabEnd - viewportWidthPx
-            else -> visibleStart
-        }.coerceIn(0, tabScrollState.maxValue)
-        if (targetScroll != visibleStart) {
-            tabScrollState.animateScrollTo(targetScroll)
-        }
-    }
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .onSizeChanged { size -> viewportWidthPx = size.width }
-            .horizontalScroll(tabScrollState),
-    ) {
-        if (indicatorWidthPx != null && indicatorWidthPx > 0) {
-            Box(
-                modifier = Modifier
-                    .offset(x = indicatorOffset)
-                    .width(indicatorWidth)
-                    .height(ProxyServerListGroupTabHeight)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.14f)),
-            )
-        }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(ProxyServerListGroupTabSpacing),
-        ) {
-            groups.forEach { group ->
-                val selected = group.id == selectedGroupId
-                val tabText = "${group.name} (${group.serverCount})"
-                val interactionSource = remember(group.id) { MutableInteractionSource() }
-                Box(
-                    modifier = Modifier
-                        .height(ProxyServerListGroupTabHeight)
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable(
-                            interactionSource = interactionSource,
-                            indication = null,
-                        ) {
-                            onGroupSelected(group.id)
-                        }
-                        .onGloballyPositioned { coordinates ->
-                            val leftPx = coordinates.positionInParent().x.roundToInt()
-                            val bounds = ProxyServerListGroupTabBounds(
-                                leftPx = leftPx,
-                                widthPx = coordinates.size.width,
-                            )
-                            if (tabBounds[group.id] != bounds) {
-                                tabBounds = tabBounds + (group.id to bounds)
-                            }
-                        }
-                        .padding(horizontal = 14.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = tabText,
-                        fontSize = 15.sp,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                        color = if (selected) {
-                            MiuixTheme.colorScheme.primary
-                        } else {
-                            MiuixTheme.colorScheme.onSurface
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-    }
-}
+    ToolbarHeight + ToolbarBottomGap + PageGap
 
 @Composable
 internal fun ProxyServerListAddMenu(
@@ -300,8 +154,14 @@ internal fun ProxyServerListToolsMenu(
 }
 
 @Composable
+private fun proxyServerCardColor(selected: Boolean): Color {
+    val surface = MiuixTheme.colorScheme.surface
+    return if (selected) selectionTint().compositeOver(surface) else surface
+}
+
+@Composable
 internal fun ProxyServerListItemCard(
-    latency: String,
+    latencyText: String,
     testing: Boolean,
     onTest: () -> Unit,
     displayText: ProxyServerListItemDisplayText,
@@ -311,13 +171,11 @@ internal fun ProxyServerListItemCard(
     onCopyAction: (ProxyServerListCopyAction) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    modifier: Modifier = Modifier,
-    groupName: String? = null,
-    compact: Boolean = false,
-    isDragging: Boolean = false,
-    dragModifier: Modifier = Modifier,
+    groupName: String?,
+    compact: Boolean,
+    isDragging: Boolean,
+    modifier: Modifier,
 ) {
-    val latencyText = latency.trim()
     if (compact) {
         ProxyServerListCompactItemCard(
             latencyText = latencyText,
@@ -330,58 +188,20 @@ internal fun ProxyServerListItemCard(
             onCopyAction = onCopyAction,
             onEdit = onEdit,
             onDelete = onDelete,
-            modifier = modifier,
-            isDragging = isDragging,
-            dragModifier = dragModifier,
         )
-    } else {
-        ProxyServerListExpandedItemCard(
-            latencyText = latencyText,
-            displayText = displayText,
-            selected = selected,
-            onSelect = onSelect,
-            copyActions = copyActions,
-            onCopyAction = onCopyAction,
-            onEdit = onEdit,
-            onDelete = onDelete,
-            modifier = modifier,
-            groupName = groupName,
-            isDragging = isDragging,
-            dragModifier = dragModifier,
-        )
+        return
     }
-}
 
-@Composable
-private fun ProxyServerListExpandedItemCard(
-    latencyText: String,
-    displayText: ProxyServerListItemDisplayText,
-    selected: Boolean,
-    onSelect: () -> Unit,
-    copyActions: List<ProxyServerListCopyAction>,
-    onCopyAction: (ProxyServerListCopyAction) -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-    modifier: Modifier,
-    groupName: String?,
-    isDragging: Boolean,
-    dragModifier: Modifier,
-) {
     val dragLift = animateDraggedCardLift(isDragging, label = "proxyServerDrag")
 
     Card(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(bottom = 12.dp)
+            .padding(horizontal = PageGap)
             .draggedCardLift(dragLift)
-            .then(dragModifier),
+            .then(modifier),
         colors = CardDefaults.defaultColors(
-            color = if (selected) {
-                MiuixTheme.colorScheme.primary.copy(alpha = 0.14f)
-            } else {
-                MiuixTheme.colorScheme.surface
-            },
+            color = proxyServerCardColor(selected),
         ),
         insideMargin = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 10.dp),
         onClick = onSelect,
@@ -482,20 +302,14 @@ private fun ProxyServerListCompactItemCard(
     onCopyAction: (ProxyServerListCopyAction) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    modifier: Modifier,
-    isDragging: Boolean,
-    dragModifier: Modifier,
 ) {
     val actionMenu = remember { MenuPopupState() }
     var actionMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
     val hapticFeedback = LocalHapticFeedback.current
-    val dragLift = animateDraggedCardLift(isDragging, label = "proxyServerCompactDrag")
 
     Box(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .draggedCardLift(dragLift)
-            .then(dragModifier)
             .pointerInput(Unit) {
                 // Both touch targets open the same menu at the original press position.
                 awaitEachGesture {
@@ -564,11 +378,7 @@ internal fun ProxyServerCompactCard(
             }
             // Clip the press indication and the background to the same MIUIX card outline.
             .squircleSurface(
-                color = if (selected) {
-                    MiuixTheme.colorScheme.primary.copy(alpha = 0.14f)
-                } else {
-                    MiuixTheme.colorScheme.surface
-                },
+                color = proxyServerCardColor(selected),
                 cornerRadius = CardDefaults.CornerRadius,
             )
             .combinedClickable(
@@ -675,83 +485,65 @@ internal fun ProxyServerListFloatingToolbar(
     onRealConnectionTest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        modifier = modifier.padding(
-            end = 20.dp,
-            bottom = bottomPadding + ProxyServerListFloatingToolbarBottomSpacing,
-        ),
+    val buttonWidth by animateDpAsState(
+        targetValue = if (running) ToolbarSplitButtonWidth else ToolbarButtonWidth,
+        label = "proxyToolbarButtonWidth",
+    )
+    // Keep the icon positions fixed while the two hit areas meet at the midpoint.
+    val iconInset = (ToolbarButtonWidth - buttonWidth).coerceAtLeast(0.dp)
+    GlassFloatingToolbar(
+        modifier = modifier.padding(bottom = bottomPadding),
+        backdrop = LocalPageBackdrop.current,
+        // Scaffold already offsets the floating toolbar by 4 dp.
+        outSidePadding = PaddingValues(end = 32.dp, bottom = ToolbarBottomGap - 4.dp),
     ) {
-        FloatingToolbar(
-            color = MiuixTheme.colorScheme.primary,
-            cornerRadius = 32.dp,
+        Row(
+            modifier = Modifier.clip(RoundedCornerShape(50)),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = ProxyServerListFloatingToolbarVerticalPadding),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            AnimatedVisibility(
+                visible = running,
+                enter = slideInHorizontally(initialOffsetX = { width -> width }) +
+                    expandHorizontally(expandFrom = Alignment.End),
+                exit = slideOutHorizontally(targetOffsetX = { width -> width }) +
+                    shrinkHorizontally(shrinkTowards = Alignment.End),
             ) {
-                AnimatedVisibility(
-                    visible = running,
-                    enter = slideInHorizontally(initialOffsetX = { width -> width }) +
-                        expandHorizontally(expandFrom = Alignment.End),
-                    exit = slideOutHorizontally(targetOffsetX = { width -> width }) +
-                        shrinkHorizontally(shrinkTowards = Alignment.End),
-                ) {
-                    IconButton(
-                        modifier = Modifier.size(ProxyServerListFloatingToolbarButtonSize),
-                        onClick = onRealConnectionTest,
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(26.dp),
-                            painter = rememberSymbolPainter(MiuixIcons.Symbol.Stopwatch),
-                            contentDescription = stringResource(R.string.proxy_server_list_real_connection_test),
-                            tint = MiuixTheme.colorScheme.onPrimary,
-                        )
-                    }
-                }
-                IconButton(
-                    modifier = Modifier.size(ProxyServerListFloatingToolbarButtonSize),
-                    onClick = {
-                        if (!serviceOperationInProgress) {
-                            onToggleRunning()
-                        }
-                    },
+                Box(
+                    modifier = Modifier
+                        .size(buttonWidth, ToolbarHeight)
+                        .clickable(role = Role.Button, onClick = onRealConnectionTest)
+                        .padding(start = iconInset),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         modifier = Modifier.size(26.dp),
-                        painter = rememberSymbolPainter(if (running) MiuixIcons.Symbol.Pause else MiuixIcons.Symbol.Play),
-                        contentDescription = if (running) {
-                            stringResource(R.string.proxy_server_list_stop_proxy)
-                        } else {
-                            stringResource(R.string.proxy_server_list_start_proxy)
-                        },
-                        tint = MiuixTheme.colorScheme.onPrimary.copy(
-                            alpha = if (serviceOperationInProgress) 0.45f else 1f,
-                        ),
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Stopwatch),
+                        contentDescription = stringResource(R.string.proxy_server_list_real_connection_test),
+                        tint = MiuixTheme.colorScheme.primary,
                     )
                 }
             }
+            Box(
+                modifier = Modifier
+                    .size(buttonWidth, ToolbarHeight)
+                    .clickable(enabled = !serviceOperationInProgress, role = Role.Button, onClick = onToggleRunning)
+                    .padding(end = iconInset),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    modifier = Modifier.size(26.dp),
+                    painter = rememberSymbolPainter(if (running) MiuixIcons.Symbol.Pause else MiuixIcons.Symbol.Play),
+                    contentDescription = if (running) {
+                        stringResource(R.string.proxy_server_list_stop_proxy)
+                    } else {
+                        stringResource(R.string.proxy_server_list_start_proxy)
+                    },
+                    tint = MiuixTheme.colorScheme.primary.copy(
+                        alpha = if (serviceOperationInProgress) 0.45f else 1f,
+                    ),
+                )
+            }
         }
-    }
-}
-
-@Composable
-internal fun ProxyServerListEmptyState(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(vertical = 28.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = text,
-            style = MiuixTheme.textStyles.body2,
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-        )
     }
 }
 

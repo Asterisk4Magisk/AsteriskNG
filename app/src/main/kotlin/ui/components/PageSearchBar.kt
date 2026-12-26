@@ -18,7 +18,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import top.yukonga.miuix.kmp.basic.InputField
@@ -29,6 +28,7 @@ import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.hasFocusReassignBug
 import ui.layout.LocalPageTopBar
+import ui.layout.PageGap
 
 @Composable
 internal fun PageSearchBar(
@@ -80,7 +80,8 @@ internal fun PageSearchBar(
             label = label,
             color = if (backdrop != null) Color.Transparent else MiuixTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier
-                .padding(start = 24.dp, end = 24.dp, bottom = 12.dp)
+                .padding(horizontal = SearchBarDefaults.InsideMargin.width)
+                .padding(vertical = PageGap)
                 .then(glass)
                 .onFocusChanged {
                     if (topBar.searchFocused && !it.isFocused) setExpanded(false)

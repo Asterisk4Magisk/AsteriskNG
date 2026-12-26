@@ -5,7 +5,6 @@ package features.logs
 
 import android.content.Context
 import android.net.Uri
-import app.LocalIsWideScreen
 import app.LocalNavigator
 import app.LocalAppServices
 import androidx.compose.foundation.layout.Box
@@ -104,7 +103,6 @@ private fun LogViewerPage(
     showLogMetadata: Boolean = false,
     onClear: suspend () -> Unit = {},
 ) {
-    val isWideScreen = LocalIsWideScreen.current
     val navigator = LocalNavigator.current
     val clipboard = LocalClipboard.current
     val context = LocalContext.current
@@ -133,7 +131,6 @@ private fun LogViewerPage(
             AdaptiveTopAppBar(
                 title = title,
                 subtitle = stringResource(R.string.logs_count).formatTemplate("count" to logEntries.size),
-                isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 navigationIcon = {
                     BackNavigationIcon(
@@ -185,7 +182,6 @@ private fun LogViewerPage(
         val contentPadding = pageContentPaddingWithCutout(
             innerPadding = innerPadding,
             outerPadding = padding,
-            isWideScreen = isWideScreen,
         )
         val listPadding = PaddingValues(bottom = 12.dp)
 

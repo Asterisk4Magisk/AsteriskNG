@@ -3,10 +3,10 @@
 
 package app.navigation
 
-import top.yukonga.miuix.kmp.nav.core.NavKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
+import top.yukonga.miuix.kmp.nav.core.NavKey
 
 class Navigator(
     val backStack: MutableList<NavKey>,
@@ -60,6 +60,11 @@ class Navigator(
     @OptIn(ExperimentalCoroutinesApi::class)
     fun clearResult(requestKey: String) {
         ensureChannel(requestKey).resetReplayCache()
+    }
+
+    internal fun selectMainPage(select: () -> Unit) {
+        while (backStack.size > 1) pop()
+        select()
     }
 
     fun current() = backStack.lastOrNull()

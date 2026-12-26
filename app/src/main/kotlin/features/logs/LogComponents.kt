@@ -18,8 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalDensity
-import ui.layout.LocalAdaptiveWindow
+import ui.layout.canShowTwoColumns
 import app.R
 import androidx.compose.ui.res.stringResource
 import top.yukonga.miuix.kmp.basic.Card
@@ -80,8 +79,7 @@ internal fun LogEntryCard(
             .heightIn(min = 48.dp)
             .wrapContentHeight()
             .padding(horizontal = LogEntryCardContentPadding, vertical = 12.dp)
-        val aligned = showMetadata && LocalAdaptiveWindow.current.showTwoColumns &&
-            LocalDensity.current.fontScale <= 1.3f
+        val aligned = showMetadata && canShowTwoColumns()
         val style = MiuixTheme.textStyles.body2
         val color = MiuixTheme.colorScheme.onSurfaceVariantSummary
         if (aligned) {

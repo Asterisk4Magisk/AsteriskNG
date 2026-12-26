@@ -36,7 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.LocalAppServices
 import app.LocalAppStateStore
-import app.LocalIsWideScreen
 import app.LocalNavigator
 import app.R
 import app.collectAppState
@@ -89,7 +88,6 @@ fun ProxyServerPage(
     returnGroupId: Int? = null,
     resultKey: String,
 ) {
-    val isWideScreen = LocalIsWideScreen.current
     val stateStore = LocalAppStateStore.current
     val appState by stateStore.collectAppState()
     var activeServerId by rememberSaveable(serverId) { mutableIntStateOf(serverId) }
@@ -256,7 +254,6 @@ fun ProxyServerPage(
         topBar = {
             AdaptiveTopAppBar(
                 title = title,
-                isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 navigationIcon = {
                     BackNavigationIcon(
@@ -307,20 +304,18 @@ fun ProxyServerPage(
                             }
                         },
                         symbol = MiuixIcons.Symbol.Copy,
+                        contentDescription = stringResource(R.string.common_share),
                     )
                     NavigationIcon(
                         onClick = { validateAndSave() },
                         symbol = MiuixIcons.Symbol.Ok,
+                        contentDescription = stringResource(R.string.common_save),
                     )
                 },
             )
         },
     ) { innerPadding ->
-        val contentPadding = pageContentPaddingWithCutout(
-            innerPadding = innerPadding,
-            outerPadding = padding,
-            isWideScreen = isWideScreen,
-        )
+        val contentPadding = pageContentPaddingWithCutout(innerPadding, padding)
         val editorGroup = groupId ?: editingEntry?.groupId
         val entries = remember(appState.proxyServers, editorGroup) {
             appState.proxyServers.filter { editorGroup == null || it.groupId == editorGroup }

@@ -34,7 +34,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -115,7 +114,7 @@ internal fun CodeEditorPaneLayout(
     if (animateFocusLayout) {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             val density = LocalDensity.current
-            val targetWidth = if (sidebarVisible) minOf(maxWidth, 1080.dp) else maxWidth
+            val targetWidth = if (sidebarVisible) minOf(maxWidth, PageWidth) else maxWidth
             val size by animateIntSizeAsState(
                 targetValue = IntSize(with(density) { targetWidth.roundToPx() }, 0),
                 animationSpec = codeEditorFocusSize(),
@@ -128,7 +127,7 @@ internal fun CodeEditorPaneLayout(
         }
     } else {
         Row(
-            modifier = if (sidebarVisible) Modifier.pageReadableWidth(maxWidth = 1080.dp).fillMaxHeight()
+            modifier = if (sidebarVisible) Modifier.pageReadableWidth(maxWidth = PageWidth).fillMaxHeight()
             else Modifier.fillMaxSize(),
             content = content,
         )

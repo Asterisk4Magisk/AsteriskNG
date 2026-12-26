@@ -34,7 +34,6 @@ import app.AppState
 import app.AsteriskApplication
 import app.LocalAppChromeState
 import app.LocalAppStateStore
-import app.LocalIsWideScreen
 import app.LocalUpdateAppState
 import app.R
 import app.collectAppChromeState
@@ -145,7 +144,6 @@ private fun ProxySelectionSheet(
                 LocalAppChromeState provides chromeState,
                 LocalAdaptiveWindow provides window,
                 LocalSheetHandlesHorizontalInsets provides true,
-                LocalIsWideScreen provides false,
             ) {
                 AppPopupHost {
                     val sheetHeightFraction = if (window.width > window.height) {

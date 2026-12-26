@@ -7,6 +7,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,9 +15,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,7 +37,9 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,31 +47,34 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.R
 import app.modes.ProxyAppListModeGlobal
-import system.ANDROID_APP_ICON_SIZE_DP
 import coil3.compose.AsyncImage
-import androidx.compose.ui.res.stringResource
+import features.proxy.app.model.AppPackageEntry
+import features.proxy.app.model.ProxyAppIconRequest
+import features.proxy.app.model.name
+import system.ANDROID_APP_ICON_SIZE_DP
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Checkbox
-import top.yukonga.miuix.kmp.basic.TabRowDefaults
-import top.yukonga.miuix.kmp.basic.TabRowWithContour
+import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import top.yukonga.miuix.kmp.glass.GlassTransformPopup
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.icon.symbol.Tune
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import features.proxy.app.model.AppPackageEntry
-import features.proxy.app.model.ProxyAppIconRequest
-import features.proxy.app.model.ProxyAppListUserSpaceTabUi
-import ui.text.formatTemplate
-import features.proxy.app.model.name
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
-import top.yukonga.miuix.kmp.glass.GlassTransformPopup
-import ui.components.MenuButton
-import ui.components.menuPopupVisuals
-import ui.layout.LocalPageBackdrop
 import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
+import ui.components.MenuButton
+import ui.components.menuPopupVisuals
+import ui.layout.CenterListNotice
+import ui.layout.LocalPageBackdrop
+import ui.layout.PageGap
+import ui.layout.PageNotice
+import ui.layout.PageScrollBar
+import ui.layout.pageListPadding
+import ui.layout.pageScrollModifiers
 
 internal enum class ProxyAppListMoreAction {
     ToggleSystemApps,
@@ -74,36 +84,6 @@ internal enum class ProxyAppListMoreAction {
     ImportClipboard,
     ExportClipboard,
     Help,
-}
-
-@Composable
-internal fun ProxyAppListUserSpaceTabs(
-    tabs: List<ProxyAppListUserSpaceTabUi>,
-    selectedUserId: Int?,
-    onSelectedUserIdChange: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (tabs.isEmpty()) return
-
-    val hapticFeedback = LocalHapticFeedback.current
-    val selectedIndex = tabs.indexOfFirst { tab -> tab.id == selectedUserId }
-        .coerceAtLeast(0)
-    TabRowWithContour(
-        tabs = tabs.map { tab -> "${tab.label} (${tab.checkedCount})" },
-        selectedTabIndex = selectedIndex,
-        onTabSelected = { index ->
-            hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
-            onSelectedUserIdChange(tabs[index].id)
-        },
-        colors = TabRowDefaults.tabRowColors(
-            selectedBackgroundColor = MiuixTheme.colorScheme.primary.copy(alpha = 0.16f),
-            selectedContentColor = MiuixTheme.colorScheme.primary,
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp),
-        maxWidth = 132.dp,
-    )
 }
 
 @Composable
@@ -193,14 +173,71 @@ internal fun ProxyAppListModeMenu(
 }
 
 @Composable
+internal fun <T> AppPackageList(
+    apps: List<T>,
+    key: (T) -> String,
+    contentPadding: PaddingValues,
+    modifier: Modifier,
+    scrollBehavior: ScrollBehavior? = null,
+    title: String? = null,
+    showEmpty: Boolean = true,
+    itemContent: @Composable (T) -> Unit,
+) {
+    val listState = rememberLazyListState()
+    Box(modifier) {
+        LazyColumn(
+            state = listState,
+            modifier = if (scrollBehavior != null) Modifier.pageScrollModifiers(scrollBehavior) else Modifier.fillMaxSize(),
+            contentPadding = pageListPadding(contentPadding),
+            verticalArrangement = if (apps.isEmpty()) CenterListNotice else Arrangement.spacedBy(PageGap),
+        ) {
+            if (title != null) {
+                item(key = "selected_apps_title", contentType = "title") {
+                    Text(
+                        text = title,
+                        style = MiuixTheme.textStyles.title4,
+                        modifier = Modifier.padding(horizontal = PageGap, vertical = 8.dp),
+                    )
+                }
+            }
+            if (apps.isEmpty() && showEmpty) {
+                item(key = "app_empty", contentType = "empty") { PageNotice() }
+            } else {
+                items(items = apps, key = key, contentType = { "app" }) { itemContent(it) }
+            }
+        }
+        PageScrollBar(listState, contentPadding, scrollBehavior)
+    }
+}
+
+@Composable
+internal fun ProxyAppListLoadingState(modifier: Modifier) {
+    Column(
+        modifier = modifier.background(MiuixTheme.colorScheme.surface),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        InfiniteProgressIndicator(
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            size = 28.dp,
+            strokeWidth = 2.dp,
+            orbitingDotSize = 2.dp,
+        )
+        Spacer(Modifier.height(14.dp))
+        Text(
+            text = stringResource(R.string.proxy_app_list_loading),
+            style = MiuixTheme.textStyles.body2,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+        )
+    }
+}
+
+@Composable
 internal fun ProxyAppListItemCard(
     app: AppPackageEntry,
     checked: Boolean,
     enabled: Boolean,
-    sharedUid: Boolean,
-    iconSizePx: Int,
     onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val toggle = {
         if (enabled) {
@@ -209,10 +246,7 @@ internal fun ProxyAppListItemCard(
     }
 
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(bottom = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = PageGap),
         colors = CardDefaults.defaultColors(
             color = if (app.system) {
                 MiuixTheme.colorScheme.primary.copy(alpha = 0.08f)
@@ -227,47 +261,31 @@ internal fun ProxyAppListItemCard(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppIcon(
-                app = app,
-                enabled = enabled,
-                iconSizePx = iconSizePx,
-            )
+            AppIcon(app = app, enabled = enabled)
             Spacer(Modifier.width(12.dp))
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = app.name,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = if (enabled) {
-                            MiuixTheme.colorScheme.onSurface
-                        } else {
-                            MiuixTheme.colorScheme.disabledOnSecondaryVariant
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = stringResource(R.string.proxy_app_list_entry_summary)
-                            .formatTemplate("package" to app.packageName),
-                        style = MiuixTheme.textStyles.body2,
-                        color = if (enabled) {
-                            MiuixTheme.colorScheme.onSurfaceVariantSummary
-                        } else {
-                            MiuixTheme.colorScheme.disabledOnSecondaryVariant
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                UidChip(
-                    uid = app.uid,
-                    enabled = enabled,
-                    sharedUid = sharedUid,
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = app.name,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = if (enabled) {
+                        MiuixTheme.colorScheme.onSurface
+                    } else {
+                        MiuixTheme.colorScheme.disabledOnSecondaryVariant
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = app.packageName,
+                    style = MiuixTheme.textStyles.body2,
+                    color = if (enabled) {
+                        MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    } else {
+                        MiuixTheme.colorScheme.disabledOnSecondaryVariant
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.width(12.dp))
@@ -281,67 +299,11 @@ internal fun ProxyAppListItemCard(
 }
 
 @Composable
-internal fun ProxyAppListEmptyState(
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(vertical = 28.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(R.string.common_empty),
-            style = MiuixTheme.textStyles.body2,
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-        )
-    }
-}
-
-@Composable
-private fun UidChip(
-    uid: Int?,
-    enabled: Boolean,
-    sharedUid: Boolean,
-) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (!enabled) {
-                    MiuixTheme.colorScheme.disabledOnSecondaryVariant.copy(alpha = 0.10f)
-                } else if (sharedUid) {
-                    MiuixTheme.colorScheme.primary
-                } else {
-                    MiuixTheme.colorScheme.primary.copy(alpha = 0.14f)
-                },
-            )
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-    ) {
-        Text(
-            text = uid?.toString() ?: "...",
-            fontSize = 12.sp,
-            fontWeight = if (sharedUid) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (!enabled) {
-                MiuixTheme.colorScheme.disabledOnSecondaryVariant
-            } else if (sharedUid) {
-                MiuixTheme.colorScheme.onPrimary
-            } else {
-                MiuixTheme.colorScheme.primary
-            },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
 private fun AppIcon(
     app: AppPackageEntry,
     enabled: Boolean,
-    iconSizePx: Int,
 ) {
+    val iconSize = ANDROID_APP_ICON_SIZE_DP.dp
     val backgroundColor by animateColorAsState(
         targetValue = if (enabled) {
             MiuixTheme.colorScheme.primary.copy(alpha = if (app.system) 0.10f else 0.16f)
@@ -364,7 +326,7 @@ private fun AppIcon(
 
     Box(
         modifier = Modifier
-            .size(ANDROID_APP_ICON_SIZE_DP.dp)
+            .size(iconSize)
             .clip(RoundedCornerShape(12.dp))
             .background(backgroundColor),
         contentAlignment = Alignment.Center,
@@ -372,7 +334,7 @@ private fun AppIcon(
         AsyncImage(
             model = ProxyAppIconRequest(
                 packageName = app.packageName,
-                sizePx = iconSizePx,
+                sizePx = with(LocalDensity.current) { iconSize.roundToPx() },
             ),
             contentDescription = app.name,
             modifier = Modifier

@@ -16,7 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.AppServices
 import app.AppState
 import app.ProxyServerListState
@@ -61,20 +60,19 @@ import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import ui.clipboard.getPlainText
 import ui.components.DeleteConfirmationDialog
 import ui.components.PageSearchBar
+import ui.components.PageTabs
 import ui.feedback.AndroidToastTipNotifier
 import ui.layout.AdaptiveTopAppBar
+import ui.layout.PageGap
 import ui.text.formatTemplate
 
 @Composable
 internal fun ProxyServerListTopBar(
     contentWidth: Dp,
-    isWideScreen: Boolean,
     scrollBehavior: ScrollBehavior,
     searchValue: String,
     onSearchValueChange: (String) -> Unit,
     groupState: ProxyServerListGroups,
-    groupPagerPage: Int,
-    groupPagerOffsetFraction: Float,
     selectedServer: ProxyServerState?,
     proxyListState: ProxyServerListState,
     stateStore: AndroidAppStateStore,
@@ -126,7 +124,7 @@ internal fun ProxyServerListTopBar(
 
     AdaptiveTopAppBar(
         title = stringResource(R.string.proxy_server_list_title),
-        isWideScreen = isWideScreen || navigator == null,
+        forceCompact = navigator == null,
         scrollBehavior = scrollBehavior,
         modifier = Modifier.padding(topBarPadding),
         actions = {
@@ -164,13 +162,11 @@ internal fun ProxyServerListTopBar(
                     label = stringResource(R.string.proxy_server_list_search_label),
                 )
                 if (groupState.showGroupTabs) {
-                    ProxyServerListGroupTabs(
-                        groups = groupState.groupTabs,
-                        selectedGroupId = groupState.selectedTabId,
-                        pagerPage = groupPagerPage,
-                        pagerOffsetFraction = groupPagerOffsetFraction,
-                        onGroupSelected = onSelectedGroupIdChange,
-                        modifier = Modifier.padding(bottom = 12.dp),
+                    PageTabs(
+                        tabs = groupState.groupTabs.map { "${it.name} (${it.serverCount})" },
+                        selectedIndex = groupState.selectedTabIndex,
+                        onSelect = { onSelectedGroupIdChange(groupState.groupTabs[it].id) },
+                        modifier = Modifier.padding(bottom = PageGap),
                     )
                 }
             }

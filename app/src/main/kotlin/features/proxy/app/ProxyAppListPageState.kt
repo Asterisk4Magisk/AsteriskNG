@@ -10,7 +10,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -33,11 +32,6 @@ import system.AndroidUserSpaceProvider
 import system.user.AndroidUserSpace
 import ui.feedback.AndroidToastTipNotifier
 import kotlin.time.Duration.Companion.milliseconds
-
-@Composable
-internal fun rememberProxyAppListPageState(): ProxyAppListPageState {
-    return remember { ProxyAppListPageState() }
-}
 
 @Stable
 internal class ProxyAppListPageState {

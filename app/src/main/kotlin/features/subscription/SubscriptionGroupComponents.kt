@@ -3,32 +3,11 @@
 
 package features.subscription
 
-import androidx.compose.ui.platform.LocalContext
-import data.AppSettingsPreferences
-import androidx.compose.runtime.getValue
-import app.AppState
-import app.SubscriptionGroupState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.byValue
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.foundation.text.input.then
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,27 +15,47 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.byValue
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.input.then
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.AppState
 import app.R
-import androidx.compose.ui.res.stringResource
+import app.SubscriptionGroupState
+import data.AppSettingsPreferences
+import features.proxy.server.display.displayName
+import features.proxy.server.display.displayNameById
+import features.proxy.server.display.displayNameWithGroup
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.DropdownItem
@@ -69,28 +68,23 @@ import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Copy
 import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.preference.SwitchPreference
-import ui.components.DeferredDropdownPreference
-import ui.layout.PopupLayer
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
-import features.proxy.server.display.displayName
-import features.proxy.server.display.displayNameById
-import features.proxy.server.display.displayNameWithGroup
+import ui.components.AdaptiveBottomSheet
 import ui.components.AnimatedFieldMessage
-import ui.components.AnimatedFoldDialog
 import ui.components.AsteriskNoWrapTextField
+import ui.components.DeferredDropdownPreference
 import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
+import ui.components.SelectableCard
 import ui.components.WarningConfirmDialog
 import ui.components.animateDraggedCardLift
 import ui.components.draggedCardLift
+import ui.components.sheetBottomInsetPadding
 import ui.layout.EditorEntryTransition
 import ui.layout.InlineEditorPane
-import ui.layout.LocalAdaptiveWindow
 import ui.text.formatTemplate
 
 @Composable
@@ -231,7 +225,11 @@ internal fun SubscriptionGroupEditorDialog(
         onDismissRequest()
     }
 
+    val canSave = isValidSubscriptionIntervalInput(interval) &&
+        (!hasSubscription || (validAliasFilter && requestHeaders != null))
     SubscriptionEditorContainer(
+        onSave = { saveGroup() },
+        saveEnabled = canSave,
         show = show,
         title = if (isEditing) stringResource(R.string.subscription_edit) else stringResource(R.string.subscription_add),
         onDismissRequest = onDismissRequest,
@@ -258,6 +256,7 @@ internal fun SubscriptionGroupEditorDialog(
                         .onSizeChanged { viewportHeight = it.height }
                         .clipToBounds()
                         .verticalScroll(scrollState)
+                        .then(if (inline) Modifier else Modifier.sheetBottomInsetPadding())
                         .padding(bottom = 16.dp),
                 ) {
                     TextField(
@@ -407,23 +406,24 @@ internal fun SubscriptionGroupEditorDialog(
                         }
                     }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    TextButton(
-                        text = stringResource(R.string.common_cancel),
-                        onClick = onDismissRequest,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.width(20.dp))
-                    TextButton(
-                        text = stringResource(R.string.common_save),
-                        onClick = { saveGroup() },
-                        enabled = isValidSubscriptionIntervalInput(interval) &&
-                            (!hasSubscription || (validAliasFilter && requestHeaders != null)),
-                        modifier = Modifier.weight(1f),
-                    )
+                if (inline) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        TextButton(
+                            text = stringResource(R.string.common_cancel),
+                            onClick = onDismissRequest,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(20.dp))
+                        TextButton(
+                            text = stringResource(R.string.common_save),
+                            onClick = { saveGroup() },
+                            enabled = canSave,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
         }
@@ -458,6 +458,8 @@ private fun SubscriptionGroupProxyPicker(
 
 @Composable
 private fun SubscriptionEditorContainer(
+    onSave: () -> Unit,
+    saveEnabled: Boolean,
     show: Boolean,
     title: String,
     onDismissRequest: () -> Unit,
@@ -475,29 +477,14 @@ private fun SubscriptionEditorContainer(
         return
     }
 
-    val window = LocalAdaptiveWindow.current
-    if (window.hasSeparatingFold) {
-        AnimatedFoldDialog(
-            show = show,
-            alignment = Alignment.Center,
-            onDismissRequest = onDismissRequest,
-        ) {
-            SubscriptionEditorCard(
-                title = title,
-                modifier = Modifier.imePadding().padding(horizontal = 16.dp, vertical = 12.dp)
-                    .widthIn(max = 460.dp).fillMaxWidth(),
-                content = content,
-            )
-        }
-    } else {
-        OverlayDialog(
-            show = show,
-            title = title,
-            onDismissRequest = onDismissRequest,
-        ) {
-            PopupLayer(content = content)
-        }
-    }
+    AdaptiveBottomSheet(
+        show = show,
+        title = title,
+        onDismissRequest = onDismissRequest,
+        onSave = onSave,
+        saveEnabled = saveEnabled,
+        content = content,
+    )
 }
 
 @Composable
@@ -561,41 +548,19 @@ private fun CustomUserAgentDialog(
     onDismissRequest: () -> Unit,
     onSave: () -> Unit,
 ) {
-    SubscriptionEditorContainer(
+    AdaptiveBottomSheet(
         show = show,
         title = stringResource(R.string.subscription_custom_user_agent),
         onDismissRequest = onDismissRequest,
-        content = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                TextField(
-                    state = state,
-                    label = stringResource(R.string.subscription_custom_user_agent),
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    TextButton(
-                        text = stringResource(R.string.common_cancel),
-                        onClick = onDismissRequest,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.width(20.dp))
-                    TextButton(
-                        text = stringResource(R.string.common_save),
-                        onClick = onSave,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        },
-    )
+        onSave = onSave,
+    ) {
+        TextField(
+            state = state,
+            label = stringResource(R.string.subscription_custom_user_agent),
+            lineLimits = TextFieldLineLimits.SingleLine,
+            modifier = Modifier.fillMaxWidth().sheetBottomInsetPadding().padding(bottom = 16.dp),
+        )
+    }
 }
 
 private fun SubscriptionUserAgentSelection.labelResId(): Int = when (this) {
@@ -606,6 +571,7 @@ private fun SubscriptionUserAgentSelection.labelResId(): Int = when (this) {
 
 @Composable
 internal fun SubscriptionGroupCard(
+    serverCount: Int,
     group: SubscriptionGroupState,
     isDragging: Boolean,
     onToggle: (Boolean) -> Unit,
@@ -619,34 +585,25 @@ internal fun SubscriptionGroupCard(
     editing: Boolean = false,
     editEnabled: Boolean = true,
     deleteEnabled: Boolean = true,
-    quickSelection: Boolean = false,
 ) {
     val defaultGroupName = stringResource(R.string.subscription_default_group)
     val dragLift = animateDraggedCardLift(isDragging, label = "subscriptionGroupDrag")
 
-    Card(
+    SelectableCard(
+        selected = editing,
+        enabled = editEnabled,
+        onClick = onEdit,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
-            .padding(bottom = 12.dp)
             .draggedCardLift(dragLift)
-            .then(dragModifier)
-            .then(
-                if (quickSelection) {
-                    Modifier.selectable(
-                        selected = editing,
-                        enabled = editEnabled,
-                        role = Role.Button,
-                        onClick = onEdit,
-                    )
-                } else Modifier,
-            ),
+            .then(dragModifier),
         insideMargin = PaddingValues(16.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -658,30 +615,23 @@ internal fun SubscriptionGroupCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = group.url.ifBlank {
-                        stringResource(R.string.subscription_manual_group)
-                    },
+                    text = stringResource(R.string.subscription_group_summary).formatTemplate(
+                        "source" to (remember(group.url) { runCatching { java.net.URI(group.url).host }.getOrNull() }
+                            ?: stringResource(if (group.url.isBlank()) R.string.subscription_manual_group
+                                else R.string.subscription_group_list_title)),
+                        "count" to serverCount,
+                    ),
                     style = MiuixTheme.textStyles.body2,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (group.url.isNotBlank()) {
-                    if (group.updateInterval.isNotBlank()) {
-                        Text(
-                            text = stringResource(R.string.subscription_update_interval)
-                                .formatTemplate("interval" to group.updateInterval),
-                            style = MiuixTheme.textStyles.body2,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        )
-                    }
+                if (group.url.isNotBlank() && group.updateInterval.isNotBlank()) {
                     Text(
-                        text = stringResource(R.string.subscription_user_agent_value)
-                            .formatTemplate("userAgent" to group.userAgent),
+                        text = stringResource(R.string.subscription_update_interval)
+                            .formatTemplate("interval" to group.updateInterval),
                         style = MiuixTheme.textStyles.body2,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -691,49 +641,43 @@ internal fun SubscriptionGroupCard(
                 onCheckedChange = onToggle,
             )
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onUpdate != null) {
-                IconButton(onClick = onUpdate) {
-                    Icon(
-                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
-                        contentDescription = stringResource(R.string.subscription_update_group),
-                        tint = MiuixTheme.colorScheme.onSurface,
+        if (!group.builtIn || onUpdate != null || shareActions.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (onUpdate != null) {
+                    IconButton(onClick = onUpdate) {
+                        Icon(
+                            painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
+                            contentDescription = stringResource(R.string.subscription_update_group),
+                            tint = MiuixTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+                if (shareActions.isNotEmpty()) {
+                    IconDropdownMenu(
+                        symbol = MiuixIcons.Symbol.Copy,
+                        contentDescription = stringResource(R.string.subscription_share_group),
+                        entries = subscriptionGroupShareMenuEntries(shareActions),
+                        onAction = onShareAction,
                     )
                 }
-            }
-            if (shareActions.isNotEmpty()) {
-                IconDropdownMenu(
-                    symbol = MiuixIcons.Symbol.Copy,
-                    contentDescription = stringResource(R.string.subscription_share_group),
-                    entries = subscriptionGroupShareMenuEntries(shareActions),
-                    onAction = onShareAction,
-                )
-            }
-            IconButton(onClick = onEdit, enabled = editEnabled) {
-                Icon(
-                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit),
-                    contentDescription = stringResource(R.string.subscription_edit_group),
-                    tint = if (editEnabled) MiuixTheme.colorScheme.onSurface
-                    else MiuixTheme.colorScheme.disabledOnSecondaryVariant,
-                )
-            }
-            IconButton(
-                onClick = onDelete,
-                enabled = !group.builtIn && deleteEnabled,
-            ) {
-                Icon(
-                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                    contentDescription = stringResource(R.string.subscription_delete_group),
-                    tint = if (group.builtIn || !deleteEnabled) {
-                        MiuixTheme.colorScheme.disabledOnSecondaryVariant
-                    } else {
-                        MiuixTheme.colorScheme.onSurface
-                    },
-                )
+                if (!group.builtIn) IconButton(
+                    onClick = onDelete,
+                    enabled = deleteEnabled,
+                ) {
+                    Icon(
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
+                        contentDescription = stringResource(R.string.subscription_delete_group),
+                        tint = if (!deleteEnabled) {
+                            MiuixTheme.colorScheme.disabledOnSecondaryVariant
+                        } else {
+                            MiuixTheme.colorScheme.onSurface
+                        },
+                    )
+                }
             }
         }
     }
