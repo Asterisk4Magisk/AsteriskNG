@@ -113,7 +113,6 @@ internal fun AboutLinksCard(
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
-    val navigator = app.LocalNavigator.current
 
     SmallTitle(text = title)
     Card(
@@ -121,10 +120,6 @@ internal fun AboutLinksCard(
             .fillMaxWidth()
             .padding(horizontal = 12.dp),
     ) {
-        ArrowPreference(
-            title = stringResource(R.string.settings_open_source_licenses),
-            onClick = { navigator.push(app.navigation.Route.License) },
-        )
         ArrowPreference(
             title = stringResource(R.string.about_view_source),
             onClick = { uriHandler.openUri(ProjectSourceUri) },

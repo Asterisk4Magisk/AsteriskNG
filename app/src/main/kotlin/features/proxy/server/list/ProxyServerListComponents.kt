@@ -4,12 +4,14 @@
 package features.proxy.server.list
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -41,10 +43,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
@@ -105,18 +107,20 @@ import ui.components.toDropdownItems
 import ui.isInDarkTheme
 import ui.layout.LocalPageBackdrop
 import ui.layout.PageGap
+import ui.selectionTint
 
 private val proxyServerLatencyNumberRegex = Regex("""\d+""")
-private val ProxyServerListFloatingToolbarButtonSize = 48.dp
-private val ToolbarInset = 4.dp
+private val ToolbarHeight = 68.dp
+private val ToolbarButtonWidth = 72.dp
+private val ToolbarSplitButtonWidth = 66.dp
+private val ToolbarBottomGap = 24.dp
 // Compact (multi-column) cards fit a two-line title, a 2dp gap and the protocol/latency row.
 private val ProxyServerListCompactCardHeight = 80.dp
 private val ProxyServerListCompactCardPadding = 10.dp
 private val ProxyServerTestRowHeight = 24.dp
 private val ProxyServerChipShape = RoundedCornerShape(8.dp)
-// The scaffold offset (4 dp) and toolbar inset (8 dp) make up the lower gap.
 internal val ProxyServerListFloatingToolbarReservedBottomPadding =
-    ProxyServerListFloatingToolbarButtonSize + ToolbarInset * 2 + PageGap * 2
+    ToolbarHeight + ToolbarBottomGap + PageGap
 
 @Composable
 internal fun ProxyServerListAddMenu(
@@ -150,8 +154,14 @@ internal fun ProxyServerListToolsMenu(
 }
 
 @Composable
+private fun proxyServerCardColor(selected: Boolean): Color {
+    val surface = MiuixTheme.colorScheme.surface
+    return if (selected) selectionTint().compositeOver(surface) else surface
+}
+
+@Composable
 internal fun ProxyServerListItemCard(
-    latency: String,
+    latencyText: String,
     testing: Boolean,
     onTest: () -> Unit,
     displayText: ProxyServerListItemDisplayText,
@@ -161,13 +171,11 @@ internal fun ProxyServerListItemCard(
     onCopyAction: (ProxyServerListCopyAction) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    modifier: Modifier = Modifier,
-    groupName: String? = null,
-    compact: Boolean = false,
-    isDragging: Boolean = false,
-    dragModifier: Modifier = Modifier,
+    groupName: String?,
+    compact: Boolean,
+    isDragging: Boolean,
+    modifier: Modifier,
 ) {
-    val latencyText = latency.trim()
     if (compact) {
         ProxyServerListCompactItemCard(
             latencyText = latencyText,
@@ -180,59 +188,20 @@ internal fun ProxyServerListItemCard(
             onCopyAction = onCopyAction,
             onEdit = onEdit,
             onDelete = onDelete,
-            modifier = modifier,
-            isDragging = isDragging,
-            dragModifier = dragModifier,
         )
-    } else {
-        ProxyServerListExpandedItemCard(
-            testing = testing,
-            latencyText = latencyText,
-            displayText = displayText,
-            selected = selected,
-            onSelect = onSelect,
-            copyActions = copyActions,
-            onCopyAction = onCopyAction,
-            onEdit = onEdit,
-            onDelete = onDelete,
-            modifier = modifier,
-            groupName = groupName,
-            isDragging = isDragging,
-            dragModifier = dragModifier,
-        )
+        return
     }
-}
 
-@Composable
-private fun ProxyServerListExpandedItemCard(
-    testing: Boolean,
-    latencyText: String,
-    displayText: ProxyServerListItemDisplayText,
-    selected: Boolean,
-    onSelect: () -> Unit,
-    copyActions: List<ProxyServerListCopyAction>,
-    onCopyAction: (ProxyServerListCopyAction) -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-    modifier: Modifier,
-    groupName: String?,
-    isDragging: Boolean,
-    dragModifier: Modifier,
-) {
     val dragLift = animateDraggedCardLift(isDragging, label = "proxyServerDrag")
 
     Card(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
+            .padding(horizontal = PageGap)
             .draggedCardLift(dragLift)
-            .then(dragModifier),
+            .then(modifier),
         colors = CardDefaults.defaultColors(
-            color = if (selected) {
-                MiuixTheme.colorScheme.primaryContainer
-            } else {
-                MiuixTheme.colorScheme.surface
-            },
+            color = proxyServerCardColor(selected),
         ),
         insideMargin = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 10.dp),
         onClick = onSelect,
@@ -277,12 +246,21 @@ private fun ProxyServerListExpandedItemCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
-                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ProtocolChip(text = displayText.protocol, selected = selected)
-                Spacer(Modifier.width(8.dp))
-                LatencyLabel(testing, latencyText)
+                ProtocolChip(
+                    text = displayText.protocol,
+                    selected = selected,
+                )
+                if (latencyText.isNotEmpty()) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = latencyText,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = proxyServerLatencyColor(latencyText),
+                    )
+                }
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -324,20 +302,14 @@ private fun ProxyServerListCompactItemCard(
     onCopyAction: (ProxyServerListCopyAction) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    modifier: Modifier,
-    isDragging: Boolean,
-    dragModifier: Modifier,
 ) {
     val actionMenu = remember { MenuPopupState() }
     var actionMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
     val hapticFeedback = LocalHapticFeedback.current
-    val dragLift = animateDraggedCardLift(isDragging, label = "proxyServerCompactDrag")
 
     Box(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .draggedCardLift(dragLift)
-            .then(dragModifier)
             .pointerInput(Unit) {
                 // Both touch targets open the same menu at the original press position.
                 awaitEachGesture {
@@ -399,18 +371,14 @@ internal fun ProxyServerCompactCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(ProxyServerListCompactCardHeight * LocalDensity.current.fontScale.coerceAtLeast(1f))
+            .height(ProxyServerListCompactCardHeight)
             .semantics {
                 isTraversalGroup = true
                 this.selected = selected
             }
             // Clip the press indication and the background to the same MIUIX card outline.
             .squircleSurface(
-                color = if (selected) {
-                    MiuixTheme.colorScheme.primaryContainer
-                } else {
-                    MiuixTheme.colorScheme.surface
-                },
+                color = proxyServerCardColor(selected),
                 cornerRadius = CardDefaults.CornerRadius,
             )
             .combinedClickable(
@@ -437,26 +405,25 @@ internal fun ProxyServerCompactCard(
                 compact = true,
                 selected = selected,
             )
-            LatencyLabel(testing, latencyText)
+            Text(
+                text = when {
+                    testing -> stringResource(R.string.proxy_server_list_testing)
+                    latencyText.isEmpty() -> stringResource(R.string.proxy_server_list_not_tested)
+                    else -> latencyText
+                },
+                modifier = Modifier.padding(end = 8.dp),
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium,
+                color = if (testing || latencyText.isEmpty()) {
+                    MiuixTheme.colorScheme.onSurfaceVariantSummary
+                } else {
+                    proxyServerLatencyColor(latencyText)
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
-}
-
-@Composable
-private fun LatencyLabel(testing: Boolean, latencyText: String) {
-    Text(
-        text = when {
-            testing -> stringResource(R.string.proxy_server_list_testing)
-            latencyText.isEmpty() -> stringResource(R.string.proxy_server_list_not_tested)
-            else -> latencyText
-        },
-        modifier = Modifier.padding(end = 8.dp),
-        style = MiuixTheme.textStyles.body2,
-        color = if (testing || latencyText.isEmpty()) MiuixTheme.colorScheme.onSurfaceVariantSummary
-            else proxyServerLatencyColor(latencyText),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
 }
 
 @Composable
@@ -518,13 +485,20 @@ internal fun ProxyServerListFloatingToolbar(
     onRealConnectionTest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val buttonWidth by animateDpAsState(
+        targetValue = if (running) ToolbarSplitButtonWidth else ToolbarButtonWidth,
+        label = "proxyToolbarButtonWidth",
+    )
+    // Keep the icon positions fixed while the two hit areas meet at the midpoint.
+    val iconInset = (ToolbarButtonWidth - buttonWidth).coerceAtLeast(0.dp)
     GlassFloatingToolbar(
         modifier = modifier.padding(bottom = bottomPadding),
         backdrop = LocalPageBackdrop.current,
+        // Scaffold already offsets the floating toolbar by 4 dp.
+        outSidePadding = PaddingValues(end = 32.dp, bottom = ToolbarBottomGap - 4.dp),
     ) {
         Row(
-            modifier = Modifier.padding(ToolbarInset),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.clip(RoundedCornerShape(50)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AnimatedVisibility(
@@ -534,9 +508,12 @@ internal fun ProxyServerListFloatingToolbar(
                 exit = slideOutHorizontally(targetOffsetX = { width -> width }) +
                     shrinkHorizontally(shrinkTowards = Alignment.End),
             ) {
-                IconButton(
-                    modifier = Modifier.size(ProxyServerListFloatingToolbarButtonSize),
-                    onClick = onRealConnectionTest,
+                Box(
+                    modifier = Modifier
+                        .size(buttonWidth, ToolbarHeight)
+                        .clickable(role = Role.Button, onClick = onRealConnectionTest)
+                        .padding(start = iconInset),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         modifier = Modifier.size(26.dp),
@@ -546,10 +523,12 @@ internal fun ProxyServerListFloatingToolbar(
                     )
                 }
             }
-            IconButton(
-                modifier = Modifier.size(ProxyServerListFloatingToolbarButtonSize),
-                enabled = !serviceOperationInProgress,
-                onClick = onToggleRunning,
+            Box(
+                modifier = Modifier
+                    .size(buttonWidth, ToolbarHeight)
+                    .clickable(enabled = !serviceOperationInProgress, role = Role.Button, onClick = onToggleRunning)
+                    .padding(end = iconInset),
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     modifier = Modifier.size(26.dp),
@@ -566,7 +545,7 @@ internal fun ProxyServerListFloatingToolbar(
             }
         }
     }
-    }
+}
 
 @Composable
 private fun proxyServerLatencyColor(text: String): Color {
@@ -602,7 +581,7 @@ private fun ProxyServerProtocolRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(ProxyServerTestRowHeight * LocalDensity.current.fontScale.coerceAtLeast(1f))
+                .height(ProxyServerTestRowHeight)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,

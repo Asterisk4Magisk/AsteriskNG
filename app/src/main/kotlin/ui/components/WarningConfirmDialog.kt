@@ -3,13 +3,6 @@
 
 package ui.components
 
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.rememberUpdatedState
-import app.LocalNavigator
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
-import app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,47 +36,6 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.layout.LocalAdaptiveWindow
 import ui.layout.avoidFold
-
-@Composable
-internal fun rememberEditorGuard(
-    active: Boolean,
-    onLeave: () -> Unit = {},
-    dirty: () -> Boolean,
-): (() -> Unit) -> Unit {
-    val navigator = LocalNavigator.current
-    val pending = remember { mutableStateOf<(() -> Unit)?>(null) }
-    pending.value?.let { action ->
-        WarningConfirmDialog(
-            show = true,
-            title = stringResource(R.string.editor_switch_unsaved_title),
-            summary = stringResource(R.string.unsaved_close),
-            dismissText = stringResource(R.string.editor_switch_cancel),
-            confirmText = stringResource(R.string.unsaved_discard),
-            onDismissRequest = { pending.value = null },
-            onConfirm = {
-                pending.value = null
-                action()
-            },
-        )
-    }
-    val guard: (() -> Unit) -> Unit = { action ->
-        if (active && dirty()) pending.value = action else action()
-    }
-    val onNavigate = rememberUpdatedState<(() -> Unit) -> Unit> { action ->
-        guard {
-            onLeave()
-            action()
-        }
-    }
-    if (active) {
-        DisposableEffect(navigator) {
-            val handler: (() -> Unit) -> Unit = { onNavigate.value(it) }
-            navigator.editorGuard = handler
-            onDispose { if (navigator.editorGuard === handler) navigator.editorGuard = null }
-        }
-    }
-    return guard
-}
 
 @Composable
 internal fun WarningConfirmDialog(

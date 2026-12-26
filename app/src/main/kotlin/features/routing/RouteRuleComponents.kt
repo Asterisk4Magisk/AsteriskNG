@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -39,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,6 +72,7 @@ import ui.components.AnimatedFieldMessage
 import ui.components.DropdownPreference
 import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
+import ui.components.SelectableCard
 import ui.components.StringListEditor
 import ui.components.StringListStatusText
 import ui.components.animateDraggedCardLift
@@ -135,13 +134,15 @@ internal fun RouteRuleCard(
 ) {
     val dragLift = animateDraggedCardLift(isDragging, label = "routeRuleDrag")
 
-    Card(
+    SelectableCard(
+        selected = editing,
+        enabled = editEnabled,
+        onClick = onEdit,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = PageGap)
             .draggedCardLift(dragLift)
-            .then(dragModifier)
-            .selectable(selected = editing, enabled = editEnabled, role = Role.Button, onClick = onEdit),
+            .then(dragModifier),
     ) {
         val summary = remember(rule, outboundLabel) {
             listOfNotNull(

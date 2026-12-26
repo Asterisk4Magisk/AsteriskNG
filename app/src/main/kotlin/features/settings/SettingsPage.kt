@@ -20,13 +20,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.LocalAppServices
 import app.LocalAppStateStore
-import app.LocalIsWideScreen
 import app.LocalNavigator
 import app.LocalUpdateAppState
 import app.ProjectInfo
@@ -54,6 +52,7 @@ import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import ui.KeyColors
 import ui.layout.AdaptiveTopAppBar
 import ui.layout.LocalAdaptiveWindow
+import ui.layout.canShowTwoColumns
 import ui.layout.PageScaffold
 import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
@@ -65,15 +64,13 @@ import ui.layout.pageScrollModifiers
 fun SettingsPage(
     padding: PaddingValues,
 ) {
-    val isWideScreen = LocalIsWideScreen.current
     val topAppBarScrollBehavior = MiuixScrollBehavior()
 
     PageScaffold(
         topBar = {
             AdaptiveTopAppBar(
                 title = stringResource(R.string.settings_title),
-                modifier = if (isWideScreen) Modifier.pageReadableWidth() else Modifier,
-                isWideScreen = isWideScreen,
+                modifier = if (LocalAdaptiveWindow.current.supportsWideContent) Modifier.pageReadableWidth() else Modifier,
                 scrollBehavior = topAppBarScrollBehavior,
                 subtitle = "v${ProjectInfo.VERSION_NAME} (${ProjectInfo.VERSION_CODE})",
             )
@@ -180,40 +177,13 @@ private fun SettingsContent(
         val direction = LocalLayoutDirection.current
         val availableWidth = maxWidth - listPadding.calculateStartPadding(direction) -
             listPadding.calculateEndPadding(direction)
-        val useTwoColumns = LocalAdaptiveWindow.current.showTwoColumns &&
-            availableWidth >= 720.dp && LocalDensity.current.fontScale <= 1.3f
+        val useTwoColumns = availableWidth >= 720.dp && canShowTwoColumns()
         val activeGridState = if (useTwoColumns) wideGridState else gridState
         val sections = SettingsPageSections().apply {
-            settingsSection("settings_theme") {
-                SettingsThemeSection(
-                    colorModeOptions = colorModeOptions,
-                    colorMode = appState.colorMode,
-                    keyColorOptions = keyColorOptions,
-                    seedIndex = appState.seedIndex,
-                    languageOptions = languageOptions,
-                    languageMode = appState.languageMode,
-                    isThemeColorMode = isThemeColorMode,
-                    onColorModeChange = { index -> updateAppState { state -> state.copy(colorMode = index) } },
-                    onSeedIndexChange = { index -> updateAppState { state -> state.copy(seedIndex = index) } },
-                    onLanguageModeChange = { index -> updateAppState { state -> state.copy(languageMode = index) } },
-                )
-            }
             settingsSection("settings_general") {
-                SettingsSubscriptionsSection(
-                    enableAllProxyGroup = appState.enableAllProxyGroup,
-                    enableDeletionConfirmation = appState.enableDeletionConfirmation,
+                SettingsGeneralSection(
                     onOpenGroupManagement = { navigator.push(Route.SubscriptionGroupList) },
                     onOpenResourceManagement = { navigator.push(Route.ResourceManagement) },
-                    onEnableAllProxyGroupChange = { enabled ->
-                        updateAppState { state -> state.copy(enableAllProxyGroup = enabled) }
-                    },
-                    onEnableDeletionConfirmationChange = { enabled ->
-                        updateAppState { state -> state.copy(enableDeletionConfirmation = enabled) }
-                    },
-                )
-            }
-            settingsSection("settings_core") {
-                SettingsCoreSection(
                     enableSniffing = appState.enableSniffing,
                     enableSniffingRouteOnly = appState.enableSniffingRouteOnly,
                     coreLogLevel = appState.coreLogLevel,
@@ -426,7 +396,28 @@ private fun SettingsContent(
                     onHideLauncherIconChange = { hidden -> updateAppState { it.copy(hideLauncherIcon = hidden) } },
                 )
             }
-            settingsSection("settings_backup_restore") {
+            // Keep appearance directly above backup when the wide layout balances its columns.
+            settingsSection("settings_appearance_and_backup") {
+                SettingsAppearanceSection(
+                    colorModeOptions = colorModeOptions,
+                    colorMode = appState.colorMode,
+                    keyColorOptions = keyColorOptions,
+                    seedIndex = appState.seedIndex,
+                    languageOptions = languageOptions,
+                    languageMode = appState.languageMode,
+                    isThemeColorMode = isThemeColorMode,
+                    enableAllProxyGroup = appState.enableAllProxyGroup,
+                    enableDeletionConfirmation = appState.enableDeletionConfirmation,
+                    onColorModeChange = { index -> updateAppState { state -> state.copy(colorMode = index) } },
+                    onSeedIndexChange = { index -> updateAppState { state -> state.copy(seedIndex = index) } },
+                    onLanguageModeChange = { index -> updateAppState { state -> state.copy(languageMode = index) } },
+                    onEnableAllProxyGroupChange = { enabled ->
+                        updateAppState { state -> state.copy(enableAllProxyGroup = enabled) }
+                    },
+                    onEnableDeletionConfirmationChange = { enabled ->
+                        updateAppState { state -> state.copy(enableDeletionConfirmation = enabled) }
+                    },
+                )
                 SettingsBackupRestoreSection(
                     onBackupUserData = {
                         if (!backupRestoreInProgress) {

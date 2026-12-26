@@ -3,19 +3,11 @@
 
 package features.proxy.app
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,27 +15,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.LocalAppServices
-import app.LocalIsWideScreen
 import app.R
 import features.proxy.app.model.AppPackageEntry
 import features.proxy.app.model.loadProxyAppListPackages
-import features.proxy.app.model.name
+import features.proxy.app.model.matchesSearch
 import kotlinx.coroutines.CancellationException
-import system.ANDROID_APP_ICON_SIZE_DP
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.GridView
 import top.yukonga.miuix.kmp.icon.symbol.More
@@ -56,14 +42,9 @@ import ui.components.IconDropdownMenuEntry
 import ui.components.NavigationIcon
 import ui.components.PageSearchBar
 import ui.layout.AdaptiveTopAppBar
-import ui.layout.CenterListNotice
-import ui.layout.PageGap
-import ui.layout.PageNotice
 import ui.layout.PageScaffold
-import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageListPadding
-import ui.layout.pageScrollModifiers
 
 /**
  * Header action that lets a [ui.components.StringListEditor] holding Android package names be
@@ -110,7 +91,6 @@ internal fun AppPackagePickerDialog(
     val services = LocalAppServices.current
     val packageCatalog = services.packageCatalog
     val tipNotifier = services.tipNotifier
-    val isWideScreen = LocalIsWideScreen.current
     val title = stringResource(R.string.proxy_app_list_picker_title)
     val loadFailedMessage = stringResource(R.string.proxy_app_list_load_failed)
     var selectedPackages by rememberSaveable { mutableStateOf(initialValues.distinct()) }
@@ -118,7 +98,6 @@ internal fun AppPackagePickerDialog(
     var showSystemApps by rememberSaveable { mutableStateOf(false) }
     var apps by remember { mutableStateOf<List<AppPackageEntry>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
-    val iconSizePx = with(LocalDensity.current) { ANDROID_APP_ICON_SIZE_DP.dp.roundToPx() }
 
     LaunchedEffect(showSystemApps, excludedPackageName) {
         loading = true
@@ -126,6 +105,7 @@ internal fun AppPackagePickerDialog(
         try {
             apps = packageCatalog.loadProxyAppListPackages(
                 showSystemApps = showSystemApps,
+                currentUserOnly = true,
                 excludedPackageName = excludedPackageName,
             )
                 .distinctBy(AppPackageEntry::packageName)
@@ -142,14 +122,7 @@ internal fun AppPackagePickerDialog(
 
     val visibleApps = remember(apps, searchQuery) {
         val query = searchQuery.trim()
-        if (query.isEmpty()) {
-            apps
-        } else {
-            apps.filter { app ->
-                app.name.contains(query, ignoreCase = true) ||
-                    app.packageName.contains(query, ignoreCase = true)
-            }
-        }
+        if (query.isEmpty()) apps else apps.filter { it.matchesSearch(query) }
     }
 
     Dialog(
@@ -164,7 +137,6 @@ internal fun AppPackagePickerDialog(
             topBar = {
                 AdaptiveTopAppBar(
                     title = title,
-                    isWideScreen = isWideScreen,
                     scrollBehavior = topAppBarScrollBehavior,
                     navigationIcon = {
                         BackNavigationIcon(onClick = onDismissRequest)
@@ -199,64 +171,26 @@ internal fun AppPackagePickerDialog(
             },
         ) { innerPadding ->
             val contentPadding = pageContentPaddingWithCutout(innerPadding, PaddingValues())
-            val listPadding = pageListPadding(contentPadding)
-            val lazyListState = rememberLazyListState()
             Box(Modifier.fillMaxSize()) {
-                LazyColumn(
-                    state = lazyListState,
-                    modifier = Modifier.pageScrollModifiers(topAppBarScrollBehavior),
-                    contentPadding = listPadding,
-                    verticalArrangement = if (visibleApps.isEmpty()) CenterListNotice else Arrangement.spacedBy(PageGap),
-                ) {
-                    if (visibleApps.isEmpty() && !loading) {
-                        item(key = "app_empty", contentType = "empty") {
-                            PageNotice(stringResource(if (searchQuery.isBlank()) R.string.apps_empty else R.string.list_no_match))
-                        }
-                    } else {
-                        items(
-                            items = visibleApps,
-                            key = { app -> app.packageName },
-                            contentType = { "app" },
-                        ) { app ->
-                            ProxyAppListItemCard(
-                                app = app,
-                                checked = app.packageName in selectedPackages,
-                                enabled = true,
-                                iconSizePx = iconSizePx,
-                                onCheckedChange = { checked ->
-                                    selectedPackages = togglePickedPackage(
-                                        selectedPackages,
-                                        app.packageName,
-                                        checked,
-                                    )
-                                },
-                            )
-                        }
-                    }
+                AppPackageList(
+                    apps = visibleApps,
+                    key = AppPackageEntry::packageName,
+                    contentPadding = contentPadding,
+                    modifier = Modifier.fillMaxSize(),
+                    scrollBehavior = topAppBarScrollBehavior,
+                    showEmpty = !loading,
+                ) { app ->
+                    ProxyAppListItemCard(
+                        app = app,
+                        checked = app.packageName in selectedPackages,
+                        enabled = true,
+                        onCheckedChange = { checked ->
+                            selectedPackages = togglePickedPackage(selectedPackages, app.packageName, checked)
+                        },
+                    )
                 }
-                PageScrollBar(lazyListState, contentPadding, topAppBarScrollBehavior)
                 if (loading && apps.isEmpty()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(listPadding)
-                            .background(MiuixTheme.colorScheme.surface),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        InfiniteProgressIndicator(
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            size = 28.dp,
-                            strokeWidth = 2.dp,
-                            orbitingDotSize = 2.dp,
-                        )
-                        Spacer(Modifier.height(14.dp))
-                        Text(
-                            text = stringResource(R.string.proxy_app_list_loading),
-                            style = MiuixTheme.textStyles.body2,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        )
-                    }
+                    ProxyAppListLoadingState(Modifier.fillMaxSize().padding(pageListPadding(contentPadding)))
                 }
             }
         }

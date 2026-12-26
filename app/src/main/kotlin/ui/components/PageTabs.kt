@@ -16,8 +16,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.glass.GlassTabRow
-import ui.layout.LocalPageBackdrop
+import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.layout.PageGap
+import ui.selectionTint
 
 @Composable
 internal fun PageTabs(
@@ -30,6 +32,9 @@ internal fun PageTabs(
     val haptics = LocalHapticFeedback.current
     val scroll = rememberScrollState()
     val density = LocalDensity.current
+    val selected = selectionTint()
+    // Animate only the opacity. Interpolating from transparent black darkens the transition.
+    val unselected = selected.copy(alpha = 0f)
     BoxWithConstraints(modifier.padding(horizontal = PageGap)) {
         val width = maxOf(maxWidth, 96.dp * density.fontScale.coerceAtLeast(1f) * tabs.size)
         val index = selectedIndex.coerceIn(tabs.indices)
@@ -44,8 +49,18 @@ internal fun PageTabs(
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 onSelect(it)
             },
-            backdrop = LocalPageBackdrop.current,
+            backdrop = null,
             modifier = Modifier.horizontalScroll(scroll).width(width),
+            surfaceAlpha = 0f,
+            shadow = null,
+            colors = GlassTabRowDefaults.primaryColors(
+                selectedContainerColor = selected,
+                containerColor = unselected,
+            ).copy(
+                selectedContentColor = MiuixTheme.colorScheme.primary,
+                restingContainerColor = unselected,
+                restingStrokeAlpha = 0f,
+            ),
         )
     }
 }

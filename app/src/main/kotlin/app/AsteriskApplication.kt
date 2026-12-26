@@ -228,17 +228,6 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
         }
         // HTTP fetches here go through the tunnel's local proxy, which the service publishes.
         LocalProxyRuntime.attachExternalSource { VpnSession.runningLocalProxyOptions(applicationContext) }
-        AndroidLogcatRepository.initialize(applicationContext)
-        AndroidCoreLogRepository.initialize(applicationContext)
-        AndroidAccessLogRepository.initialize(applicationContext)
-        appScope.launch {
-            // Do not reconcile schedules or boot settings from an unreadable database.
-            if (!stateStore.loadFailed) startObservers()
-        }
-    }
-
-    private fun startObservers() {
-        AppSettingsPreferences(applicationContext).getOrCreateSubscriptionHwid()
         synchronizeOnVpnSessionEnd()
         observeProxyWidgetState()
         applySubscriptionUpdates()
@@ -254,6 +243,10 @@ class AsteriskApplication : Application(), SingletonImageLoader.Factory {
                 .distinctUntilChanged()
                 .collect(scheduler::reconcile)
         }
+        AppSettingsPreferences(applicationContext).getOrCreateSubscriptionHwid()
+        AndroidLogcatRepository.initialize(applicationContext)
+        AndroidCoreLogRepository.initialize(applicationContext)
+        AndroidAccessLogRepository.initialize(applicationContext)
         appScope.launch {
             synchronizeRootBootScript(applicationContext, stateStore) { state -> rootBootScriptUseCase.refresh(state) }
         }

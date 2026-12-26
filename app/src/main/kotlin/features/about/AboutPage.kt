@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.LocalIsWideScreen
 import app.LocalNavigator
 import app.R
 import kotlinx.coroutines.delay
@@ -42,7 +41,6 @@ import ui.layout.singleColumnPageWidth
 fun AboutPage(
     padding: PaddingValues,
 ) {
-    val isWideScreen = LocalIsWideScreen.current
     val navigator = LocalNavigator.current
     val topAppBarScrollBehavior = MiuixScrollBehavior()
 
@@ -51,7 +49,6 @@ fun AboutPage(
             AdaptiveTopAppBar(
                 title = stringResource(R.string.about_title),
                 backgroundColor = Color.Transparent,
-                isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 navigationIcon = {
                     BackNavigationIcon(

@@ -4,9 +4,6 @@
 package app
 
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import features.resources.ResourceFileChocolate4UGeoIpUrl
 import features.resources.ResourceFileChocolate4UGeoSiteUrl
 import features.resources.ResourceFileDirectCidrIpv4Name
@@ -53,10 +50,8 @@ data class ProxyServerState(
     val id: Int,
     val server: ProxyServer<*>,
     val groupId: Int,
-) {
-    // A measurement belongs to this instance, never to persisted configuration or a replacement node.
-    internal var latency by mutableStateOf("")
-}
+    val latency: String = "",
+)
 
 internal fun ProxyServerState.displayTitle(): String {
     val info = server.getInfo()

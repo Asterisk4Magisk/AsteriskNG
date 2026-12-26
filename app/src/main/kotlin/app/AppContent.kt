@@ -63,8 +63,9 @@ import app.navigation.Route
 import features.about.AboutPage
 import features.about.LicensePage
 import features.enhancement.EnhancementModulePrompt
-import features.logs.LogSource
-import features.logs.LogsPage
+import features.logs.AccessLogsPage
+import features.logs.CoreLogsPage
+import features.logs.LogcatLogsPage
 import features.proxy.app.ProxyAppListPage
 import features.proxy.server.editor.ProxyServerPage
 import features.proxy.server.list.ProxyServerListPage
@@ -134,7 +135,6 @@ private object MainNavigation {
 }
 
 val LocalNavigator = staticCompositionLocalOf<Navigator> { error("No navigator found!") }
-val LocalIsWideScreen = staticCompositionLocalOf { false }
 
 @Composable
 fun AppContent(
@@ -157,7 +157,6 @@ fun AppContent(
     CompositionLocalProvider(
         LocalNavigator provides navigator,
         LocalAdaptiveWindow provides window,
-        LocalIsWideScreen provides window.supportsWideContent,
     ) {
         val cornerRadius = rememberNavSystemCornerRadius()
         val effects = remember(cornerRadius) {
@@ -179,7 +178,6 @@ fun AppContent(
                     val pane = window.copy(width = maxWidth)
                     CompositionLocalProvider(
                         LocalAdaptiveWindow provides pane,
-                        LocalIsWideScreen provides pane.supportsWideContent,
                         LocalRailHandlesHorizontalInsets provides window.showNavigationRail,
                     ) {
                         NavDisplay(
@@ -212,13 +210,19 @@ fun AppContent(
                                 }
                             }
                             entry<Route.CoreLogs> {
-                                LogsPage(padding, LogSource.Core)
+                                key(languageMode) {
+                                    CoreLogsPage(padding = padding)
+                                }
                             }
                             entry<Route.AccessLogs> {
-                                LogsPage(padding, LogSource.Access)
+                                key(languageMode) {
+                                    AccessLogsPage(padding = padding)
+                                }
                             }
                             entry<Route.LogcatLogs> {
-                                LogsPage(padding, LogSource.System)
+                                key(languageMode) {
+                                    LogcatLogsPage(padding = padding)
+                                }
                             }
                             entry<Route.ResourceManagement> {
                                 key(languageMode) {

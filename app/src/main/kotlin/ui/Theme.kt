@@ -89,6 +89,9 @@ fun AppTheme(
 fun isInDarkTheme(): Boolean = LocalResolvedDarkTheme.current
 
 @Composable
+internal fun selectionTint(): Color = MiuixTheme.colorScheme.primary.copy(alpha = 0.14f)
+
+@Composable
 private fun SynchronizeSplashTheme(colorMode: Int) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
     val view = LocalView.current

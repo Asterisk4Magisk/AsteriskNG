@@ -3,7 +3,6 @@
 
 package features.about
 
-import app.LocalIsWideScreen
 import app.LocalNavigator
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,6 +23,7 @@ import features.about.license.decodeAboutLibraries
 import ui.layout.PageScaffold
 import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
+import ui.layout.pageListPadding
 import ui.layout.pageScrollModifiers
 import ui.layout.singleColumnPageWidth
 import app.R
@@ -33,19 +33,17 @@ import androidx.compose.runtime.getValue
 fun LicensePage(
     padding: PaddingValues,
 ) {
-    val isWideScreen = LocalIsWideScreen.current
     val topAppBarScrollBehavior = MiuixScrollBehavior()
     val navigator = LocalNavigator.current
     val appContext = LocalContext.current.applicationContext
 
-    val libraries by produceState<List<Library>?>(initialValue = null, appContext) {
+    val libraries by produceState<List<Library>>(initialValue = emptyList(), appContext) {
         try {
             val jsonString = appContext.assets
                 .open("aboutlibraries.json")
                 .bufferedReader()
                 .use { reader -> reader.readText() }
-            val libs = decodeAboutLibraries(jsonString)
-            value = libs.libraries
+            value = decodeAboutLibraries(jsonString)
         } catch (e: Exception) {
             AndroidAppLogger.warn("Licenses", "Failed to load dependency list", e)
         }
@@ -55,7 +53,6 @@ fun LicensePage(
         topBar = {
             AdaptiveTopAppBar(
                 title = stringResource(R.string.license_title),
-                isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 navigationIcon = {
                     BackNavigationIcon(
@@ -70,15 +67,11 @@ fun LicensePage(
         Box(Modifier.singleColumnPageWidth()) {
             LazyColumn(
                 state = lazyListState,
-                modifier = Modifier.pageScrollModifiers(
-                    topAppBarScrollBehavior,
-                ),
-                contentPadding = ui.layout.pageListPadding(contentPadding),
+                modifier = Modifier.pageScrollModifiers(topAppBarScrollBehavior),
+                contentPadding = pageListPadding(contentPadding),
             ) {
-                libraries?.let { libs ->
-                    items(libs, key = { it.uniqueId }) { library ->
-                        LibraryLicenseCard(library)
-                    }
+                items(libraries, key = { it.uniqueId }) { library ->
+                    LibraryLicenseCard(library)
                 }
             }
             PageScrollBar(lazyListState, contentPadding, topAppBarScrollBehavior)

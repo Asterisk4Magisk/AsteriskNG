@@ -46,6 +46,10 @@ internal data class AdaptiveWindow(
 internal val LocalAdaptiveWindow = staticCompositionLocalOf { AdaptiveWindow() }
 
 @Composable
+internal fun canShowTwoColumns(): Boolean =
+    LocalAdaptiveWindow.current.showTwoColumns && LocalDensity.current.fontScale <= 1.3f
+
+@Composable
 internal fun rememberAdaptiveWindow(): AdaptiveWindow {
     val activity = LocalActivity.current
     val layoutInfoFlow = remember(activity) {

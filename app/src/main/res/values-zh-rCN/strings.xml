@@ -3,11 +3,8 @@
          Keep section and resource order aligned across translations and sibling apps. -->
 
     <!-- Common -->
-    <string name="app_name">AsteriskNG</string>
-    <string name="common_refresh_complete">刷新完成</string>
-    <string name="common_release_to_refresh">松开刷新</string>
-    <string name="common_pull_to_refresh">下拉刷新</string>
     <string name="common_add">添加</string>
+    <string name="common_back">返回</string>
     <string name="common_cancel">取消</string>
     <string name="common_clipboard_empty">剪贴板为空</string>
     <string name="common_clipboard_unsupported_format">不支持的剪贴板格式</string>
@@ -29,22 +26,25 @@
     <string name="common_more">更多</string>
     <string name="common_more_actions">更多操作</string>
     <string name="common_ok">确定</string>
+    <string name="common_pull_to_refresh">下拉刷新</string>
+    <string name="common_refresh_complete">刷新完成</string>
+    <string name="common_release_to_refresh">松开刷新</string>
     <string name="common_replace">替换</string>
     <string name="common_replace_existing">替换现有</string>
     <string name="common_restore">恢复</string>
     <string name="common_save">保存</string>
-    <string name="editor_switch_unsaved_title">有未保存的修改</string>
-    <string name="editor_switch_unsaved_message">切换到其他条目前，请保存或放弃当前修改</string>
-    <string name="editor_switch_save">保存并切换</string>
-    <string name="editor_switch_discard">放弃修改并切换</string>
-    <string name="editor_switch_cancel">继续编辑</string>
-    <string name="editor_switch_save_failed">保存失败，当前修改仍保留在编辑页。</string>
     <string name="common_share">分享</string>
     <string name="common_unavailable">不可用</string>
     <string name="common_unknown_group">未知分组</string>
     <string name="common_unsupported">不支持</string>
     <string name="common_update">更新</string>
     <string name="deletion_confirmation_summary">此操作无法撤销</string>
+    <string name="editor_switch_cancel">继续编辑</string>
+    <string name="editor_switch_discard">放弃修改并切换</string>
+    <string name="editor_switch_save">保存并切换</string>
+    <string name="editor_switch_save_failed">保存失败，当前修改仍保留在编辑页。</string>
+    <string name="editor_switch_unsaved_message">切换到其他条目前，请保存或放弃当前修改</string>
+    <string name="editor_switch_unsaved_title">有未保存的修改</string>
     <string name="string_list_empty">还没有添加条目</string>
     <string name="string_list_item_empty">条目不能为空</string>
     <string name="string_list_line_error">第 %1$d 行：%2$s</string>
@@ -67,6 +67,7 @@
     <string name="proxy_server_list_add_custom">添加 Custom</string>
     <string name="proxy_server_list_add_http">添加 HTTP</string>
     <string name="proxy_server_list_add_hysteria2">添加 Hysteria2</string>
+    <string name="proxy_server_list_add_masque">添加 MASQUE</string>
     <string name="proxy_server_list_add_shadowsocks">添加 Shadowsocks</string>
     <string name="proxy_server_list_add_socks">添加 Socks</string>
     <string name="proxy_server_list_add_strategy_group">添加 策略组</string>
@@ -74,7 +75,6 @@
     <string name="proxy_server_list_add_vless">添加 VLESS</string>
     <string name="proxy_server_list_add_vmess">添加 VMess</string>
     <string name="proxy_server_list_add_wireguard">添加 WireGuard</string>
-    <string name="proxy_server_list_add_masque">添加 MASQUE</string>
     <string name="proxy_server_list_all">全部</string>
     <string name="proxy_server_list_all_deleted">已删除 {count} 个代理节点</string>
     <string name="proxy_server_list_chain_proxy_summary">{count} 跳</string>
@@ -87,19 +87,20 @@
     <string name="proxy_server_list_duplicates_deleted">已删除 {count} 个重复代理节点</string>
     <string name="proxy_server_list_import_file">从文件导入</string>
     <string name="proxy_server_list_import_result">已导入 {serverCount} 个代理节点</string>
-    <string name="proxy_server_list_skipped_insecure">已跳过 {count} 个无法验证证书的节点</string>
     <string name="proxy_server_list_invalid_deleted">已删除 {count} 个无效代理节点</string>
     <string name="proxy_server_list_joined">{name} 已加入节点列表</string>
     <string name="proxy_server_list_latency_done">已完成 {count} 个节点的握手延迟测试</string>
+    <string name="proxy_server_list_latency_handshake_unsupported">不支持</string>
     <string name="proxy_server_list_latency_result">{name} 延迟 {latency}</string>
     <string name="proxy_server_list_latency_test">握手延迟测试</string>
-    <string name="proxy_server_list_latency_handshake_unsupported">不支持</string>
     <string name="proxy_server_list_manual_input">手动输入</string>
     <string name="proxy_server_list_no_duplicates">未发现重复代理节点</string>
     <string name="proxy_server_list_no_invalid">未发现无效代理节点</string>
     <string name="proxy_server_list_no_servers_to_delete">没有可删除的代理节点</string>
     <string name="proxy_server_list_no_subscription_updates">没有可更新的订阅</string>
     <string name="proxy_server_list_no_testable">没有可测试的代理节点</string>
+    <string name="proxy_server_list_not_tested">未测试</string>
+    <string name="proxy_server_list_open_main">打开主界面</string>
     <string name="proxy_server_list_option_layout">布局</string>
     <string name="proxy_server_list_option_layout_auto">自动</string>
     <string name="proxy_server_list_option_layout_double">双列</string>
@@ -119,22 +120,19 @@
     <string name="proxy_server_list_service_restarted">代理服务已重启</string>
     <string name="proxy_server_list_service_started">代理服务已启动</string>
     <string name="proxy_server_list_service_stopped">代理服务已停止</string>
+    <string name="proxy_server_list_skipped_insecure">已跳过 {count} 个无法验证证书的节点</string>
     <string name="proxy_server_list_start_proxy">启动代理</string>
     <string name="proxy_server_list_stop_proxy">停止代理</string>
     <string name="proxy_server_list_strategy_group_summary">{strategy} · {group}</string>
     <string name="proxy_server_list_strategy_group_summary_with_filter">{strategy} · {group} · 过滤：{filter}</string>
     <string name="proxy_server_list_subscription_update_result">已更新 {groupCount} 个订阅分组，导入 {serverCount} 个节点</string>
     <string name="proxy_server_list_subscription_update_result_with_failed">已更新 {groupCount} 个订阅分组，{failedCount} 个失败，导入 {serverCount} 个节点</string>
-    <string name="proxy_server_list_title">代理节点</string>
-    <string name="proxy_server_list_open_main">打开主界面</string>
-    <string name="proxy_server_list_not_tested">未测试</string>
     <string name="proxy_server_list_testing">测试中</string>
+    <string name="proxy_server_list_title">代理节点</string>
     <string name="proxy_server_list_update_subscriptions">更新订阅</string>
     <string name="proxy_server_qr_generate_failed">二维码生成失败</string>
     <string name="proxy_server_share_summary">{status} · {count} 条链接，跳过 {skipped} 项</string>
     <string name="proxy_server_share_xdrive_notice">XDRIVE 链接不含存储设置和密钥，导入后需补全。</string>
-    <string name="settings_enable_all_proxy_group">启用「全部」分组</string>
-    <string name="settings_enable_all_proxy_group_summary">多分组时显示「全部」分组</string>
 
     <!-- Proxy editor -->
     <string name="proxy_editor_auth">密码（auth）</string>
@@ -158,6 +156,8 @@
     <string name="proxy_editor_flow">流控</string>
     <string name="proxy_editor_full_validation_warning_summary">部分项目未通过完整校验。仍可继续保存，但配置可能无法正常使用</string>
     <string name="proxy_editor_full_validation_warning_title">配置存在问题</string>
+    <string name="proxy_editor_gecko_max_packet_size">Gecko 最大数据包大小（字节）</string>
+    <string name="proxy_editor_gecko_min_packet_size">Gecko 最小数据包大小（字节）</string>
     <string name="proxy_editor_grpc_mode">gRPC 传输模式</string>
     <string name="proxy_editor_header_type">伪装类型</string>
     <string name="proxy_editor_http_headers">请求头（JSON）</string>
@@ -173,10 +173,8 @@
     <string name="proxy_editor_mport">跳跃端口（会覆盖服务器端口）</string>
     <string name="proxy_editor_mport_hop_interval">端口跳跃间隔（如 10s 或 5s-24s）</string>
     <string name="proxy_editor_mtu_optional">MTU（可选，默认 1420）</string>
-    <string name="proxy_editor_obfs_type">混淆类型</string>
     <string name="proxy_editor_obfs_password">混淆密码</string>
-    <string name="proxy_editor_gecko_min_packet_size">Gecko 最小数据包大小（字节）</string>
-    <string name="proxy_editor_gecko_max_packet_size">Gecko 最大数据包大小（字节）</string>
+    <string name="proxy_editor_obfs_type">混淆类型</string>
     <string name="proxy_editor_password">密码</string>
     <string name="proxy_editor_password_optional">密码（可选）</string>
     <string name="proxy_editor_port">服务器端口</string>
@@ -190,10 +188,10 @@
     <string name="proxy_editor_security">传输层安全</string>
     <string name="proxy_editor_server">服务器地址</string>
     <string name="proxy_editor_strategy_group_all_groups">全部分组</string>
+    <string name="proxy_editor_strategy_group_failover">故障转移（按节点顺序）</string>
     <string name="proxy_editor_strategy_group_filter">别名正则过滤</string>
     <string name="proxy_editor_strategy_group_least_load">最低负载</string>
     <string name="proxy_editor_strategy_group_least_ping">最低延迟</string>
-    <string name="proxy_editor_strategy_group_failover">故障转移（按节点顺序）</string>
     <string name="proxy_editor_strategy_group_random">随机选择</string>
     <string name="proxy_editor_strategy_group_round_robin">轮询</string>
     <string name="proxy_editor_strategy_group_source_group">订阅分组</string>
@@ -214,12 +212,12 @@
     <string name="proxy_editor_user_id">用户 ID</string>
     <string name="proxy_editor_username_optional">用户名（可选）</string>
     <string name="proxy_editor_wireguard_peer">对等端 {index}</string>
-    <string name="proxy_editor_xhttp_extra">XHTTP Extra 原始 JSON，格式：{ XHTTPObject }</string>
-    <string name="proxy_editor_xdrive_service">存储服务</string>
-    <string name="proxy_editor_xdrive_service_default">默认</string>
+    <string name="proxy_editor_xdrive_extra">XDRIVE Extra 原始 JSON，格式：{ XDRIVEObject }</string>
     <string name="proxy_editor_xdrive_remote_folder">远程目录</string>
     <string name="proxy_editor_xdrive_secrets">密钥（逗号分隔）</string>
-    <string name="proxy_editor_xdrive_extra">XDRIVE Extra 原始 JSON，格式：{ XDRIVEObject }</string>
+    <string name="proxy_editor_xdrive_service">存储服务</string>
+    <string name="proxy_editor_xdrive_service_default">默认</string>
+    <string name="proxy_editor_xhttp_extra">XHTTP Extra 原始 JSON，格式：{ XHTTPObject }</string>
     <string name="proxy_editor_xhttp_mode">XHTTP 模式</string>
     <string name="proxy_validation_chain_proxy_member_count_invalid">代理链至少需要两个成员</string>
     <string name="proxy_validation_hysteria_gecko_packet_size_invalid">Gecko 数据包大小须在 1 到 2048 字节之间，最小值不能大于最大值</string>
@@ -234,6 +232,9 @@
     <string name="proxy_validation_json_object_required">{field} 必须是 JSON 对象</string>
     <string name="proxy_validation_local_address_cidr_required">本地地址必须使用 CIDR 格式</string>
     <string name="proxy_validation_local_address_prefix_number_required">本地地址 CIDR 前缀必须是数字</string>
+    <string name="proxy_validation_masque_remote_dns_invalid">远程 DNS 必须是用逗号分隔的 IPv4/IPv6 地址</string>
+    <string name="proxy_validation_masque_warp_address_family_duplicate">WARP 设备地址最多包含一个 IPv4 和一个 IPv6 地址</string>
+    <string name="proxy_validation_masque_warp_credentials_conflict">WARP 不能与用户名和密码同时使用</string>
     <string name="proxy_validation_mtu_number_required">MTU 必须是数字</string>
     <string name="proxy_validation_mtu_out_of_range">MTU 范围应为 {min}–{max}</string>
     <string name="proxy_validation_number_required">请输入数字</string>
@@ -261,9 +262,6 @@
     <string name="proxy_validation_vless_padding_format_invalid" tools:ignore="TypographyDashes">VLESS padding 或 delay 必须为 probability-min-max</string>
     <string name="proxy_validation_vless_padding_range_invalid">VLESS padding 或 delay 范围无效</string>
     <string name="proxy_validation_vless_vision_flow_unsupported">VLESS Vision flow 仅支持 RAW + TLS/REALITY</string>
-    <string name="proxy_validation_masque_remote_dns_invalid">远程 DNS 必须是用逗号分隔的 IPv4/IPv6 地址</string>
-    <string name="proxy_validation_masque_warp_address_family_duplicate">WARP 设备地址最多包含一个 IPv4 和一个 IPv6 地址</string>
-    <string name="proxy_validation_masque_warp_credentials_conflict">WARP 不能与用户名和密码同时使用</string>
     <string name="proxy_validation_wireguard_key_invalid">WireGuard 密钥必须是有效的 base64 密钥</string>
     <string name="proxy_validation_wireguard_remote_dns_invalid">远程 DNS 必须是逗号分隔的 IPv4/IPv6 地址</string>
     <string name="proxy_validation_wireguard_reserved_count_invalid">Reserved 必须包含三个逗号分隔的数字</string>
@@ -275,30 +273,31 @@
     <string name="settings_group_management_summary">编辑订阅地址、分组名称和启用状态</string>
     <string name="subscription_add">添加订阅</string>
     <string name="subscription_age_secret_key">Mihomo Age 私钥</string>
+    <string name="subscription_alias_filter">别名正则过滤</string>
     <string name="subscription_auto_update_interval">自动更新间隔（小时）</string>
     <string name="subscription_custom_user_agent">自定义 User-Agent</string>
     <string name="subscription_default_group">默认</string>
     <string name="subscription_delete_group">删除订阅分组</string>
     <string name="subscription_edit">编辑订阅</string>
+    <string name="subscription_group_detour">前置代理</string>
+    <string name="subscription_group_landing_proxy">落地代理</string>
     <string name="subscription_group_list_count">{count} 个分组</string>
     <string name="subscription_group_list_title">订阅分组</string>
     <string name="subscription_group_name">分组名称</string>
-    <string name="subscription_group_name_duplicate">{name}({ordinal})</string>
     <string name="subscription_group_name_placeholder">分组名称（留空则首次同步后自动命名）</string>
-    <string name="subscription_group_detour">前置代理</string>
-    <string name="subscription_group_landing_proxy">落地代理</string>
-    <string name="subscription_group_proxy_not_specified">未指定</string>
     <string name="subscription_group_proxy_changes_pending">分组代理设置将在重启服务后生效。</string>
+    <string name="subscription_group_proxy_not_specified">未指定</string>
+    <string name="subscription_group_summary">{source} · {count} 个节点</string>
     <string name="subscription_http_warning_confirm">仍然保存</string>
     <string name="subscription_http_warning_message">当前订阅 URL 使用 HTTP 明文传输，配置内容可能在传输过程中被读取或篡改。仅在你信任该来源时继续保存</string>
     <string name="subscription_http_warning_title">HTTP 订阅警告</string>
-    <string name="subscription_request_headers">自定义请求头（JSON）</string>
-    <string name="subscription_request_headers_invalid">请输入 JSON 对象，使用有效且不重复的请求头名称和字符串值。</string>
     <string name="subscription_install_config_failed">导入订阅失败</string>
     <string name="subscription_install_config_invalid">无效的订阅链接</string>
     <string name="subscription_install_existing_url">订阅地址已存在于“{name}”，正在更新该分组</string>
     <string name="subscription_invalid_url">无效的订阅 URL</string>
     <string name="subscription_manual_group">手动节点分组</string>
+    <string name="subscription_request_headers">自定义请求头（JSON）</string>
+    <string name="subscription_request_headers_invalid">请输入 JSON 对象，使用有效且不重复的请求头名称和字符串值。</string>
     <string name="subscription_share_export_failed">分组导出失败</string>
     <string name="subscription_share_export_file">导出链接到文件</string>
     <string name="subscription_share_exported">分组已导出</string>
@@ -311,12 +310,9 @@
     <string name="subscription_update_via_proxy">通过代理更新</string>
     <string name="subscription_update_via_proxy_summary">通过本地代理请求订阅地址</string>
     <string name="subscription_url">订阅地址，手动分组可留空</string>
-    <string name="subscription_alias_filter">别名正则过滤</string>
     <string name="subscription_user_agent">User-Agent</string>
-    <string name="subscription_user_agent_clash_meta">Clash Meta</string>
     <string name="subscription_user_agent_custom">自定义</string>
     <string name="subscription_user_agent_custom_summary">输入自定义值</string>
-    <string name="subscription_user_agent_v2rayng">v2rayNG</string>
 
     <!-- DNS -->
     <string name="settings_direct_dns">直连 DNS</string>
@@ -330,9 +326,9 @@
     <string name="settings_dns_hosts_invalid">无效 DNS hosts 条目</string>
     <string name="settings_dns_parallel_query">DNS 并行查询</string>
     <string name="settings_dns_parallel_query_summary">同时查询多个 DNS 服务器</string>
-    <string name="settings_dns_server_invalid">无效 Xray DNS 服务器</string>
     <string name="settings_dns_serve_stale">DNS 乐观缓存</string>
     <string name="settings_dns_serve_stale_summary">返回过期缓存并在后台刷新</string>
+    <string name="settings_dns_server_invalid">无效 Xray DNS 服务器</string>
     <string name="settings_dns_summary">FakeDNS、直连 DNS、代理 DNS、DNS hosts</string>
     <string name="settings_dns_validate_region">校验地区</string>
     <string name="settings_dns_validate_region_summary">直连解析结果不符合地区规则时，使用代理 DNS</string>
@@ -346,7 +342,7 @@
     <!-- Routing -->
     <string name="deletion_confirmation_delete_route">删除路由</string>
     <string name="routing_add_rule">添加路由规则</string>
-    <string name="routing_default_outbound_tag">默认出站代理标签</string>
+    <string name="routing_default_outbound_tag">默认出站标签</string>
     <string name="routing_default_proxy_server">代理节点 {id}</string>
     <string name="routing_delete">删除路由</string>
     <string name="routing_deleted">{name} 已删除</string>
@@ -391,9 +387,9 @@
     <string name="proxy_error_dialog_mode_title">模式：%1$s</string>
     <string name="proxy_error_dialog_occurred_at">时间：%1$s</string>
     <string name="proxy_error_dialog_service_log">启动日志</string>
-    <string name="proxy_start_failed_open_app">代理启动失败，请打开应用查看详情</string>
     <string name="proxy_error_dialog_title">代理启动失败</string>
     <string name="proxy_service_auto_apply_failed">更新内容未能应用到运行中的服务</string>
+    <string name="proxy_start_failed_open_app">代理启动失败，请打开应用查看详情</string>
     <string name="settings_proxy_bpf2socks">代理设置（BPF2SOCKS）</string>
     <string name="settings_proxy_tproxy">代理设置（TPROXY）</string>
     <string name="settings_proxy_tun2socks">代理设置（TUN2SOCKS）</string>
@@ -402,45 +398,43 @@
     <string name="settings_run_mode_bpf2socks">BPF2SOCKS（ROOT）</string>
     <string name="settings_run_mode_tproxy">TPROXY（ROOT）</string>
     <string name="settings_run_mode_tun2socks">TUN2SOCKS（ROOT）</string>
-    <string name="settings_run_mode_vpn_service">VPN Service</string>
 
     <!-- VPN -->
+    <string name="auto_connect_permission_text">点击授权并启动 VPN Service</string>
     <string name="error_vpn_permission_denied">VPN 权限未授予，无法启动 VPN Service</string>
     <string name="error_vpn_permission_launcher_missing">VPN 权限请求器未注册</string>
+    <string name="error_vpn_session_unavailable">无法发布 VPN 会话状态，隧道未启动</string>
     <string name="error_vpn_start_config_missing">VPN Service 启动配置缺失</string>
     <string name="error_vpn_tun_fd_unavailable">VPN TUN 文件描述符不可用</string>
-    <string name="error_vpn_session_unavailable">无法发布 VPN 会话状态，隧道未启动</string>
     <string name="error_vpn_tunnel_establish_failed">无法建立 VPN 隧道</string>
-    <string name="settings_vpn_bypass_private_addresses">绕过私有地址</string>
-    <string name="settings_vpn_bypass_private_addresses_summary">私有地址不经过代理核心</string>
+    <string name="settings_auto_connect_summary">开机启动 VPN 服务，应用更新后恢复服务状态</string>
     <string name="settings_vpn_append_http_proxy">追加 HTTP 代理</string>
     <string name="settings_vpn_append_http_proxy_summary">让受支持的应用直接使用 HTTP 代理</string>
+    <string name="settings_vpn_bypass_private_addresses">绕过私有地址</string>
+    <string name="settings_vpn_bypass_private_addresses_summary">私有地址不经过代理核心</string>
     <string name="settings_vpn_hev_tun">使用 Hev TUN</string>
     <string name="settings_vpn_hev_tun_summary">使用 hev-socks5-tunnel 创建 TUN 设备</string>
-    <string name="settings_auto_connect_summary">开机启动 VPN 服务，应用更新后恢复服务状态</string>
-    <string name="auto_connect_permission_text">点击授权并启动 VPN Service</string>
     <string name="settings_vpn_local_dns">启用 DNS 劫持</string>
     <string name="settings_vpn_local_dns_summary">使用核心处理 DNS 请求</string>
 
     <!-- ROOT -->
+    <string name="error_app_list_enhancement_private_dns">请关闭私人 DNS 后再使用应用名单增强</string>
     <string name="error_bpf2socks_root_required">ROOT 权限不可用，无法启动 BPF2SOCKS 模式</string>
     <string name="error_bpf2socks_start_failed">BPF2SOCKS 模式启动失败：%1$s</string>
     <string name="error_tproxy_root_required">ROOT 权限不可用，无法启动 TPROXY 模式</string>
     <string name="error_tproxy_start_failed">TPROXY 模式启动失败：%1$s</string>
     <string name="error_tun2socks_root_required">ROOT 权限不可用，无法启动 TUN2SOCKS 模式</string>
     <string name="error_tun2socks_start_failed">TUN2SOCKS 模式启动失败：%1$s</string>
-    <string name="root_runtime_busy">ROOT 代理服务正忙，请稍后重试</string>
     <string name="root_foreign_owner_conflict">ROOT 代理服务正被 %1$s 占用，请先在 %1$s 中停止服务后重试。</string>
+    <string name="root_runtime_busy">ROOT 代理服务正忙，请稍后重试</string>
     <string name="settings_app_list_enhancement">应用名单增强</string>
     <string name="settings_app_list_enhancement_summary">按应用名单分流系统 DNS，并隔离缓存</string>
-    <string name="error_app_list_enhancement_private_dns">请关闭私人 DNS 后再使用应用名单增强</string>
-    <string name="settings_start_on_boot">开机自启</string>
     <string name="settings_root_boot_script_failed">开机自启设置失败</string>
     <string name="settings_root_boot_script_summary">生成 service.d 启动脚本</string>
-    <string name="settings_root_ebpf_bypass_direct_cidrs">绕过直连地址</string>
-    <string name="settings_root_ebpf_bypass_direct_cidrs_summary">默认为中国地址列表，可在「资源管理」中调整</string>
     <string name="settings_root_deep_sleep">启用深度休眠</string>
     <string name="settings_root_deep_sleep_summary">系统进入深度休眠时暂停核心（实验性）</string>
+    <string name="settings_root_ebpf_bypass_direct_cidrs">绕过直连地址</string>
+    <string name="settings_root_ebpf_bypass_direct_cidrs_summary">默认为中国地址列表，可在「资源管理」中调整</string>
     <string name="settings_root_ebpf_matcher">启用 eBPF 匹配器</string>
     <string name="settings_root_ebpf_matcher_summary">提升大应用清单性能，支持地址过滤</string>
     <string name="settings_root_fake_icmp">启用 ICMP 劫持</string>
@@ -448,6 +442,7 @@
     <string name="settings_root_ipv6_disabler">禁用系统 IPv6</string>
     <string name="settings_root_ipv6_disabler_summary">防止 WebRTC 泄露 IPv6 地址</string>
     <string name="settings_root_required">获取 ROOT 权限失败</string>
+    <string name="settings_start_on_boot">开机自启</string>
 
     <!-- Enhancement module -->
     <string name="enhancement_module_acknowledge">知道了</string>
@@ -472,20 +467,14 @@
     <!-- TUN -->
     <string name="settings_tun">TUN 设置</string>
     <string name="settings_tun_dns_invalid">VPN DNS 必须为 IPv4 地址</string>
-    <string name="settings_tun_ipv4_cidr">IPv4 CIDR</string>
     <string name="settings_tun_ipv4_cidr_invalid">无效 IPv4 CIDR</string>
-    <string name="settings_tun_ipv6_cidr">IPv6 CIDR</string>
     <string name="settings_tun_ipv6_cidr_invalid">无效 IPv6 CIDR</string>
-    <string name="settings_tun_mtu">MTU</string>
     <string name="settings_tun_mtu_invalid">MTU 范围应为 1280–65535</string>
     <string name="settings_tun_summary">MTU {mtu}，VPN DNS {vpnDns}，IPv4 {ipv4}，IPv6 {ipv6}</string>
     <string name="settings_tun_summary_without_dns">MTU {mtu}，IPv4 {ipv4}，IPv6 {ipv6}</string>
-    <string name="settings_tun_vpn_dns">VPN DNS</string>
 
     <!-- Local proxy -->
     <string name="settings_bpf2socks_bridge_port">BPF2SOCKS bridge 端口</string>
-    <string name="settings_proxy_ports_conflict">代理端口不能重复。</string>
-    <string name="settings_root_socks5_port">内部 SOCKS5 端口</string>
     <string name="settings_local_proxy">本地代理设置</string>
     <string name="settings_local_proxy_dynamic_port">动态本地代理端口</string>
     <string name="settings_local_proxy_dynamic_port_summary">启动服务时自动选择可用端口</string>
@@ -494,9 +483,9 @@
     <string name="settings_local_proxy_password">本地代理密码</string>
     <string name="settings_local_proxy_port">本地代理端口</string>
     <string name="settings_local_proxy_port_invalid">端口范围应为 1–65535</string>
-    <string name="settings_local_proxy_summary_all_interfaces">0.0.0.0:{port}</string>
-    <string name="settings_local_proxy_summary_fixed">127.0.0.1:{port}</string>
     <string name="settings_local_proxy_username">本地代理用户名</string>
+    <string name="settings_proxy_ports_conflict">代理端口不能重复。</string>
+    <string name="settings_root_socks5_port">内部 SOCKS5 端口</string>
     <string name="settings_transparent_proxy_port">透明代理端口</string>
 
     <!-- Tethering -->
@@ -638,14 +627,28 @@
     <string name="quick_settings_tile_toggle_failed">代理切换失败</string>
     <string name="quick_settings_tile_vpn_permission_required">授予 VPN 权限后，再次点击即可启动</string>
 
+    <!-- Proxy toggle widget -->
+    <string name="widget_toggle_connecting">正在连接…</string>
+    <string name="widget_toggle_description">点按以开启或关闭代理。</string>
+    <string name="widget_toggle_disconnecting">正在断开…</string>
+    <string name="widget_toggle_error">错误</string>
+    <string name="widget_toggle_error_description">代理出错。点按图标查看详情。</string>
+    <string name="widget_toggle_error_details">查看错误详情</string>
+    <string name="widget_toggle_no_server">未选择服务器</string>
+    <string name="widget_toggle_running">代理正在运行。点按以停止。</string>
+    <string name="widget_toggle_running_with_node">代理正在运行：%1$s。点按以停止。</string>
+    <string name="widget_toggle_stopped">代理已停止。点按以启动。</string>
+    <string name="widget_toggle_unknown">代理状态未知。</string>
+
     <!-- Proxy apps -->
     <string name="proxy_app_list_clear_done">已清空</string>
     <string name="proxy_app_list_clear_selection">清空</string>
-    <string name="proxy_app_list_help_users">VPN Service 仅管理当前用户的应用。要管理分身或其他用户的应用，请在「运行模式」中选择 ROOT 模式。</string>
+    <string name="proxy_app_list_fake_dns_requires_global">ROOT 模式开启 FakeDNS 时仅支持全应用模式</string>
     <string name="proxy_app_list_help">帮助</string>
     <string name="proxy_app_list_help_blacklist">黑名单模式：仅名单中的应用不使用代理，其他应用均使用代理。</string>
     <string name="proxy_app_list_help_global">全应用模式：所有应用均使用代理。</string>
     <string name="proxy_app_list_help_title">分应用代理模式</string>
+    <string name="proxy_app_list_help_user_spaces">VPN Service 仅管理当前用户的应用。要管理分身或其他用户的应用，请在「运行模式」中选择 ROOT 模式。</string>
     <string name="proxy_app_list_help_whitelist">白名单模式：仅名单中的应用使用代理，其他应用均不使用代理。</string>
     <string name="proxy_app_list_import_clipboard_message">检测到 {count} 个应用，请选择导入方式</string>
     <string name="proxy_app_list_import_clipboard_title">导入应用名单</string>
@@ -661,7 +664,6 @@
     <string name="proxy_app_list_mode">分应用代理模式</string>
     <string name="proxy_app_list_mode_blacklist">黑名单模式</string>
     <string name="proxy_app_list_mode_global">全应用模式</string>
-    <string name="proxy_app_list_fake_dns_requires_global">ROOT 模式开启 FakeDNS 时仅支持全应用模式</string>
     <string name="proxy_app_list_mode_whitelist">白名单模式</string>
     <string name="proxy_app_list_pick_installed_apps">从已安装应用中选择</string>
     <string name="proxy_app_list_picker_title">选择应用</string>
@@ -672,8 +674,8 @@
     <string name="proxy_app_list_scan_china_progress">已扫描 %1$d / %2$d，命中 %3$d</string>
     <string name="proxy_app_list_scan_china_skipped_global">全应用模式下已跳过</string>
     <string name="proxy_app_list_search_label">搜索应用名称</string>
-    <string name="proxy_app_list_show_system_apps">显示系统应用</string>
     <string name="proxy_app_list_selected_apps">已选应用（%1$d）</string>
+    <string name="proxy_app_list_show_system_apps">显示系统应用</string>
     <string name="proxy_app_list_title">分应用代理</string>
 
     <!-- Resource management -->
@@ -755,25 +757,24 @@
 
     <!-- Settings overview -->
     <string name="settings_advanced">高级设置</string>
-    <string name="settings_core">核心设置</string>
     <string name="settings_general">常规</string>
     <string name="settings_title">设置</string>
 
     <!-- Appearance and language -->
     <string name="option_dark">深色</string>
-    <string name="option_english">English</string>
     <string name="option_follow_system">跟随系统</string>
     <string name="option_light">浅色</string>
-    <string name="option_russian">Русский</string>
-    <string name="option_simplified_chinese">中文（简体）</string>
     <string name="option_theme_dark">深色（Monet）</string>
     <string name="option_theme_light">浅色（Monet）</string>
     <string name="option_theme_system">跟随系统（Monet）</string>
-    <string name="option_vietnamese">Tiếng Việt</string>
+    <string name="settings_app">外观</string>
     <string name="settings_color_mode">主题</string>
+    <string name="settings_deletion_confirmation">删除确认</string>
+    <string name="settings_deletion_confirmation_summary">删除节点、路由、分组、资源时需二次确认</string>
+    <string name="settings_enable_all_proxy_group">启用「全部」分组</string>
+    <string name="settings_enable_all_proxy_group_summary">多分组时显示「全部」分组</string>
     <string name="settings_language">语言</string>
     <string name="settings_privacy">隐私</string>
-    <string name="settings_theme">主题</string>
     <string name="settings_theme_color">强调色</string>
     <string name="theme_color_blue">默认蓝</string>
     <string name="theme_color_coffee">咖啡色</string>
@@ -786,8 +787,6 @@
     <string name="theme_color_yellow">暖黄色</string>
 
     <!-- General preferences -->
-    <string name="settings_deletion_confirmation">删除确认</string>
-    <string name="settings_deletion_confirmation_summary">删除节点、路由、分组、资源时需二次确认</string>
     <string name="settings_hide_recent_tasks">隐藏最近任务</string>
     <string name="settings_hide_recent_tasks_summary">开启后应用不在最近任务列表中显示</string>
 
@@ -797,17 +796,17 @@
 
     <!-- Hide launcher icon -->
     <string name="settings_hide_launcher_icon">隐藏桌面图标</string>
-    <string name="settings_hide_launcher_icon_summary">拨号 %1$s 或长按快捷设置磁贴打开应用</string>
     <string name="settings_hide_launcher_icon_confirm">应用将从桌面消失。在拨号界面输入 %1$s 可打开应用，部分 OEM 系统需要「允许自启动/后台运行」权限</string>
+    <string name="settings_hide_launcher_icon_summary">拨号 %1$s 或长按快捷设置磁贴打开应用</string>
 
     <!-- Logs -->
     <string name="core_logs_title">核心日志</string>
     <string name="error_log_export_launcher_missing">日志导出请求器未注册</string>
-    <string name="logcat_logs_title">Logcat</string>
     <string name="logs_count">{count} 条</string>
     <string name="logs_export">导出日志</string>
     <string name="logs_export_failed">日志导出失败</string>
     <string name="logs_exported">日志已导出</string>
+    <string name="logs_output">日志输出</string>
     <string name="logs_pause">暂停日志更新</string>
     <string name="logs_refreshing">正在刷新…</string>
     <string name="logs_resume">恢复日志更新</string>
@@ -826,30 +825,4 @@
     <string name="license_title">第三方开源许可</string>
     <string name="settings_about_project">关于项目</string>
     <string name="settings_open_source_licenses">开源许可</string>
-
-    <string name="widget_toggle_description">点按以开启或关闭代理。</string>
-    <string name="widget_toggle_running">代理正在运行。点按以停止。</string>
-    <string name="widget_toggle_running_with_node">代理正在运行：%1$s。点按以停止。</string>
-    <string name="widget_toggle_stopped">代理已停止。点按以启动。</string>
-    <string name="widget_toggle_unknown">代理状态未知。</string>
-    <string name="widget_toggle_connecting">正在连接…</string>
-    <string name="widget_toggle_disconnecting">正在断开…</string>
-    <string name="widget_toggle_error">错误</string>
-    <string name="widget_toggle_error_badge">!</string>
-    <string name="widget_toggle_error_details">查看错误详情</string>
-    <string name="widget_toggle_error_description">代理出错。点按图标查看详情。</string>
-    <string name="widget_toggle_no_server">未选择服务器</string>
-    <string name="state_read_error">读取数据失败，原数据已保留。请重新启动应用后重试。</string>
-    <string name="state_save_error">更改未保存，请检查存储空间后重试。</string>
-    <string name="common_go_back">返回</string>
-    <string name="list_no_match">暂无匹配结果</string>
-    <string name="proxy_empty_nodes">暂无代理节点</string>
-    <string name="apps_empty">暂无应用</string>
-    <string name="logs_empty">暂无日志</string>
-    <string name="unsaved_discard">放弃修改</string>
-    <string name="unsaved_close">放弃当前修改并退出编辑？</string>
-    <string name="subscription_source_count">{source} · {count} 个节点</string>
-    <string name="logs_core">核心</string>
-    <string name="logs_access">访问</string>
-    <string name="logs_system">系统</string>
 </resources>

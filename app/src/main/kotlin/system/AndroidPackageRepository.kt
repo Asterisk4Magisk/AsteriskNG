@@ -5,6 +5,7 @@ package system
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.os.Process
 import features.logs.AndroidAppLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -12,12 +13,27 @@ import kotlinx.coroutines.withContext
 internal class AndroidPackageRepository(
     context: Context,
     private val exec: suspend (String) -> ShellExecResult,
+    private val listAndroidUsers: suspend () -> List<AndroidUser>,
 ) {
     private val appContext = context.applicationContext
 
-    suspend fun getRootPackagesInfo(type: String, userIds: List<Int>): List<InstalledPackageInfo> = withContext(Dispatchers.IO) {
+    suspend fun listPackages(type: String): List<String> {
+        return listPackageEntries(type)
+            .map { entry -> entry.packageName }
+            .distinct()
+            .sorted()
+    }
+
+    suspend fun getPackagesInfo(packages: List<String>): List<InstalledPackageInfo> = withContext(Dispatchers.IO) {
+        val packageSet = packages.toSet()
+        if (packageSet.isEmpty()) {
+            return@withContext emptyList()
+        }
+
         val packageManager = appContext.packageManager
-        val packageEntries = listPackageEntries(type, userIds)
+        val packageEntries = listPackageEntries(ANDROID_PACKAGE_SCOPE_ALL)
+            .filter { entry -> entry.packageName in packageSet }
+            .distinctBy { entry -> "${entry.userId}:${entry.uid}:${entry.packageName}" }
         val applicationInfoCache = HashMap<String, ApplicationInfo?>()
 
         packageEntries.map { entry ->
@@ -60,15 +76,19 @@ internal class AndroidPackageRepository(
             .sortedByAppIdentity()
     }
 
-    private suspend fun listPackageEntries(type: String, userIds: List<Int>): List<ListedPackage> {
-        return userIds.flatMap { userId ->
-            val result = exec(packageListCommand(type, userId))
+    private suspend fun listPackageEntries(type: String): List<ListedPackage> {
+        val users = runCatching { listAndroidUsers() }.getOrElse {
+            AndroidAppLogger.warn(LogTag, "Failed to list Android users, falling back to current user", it)
+            listOf(appContext.currentAndroidUser())
+        }
+        return users.flatMap { user ->
+            val result = exec(packageListCommand(type, user.id))
             if (result.errno == 0) {
-                parsePackageList(userId, result.stdout)
+                parsePackageList(user.id, result.stdout)
             } else {
                 AndroidAppLogger.warn(
                     LogTag,
-                    "Failed to list packages | user=$userId exit_code=${result.errno}",
+                    "Failed to list packages | exit_code=${result.errno}",
                 )
                 emptyList()
             }
@@ -80,8 +100,17 @@ internal class AndroidPackageRepository(
     }
 }
 
-internal data class ListedPackage(
+internal fun Context.currentAndroidUser(): AndroidUser {
+    val userId = Process.myUid().toAndroidUserId()
+    return AndroidUser(
+        id = userId,
+        name = "User $userId",
+    )
+}
+
+private data class ListedPackage(
     val packageName: String,
+    val userId: Int,
     val uid: Int,
 )
 
@@ -101,7 +130,7 @@ private fun packageListCommand(type: String, userId: Int): String {
     }.joinToString(" ")
 }
 
-internal fun parsePackageList(userId: Int, output: String): List<ListedPackage> {
+private fun parsePackageList(userId: Int, output: String): List<ListedPackage> {
     return output.lineSequence()
         .mapNotNull { line ->
             val parts = line.trim().split(Regex("\\s+"))
@@ -115,8 +144,8 @@ internal fun parsePackageList(userId: Int, output: String): List<ListedPackage> 
                 ?: return@mapNotNull null
             ListedPackage(
                 packageName = packageName,
-                // Some package managers report only the app ID even with --user.
-                uid = if (uid < ANDROID_USER_UID_RANGE) userId * ANDROID_USER_UID_RANGE + uid else uid,
+                userId = userId,
+                uid = uid,
             )
         }
         .toList()

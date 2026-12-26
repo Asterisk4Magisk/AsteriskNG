@@ -3,11 +3,8 @@
          Keep section and resource order aligned across translations and sibling apps. -->
 
     <!-- Common -->
-    <string name="app_name">AsteriskNG</string>
-    <string name="common_refresh_complete">Làm mới xong</string>
-    <string name="common_release_to_refresh">Thả ra để làm mới</string>
-    <string name="common_pull_to_refresh">Kéo xuống để làm mới</string>
     <string name="common_add">Thêm</string>
+    <string name="common_back">Quay lại</string>
     <string name="common_cancel">Hủy</string>
     <string name="common_clipboard_empty">Khay nhớ tạm trống</string>
     <string name="common_clipboard_unsupported_format">Định dạng khay nhớ tạm không được hỗ trợ</string>
@@ -29,22 +26,25 @@
     <string name="common_more">Thêm</string>
     <string name="common_more_actions">Thêm thao tác</string>
     <string name="common_ok">OK</string>
+    <string name="common_pull_to_refresh">Kéo xuống để làm mới</string>
+    <string name="common_refresh_complete">Làm mới xong</string>
+    <string name="common_release_to_refresh">Thả ra để làm mới</string>
     <string name="common_replace">Thay thế</string>
     <string name="common_replace_existing">Thay thế hiện có</string>
     <string name="common_restore">Khôi phục</string>
     <string name="common_save">Lưu</string>
-    <string name="editor_switch_unsaved_title">Thay đổi chưa lưu</string>
-    <string name="editor_switch_unsaved_message">Hãy lưu hoặc bỏ các thay đổi trước khi chuyển sang mục khác</string>
-    <string name="editor_switch_save">Lưu và chuyển</string>
-    <string name="editor_switch_discard">Bỏ thay đổi và chuyển</string>
-    <string name="editor_switch_cancel">Tiếp tục chỉnh sửa</string>
-    <string name="editor_switch_save_failed">Không thể lưu. Các thay đổi vẫn còn trong trình chỉnh sửa.</string>
     <string name="common_share">Chia sẻ</string>
     <string name="common_unavailable">Không khả dụng</string>
     <string name="common_unknown_group">Nhóm không xác định</string>
     <string name="common_unsupported">Không được hỗ trợ</string>
     <string name="common_update">Cập nhật</string>
     <string name="deletion_confirmation_summary">Thao tác này không thể hoàn tác</string>
+    <string name="editor_switch_cancel">Tiếp tục chỉnh sửa</string>
+    <string name="editor_switch_discard">Bỏ thay đổi và chuyển</string>
+    <string name="editor_switch_save">Lưu và chuyển</string>
+    <string name="editor_switch_save_failed">Không thể lưu. Các thay đổi vẫn còn trong trình chỉnh sửa.</string>
+    <string name="editor_switch_unsaved_message">Hãy lưu hoặc bỏ các thay đổi trước khi chuyển sang mục khác</string>
+    <string name="editor_switch_unsaved_title">Thay đổi chưa lưu</string>
     <string name="string_list_empty">Chưa thêm mục nào</string>
     <string name="string_list_item_empty">Mục không được để trống</string>
     <string name="string_list_line_error">Dòng %1$d: %2$s</string>
@@ -67,6 +67,7 @@
     <string name="proxy_server_list_add_custom">Thêm Custom</string>
     <string name="proxy_server_list_add_http">Thêm HTTP</string>
     <string name="proxy_server_list_add_hysteria2">Thêm Hysteria2</string>
+    <string name="proxy_server_list_add_masque">Thêm MASQUE</string>
     <string name="proxy_server_list_add_shadowsocks">Thêm Shadowsocks</string>
     <string name="proxy_server_list_add_socks">Thêm Socks</string>
     <string name="proxy_server_list_add_strategy_group">Thêm Nhóm chiến lược</string>
@@ -74,7 +75,6 @@
     <string name="proxy_server_list_add_vless">Thêm VLESS</string>
     <string name="proxy_server_list_add_vmess">Thêm VMess</string>
     <string name="proxy_server_list_add_wireguard">Thêm Wireguard</string>
-    <string name="proxy_server_list_add_masque">Thêm MASQUE</string>
     <string name="proxy_server_list_all">Tất cả</string>
     <string name="proxy_server_list_all_deleted">Đã xóa {count} nút proxy</string>
     <string name="proxy_server_list_chain_proxy_summary">{count} chặng</string>
@@ -87,19 +87,20 @@
     <string name="proxy_server_list_duplicates_deleted">Đã xóa {count} nút proxy trùng lặp</string>
     <string name="proxy_server_list_import_file">Nhập từ tệp</string>
     <string name="proxy_server_list_import_result">Đã nhập thành công {serverCount} nút proxy</string>
-    <string name="proxy_server_list_skipped_insecure">Đã bỏ qua {count} nút không xác minh được chứng chỉ</string>
     <string name="proxy_server_list_invalid_deleted">Đã xóa {count} nút proxy không hợp lệ</string>
     <string name="proxy_server_list_joined">{name} đã được thêm vào danh sách nút</string>
     <string name="proxy_server_list_latency_done">Đã hoàn tất kiểm tra độ trễ bắt tay cho {count} nút</string>
+    <string name="proxy_server_list_latency_handshake_unsupported">N/A</string>
     <string name="proxy_server_list_latency_result">{name} độ trễ {latency}</string>
     <string name="proxy_server_list_latency_test">Kiểm tra độ trễ bắt tay</string>
-    <string name="proxy_server_list_latency_handshake_unsupported">N/A</string>
     <string name="proxy_server_list_manual_input">Nhập thủ công</string>
     <string name="proxy_server_list_no_duplicates">Không phát hiện nút proxy trùng lặp</string>
     <string name="proxy_server_list_no_invalid">Không phát hiện nút proxy không hợp lệ</string>
     <string name="proxy_server_list_no_servers_to_delete">Không có nút proxy nào để xóa</string>
     <string name="proxy_server_list_no_subscription_updates">Không có đăng ký nào để cập nhật</string>
     <string name="proxy_server_list_no_testable">Không có nút proxy nào để kiểm tra</string>
+    <string name="proxy_server_list_not_tested">Chưa thử</string>
+    <string name="proxy_server_list_open_main">Mở màn hình chính</string>
     <string name="proxy_server_list_option_layout">Bố cục</string>
     <string name="proxy_server_list_option_layout_auto">Tự động</string>
     <string name="proxy_server_list_option_layout_double">Hai cột</string>
@@ -119,22 +120,19 @@
     <string name="proxy_server_list_service_restarted">Dịch vụ proxy đã được khởi động lại</string>
     <string name="proxy_server_list_service_started">Dịch vụ proxy đã khởi động</string>
     <string name="proxy_server_list_service_stopped">Dịch vụ proxy đã dừng</string>
+    <string name="proxy_server_list_skipped_insecure">Đã bỏ qua {count} nút không xác minh được chứng chỉ</string>
     <string name="proxy_server_list_start_proxy">Khởi động proxy</string>
     <string name="proxy_server_list_stop_proxy">Dừng proxy</string>
     <string name="proxy_server_list_strategy_group_summary">{strategy} · {group}</string>
     <string name="proxy_server_list_strategy_group_summary_with_filter">{strategy} · {group} · Lọc: {filter}</string>
     <string name="proxy_server_list_subscription_update_result">Đã cập nhật {groupCount} nhóm đăng ký, nhập {serverCount} nút</string>
     <string name="proxy_server_list_subscription_update_result_with_failed">Đã cập nhật {groupCount} nhóm đăng ký, {failedCount} thất bại, nhập {serverCount} nút</string>
-    <string name="proxy_server_list_title">Nút proxy</string>
-    <string name="proxy_server_list_open_main">Mở màn hình chính</string>
-    <string name="proxy_server_list_not_tested">Chưa thử</string>
     <string name="proxy_server_list_testing">Đang thử</string>
+    <string name="proxy_server_list_title">Nút proxy</string>
     <string name="proxy_server_list_update_subscriptions">Cập nhật đăng ký</string>
     <string name="proxy_server_qr_generate_failed">Tạo mã QR thất bại</string>
     <string name="proxy_server_share_summary">{status} · {count} liên kết, bỏ qua {skipped} mục</string>
     <string name="proxy_server_share_xdrive_notice">Liên kết XDRIVE không chứa cài đặt lưu trữ và khóa. Hãy bổ sung sau khi nhập.</string>
-    <string name="settings_enable_all_proxy_group">Bật nhóm "Tất cả"</string>
-    <string name="settings_enable_all_proxy_group_summary">Hiển thị nhóm "Tất cả" khi có nhiều nhóm</string>
 
     <!-- Proxy editor -->
     <string name="proxy_editor_auth">Mật khẩu (auth)</string>
@@ -158,6 +156,8 @@
     <string name="proxy_editor_flow">Flow</string>
     <string name="proxy_editor_full_validation_warning_summary">Một số mục không vượt qua kiểm tra đầy đủ. Vẫn có thể tiếp tục lưu, nhưng cấu hình có thể không hoạt động bình thường</string>
     <string name="proxy_editor_full_validation_warning_title">Cấu hình có vấn đề</string>
+    <string name="proxy_editor_gecko_max_packet_size">Kích thước gói Gecko tối đa (byte)</string>
+    <string name="proxy_editor_gecko_min_packet_size">Kích thước gói Gecko tối thiểu (byte)</string>
     <string name="proxy_editor_grpc_mode">Chế độ truyền tải gRPC</string>
     <string name="proxy_editor_header_type">Loại ngụy trang</string>
     <string name="proxy_editor_http_headers">Tiêu đề yêu cầu (JSON)</string>
@@ -173,10 +173,8 @@
     <string name="proxy_editor_mport">Cổng nhảy (sẽ ghi đè cổng máy chủ)</string>
     <string name="proxy_editor_mport_hop_interval">Khoảng nhảy cổng (ví dụ 10s hoặc 5s-24s)</string>
     <string name="proxy_editor_mtu_optional">MTU (tùy chọn, mặc định 1420)</string>
-    <string name="proxy_editor_obfs_type">Kiểu làm rối</string>
     <string name="proxy_editor_obfs_password">Mật khẩu obfuscate</string>
-    <string name="proxy_editor_gecko_min_packet_size">Kích thước gói Gecko tối thiểu (byte)</string>
-    <string name="proxy_editor_gecko_max_packet_size">Kích thước gói Gecko tối đa (byte)</string>
+    <string name="proxy_editor_obfs_type">Kiểu làm rối</string>
     <string name="proxy_editor_password">Mật khẩu</string>
     <string name="proxy_editor_password_optional">Mật khẩu (tùy chọn)</string>
     <string name="proxy_editor_port">Cổng máy chủ</string>
@@ -190,10 +188,10 @@
     <string name="proxy_editor_security">Bảo mật lớp truyền tải</string>
     <string name="proxy_editor_server">Địa chỉ máy chủ</string>
     <string name="proxy_editor_strategy_group_all_groups">Tất cả nhóm</string>
+    <string name="proxy_editor_strategy_group_failover">Chuyển đổi dự phòng (theo thứ tự máy chủ)</string>
     <string name="proxy_editor_strategy_group_filter">Lọc theo biểu thức chính quy tên gợi nhớ</string>
     <string name="proxy_editor_strategy_group_least_load">Tải thấp nhất</string>
     <string name="proxy_editor_strategy_group_least_ping">Độ trễ thấp nhất</string>
-    <string name="proxy_editor_strategy_group_failover">Chuyển đổi dự phòng (theo thứ tự máy chủ)</string>
     <string name="proxy_editor_strategy_group_random">Chọn ngẫu nhiên</string>
     <string name="proxy_editor_strategy_group_round_robin">Luân phiên</string>
     <string name="proxy_editor_strategy_group_source_group">Nhóm đăng ký</string>
@@ -214,12 +212,12 @@
     <string name="proxy_editor_user_id">ID người dùng</string>
     <string name="proxy_editor_username_optional">Tên đăng nhập (tùy chọn)</string>
     <string name="proxy_editor_wireguard_peer">Đối tác {index}</string>
-    <string name="proxy_editor_xhttp_extra">JSON gốc XHTTP Extra, định dạng: { XHTTPObject }</string>
-    <string name="proxy_editor_xdrive_service">Dịch vụ lưu trữ</string>
-    <string name="proxy_editor_xdrive_service_default">Mặc định</string>
+    <string name="proxy_editor_xdrive_extra">JSON gốc XDRIVE Extra, định dạng: { XDRIVEObject }</string>
     <string name="proxy_editor_xdrive_remote_folder">Thư mục từ xa</string>
     <string name="proxy_editor_xdrive_secrets">Khóa bí mật (phân cách bằng dấu phẩy)</string>
-    <string name="proxy_editor_xdrive_extra">JSON gốc XDRIVE Extra, định dạng: { XDRIVEObject }</string>
+    <string name="proxy_editor_xdrive_service">Dịch vụ lưu trữ</string>
+    <string name="proxy_editor_xdrive_service_default">Mặc định</string>
+    <string name="proxy_editor_xhttp_extra">JSON gốc XHTTP Extra, định dạng: { XHTTPObject }</string>
     <string name="proxy_editor_xhttp_mode">Chế độ XHTTP</string>
     <string name="proxy_validation_chain_proxy_member_count_invalid">Chuỗi proxy cần ít nhất hai thành viên</string>
     <string name="proxy_validation_hysteria_gecko_packet_size_invalid">Kích thước gói Gecko phải từ 1 đến 2048 byte. Giá trị tối thiểu không được lớn hơn giá trị tối đa.</string>
@@ -234,6 +232,9 @@
     <string name="proxy_validation_json_object_required">{field} phải là đối tượng JSON</string>
     <string name="proxy_validation_local_address_cidr_required">Địa chỉ cục bộ phải dùng định dạng CIDR</string>
     <string name="proxy_validation_local_address_prefix_number_required">Tiền tố CIDR địa chỉ cục bộ phải là số</string>
+    <string name="proxy_validation_masque_remote_dns_invalid">DNS từ xa phải là các địa chỉ IPv4/IPv6 cách nhau bằng dấu phẩy</string>
+    <string name="proxy_validation_masque_warp_address_family_duplicate">Địa chỉ thiết bị WARP chỉ có tối đa một địa chỉ IPv4 và một địa chỉ IPv6</string>
+    <string name="proxy_validation_masque_warp_credentials_conflict">Không thể dùng tên người dùng và mật khẩu cùng với WARP</string>
     <string name="proxy_validation_mtu_number_required">MTU phải là số</string>
     <string name="proxy_validation_mtu_out_of_range">Phạm vi MTU phải là {min}–{max}</string>
     <string name="proxy_validation_number_required">Vui lòng nhập số</string>
@@ -261,9 +262,6 @@
     <string name="proxy_validation_vless_padding_format_invalid" tools:ignore="TypographyDashes">Padding hoặc delay VLESS phải theo định dạng probability-min-max</string>
     <string name="proxy_validation_vless_padding_range_invalid">Phạm vi padding hoặc delay VLESS không hợp lệ</string>
     <string name="proxy_validation_vless_vision_flow_unsupported">Flow VLESS Vision chỉ hỗ trợ RAW + TLS/REALITY</string>
-    <string name="proxy_validation_masque_remote_dns_invalid">DNS từ xa phải là các địa chỉ IPv4/IPv6 cách nhau bằng dấu phẩy</string>
-    <string name="proxy_validation_masque_warp_address_family_duplicate">Địa chỉ thiết bị WARP chỉ có tối đa một địa chỉ IPv4 và một địa chỉ IPv6</string>
-    <string name="proxy_validation_masque_warp_credentials_conflict">Không thể dùng tên người dùng và mật khẩu cùng với WARP</string>
     <string name="proxy_validation_wireguard_key_invalid">Khóa WireGuard phải là khóa base64 hợp lệ</string>
     <string name="proxy_validation_wireguard_remote_dns_invalid">DNS từ xa phải chứa địa chỉ IPv4/IPv6 cách nhau bằng dấu phẩy</string>
     <string name="proxy_validation_wireguard_reserved_count_invalid">Reserved phải chứa ba số cách nhau bằng dấu phẩy</string>
@@ -275,30 +273,31 @@
     <string name="settings_group_management_summary">Sửa địa chỉ đăng ký, tên nhóm và trạng thái bật/tắt</string>
     <string name="subscription_add">Thêm đăng ký</string>
     <string name="subscription_age_secret_key">Khóa riêng tư Age của Mihomo</string>
+    <string name="subscription_alias_filter">Lọc bí danh bằng biểu thức chính quy</string>
     <string name="subscription_auto_update_interval">Khoảng thời gian tự động cập nhật (giờ)</string>
     <string name="subscription_custom_user_agent">User-Agent tùy chỉnh</string>
     <string name="subscription_default_group">Mặc định</string>
     <string name="subscription_delete_group">Xóa nhóm đăng ký</string>
     <string name="subscription_edit">Sửa đăng ký</string>
+    <string name="subscription_group_detour">Proxy đầu vào</string>
+    <string name="subscription_group_landing_proxy">Proxy đầu ra</string>
     <string name="subscription_group_list_count">{count} nhóm</string>
     <string name="subscription_group_list_title">Nhóm đăng ký</string>
     <string name="subscription_group_name">Tên nhóm</string>
-    <string name="subscription_group_name_duplicate">{name}({ordinal})</string>
     <string name="subscription_group_name_placeholder">Tên nhóm (để trống để tự đặt khi đồng bộ lần đầu)</string>
-    <string name="subscription_group_detour">Proxy đầu vào</string>
-    <string name="subscription_group_landing_proxy">Proxy đầu ra</string>
-    <string name="subscription_group_proxy_not_specified">Chưa chỉ định</string>
     <string name="subscription_group_proxy_changes_pending">Thay đổi proxy có hiệu lực sau khi khởi động lại dịch vụ.</string>
+    <string name="subscription_group_proxy_not_specified">Chưa chỉ định</string>
+    <string name="subscription_group_summary">{source} · {count} nút</string>
     <string name="subscription_http_warning_confirm">Vẫn lưu</string>
     <string name="subscription_http_warning_message">URL đăng ký hiện tại sử dụng truyền tải HTTP dạng văn bản thuần, nội dung cấu hình có thể bị đọc hoặc giả mạo trong quá trình truyền tải. Chỉ tiếp tục lưu nếu bạn tin tưởng nguồn này</string>
     <string name="subscription_http_warning_title">Cảnh báo đăng ký HTTP</string>
-    <string name="subscription_request_headers">Tiêu đề yêu cầu tùy chỉnh (JSON)</string>
-    <string name="subscription_request_headers_invalid">Nhập một đối tượng JSON có tên tiêu đề hợp lệ, không trùng lặp và giá trị dạng chuỗi.</string>
     <string name="subscription_install_config_failed">Nhập đăng ký thất bại</string>
     <string name="subscription_install_config_invalid">Liên kết đăng ký không hợp lệ</string>
     <string name="subscription_install_existing_url">Địa chỉ đăng ký đã tồn tại trong "{name}", đang cập nhật nhóm này</string>
     <string name="subscription_invalid_url">URL đăng ký không hợp lệ</string>
     <string name="subscription_manual_group">Nhóm nút thủ công</string>
+    <string name="subscription_request_headers">Tiêu đề yêu cầu tùy chỉnh (JSON)</string>
+    <string name="subscription_request_headers_invalid">Nhập một đối tượng JSON có tên tiêu đề hợp lệ, không trùng lặp và giá trị dạng chuỗi.</string>
     <string name="subscription_share_export_failed">Không thể xuất nhóm</string>
     <string name="subscription_share_export_file">Xuất liên kết ra tệp</string>
     <string name="subscription_share_exported">Đã xuất nhóm</string>
@@ -311,12 +310,9 @@
     <string name="subscription_update_via_proxy">Cập nhật qua proxy</string>
     <string name="subscription_update_via_proxy_summary">Yêu cầu địa chỉ đăng ký thông qua proxy cục bộ</string>
     <string name="subscription_url">Địa chỉ đăng ký, nhóm thủ công có thể để trống</string>
-    <string name="subscription_alias_filter">Lọc bí danh bằng biểu thức chính quy</string>
     <string name="subscription_user_agent">User-Agent</string>
-    <string name="subscription_user_agent_clash_meta">Clash Meta</string>
     <string name="subscription_user_agent_custom">Tùy chỉnh</string>
     <string name="subscription_user_agent_custom_summary">Nhập giá trị tùy chỉnh</string>
-    <string name="subscription_user_agent_v2rayng">v2rayNG</string>
 
     <!-- DNS -->
     <string name="settings_direct_dns">DNS kết nối trực tiếp</string>
@@ -330,9 +326,9 @@
     <string name="settings_dns_hosts_invalid">Mục DNS hosts không hợp lệ</string>
     <string name="settings_dns_parallel_query">Truy vấn DNS song song</string>
     <string name="settings_dns_parallel_query_summary">Truy vấn nhiều máy chủ DNS cùng lúc</string>
-    <string name="settings_dns_server_invalid">Máy chủ DNS Xray không hợp lệ</string>
     <string name="settings_dns_serve_stale">Dùng bộ nhớ đệm DNS đã hết hạn</string>
     <string name="settings_dns_serve_stale_summary">Trả về kết quả đã hết hạn trong bộ nhớ đệm và làm mới trong nền</string>
+    <string name="settings_dns_server_invalid">Máy chủ DNS Xray không hợp lệ</string>
     <string name="settings_dns_summary">FakeDNS, DNS kết nối trực tiếp, DNS proxy, DNS hosts</string>
     <string name="settings_dns_validate_region">Xác minh khu vực</string>
     <string name="settings_dns_validate_region_summary">Dùng DNS qua proxy nếu kết quả DNS trực tiếp không khớp quy tắc khu vực</string>
@@ -391,9 +387,9 @@
     <string name="proxy_error_dialog_mode_title">Chế độ: %1$s</string>
     <string name="proxy_error_dialog_occurred_at">Thời gian: %1$s</string>
     <string name="proxy_error_dialog_service_log">Nhật ký khởi động</string>
-    <string name="proxy_start_failed_open_app">Không thể khởi động proxy. Mở ứng dụng để xem chi tiết.</string>
     <string name="proxy_error_dialog_title">Không thể khởi động proxy</string>
     <string name="proxy_service_auto_apply_failed">Không thể áp dụng bản cập nhật cho dịch vụ đang chạy</string>
+    <string name="proxy_start_failed_open_app">Không thể khởi động proxy. Mở ứng dụng để xem chi tiết.</string>
     <string name="settings_proxy_bpf2socks">Cài đặt proxy (BPF2SOCKS)</string>
     <string name="settings_proxy_tproxy">Cài đặt proxy (TPROXY)</string>
     <string name="settings_proxy_tun2socks">Cài đặt proxy (TUN2SOCKS)</string>
@@ -402,45 +398,43 @@
     <string name="settings_run_mode_bpf2socks">BPF2SOCKS (ROOT)</string>
     <string name="settings_run_mode_tproxy">TPROXY (ROOT)</string>
     <string name="settings_run_mode_tun2socks">TUN2SOCKS (ROOT)</string>
-    <string name="settings_run_mode_vpn_service">VPN Service</string>
 
     <!-- VPN -->
+    <string name="auto_connect_permission_text">Nhấn để cấp quyền và khởi động VPN Service</string>
     <string name="error_vpn_permission_denied">Quyền VPN chưa được cấp, không thể khởi động VPN Service</string>
     <string name="error_vpn_permission_launcher_missing">Trình yêu cầu quyền VPN chưa được đăng ký</string>
+    <string name="error_vpn_session_unavailable">Không thể công bố trạng thái phiên VPN; đường hầm chưa được khởi động</string>
     <string name="error_vpn_start_config_missing">Thiếu cấu hình khởi động VPN Service</string>
     <string name="error_vpn_tun_fd_unavailable">File descriptor TUN của VPN không khả dụng</string>
-    <string name="error_vpn_session_unavailable">Không thể công bố trạng thái phiên VPN; đường hầm chưa được khởi động</string>
     <string name="error_vpn_tunnel_establish_failed">Không thể thiết lập đường hầm VPN</string>
-    <string name="settings_vpn_bypass_private_addresses">Bỏ qua địa chỉ riêng tư</string>
-    <string name="settings_vpn_bypass_private_addresses_summary">Lưu lượng đến địa chỉ riêng tư không đi qua lõi proxy</string>
+    <string name="settings_auto_connect_summary">Khởi động dịch vụ VPN khi bật máy và khôi phục trạng thái dịch vụ sau khi cập nhật ứng dụng</string>
     <string name="settings_vpn_append_http_proxy">Thêm proxy HTTP</string>
     <string name="settings_vpn_append_http_proxy_summary">Cho phép ứng dụng được hỗ trợ sử dụng trực tiếp proxy HTTP</string>
+    <string name="settings_vpn_bypass_private_addresses">Bỏ qua địa chỉ riêng tư</string>
+    <string name="settings_vpn_bypass_private_addresses_summary">Lưu lượng đến địa chỉ riêng tư không đi qua lõi proxy</string>
     <string name="settings_vpn_hev_tun">Sử dụng Hev TUN</string>
     <string name="settings_vpn_hev_tun_summary">Sử dụng hev-socks5-tunnel để tạo thiết bị TUN</string>
-    <string name="settings_auto_connect_summary">Khởi động dịch vụ VPN khi bật máy và khôi phục trạng thái dịch vụ sau khi cập nhật ứng dụng</string>
-    <string name="auto_connect_permission_text">Nhấn để cấp quyền và khởi động VPN Service</string>
     <string name="settings_vpn_local_dns">Bật chuyển hướng DNS</string>
     <string name="settings_vpn_local_dns_summary">Sử dụng lõi để xử lý yêu cầu DNS</string>
 
     <!-- ROOT -->
+    <string name="error_app_list_enhancement_private_dns">Tắt DNS riêng tư để dùng tính năng tăng cường danh sách ứng dụng</string>
     <string name="error_bpf2socks_root_required">Không có quyền ROOT, không thể khởi động chế độ BPF2SOCKS</string>
     <string name="error_bpf2socks_start_failed">Khởi động chế độ BPF2SOCKS thất bại: %1$s</string>
     <string name="error_tproxy_root_required">Không có quyền ROOT, không thể khởi động chế độ TPROXY</string>
     <string name="error_tproxy_start_failed">Khởi động chế độ TPROXY thất bại: %1$s</string>
     <string name="error_tun2socks_root_required">Không có quyền ROOT, không thể khởi động chế độ TUN2SOCKS</string>
     <string name="error_tun2socks_start_failed">Khởi động chế độ TUN2SOCKS thất bại: %1$s</string>
-    <string name="root_runtime_busy">Dịch vụ proxy ROOT đang bận. Vui lòng thử lại sau.</string>
     <string name="root_foreign_owner_conflict">Dịch vụ proxy ROOT đang được sử dụng bởi %1$s, vui lòng dừng dịch vụ trong %1$s trước rồi thử lại.</string>
+    <string name="root_runtime_busy">Dịch vụ proxy ROOT đang bận. Vui lòng thử lại sau.</string>
     <string name="settings_app_list_enhancement">Tăng cường danh sách ứng dụng</string>
     <string name="settings_app_list_enhancement_summary">DNS hệ thống theo danh sách ứng dụng, cách ly bộ đệm</string>
-    <string name="error_app_list_enhancement_private_dns">Tắt DNS riêng tư để dùng tính năng tăng cường danh sách ứng dụng</string>
-    <string name="settings_start_on_boot">Tự khởi động cùng hệ thống</string>
     <string name="settings_root_boot_script_failed">Thiết lập tự khởi động thất bại</string>
     <string name="settings_root_boot_script_summary">Tạo script khởi động service.d</string>
-    <string name="settings_root_ebpf_bypass_direct_cidrs">Bỏ qua địa chỉ kết nối trực tiếp</string>
-    <string name="settings_root_ebpf_bypass_direct_cidrs_summary">Mặc định danh sách Trung Quốc, sửa ở quản lý tài nguyên</string>
     <string name="settings_root_deep_sleep">Bật chế độ ngủ sâu</string>
     <string name="settings_root_deep_sleep_summary">Tạm dừng lõi khi hệ thống chuyển sang chế độ ngủ sâu (thử nghiệm)</string>
+    <string name="settings_root_ebpf_bypass_direct_cidrs">Bỏ qua địa chỉ kết nối trực tiếp</string>
+    <string name="settings_root_ebpf_bypass_direct_cidrs_summary">Mặc định danh sách Trung Quốc, sửa ở quản lý tài nguyên</string>
     <string name="settings_root_ebpf_matcher">Bật bộ khớp eBPF</string>
     <string name="settings_root_ebpf_matcher_summary">Tăng tốc danh sách ứng dụng lớn, hỗ trợ lọc địa chỉ</string>
     <string name="settings_root_fake_icmp">Bật chặn và trả lời ICMP</string>
@@ -448,6 +442,7 @@
     <string name="settings_root_ipv6_disabler">Tắt IPv6 hệ thống</string>
     <string name="settings_root_ipv6_disabler_summary">Ngăn WebRTC lộ địa chỉ IPv6</string>
     <string name="settings_root_required">Lấy quyền ROOT thất bại!</string>
+    <string name="settings_start_on_boot">Tự khởi động cùng hệ thống</string>
 
     <!-- Enhancement module -->
     <string name="enhancement_module_acknowledge">Đã hiểu</string>
@@ -472,20 +467,14 @@
     <!-- TUN -->
     <string name="settings_tun">Cài đặt TUN</string>
     <string name="settings_tun_dns_invalid">VPN DNS phải là địa chỉ IPv4</string>
-    <string name="settings_tun_ipv4_cidr">IPv4 CIDR</string>
     <string name="settings_tun_ipv4_cidr_invalid">IPv4 CIDR không hợp lệ</string>
-    <string name="settings_tun_ipv6_cidr">IPv6 CIDR</string>
     <string name="settings_tun_ipv6_cidr_invalid">IPv6 CIDR không hợp lệ</string>
-    <string name="settings_tun_mtu">MTU</string>
     <string name="settings_tun_mtu_invalid">Phạm vi MTU phải là 1280–65535</string>
     <string name="settings_tun_summary">MTU {mtu}, VPN DNS {vpnDns}, IPv4 {ipv4}, IPv6 {ipv6}</string>
     <string name="settings_tun_summary_without_dns">MTU {mtu}, IPv4 {ipv4}, IPv6 {ipv6}</string>
-    <string name="settings_tun_vpn_dns">VPN DNS</string>
 
     <!-- Local proxy -->
     <string name="settings_bpf2socks_bridge_port">Cổng Bridge BPF2SOCKS</string>
-    <string name="settings_proxy_ports_conflict">Các cổng proxy phải khác nhau.</string>
-    <string name="settings_root_socks5_port">Cổng SOCKS5 nội bộ</string>
     <string name="settings_local_proxy">Cài đặt proxy cục bộ</string>
     <string name="settings_local_proxy_dynamic_port">Cổng proxy cục bộ động</string>
     <string name="settings_local_proxy_dynamic_port_summary">Tự động chọn cổng khả dụng khi khởi động dịch vụ</string>
@@ -494,9 +483,9 @@
     <string name="settings_local_proxy_password">Mật khẩu proxy cục bộ</string>
     <string name="settings_local_proxy_port">Cổng proxy cục bộ</string>
     <string name="settings_local_proxy_port_invalid">Phạm vi cổng phải là 1–65535</string>
-    <string name="settings_local_proxy_summary_all_interfaces">0.0.0.0:{port}</string>
-    <string name="settings_local_proxy_summary_fixed">127.0.0.1:{port}</string>
     <string name="settings_local_proxy_username">Tên đăng nhập proxy cục bộ</string>
+    <string name="settings_proxy_ports_conflict">Các cổng proxy phải khác nhau.</string>
+    <string name="settings_root_socks5_port">Cổng SOCKS5 nội bộ</string>
     <string name="settings_transparent_proxy_port">Cổng proxy trong suốt</string>
 
     <!-- Tethering -->
@@ -638,14 +627,28 @@
     <string name="quick_settings_tile_toggle_failed">Chuyển đổi proxy thất bại</string>
     <string name="quick_settings_tile_vpn_permission_required">Sau khi cấp quyền VPN, nhấn lại để khởi động</string>
 
+    <!-- Proxy toggle widget -->
+    <string name="widget_toggle_connecting">Đang kết nối…</string>
+    <string name="widget_toggle_description">Nhấn để bật hoặc tắt proxy.</string>
+    <string name="widget_toggle_disconnecting">Đang ngắt kết nối…</string>
+    <string name="widget_toggle_error">Lỗi</string>
+    <string name="widget_toggle_error_description">Lỗi proxy. Nhấn biểu tượng để xem chi tiết.</string>
+    <string name="widget_toggle_error_details">Xem chi tiết lỗi</string>
+    <string name="widget_toggle_no_server">Chưa chọn máy chủ</string>
+    <string name="widget_toggle_running">Proxy đang chạy. Nhấn để dừng.</string>
+    <string name="widget_toggle_running_with_node">Proxy đang chạy: %1$s. Nhấn để dừng.</string>
+    <string name="widget_toggle_stopped">Proxy đã dừng. Nhấn để bắt đầu.</string>
+    <string name="widget_toggle_unknown">Không rõ trạng thái proxy.</string>
+
     <!-- Proxy apps -->
     <string name="proxy_app_list_clear_done">Đã xóa lựa chọn</string>
     <string name="proxy_app_list_clear_selection">Xóa lựa chọn</string>
-    <string name="proxy_app_list_help_users">VPN Service chỉ quản lý ứng dụng của người dùng hiện tại. Chọn chế độ ROOT để quản lý ứng dụng nhân bản hoặc ứng dụng của người dùng khác.</string>
+    <string name="proxy_app_list_fake_dns_requires_global">FakeDNS ở chế độ ROOT yêu cầu chế độ toàn bộ ứng dụng</string>
     <string name="proxy_app_list_help">Trợ giúp</string>
     <string name="proxy_app_list_help_blacklist">Chế độ danh sách đen: các ứng dụng trong danh sách không sử dụng proxy; các ứng dụng còn lại sử dụng proxy.</string>
     <string name="proxy_app_list_help_global">Chế độ toàn bộ ứng dụng: tất cả ứng dụng đều sử dụng proxy.</string>
     <string name="proxy_app_list_help_title">Chế độ proxy theo ứng dụng</string>
+    <string name="proxy_app_list_help_user_spaces">VPN Service chỉ quản lý ứng dụng của người dùng hiện tại. Chọn chế độ ROOT để quản lý ứng dụng nhân bản hoặc ứng dụng của người dùng khác.</string>
     <string name="proxy_app_list_help_whitelist">Chế độ danh sách trắng: chỉ các ứng dụng trong danh sách sử dụng proxy; các ứng dụng còn lại không sử dụng proxy.</string>
     <string name="proxy_app_list_import_clipboard_message">Đã phát hiện {count} ứng dụng, vui lòng chọn cách nhập</string>
     <string name="proxy_app_list_import_clipboard_title">Nhập danh sách ứng dụng</string>
@@ -661,7 +664,6 @@
     <string name="proxy_app_list_mode">Chế độ proxy</string>
     <string name="proxy_app_list_mode_blacklist">Chế độ danh sách đen</string>
     <string name="proxy_app_list_mode_global">Chế độ toàn bộ ứng dụng</string>
-    <string name="proxy_app_list_fake_dns_requires_global">FakeDNS ở chế độ ROOT yêu cầu chế độ toàn bộ ứng dụng</string>
     <string name="proxy_app_list_mode_whitelist">Chế độ danh sách trắng</string>
     <string name="proxy_app_list_pick_installed_apps">Chọn từ ứng dụng đã cài đặt</string>
     <string name="proxy_app_list_picker_title">Chọn ứng dụng</string>
@@ -672,8 +674,8 @@
     <string name="proxy_app_list_scan_china_progress">Đã quét %1$d / %2$d, tìm thấy %3$d</string>
     <string name="proxy_app_list_scan_china_skipped_global">Bỏ qua trong chế độ tất cả ứng dụng</string>
     <string name="proxy_app_list_search_label">Tìm kiếm tên ứng dụng</string>
-    <string name="proxy_app_list_show_system_apps">Hiển thị ứng dụng hệ thống</string>
     <string name="proxy_app_list_selected_apps">Ứng dụng đã chọn (%1$d)</string>
+    <string name="proxy_app_list_show_system_apps">Hiển thị ứng dụng hệ thống</string>
     <string name="proxy_app_list_title">Proxy theo ứng dụng</string>
 
     <!-- Resource management -->
@@ -755,25 +757,24 @@
 
     <!-- Settings overview -->
     <string name="settings_advanced">Cài đặt nâng cao</string>
-    <string name="settings_core">Cài đặt lõi</string>
     <string name="settings_general">Chung</string>
     <string name="settings_title">Cài đặt</string>
 
     <!-- Appearance and language -->
     <string name="option_dark">Tối</string>
-    <string name="option_english">English</string>
     <string name="option_follow_system">Theo hệ thống</string>
     <string name="option_light">Sáng</string>
-    <string name="option_russian">Русский</string>
-    <string name="option_simplified_chinese">中文（简体）</string>
     <string name="option_theme_dark">Tối (Monet)</string>
     <string name="option_theme_light">Sáng (Monet)</string>
     <string name="option_theme_system">Theo hệ thống (Monet)</string>
-    <string name="option_vietnamese">Tiếng Việt</string>
+    <string name="settings_app">Giao diện</string>
     <string name="settings_color_mode">Giao diện</string>
+    <string name="settings_deletion_confirmation">Xác nhận xóa</string>
+    <string name="settings_deletion_confirmation_summary">Yêu cầu xác nhận lần hai khi xóa nút, tuyến đường, nhóm, tài nguyên</string>
+    <string name="settings_enable_all_proxy_group">Bật nhóm "Tất cả"</string>
+    <string name="settings_enable_all_proxy_group_summary">Hiển thị nhóm "Tất cả" khi có nhiều nhóm</string>
     <string name="settings_language">Ngôn ngữ</string>
     <string name="settings_privacy">Quyền riêng tư</string>
-    <string name="settings_theme">Giao diện</string>
     <string name="settings_theme_color">Màu nhấn</string>
     <string name="theme_color_blue">Xanh dương mặc định</string>
     <string name="theme_color_coffee">Nâu cà phê</string>
@@ -786,8 +787,6 @@
     <string name="theme_color_yellow">Vàng ấm</string>
 
     <!-- General preferences -->
-    <string name="settings_deletion_confirmation">Xác nhận xóa</string>
-    <string name="settings_deletion_confirmation_summary">Yêu cầu xác nhận lần hai khi xóa nút, tuyến đường, nhóm, tài nguyên</string>
     <string name="settings_hide_recent_tasks">Ẩn khỏi tác vụ gần đây</string>
     <string name="settings_hide_recent_tasks_summary">Không hiển thị ứng dụng trong danh sách tác vụ gần đây</string>
 
@@ -797,17 +796,17 @@
 
     <!-- Hide launcher icon -->
     <string name="settings_hide_launcher_icon">Ẩn biểu tượng ứng dụng</string>
-    <string name="settings_hide_launcher_icon_summary">Quay số %1$s hoặc nhấn giữ ô Cài đặt nhanh để mở</string>
     <string name="settings_hide_launcher_icon_confirm">Ứng dụng sẽ biến mất khỏi màn hình chính. Quay số %1$s trong ứng dụng Điện thoại để mở ứng dụng. Một số hệ thống OEM yêu cầu quyền tự khởi động/chạy nền</string>
+    <string name="settings_hide_launcher_icon_summary">Quay số %1$s hoặc nhấn giữ ô Cài đặt nhanh để mở</string>
 
     <!-- Logs -->
     <string name="core_logs_title">Nhật ký lõi</string>
     <string name="error_log_export_launcher_missing">Trình yêu cầu xuất nhật ký chưa được đăng ký</string>
-    <string name="logcat_logs_title">Logcat</string>
     <string name="logs_count">{count} mục</string>
     <string name="logs_export">Xuất nhật ký</string>
     <string name="logs_export_failed">Xuất nhật ký thất bại</string>
     <string name="logs_exported">Đã xuất nhật ký</string>
+    <string name="logs_output">Đầu ra nhật ký</string>
     <string name="logs_pause">Tạm dừng cập nhật nhật ký</string>
     <string name="logs_refreshing">Đang làm mới…</string>
     <string name="logs_resume">Tiếp tục cập nhật nhật ký</string>
@@ -826,30 +825,4 @@
     <string name="license_title">Giấy phép mã nguồn mở bên thứ ba</string>
     <string name="settings_about_project">Về dự án</string>
     <string name="settings_open_source_licenses">Giấy phép mã nguồn mở</string>
-
-    <string name="widget_toggle_description">Nhấn để bật hoặc tắt proxy.</string>
-    <string name="widget_toggle_running">Proxy đang chạy. Nhấn để dừng.</string>
-    <string name="widget_toggle_running_with_node">Proxy đang chạy: %1$s. Nhấn để dừng.</string>
-    <string name="widget_toggle_stopped">Proxy đã dừng. Nhấn để bắt đầu.</string>
-    <string name="widget_toggle_unknown">Không rõ trạng thái proxy.</string>
-    <string name="widget_toggle_connecting">Đang kết nối…</string>
-    <string name="widget_toggle_disconnecting">Đang ngắt kết nối…</string>
-    <string name="widget_toggle_error">Lỗi</string>
-    <string name="widget_toggle_error_badge">!</string>
-    <string name="widget_toggle_error_details">Xem chi tiết lỗi</string>
-    <string name="widget_toggle_error_description">Lỗi proxy. Nhấn biểu tượng để xem chi tiết.</string>
-    <string name="widget_toggle_no_server">Chưa chọn máy chủ</string>
-    <string name="state_read_error">Không đọc được dữ liệu. Dữ liệu vẫn được giữ. Hãy khởi động lại ứng dụng.</string>
-    <string name="state_save_error">Không lưu được thay đổi. Hãy kiểm tra dung lượng và thử lại.</string>
-    <string name="common_go_back">Quay lại</string>
-    <string name="list_no_match">Không có kết quả phù hợp</string>
-    <string name="proxy_empty_nodes">Chưa có máy chủ proxy</string>
-    <string name="apps_empty">Không có ứng dụng</string>
-    <string name="logs_empty">Chưa có nhật ký</string>
-    <string name="unsaved_discard">Bỏ thay đổi</string>
-    <string name="unsaved_close">Bỏ các thay đổi và đóng trình chỉnh sửa?</string>
-    <string name="subscription_source_count">{source} · {count} nút</string>
-    <string name="logs_core">Lõi</string>
-    <string name="logs_access">Truy cập</string>
-    <string name="logs_system">Logcat</string>
 </resources>

@@ -3,8 +3,6 @@
 
 package features.proxy.server.editor
 
-import androidx.activity.compose.BackHandler
-import ui.components.rememberEditorGuard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,7 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.LocalAppServices
 import app.LocalAppStateStore
-import app.LocalIsWideScreen
 import app.LocalNavigator
 import app.R
 import app.collectAppState
@@ -91,7 +88,6 @@ fun ProxyServerPage(
     returnGroupId: Int? = null,
     resultKey: String,
 ) {
-    val isWideScreen = LocalIsWideScreen.current
     val stateStore = LocalAppStateStore.current
     val appState by stateStore.collectAppState()
     var activeServerId by rememberSaveable(serverId) { mutableIntStateOf(serverId) }
@@ -140,16 +136,6 @@ fun ProxyServerPage(
     fun syncCustomDraft() {
         if (serverDraft is Custom && configJsonState != null) serverDraft.configJson = configJsonState.snapshotText()
     }
-    val guardEditor = rememberEditorGuard(active = true) {
-        syncCustomDraft()
-        serverDraft != initialProxy
-    }
-    fun closeEditor() {
-        if (saving) return
-        if (editorFocus.expanded) editorFocus.exit() else guardEditor(navigator::pop)
-    }
-    BackHandler(onBack = ::closeEditor)
-
     fun switchTo(targetId: Int) {
         if (stateStore.state.value.proxyServers.none { it.id == targetId }) {
             scope.launch { tipNotifier.show(targetUnavailableMessage) }
@@ -268,10 +254,15 @@ fun ProxyServerPage(
         topBar = {
             AdaptiveTopAppBar(
                 title = title,
-                isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 navigationIcon = {
-                    BackNavigationIcon(onClick = ::closeEditor)
+                    BackNavigationIcon(
+                        onClick = {
+                            if (!saving) {
+                                if (editorFocus.expanded) editorFocus.exit() else navigator.pop()
+                            }
+                        },
+                    )
                 },
                 actions = {
                     NavigationIcon(

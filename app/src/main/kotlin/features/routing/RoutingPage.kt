@@ -4,10 +4,10 @@
 package features.routing
 
 import androidx.compose.foundation.layout.Arrangement
+import sh.calvin.reorderable.rememberReorderableLazyListState
 import ui.layout.CenterListNotice
 import ui.layout.PageNotice
 import ui.layout.PageGap
-import ui.components.rememberEditorGuard
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
@@ -23,13 +23,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.DefaultRouteOutboundTag
 import app.LocalAppServices
 import app.LocalAppStateStore
-import app.LocalIsWideScreen
 import app.LocalUpdateAppState
 import app.R
 import app.collectAppState
@@ -56,17 +54,17 @@ import ui.clipboard.ClipboardImportMode
 import ui.clipboard.getPlainText
 import ui.clipboard.setPlainText
 import ui.components.DeleteConfirmationDialog
+import ui.components.WarningConfirmDialog
 import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
 import ui.components.ImportModeDialog
 import ui.components.NavigationIcon
 import ui.components.longPressReorderDragHandle
-import ui.components.rememberAsteriskReorderableLazyListState
 import ui.components.rememberReorderPreview
 import ui.components.reorderByIds
 import ui.layout.AdaptiveTopAppBar
 import ui.layout.InlineEditorLayout
-import ui.layout.LocalAdaptiveWindow
+import ui.layout.canShowTwoColumns
 import ui.layout.PageScaffold
 import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
@@ -93,7 +91,6 @@ private enum class RoutingClipboardAction {
 fun RoutingPage(
     padding: PaddingValues,
 ) {
-    val isWideScreen = LocalIsWideScreen.current
     val stateStore = LocalAppStateStore.current
     val appState by stateStore.collectAppState()
     val updateAppState = LocalUpdateAppState.current
@@ -142,12 +139,12 @@ fun RoutingPage(
     }
     val defaultOutboundTag = appState.defaultRouteOutboundTag.effectiveDefaultOutboundTag(outboundOptions)
 
-    val useInlineEditor = LocalAdaptiveWindow.current.showTwoColumns && LocalDensity.current.fontScale <= 1.3f
+    val useInlineEditor = canShowTwoColumns()
     var editingRule by remember { mutableStateOf<RouteRule?>(null) }
     var showRuleEditor by remember { mutableStateOf(false) }
     var editorSession by remember { mutableIntStateOf(0) }
     var ruleEditorDirty by remember { mutableStateOf(false) }
-    val guardEditor = rememberEditorGuard(showRuleEditor, onLeave = { showRuleEditor = false }) { ruleEditorDirty }
+    var pendingRuleSwitchId by remember { mutableStateOf<Int?>(null) }
     var pendingRouteImport by remember { mutableStateOf<List<RouteRuleClipboardItem>?>(null) }
     var pendingRouteDeletion by remember { mutableStateOf<RouteRule?>(null) }
     val rules = appState.routeRules
@@ -157,6 +154,18 @@ fun RoutingPage(
         ruleEditorDirty = false
         editorSession += 1
         showRuleEditor = true
+    }
+
+    fun requestRuleSwitch(rule: RouteRule) {
+        if (!showRuleEditor) {
+            openRule(rule)
+        } else if (useInlineEditor && editingRule?.id != rule.id) {
+            if (ruleEditorDirty) {
+                pendingRuleSwitchId = rule.id
+            } else {
+                openRule(rule)
+            }
+        }
     }
 
     fun deleteRoute(rule: RouteRule) {
@@ -188,7 +197,7 @@ fun RoutingPage(
             initialRule = editingRule,
             nextRuleId = appState.nextRouteRuleId,
             outboundOptions = outboundOptions,
-            onDismissRequest = { guardEditor { showRuleEditor = false } },
+            onDismissRequest = { showRuleEditor = false },
             onDirtyChanged = { ruleEditorDirty = it },
             onSave = { savedRule ->
                 updateAppState { state ->
@@ -218,11 +227,10 @@ fun RoutingPage(
         topBar = {
             AdaptiveTopAppBar(
                 title = stringResource(R.string.routing_title),
-                isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 actions = {
                     NavigationIcon(
-                        onClick = { guardEditor { openRule(null) } },
+                        onClick = { if (!showRuleEditor) openRule(null) },
                         symbol = MiuixIcons.Symbol.Add,
                         contentDescription = stringResource(R.string.routing_add_rule),
                     )
@@ -265,19 +273,20 @@ fun RoutingPage(
         val contentPadding = pageContentPaddingWithCutout(innerPadding, padding)
         val listPadding = pageListPadding(contentPadding)
         val lazyListState = rememberLazyListState()
-        val preview = rememberReorderPreview(rules, { it.id }) { ids ->
+        val preview = rememberReorderPreview(
+            rules,
+            { it.id },
+            itemIndexOffset = RouteRuleListHeaderItemCount,
+        ) { ids ->
             updateAppState { state ->
                 state.copy(routeRules = state.routeRules.reorderByIds(ids, { it.id }))
             }
             true
         }
-        val reorderableLazyListState = rememberAsteriskReorderableLazyListState(
+        val reorderableLazyListState = rememberReorderableLazyListState(
             lazyListState = lazyListState,
-            itemCount = rules.size,
-            itemIndexOffset = RouteRuleListHeaderItemCount,
             scrollThresholdPadding = listPadding,
-            onMove = preview.onMove,
-        )
+        ) { from, to -> preview.onMove(from.index, to.index) }
 
         val showInlineEditor = useInlineEditor && showRuleEditor
         InlineEditorLayout(
@@ -310,7 +319,7 @@ fun RoutingPage(
                         items = preview.items,
                         key = { _, rule -> rule.id },
                     ) { index, rule ->
-                        ReorderableItem(reorderableLazyListState.reorderableState, key = rule.id) { isDragging ->
+                        ReorderableItem(reorderableLazyListState, key = rule.id) { isDragging ->
                             RouteRuleCard(
                                 rule = rule,
                                 outboundLabel = outboundLabels[rule.outboundTag] ?: rule.outboundTag,
@@ -318,9 +327,7 @@ fun RoutingPage(
                                 dragModifier = Modifier.longPressReorderDragHandle(
                                     scope = this,
                                     enabled = rules.size > 1,
-                                    state = reorderableLazyListState,
-                                    onDragStarted = preview.onDragStarted,
-                                    onDragStopped = preview.onDragStopped,
+                                    preview = preview,
                                 ),
                                 onToggle = { enabled ->
                                     updateAppState { state ->
@@ -331,11 +338,7 @@ fun RoutingPage(
                                         )
                                     }
                                 },
-                                onEdit = {
-                                    guardEditor {
-                                        stateStore.state.value.routeRules.firstOrNull { it.id == rule.id }?.let(::openRule)
-                                    }
-                                },
+                                onEdit = { requestRuleSwitch(rule) },
                                 onDelete = { requestRouteDeletion(rule) },
                                 editEnabled = !showRuleEditor || (useInlineEditor && editingRule?.id != rule.id),
                                 editing = showInlineEditor && editingRule?.id == rule.id,
@@ -365,6 +368,20 @@ fun RoutingPage(
         )
     }
 
+    pendingRuleSwitchId?.let { targetId ->
+        WarningConfirmDialog(
+            show = true,
+            title = stringResource(R.string.editor_switch_unsaved_title),
+            summary = stringResource(R.string.editor_switch_unsaved_message),
+            dismissText = stringResource(R.string.editor_switch_cancel),
+            confirmText = stringResource(R.string.editor_switch_discard),
+            onDismissRequest = { pendingRuleSwitchId = null },
+            onConfirm = {
+                pendingRuleSwitchId = null
+                stateStore.state.value.routeRules.firstOrNull { it.id == targetId }?.let(::openRule)
+            },
+        )
+    }
     pendingRouteDeletion?.let { rule ->
         DeleteConfirmationDialog(
             show = true,

@@ -10,7 +10,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -26,18 +25,13 @@ import features.proxy.app.model.pruneProxyAppListSelectedApps
 import features.proxy.app.model.sortedForProxyAppListRefresh
 import features.proxy.app.model.toAndroidUserSpace
 import features.proxy.app.model.toUserSpaceTabs
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import system.AndroidPackageProvider
 import system.AndroidUserSpaceProvider
 import system.user.AndroidUserSpace
 import ui.feedback.AndroidToastTipNotifier
-
-@Composable
-internal fun rememberProxyAppListPageState(): ProxyAppListPageState {
-    return remember { ProxyAppListPageState() }
-}
+import kotlin.time.Duration.Companion.milliseconds
 
 @Stable
 internal class ProxyAppListPageState {
@@ -70,6 +64,7 @@ internal fun ProxyAppListPageEffects(
     selectedApps: List<String>,
     selectedAppKeys: Set<String>,
     isVpnServiceMode: Boolean,
+    vpnServiceUserId: Int?,
     selfPackageName: String,
     selectedUserIndex: Int,
     userTabIds: List<Int>,
@@ -83,12 +78,19 @@ internal fun ProxyAppListPageEffects(
     ProxyAppListPreparedDataEffect(
         pageState = pageState,
         selectedAppKeys = selectedAppKeys,
+        isVpnServiceMode = isVpnServiceMode,
+        vpnServiceUserId = vpnServiceUserId,
     )
     ProxyAppListPagerEffect(
         pageState = pageState,
         selectedUserIndex = selectedUserIndex,
         userTabIds = userTabIds,
         userPagerState = userPagerState,
+    )
+    ProxyAppListUserSpaceEffect(
+        pageState = pageState,
+        isVpnServiceMode = isVpnServiceMode,
+        userSpaces = userSpaces,
     )
     ProxyAppListPackageEffect(
         pageState = pageState,
@@ -97,7 +99,6 @@ internal fun ProxyAppListPageEffects(
         isVpnServiceMode = isVpnServiceMode,
         selfPackageName = selfPackageName,
         packageCatalog = packageCatalog,
-        userSpaces = userSpaces,
         tipNotifier = tipNotifier,
         onSelectedAppsPruned = onSelectedAppsPruned,
     )
@@ -131,16 +132,21 @@ private fun ProxyAppListSearchEffect(
 private fun ProxyAppListPreparedDataEffect(
     pageState: ProxyAppListPageState,
     selectedAppKeys: Set<String>,
+    isVpnServiceMode: Boolean,
+    vpnServiceUserId: Int?,
 ) {
     LaunchedEffect(
         pageState.userSpaces,
         pageState.appPackages,
         pageState.debouncedSearchValue,
+        isVpnServiceMode,
+        vpnServiceUserId,
     ) {
         pageState.preparedAppListData = prepareProxyAppListData(
             userSpaces = pageState.userSpaces,
             appPackages = pageState.appPackages,
             searchValue = pageState.debouncedSearchValue,
+            fixedUserId = if (isVpnServiceMode) vpnServiceUserId else null,
         )
     }
 
@@ -186,6 +192,33 @@ private fun ProxyAppListPagerEffect(
 }
 
 @Composable
+private fun ProxyAppListUserSpaceEffect(
+    pageState: ProxyAppListPageState,
+    isVpnServiceMode: Boolean,
+    userSpaces: AndroidUserSpaceProvider,
+) {
+    LaunchedEffect(isVpnServiceMode) {
+        val fallbackCurrentUser = userSpaces.fallbackCurrentUserSpace()
+
+        if (isVpnServiceMode) {
+            pageState.userSpaces = listOf(fallbackCurrentUser)
+            pageState.selectedUserId = fallbackCurrentUser.id
+            return@LaunchedEffect
+        }
+
+        val loadedUsers = loadProxyAppListUserSpaces(
+            userSpaces = userSpaces,
+            fallbackCurrentUser = fallbackCurrentUser,
+        )
+        val loadedUserIds = loadedUsers.map { user -> user.id }
+        pageState.userSpaces = loadedUsers
+        if (pageState.selectedUserId == null || pageState.selectedUserId !in loadedUserIds) {
+            pageState.selectedUserId = loadedUsers.first().id
+        }
+    }
+}
+
+@Composable
 private fun ProxyAppListPackageEffect(
     pageState: ProxyAppListPageState,
     selectedApps: List<String>,
@@ -193,7 +226,6 @@ private fun ProxyAppListPackageEffect(
     isVpnServiceMode: Boolean,
     selfPackageName: String,
     packageCatalog: AndroidPackageProvider,
-    userSpaces: AndroidUserSpaceProvider,
     tipNotifier: AndroidToastTipNotifier,
     onSelectedAppsPruned: (previousSelection: List<String>, prunedSelection: List<String>) -> Unit,
 ) {
@@ -212,16 +244,9 @@ private fun ProxyAppListPackageEffect(
         pageState.loadingApps = true
         try {
             withFrameNanos { }
-            val current = userSpaces.fallbackCurrentUserSpace()
-            val users = if (isVpnServiceMode) listOf(current) else loadProxyAppListUserSpaces(userSpaces, current)
-            val rootUserIds = if (isVpnServiceMode) null else users.map { it.id }
-            pageState.userSpaces = users
-            if (users.none { it.id == pageState.selectedUserId }) {
-                pageState.selectedUserId = users.first().id
-            }
             val loadedPackages = packageCatalog.loadProxyAppListPackages(
                 showSystemApps = pageState.showSystemApps,
-                rootUserIds = rootUserIds,
+                currentUserOnly = isVpnServiceMode,
                 excludedPackageName = selfPackageName,
             )
             val installedPackages = if (pageState.showSystemApps || selectedApps.isEmpty()) {
@@ -229,7 +254,7 @@ private fun ProxyAppListPackageEffect(
             } else {
                 packageCatalog.loadProxyAppListPackages(
                     showSystemApps = true,
-                    rootUserIds = rootUserIds,
+                    currentUserOnly = isVpnServiceMode,
                     excludedPackageName = selfPackageName,
                 )
             }
@@ -267,7 +292,15 @@ private suspend fun loadProxyAppListUserSpaces(
     userSpaces: AndroidUserSpaceProvider,
     fallbackCurrentUser: AndroidUserSpace,
 ): List<AndroidUserSpace> {
-    val users = runCatching { userSpaces.listAndroidUsers() }.getOrNull()
-    if (!users.isNullOrEmpty()) return users.map { it.toAndroidUserSpace() }
-    return userSpaces.listAndroidUserSpaces().ifEmpty { listOf(fallbackCurrentUser) }
+    return runCatching {
+        userSpaces.listAndroidUsers().map { user -> user.toAndroidUserSpace() }
+    }.getOrElse {
+        runCatching {
+            userSpaces.listAndroidUserSpaces()
+        }.getOrElse {
+            listOf(fallbackCurrentUser)
+        }
+    }.ifEmpty {
+        listOf(fallbackCurrentUser)
+    }
 }

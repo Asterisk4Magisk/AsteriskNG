@@ -34,7 +34,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.LocalAppServices
 import app.LocalAppStateStore
-import app.LocalIsWideScreen
 import app.LocalNavigator
 import app.LocalUpdateAppState
 import app.ProxyServerState
@@ -60,6 +59,7 @@ import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import ui.components.DeleteConfirmationDialog
 import ui.feedback.AndroidToastTipNotifier
+import ui.layout.LocalAdaptiveWindow
 import ui.layout.PageGap
 import ui.layout.PageScaffold
 import ui.layout.PageWidth
@@ -99,7 +99,6 @@ internal fun ProxyServerListContent(
     topBarPadding: PaddingValues = PaddingValues(0.dp),
     extraActions: @Composable () -> Unit = {},
 ) {
-    val isWideScreen = LocalIsWideScreen.current
     val topAppBarScrollBehavior = MiuixScrollBehavior()
     val stateStore = LocalAppStateStore.current
     val proxyListState by stateStore.collectProxyServerListState()
@@ -133,7 +132,7 @@ internal fun ProxyServerListContent(
     val unknownGroupName = stringResource(R.string.common_unknown_group)
     val messages = proxyServerListMessages()
     val listLayout = if (navigator == null) ProxyServerListLayoutDouble else proxyListState.proxyServerListLayout
-    val preferredColumns = listLayout.resolvedProxyServerListColumns(isWideScreen)
+    val preferredColumns = listLayout.resolvedProxyServerListColumns(LocalAdaptiveWindow.current.supportsWideContent)
     val testingServers = remember { mutableStateMapOf<Int, Job>() }
 
     fun runProxyServiceOperation(operation: suspend () -> Unit) {
@@ -186,6 +185,7 @@ internal fun ProxyServerListContent(
             showSingleResult = showSingleResult,
             scope = appScope,
             stateStore = stateStore,
+            updateAppState = updateAppState,
             proxyLatencyTester = proxyLatencyTester,
             tipNotifier = tipNotifier,
             noTestableServersMessage = messages.noTestableServers,
@@ -292,9 +292,13 @@ internal fun ProxyServerListContent(
         onSelectedGroupIdChange = { selectedGroupId = it },
     )
 
-    val groupState = remember(proxyListState, selectedGroupId, searchValue, allGroupName, defaultGroupName) {
-        proxyServerListGroups(proxyListState, selectedGroupId, searchValue, allGroupName, defaultGroupName)
-    }
+    val groupState = proxyServerListGroups(
+        state = proxyListState,
+        selectedGroupId = selectedGroupId,
+        searchValue = searchValue,
+        allGroupName = allGroupName,
+        defaultGroupName = defaultGroupName,
+    )
     val itemTextFormatter = rememberProxyServerListItemTextFormatter(
         groupNames = groupState.groupNames,
         unknownGroupName = unknownGroupName,
@@ -394,7 +398,6 @@ internal fun ProxyServerListContent(
         topBar = {
             ProxyServerListTopBar(
                 contentWidth = pageWidth,
-                isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 searchValue = searchValue,
                 onSearchValueChange = { searchValue = it },
@@ -425,7 +428,6 @@ internal fun ProxyServerListContent(
             contentPadding = contentPadding,
             bottomExtra = if (proxyServiceUseCase == null) PageGap else ProxyServerListFloatingToolbarReservedBottomPadding,
         )
-        val dragScrollThresholdBottomPadding = pageListPadding(contentPadding).calculateBottomPadding()
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val direction = LocalLayoutDirection.current
@@ -452,7 +454,6 @@ internal fun ProxyServerListContent(
                     itemTextFormatter = itemTextFormatter,
                     topAppBarScrollBehavior = topAppBarScrollBehavior,
                     listPadding = listPadding,
-                    dragScrollThresholdBottomPadding = dragScrollThresholdBottomPadding,
                     contentPadding = contentPadding,
                     stateStore = stateStore,
                     updateAppState = updateAppState,

@@ -18,7 +18,7 @@ class Navigator(
      */
     fun push(key: NavKey) {
         // Repeated taps must not create duplicate keys in the navigation host.
-        if (key !in backStack) {
+        if (backStack.lastOrNull() != key) {
             backStack.add(key)
         }
     }
@@ -62,14 +62,9 @@ class Navigator(
         ensureChannel(requestKey).resetReplayCache()
     }
 
-    internal var editorGuard: ((() -> Unit) -> Unit)? = null
-
     internal fun selectMainPage(select: () -> Unit) {
-        val navigate = {
-            while (backStack.size > 1) pop()
-            select()
-        }
-        editorGuard?.invoke(navigate) ?: navigate()
+        while (backStack.size > 1) pop()
+        select()
     }
 
     fun current() = backStack.lastOrNull()

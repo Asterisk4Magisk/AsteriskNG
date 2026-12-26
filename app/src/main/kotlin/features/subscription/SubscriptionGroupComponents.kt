@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -46,7 +45,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,6 +78,7 @@ import ui.components.AsteriskNoWrapTextField
 import ui.components.DeferredDropdownPreference
 import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
+import ui.components.SelectableCard
 import ui.components.WarningConfirmDialog
 import ui.components.animateDraggedCardLift
 import ui.components.draggedCardLift
@@ -223,6 +222,7 @@ internal fun SubscriptionGroupEditorDialog(
                 enabled = true,
             )
         onSave(savedGroup, group == null)
+        onDismissRequest()
     }
 
     val canSave = isValidSubscriptionIntervalInput(interval) &&
@@ -589,13 +589,15 @@ internal fun SubscriptionGroupCard(
     val defaultGroupName = stringResource(R.string.subscription_default_group)
     val dragLift = animateDraggedCardLift(isDragging, label = "subscriptionGroupDrag")
 
-    Card(
+    SelectableCard(
+        selected = editing,
+        enabled = editEnabled,
+        onClick = onEdit,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
             .draggedCardLift(dragLift)
-            .then(dragModifier)
-            .selectable(selected = editing, enabled = editEnabled, role = Role.Button, onClick = onEdit),
+            .then(dragModifier),
         insideMargin = PaddingValues(16.dp),
     ) {
         Row(
@@ -613,7 +615,7 @@ internal fun SubscriptionGroupCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = stringResource(R.string.subscription_source_count).formatTemplate(
+                    text = stringResource(R.string.subscription_group_summary).formatTemplate(
                         "source" to (remember(group.url) { runCatching { java.net.URI(group.url).host }.getOrNull() }
                             ?: stringResource(if (group.url.isBlank()) R.string.subscription_manual_group
                                 else R.string.subscription_group_list_title)),

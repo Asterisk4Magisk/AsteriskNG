@@ -52,7 +52,7 @@ internal fun BackNavigationIcon(
     NavigationIcon(
         onClick = onClick,
         symbol = MiuixIcons.Symbol.Back,
-        contentDescription = stringResource(R.string.common_go_back),
+        contentDescription = stringResource(R.string.common_back),
         modifier = modifier,
     )
 }

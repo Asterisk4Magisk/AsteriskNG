@@ -31,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalContext
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.currentCompositionLocalContext
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -288,9 +287,9 @@ fun pageListPadding(
 @Composable
 fun AdaptiveTopAppBar(
     title: String,
-    isWideScreen: Boolean,
     scrollBehavior: ScrollBehavior,
     modifier: Modifier = Modifier,
+    forceCompact: Boolean = false,
     subtitle: String = "",
     backgroundColor: Color = MiuixTheme.colorScheme.surface,
     navigationIcon: @Composable () -> Unit = {},
@@ -298,30 +297,26 @@ fun AdaptiveTopAppBar(
     bottomContent: @Composable () -> Unit = {},
 ) {
     val backdrop = LocalPageTopBar.current?.backdrop
-    val expandable = !isWideScreen && !LocalRailHandlesHorizontalInsets.current
+    val compact = forceCompact || LocalAdaptiveWindow.current.supportsWideContent
+    val expandable = !compact && !LocalRailHandlesHorizontalInsets.current
     // The compact bar's blur band includes system insets already consumed by the host sheet.
-    val scrolled by remember(scrollBehavior) {
-        derivedStateOf {
-            val state = scrollBehavior.state
-            minOf(state.contentOffset, state.heightOffset, state.overscrollOffset) < -1f
-        }
-    }
     val barBounds = if (expandable) Modifier else Modifier.clipToBounds()
     GlassTopAppBar(
         title = title,
         subtitle = subtitle,
-        isContentScrolled = scrolled,
+        // Keep the buttons floating even while the large title is expanded.
+        isContentScrolled = true,
         modifier = barBounds.background(backgroundColor),
         contentModifier = modifier,
         expandable = expandable,
-        defaultWindowInsetsPadding = !isWideScreen,
+        defaultWindowInsetsPadding = !compact,
         backdrop = backdrop,
         progressiveBlur = backdrop != null,
         scrollBehavior = scrollBehavior,
         navigationIcon = navigationIcon,
         actions = {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 content = actions,
             )
