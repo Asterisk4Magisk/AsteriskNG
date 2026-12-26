@@ -180,7 +180,7 @@ private fun SettingsContent(
         val useTwoColumns = availableWidth >= 720.dp && canShowTwoColumns()
         val activeGridState = if (useTwoColumns) wideGridState else gridState
         val sections = SettingsPageSections().apply {
-            settingsSection("settings_general") {
+            settingsSection("settings_general", SettingsColumn.Start) {
                 SettingsGeneralSection(
                     onOpenGroupManagement = { navigator.push(Route.SubscriptionGroupList) },
                     onOpenResourceManagement = { navigator.push(Route.ResourceManagement) },
@@ -203,7 +203,7 @@ private fun SettingsContent(
                     },
                 )
             }
-            settingsSection("settings_run_mode") {
+            settingsSection("settings_run_mode", SettingsColumn.End) {
                 SettingsAdvancedSection(
                     enableBroadcastControl = appState.enableBroadcastControl,
                     enableIpv6 = appState.enableIpv6,
@@ -255,7 +255,7 @@ private fun SettingsContent(
                     },
                 )
             }
-            settingsSection("settings_proxy") {
+            settingsSection("settings_proxy", SettingsColumn.End) {
                 SettingsProxyModeSections(
                     runMode = appState.runMode,
                     localProxySettingsSummary = localProxySettingsSummary,
@@ -386,7 +386,7 @@ private fun SettingsContent(
                     onOpenPrivateAddresses = { sheetState.openPrivateAddresses(appState) },
                 )
             }
-            settingsSection("settings_privacy") {
+            settingsSection("settings_privacy", SettingsColumn.Start) {
                 SettingsPrivacySection(
                     hideRecentTasks = appState.hideRecentTasks,
                     onHideRecentTasksChange = { hidden -> updateAppState { it.copy(hideRecentTasks = hidden) } },
@@ -396,8 +396,7 @@ private fun SettingsContent(
                     onHideLauncherIconChange = { hidden -> updateAppState { it.copy(hideLauncherIcon = hidden) } },
                 )
             }
-            // Keep appearance directly above backup when the wide layout balances its columns.
-            settingsSection("settings_appearance_and_backup") {
+            settingsSection("settings_appearance", SettingsColumn.Start) {
                 SettingsAppearanceSection(
                     colorModeOptions = colorModeOptions,
                     colorMode = appState.colorMode,
@@ -418,6 +417,8 @@ private fun SettingsContent(
                         updateAppState { state -> state.copy(enableDeletionConfirmation = enabled) }
                     },
                 )
+            }
+            settingsSection("settings_backup_restore", SettingsColumn.End) {
                 SettingsBackupRestoreSection(
                     onBackupUserData = {
                         if (!backupRestoreInProgress) {
@@ -460,7 +461,7 @@ private fun SettingsContent(
                     },
                 )
             }
-            settingsSection("settings_logs") {
+            settingsSection("settings_logs", SettingsColumn.End) {
                 SettingsLogsSection(
                     enableAccessLog = appState.enableAccessLog,
                     onOpenCoreLogs = { navigator.push(Route.CoreLogs) },
@@ -468,7 +469,7 @@ private fun SettingsContent(
                     onOpenLogcatLogs = { navigator.push(Route.LogcatLogs) },
                 )
             }
-            settingsSection("settings_about") {
+            settingsSection("settings_about", SettingsColumn.End) {
                 SettingsAboutSection(
                     onOpenAbout = { navigator.push(Route.About) },
                     onOpenLicenses = { navigator.push(Route.License) },

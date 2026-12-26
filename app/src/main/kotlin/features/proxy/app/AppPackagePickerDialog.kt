@@ -3,20 +3,26 @@
 
 package features.proxy.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -42,41 +48,30 @@ import ui.components.IconDropdownMenuEntry
 import ui.components.NavigationIcon
 import ui.components.PageSearchBar
 import ui.layout.AdaptiveTopAppBar
+import ui.layout.LocalAdaptiveWindow
+import ui.layout.LocalRailHandlesHorizontalInsets
+import ui.layout.LocalSheetHandlesHorizontalInsets
 import ui.layout.PageScaffold
+import ui.layout.PageWidth
+import ui.layout.SinglePaneWidth
+import ui.layout.avoidFold
+import ui.layout.canShowTwoColumns
 import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageListPadding
+import ui.layout.rememberAdaptiveWindow
+import ui.layout.singleColumnPageWidth
 
-/**
- * Header action that lets a [ui.components.StringListEditor] holding Android package names be
- * maintained by checking installed apps. Values that are not installed packages stay untouched.
- */
 @Composable
-internal fun AppPackagePickerAction(
-    values: List<String>,
-    excludeSelf: Boolean = false,
-    onValuesChange: (List<String>) -> Unit,
-) {
-    var showPicker by rememberSaveable { mutableStateOf(false) }
+internal fun AppPackagePickerAction(onClick: () -> Unit) {
     IconButton(
         modifier = Modifier.size(38.dp),
-        onClick = { showPicker = true },
+        onClick = onClick,
     ) {
         Icon(
             modifier = Modifier.size(20.dp),
             painter = rememberSymbolPainter(MiuixIcons.Symbol.GridView),
             contentDescription = stringResource(R.string.proxy_app_list_pick_installed_apps),
             tint = MiuixTheme.colorScheme.onSurface,
-        )
-    }
-    if (showPicker) {
-        AppPackagePickerDialog(
-            initialValues = values,
-            excludedPackageName = if (excludeSelf) LocalContext.current.applicationContext.packageName else "",
-            onDismissRequest = { showPicker = false },
-            onConfirm = { nextValues ->
-                showPicker = false
-                onValuesChange(nextValues)
-            },
         )
     }
 }
@@ -125,13 +120,11 @@ internal fun AppPackagePickerDialog(
         if (query.isEmpty()) apps else apps.filter { it.matchesSearch(query) }
     }
 
-    Dialog(
-        onDismissRequest = onDismissRequest,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
-    ) {
+    val selectedNames = remember(selectedPackages) { selectedPackages.toSet() }
+    AppPickerWindow(onDismissRequest) { wide ->
+        val selectedApps = if (wide) {
+            remember(apps, selectedNames) { apps.filter { it.packageName in selectedNames } }
+        } else null
         val topAppBarScrollBehavior = MiuixScrollBehavior()
         PageScaffold(
             topBar = {
@@ -161,28 +154,34 @@ internal fun AppPackagePickerDialog(
                         )
                     },
                     bottomContent = {
-                        PageSearchBar(
-                            searchValue = searchQuery,
-                            onSearchValueChange = { searchQuery = it },
-                            label = stringResource(R.string.proxy_app_list_search_label),
-                        )
+                        Box(Modifier.singleColumnPageWidth()) {
+                            PageSearchBar(
+                                searchValue = searchQuery,
+                                onSearchValueChange = { searchQuery = it },
+                                label = stringResource(R.string.proxy_app_list_search_label),
+                            )
+                        }
                     },
                 )
             },
         ) { innerPadding ->
-            val contentPadding = pageContentPaddingWithCutout(innerPadding, PaddingValues())
+            val contentPadding = if (LocalAdaptiveWindow.current.supportsWideContent) {
+                innerPadding
+            } else {
+                pageContentPaddingWithCutout(innerPadding, PaddingValues())
+            }
             Box(Modifier.fillMaxSize()) {
-                AppPackageList(
+                AppPackageLists(
                     apps = visibleApps,
+                    selectedApps = selectedApps,
                     key = AppPackageEntry::packageName,
                     contentPadding = contentPadding,
-                    modifier = Modifier.fillMaxSize(),
                     scrollBehavior = topAppBarScrollBehavior,
                     showEmpty = !loading,
                 ) { app ->
                     ProxyAppListItemCard(
                         app = app,
-                        checked = app.packageName in selectedPackages,
+                        checked = app.packageName in selectedNames,
                         enabled = true,
                         onCheckedChange = { checked ->
                             selectedPackages = togglePickedPackage(selectedPackages, app.packageName, checked)
@@ -192,6 +191,42 @@ internal fun AppPackagePickerDialog(
                 if (loading && apps.isEmpty()) {
                     ProxyAppListLoadingState(Modifier.fillMaxSize().padding(pageListPadding(contentPadding)))
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppPickerWindow(
+    onDismissRequest: () -> Unit,
+    content: @Composable (wide: Boolean) -> Unit,
+) {
+    // The dialog has its own window, independent of the navigation rail and editor pane.
+    val window = rememberAdaptiveWindow()
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
+    ) {
+        CompositionLocalProvider(
+            LocalAdaptiveWindow provides window,
+            LocalRailHandlesHorizontalInsets provides false,
+            LocalSheetHandlesHorizontalInsets provides window.supportsWideContent,
+        ) {
+            val wide = canShowTwoColumns()
+            Box(Modifier.fillMaxSize().avoidFold(window), contentAlignment = Alignment.Center) {
+                val panel = if (window.supportsWideContent) {
+                    Modifier
+                        .safeDrawingPadding()
+                        .padding(24.dp)
+                        .widthIn(max = if (wide) PageWidth else SinglePaneWidth)
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(MiuixTheme.colorScheme.surface)
+                        .padding(top = 8.dp)
+                } else Modifier
+                Box(panel.fillMaxSize()) { content(wide) }
             }
         }
     }

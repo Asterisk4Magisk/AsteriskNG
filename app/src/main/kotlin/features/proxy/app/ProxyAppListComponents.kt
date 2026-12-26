@@ -9,10 +9,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -73,6 +75,7 @@ import ui.layout.LocalPageBackdrop
 import ui.layout.PageGap
 import ui.layout.PageNotice
 import ui.layout.PageScrollBar
+import ui.layout.SinglePaneWidth
 import ui.layout.pageListPadding
 import ui.layout.pageScrollModifiers
 
@@ -173,7 +176,44 @@ internal fun ProxyAppListModeMenu(
 }
 
 @Composable
-internal fun <T> AppPackageList(
+internal fun <T> AppPackageLists(
+    apps: List<T>,
+    selectedApps: List<T>?,
+    key: (T) -> String,
+    contentPadding: PaddingValues,
+    scrollBehavior: ScrollBehavior,
+    showEmpty: Boolean = true,
+    itemContent: @Composable (T) -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val showSelected = maxWidth >= SinglePaneWidth
+        Row(Modifier.fillMaxSize()) {
+            AppPackageList(
+                apps = apps,
+                key = key,
+                contentPadding = contentPadding,
+                scrollBehavior = scrollBehavior,
+                modifier = Modifier.weight(1.15f).fillMaxHeight(),
+                showEmpty = showEmpty,
+                itemContent = itemContent,
+            )
+            if (selectedApps != null && showSelected) {
+                AppPackageList(
+                    apps = selectedApps,
+                    key = key,
+                    contentPadding = contentPadding,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    title = stringResource(R.string.proxy_app_list_selected_apps, selectedApps.size),
+                    showEmpty = showEmpty,
+                    itemContent = itemContent,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun <T> AppPackageList(
     apps: List<T>,
     key: (T) -> String,
     contentPadding: PaddingValues,

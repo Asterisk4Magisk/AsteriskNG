@@ -4,20 +4,15 @@
 package features.routing
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -35,13 +30,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import app.DefaultRouteOutboundTag
 import app.R
@@ -50,6 +42,7 @@ import engine.network.isPortList
 import engine.xray.isValidXrayExternalDomainRule
 import engine.xray.isXrayExternalDomainRuleCandidate
 import features.proxy.app.AppPackagePickerAction
+import features.proxy.app.AppPackagePickerDialog
 import features.routing.model.RouteRule
 import features.routing.model.RouteRuleNetwork
 import kotlinx.coroutines.flow.drop
@@ -60,14 +53,13 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Switch
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.CallOutMenu
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import ui.components.AdaptiveBottomSheet
+import ui.components.AdaptiveEditor
 import ui.components.AnimatedFieldMessage
 import ui.components.DropdownPreference
 import ui.components.IconDropdownMenu
@@ -78,8 +70,6 @@ import ui.components.StringListStatusText
 import ui.components.animateDraggedCardLift
 import ui.components.draggedCardLift
 import ui.components.sheetBottomInsetPadding
-import ui.layout.EditorEntryTransition
-import ui.layout.InlineEditorPane
 import ui.layout.PageGap
 import utils.toTrimmedNonEmptyDistinctList
 
@@ -226,6 +216,7 @@ internal fun RouteRuleEditor(
     var pendingDomains by remember(editorSession) { mutableStateOf(false) }
     var pendingIps by remember(editorSession) { mutableStateOf(false) }
     var pendingProcess by remember(editorSession) { mutableStateOf(false) }
+    var showAppPicker by remember(editorSession) { mutableStateOf(false) }
     val dirty = remarks != (initialRule?.remarks ?: newRuleName) ||
         domains != initialRule?.domain.orEmpty() ||
         ips != initialRule?.ip.orEmpty() || process != initialRule?.process.orEmpty() ||
@@ -254,12 +245,6 @@ internal fun RouteRuleEditor(
     }
 
     val title = stringResource(if (initialRule == null) R.string.routing_add_rule else R.string.routing_edit_rule)
-    val cancel: @Composable () -> Unit = {
-        TextButton(text = stringResource(R.string.common_cancel), onClick = onDismissRequest)
-    }
-    val save: @Composable () -> Unit = {
-        TextButton(text = stringResource(R.string.common_save), onClick = saveRule, enabled = canSave)
-    }
     val inlineFormState = remember(editorSession) { LazyListState() }
     val sheetFormState = remember(editorSession) { LazyListState() }
     val formState = if (inline) inlineFormState else sheetFormState
@@ -276,9 +261,6 @@ internal fun RouteRuleEditor(
         LazyColumn(
             state = formState,
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = if (inline) {
-                PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp)
-            } else PaddingValues(),
         ) {
             item {
                 RouteRuleEditorContent(
@@ -296,6 +278,7 @@ internal fun RouteRuleEditor(
                     onDomainsChange = { domains = it },
                     onIpsChange = { ips = it },
                     onProcessChange = { process = it },
+                    onPickApps = { showAppPicker = true },
                     onPortsChange = { ports = it },
                     onProtocolChange = { protocol = it },
                     onNetworkChange = { network = it },
@@ -311,69 +294,30 @@ internal fun RouteRuleEditor(
         }
     }
     val form = remember(editorSession) { movableContentOf { formContent.value() } }
-    if (inline) {
-        BackHandler(enabled = show, onBack = onDismissRequest)
-        InlineEditorPane(show = show, modifier = modifier) {
-            EditorEntryTransition(selectedId = editorSession, animateChanges = show) {
-                Column(
-                    modifier = Modifier.fillMaxSize()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MiuixTheme.colorScheme.surface),
-                ) {
-                    RouteRuleEditorHeader(title = title, startAction = cancel, endAction = save)
-                    Box(Modifier.weight(1f)) { form() }
-                }
-            }
-        }
-    } else {
-        AdaptiveBottomSheet(
-            show = show,
-            title = title,
-            onDismissRequest = onDismissRequest,
-            onSave = saveRule,
-            saveEnabled = canSave,
-            content = form,
-        )
-    }
-}
+    if (inline) BackHandler(enabled = show, onBack = onDismissRequest)
+    AdaptiveEditor(
+        show = show,
+        inline = inline,
+        selectedId = editorSession,
+        title = title,
+        onDismissRequest = onDismissRequest,
+        onSave = saveRule,
+        saveEnabled = canSave,
+        modifier = modifier,
+        content = form,
+    )
 
-@Composable
-private fun RouteRuleEditorHeader(
-    title: String,
-    startAction: @Composable () -> Unit,
-    endAction: @Composable () -> Unit,
-) {
-    Layout(
-        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 12.dp),
-        content = {
-            Box { startAction() }
-            Text(
-                text = title,
-                fontSize = MiuixTheme.textStyles.title4.fontSize,
-                fontWeight = FontWeight.Medium,
-                color = MiuixTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Box { endAction() }
-        },
-    ) { measurables, constraints ->
-        val width = constraints.maxWidth
-        val actionConstraints = constraints.copy(minWidth = 0, minHeight = 0, maxWidth = width / 3)
-        val start = measurables[0].measure(actionConstraints)
-        val end = measurables[2].measure(actionConstraints)
-        // Reserve the same space on both sides, regardless of the action labels' widths.
-        val sideWidth = maxOf(start.width, end.width) + 8.dp.roundToPx()
-        val heading = measurables[1].measure(
-            actionConstraints.copy(maxWidth = (width - 2 * sideWidth).coerceAtLeast(0)),
+    // Keep the picker alive when the form moves between a sheet and the side pane.
+    if (show && showAppPicker) {
+        AppPackagePickerDialog(
+            initialValues = process,
+            excludedPackageName = LocalContext.current.applicationContext.packageName,
+            onDismissRequest = { showAppPicker = false },
+            onConfirm = {
+                process = it
+                showAppPicker = false
+            },
         )
-        val height = constraints.constrainHeight(maxOf(start.height, heading.height, end.height))
-        layout(width, height) {
-            start.placeRelative(0, (height - start.height) / 2)
-            heading.placeRelative((width - heading.width) / 2, (height - heading.height) / 2)
-            end.placeRelative(width - end.width, (height - end.height) / 2)
-        }
     }
 }
 
@@ -393,6 +337,7 @@ private fun RouteRuleEditorContent(
     onDomainsChange: (List<String>) -> Unit,
     onIpsChange: (List<String>) -> Unit,
     onProcessChange: (List<String>) -> Unit,
+    onPickApps: () -> Unit,
     onPortsChange: (String) -> Unit,
     onProtocolChange: (String) -> Unit,
     onNetworkChange: (RouteRuleNetwork) -> Unit,
@@ -446,13 +391,7 @@ private fun RouteRuleEditorContent(
             onPendingChange = onPendingProcessChange,
             validateInput = { routeProcessInputError(it, processInvalidMessage) },
             modifier = Modifier.padding(bottom = 12.dp),
-            headerActions = {
-                AppPackagePickerAction(
-                    values = process,
-                    excludeSelf = true,
-                    onValuesChange = onProcessChange,
-                )
-            },
+            headerActions = { AppPackagePickerAction(onClick = onPickApps) },
         )
         TextField(
             state = rememberTextFieldState(initialText = ports),

@@ -7,11 +7,8 @@ import android.content.pm.PackageManager
 import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -284,7 +281,6 @@ fun ProxyAppListPage(
                                         tipNotifier.show(scanNoMatchTemplate.formatTemplate("scanned" to 0))
                                     }
                                 } else {
-                                    val snapshotMode = currentMode
                                     pageState.scanProgress = ScanProgressState(
                                         total = snapshot.size,
                                         scanned = 0,
@@ -323,8 +319,8 @@ fun ProxyAppListPage(
                                             }
                                             val finalKeys = expandSelectionToSharedUids(finalMatched.map { it.key }, appSelectionKeyGroups)
                                             updateAppState { state ->
-                                                if (state.proxyAppListMode != snapshotMode) return@updateAppState state
-                                                val nextSelection = when (snapshotMode) {
+                                                if (state.proxyAppListMode != currentMode) return@updateAppState state
+                                                val nextSelection = when (currentMode) {
                                                     ProxyAppListModeBlacklist -> mergeSelectedAppsForScan(
                                                         current = state.proxyAppListSelectedApps,
                                                         matched = finalKeys,
@@ -609,40 +605,23 @@ private fun ProxyAppListUserPage(
     val visibleApps = userId?.let { id ->
         pageState.preparedAppListData.visibleItemsByUser[id]
     }.orEmpty()
-    val appRow: @Composable (ProxyAppListItem) -> Unit = { item ->
+    val selectedApps = if (wide) {
+        val allApps = pageState.preparedAppListData.allItemsByUser[userId].orEmpty()
+        remember(allApps, selectedAppKeys) { allApps.filter { it.isSelected(selectedAppKeys) } }
+    } else null
+    AppPackageLists(
+        apps = visibleApps,
+        selectedApps = selectedApps,
+        key = ProxyAppListItem::key,
+        contentPadding = contentPadding,
+        scrollBehavior = scrollBehavior,
+    ) { item ->
         ProxyAppListItemCard(
             app = item.app,
             checked = item.isSelected(selectedAppKeys),
             enabled = modeIndex != ProxyAppListGlobalModeIndex,
             onCheckedChange = { onAppCheckedChange(item, it) },
         )
-    }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val showSelected = wide && maxWidth >= SinglePaneWidth
-        Row(Modifier.fillMaxSize()) {
-            AppPackageList(
-                apps = visibleApps,
-                key = ProxyAppListItem::key,
-                contentPadding = contentPadding,
-                scrollBehavior = scrollBehavior,
-                modifier = Modifier.weight(1.15f).fillMaxHeight(),
-                itemContent = appRow,
-            )
-            if (showSelected) {
-                val allApps = pageState.preparedAppListData.allItemsByUser[userId].orEmpty()
-                val selectedApps = remember(allApps, selectedAppKeys) {
-                    allApps.filter { it.isSelected(selectedAppKeys) }
-                }
-                AppPackageList(
-                    apps = selectedApps,
-                    key = ProxyAppListItem::key,
-                    contentPadding = contentPadding,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    title = stringResource(R.string.proxy_app_list_selected_apps, selectedApps.size),
-                    itemContent = appRow,
-                )
-            }
-        }
     }
 }
 

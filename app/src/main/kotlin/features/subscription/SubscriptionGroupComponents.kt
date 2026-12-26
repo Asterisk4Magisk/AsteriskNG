@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -56,14 +55,11 @@ import data.AppSettingsPreferences
 import features.proxy.server.display.displayName
 import features.proxy.server.display.displayNameById
 import features.proxy.server.display.displayNameWithGroup
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Switch
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Copy
@@ -73,6 +69,7 @@ import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.components.AdaptiveBottomSheet
+import ui.components.AdaptiveEditor
 import ui.components.AnimatedFieldMessage
 import ui.components.AsteriskNoWrapTextField
 import ui.components.DeferredDropdownPreference
@@ -83,8 +80,6 @@ import ui.components.WarningConfirmDialog
 import ui.components.animateDraggedCardLift
 import ui.components.draggedCardLift
 import ui.components.sheetBottomInsetPadding
-import ui.layout.EditorEntryTransition
-import ui.layout.InlineEditorPane
 import ui.text.formatTemplate
 
 @Composable
@@ -227,7 +222,7 @@ internal fun SubscriptionGroupEditorDialog(
 
     val canSave = isValidSubscriptionIntervalInput(interval) &&
         (!hasSubscription || (validAliasFilter && requestHeaders != null))
-    SubscriptionEditorContainer(
+    AdaptiveEditor(
         onSave = { saveGroup() },
         saveEnabled = canSave,
         show = show,
@@ -406,25 +401,6 @@ internal fun SubscriptionGroupEditorDialog(
                         }
                     }
                 }
-                if (inline) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        TextButton(
-                            text = stringResource(R.string.common_cancel),
-                            onClick = onDismissRequest,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Spacer(Modifier.width(20.dp))
-                        TextButton(
-                            text = stringResource(R.string.common_save),
-                            onClick = { saveGroup() },
-                            enabled = canSave,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
             }
         }
     }
@@ -457,37 +433,6 @@ private fun SubscriptionGroupProxyPicker(
 }
 
 @Composable
-private fun SubscriptionEditorContainer(
-    onSave: () -> Unit,
-    saveEnabled: Boolean,
-    show: Boolean,
-    title: String,
-    onDismissRequest: () -> Unit,
-    modifier: Modifier = Modifier,
-    inline: Boolean = false,
-    selectedId: Int? = null,
-    content: @Composable () -> Unit,
-) {
-    if (inline) {
-        InlineEditorPane(show = show, modifier = modifier) {
-            EditorEntryTransition(selectedId = selectedId, animateChanges = show) {
-                SubscriptionEditorCard(title, Modifier.fillMaxWidth(), content)
-            }
-        }
-        return
-    }
-
-    AdaptiveBottomSheet(
-        show = show,
-        title = title,
-        onDismissRequest = onDismissRequest,
-        onSave = onSave,
-        saveEnabled = saveEnabled,
-        content = content,
-    )
-}
-
-@Composable
 private fun Modifier.keepSubscriptionFieldVisible(viewportHeight: Int): Modifier {
     val requester = remember { BringIntoViewRequester() }
     var focused by remember { mutableStateOf(false) }
@@ -498,30 +443,6 @@ private fun Modifier.keepSubscriptionFieldVisible(viewportHeight: Int): Modifier
         }
     }
     return bringIntoViewRequester(requester).onFocusChanged { focused = it.hasFocus }
-}
-
-@Composable
-private fun SubscriptionEditorCard(
-    title: String,
-    modifier: Modifier,
-    content: @Composable () -> Unit,
-) {
-    Card(
-        modifier = modifier,
-        insideMargin = PaddingValues(20.dp),
-        colors = CardDefaults.defaultColors(
-            color = MiuixTheme.colorScheme.background,
-            contentColor = MiuixTheme.colorScheme.onBackground,
-        ),
-    ) {
-        Text(
-            text = title,
-            style = MiuixTheme.textStyles.title4,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(bottom = 16.dp),
-        )
-        content()
-    }
 }
 
 @Composable
