@@ -3,6 +3,7 @@
 
 package features.proxy.server.list
 
+import ui.layout.PageNotice
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,7 +36,7 @@ import app.modes.ProxyServerListSortDefault
 import app.AppState
 import app.ProxyServerState
 import app.R
-import app.collectProxyServerLatency
+import androidx.compose.runtime.derivedStateOf
 import app.navigation.Navigator
 import app.navigation.Route
 import data.AndroidAppStateStore
@@ -107,16 +108,19 @@ internal fun ProxyServerListPager(
     ) {
         val pageGroupId = groupState.groupTabs.getOrNull(it)?.id ?: groupState.selectedTabId
         val pageIsAllGroupsSelected = pageGroupId == AllProxyGroupId
-        val pageServers = if (pageGroupId == groupState.selectedTabId) {
-            groupState.currentFilteredServers
-        } else {
-            servers.forProxyGroup(pageGroupId, groupState.visibleGroupIds).matchingRemarks(searchValue)
-        }.sortedForProxyServerList(sort)
+        val filtered = remember(groupState, pageGroupId, servers, searchValue) {
+            if (pageGroupId == groupState.selectedTabId) groupState.currentFilteredServers
+            else servers.forProxyGroup(pageGroupId, groupState.visibleGroupIds).matchingRemarks(searchValue)
+        }
+        val pageServers by remember(filtered, sort) {
+            derivedStateOf { filtered.sortedForProxyServerList(sort) }
+        }
         val reorderEnabled = navigator != null && columns == 1 && sort == ProxyServerListSortDefault
 
         Box(Modifier.fillMaxSize()) {
             ProxyServerLazyGrid(
                 pageServers = pageServers,
+                searching = searchValue.isNotBlank(),
                 servers = servers,
                 selectedServerId = selectedServerId,
                 columns = columns,
@@ -154,6 +158,7 @@ internal fun ProxyServerListPager(
 
 @Composable
 private fun ProxyServerLazyGrid(
+    searching: Boolean,
     pageServers: List<ProxyServerState>,
     servers: List<ProxyServerState>,
     selectedServerId: Int,
@@ -188,7 +193,7 @@ private fun ProxyServerLazyGrid(
     val layoutDirection = LocalLayoutDirection.current
     val compact = columns > 1
     val gridHorizontalExtra = if (compact) ProxyServerListGridSpacing else 0.dp
-    val gridItemSpacing = if (compact) ProxyServerListGridSpacing else 0.dp
+    val gridItemSpacing = ProxyServerListGridSpacing
     val gridContentPadding = PaddingValues(
         top = listPadding.calculateTopPadding(),
         start = listPadding.calculateStartPadding(layoutDirection) + gridHorizontalExtra,
@@ -217,7 +222,7 @@ private fun ProxyServerLazyGrid(
             state = gridState,
             modifier = Modifier.pageScrollModifiers(topAppBarScrollBehavior),
             contentPadding = gridContentPadding,
-            verticalArrangement = Arrangement.spacedBy(gridItemSpacing),
+            verticalArrangement = if (pageServers.isEmpty()) Arrangement.Center else Arrangement.spacedBy(gridItemSpacing),
             horizontalArrangement = Arrangement.spacedBy(gridItemSpacing),
         ) {
             if (pageServers.isEmpty()) {
@@ -226,7 +231,7 @@ private fun ProxyServerLazyGrid(
                     span = { GridItemSpan(maxLineSpan) },
                     contentType = "empty",
                 ) {
-                    ProxyServerListEmptyState(text = stringResource(R.string.common_empty))
+                    PageNotice(stringResource(if (searching) R.string.list_no_match else R.string.proxy_empty_nodes))
                 }
             } else {
                 items(
@@ -329,10 +334,6 @@ private fun ProxyServerListItem(
     modifier: Modifier = Modifier,
     dragModifier: Modifier,
 ) {
-    val latency = stateStore.collectProxyServerLatency(
-        serverId = server.id,
-        initialLatency = server.latency,
-    ).value
     val validationMessageOf = rememberProxyServerValidationMessageResolver()
     val displayText = itemTextFormatter.displayOf(server, servers)
     val node = server.server
@@ -347,7 +348,7 @@ private fun ProxyServerListItem(
     }
 
     ProxyServerListItemCard(
-        latency = latency,
+        latency = server.latency,
         testing = testing,
         onTest = onTest,
         displayText = displayText,

@@ -3,10 +3,10 @@
 
 package app.navigation
 
-import top.yukonga.miuix.kmp.nav.core.NavKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
+import top.yukonga.miuix.kmp.nav.core.NavKey
 
 class Navigator(
     val backStack: MutableList<NavKey>,
@@ -18,7 +18,7 @@ class Navigator(
      */
     fun push(key: NavKey) {
         // Repeated taps must not create duplicate keys in the navigation host.
-        if (backStack.lastOrNull() != key) {
+        if (key !in backStack) {
             backStack.add(key)
         }
     }
@@ -60,6 +60,16 @@ class Navigator(
     @OptIn(ExperimentalCoroutinesApi::class)
     fun clearResult(requestKey: String) {
         ensureChannel(requestKey).resetReplayCache()
+    }
+
+    internal var editorGuard: ((() -> Unit) -> Unit)? = null
+
+    internal fun selectMainPage(select: () -> Unit) {
+        val navigate = {
+            while (backStack.size > 1) pop()
+            select()
+        }
+        editorGuard?.invoke(navigate) ?: navigate()
     }
 
     fun current() = backStack.lastOrNull()

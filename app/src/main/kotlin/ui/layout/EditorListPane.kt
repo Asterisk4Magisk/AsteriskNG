@@ -58,7 +58,7 @@ internal fun InlineEditorLayout(
 ) {
     val widthMotion = remember { folmeSpring<Dp>(damping = 0.95f, response = 0.4f) }
     val pageWidth by animateDpAsState(
-        targetValue = if (expanded) 1180.dp else 920.dp,
+        targetValue = if (expanded) PageWidth else SinglePaneWidth,
         animationSpec = widthMotion,
         label = "inlineEditorPageWidth",
     )

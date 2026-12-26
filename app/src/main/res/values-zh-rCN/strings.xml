@@ -280,8 +280,6 @@
     <string name="subscription_default_group">默认</string>
     <string name="subscription_delete_group">删除订阅分组</string>
     <string name="subscription_edit">编辑订阅</string>
-    <string name="subscription_edit_group">编辑订阅分组</string>
-    <string name="subscription_group_list">分组列表</string>
     <string name="subscription_group_list_count">{count} 个分组</string>
     <string name="subscription_group_list_title">订阅分组</string>
     <string name="subscription_group_name">分组名称</string>
@@ -319,7 +317,6 @@
     <string name="subscription_user_agent_custom">自定义</string>
     <string name="subscription_user_agent_custom_summary">输入自定义值</string>
     <string name="subscription_user_agent_v2rayng">v2rayNG</string>
-    <string name="subscription_user_agent_value">User-Agent：{userAgent}</string>
 
     <!-- DNS -->
     <string name="settings_direct_dns">直连 DNS</string>
@@ -349,7 +346,6 @@
     <!-- Routing -->
     <string name="deletion_confirmation_delete_route">删除路由</string>
     <string name="routing_add_rule">添加路由规则</string>
-    <string name="routing_default_outbound_subtitle">默认出站代理标签：{tag}</string>
     <string name="routing_default_outbound_tag">默认出站代理标签</string>
     <string name="routing_default_proxy_server">代理节点 {id}</string>
     <string name="routing_delete">删除路由</string>
@@ -358,7 +354,6 @@
     <string name="routing_domain_label">域名规则</string>
     <string name="routing_domain_policy">域名策略</string>
     <string name="routing_domain_strategy">域名解析策略</string>
-    <string name="routing_edit">编辑路由</string>
     <string name="routing_edit_rule">编辑路由规则</string>
     <string name="routing_empty">还没有路由规则，点击右上角添加。</string>
     <string name="routing_export_empty">没有可导出的路由规则</string>
@@ -646,7 +641,7 @@
     <!-- Proxy apps -->
     <string name="proxy_app_list_clear_done">已清空</string>
     <string name="proxy_app_list_clear_selection">清空</string>
-    <string name="proxy_app_list_entry_summary">{package}</string>
+    <string name="proxy_app_list_help_users">VPN Service 仅管理当前用户的应用。要管理分身或其他用户的应用，请在「运行模式」中选择 ROOT 模式。</string>
     <string name="proxy_app_list_help">帮助</string>
     <string name="proxy_app_list_help_blacklist">黑名单模式：仅名单中的应用不使用代理，其他应用均使用代理。</string>
     <string name="proxy_app_list_help_global">全应用模式：所有应用均使用代理。</string>
@@ -813,7 +808,6 @@
     <string name="logs_export">导出日志</string>
     <string name="logs_export_failed">日志导出失败</string>
     <string name="logs_exported">日志已导出</string>
-    <string name="logs_output">日志输出</string>
     <string name="logs_pause">暂停日志更新</string>
     <string name="logs_refreshing">正在刷新…</string>
     <string name="logs_resume">恢复日志更新</string>
@@ -845,4 +839,17 @@
     <string name="widget_toggle_error_details">查看错误详情</string>
     <string name="widget_toggle_error_description">代理出错。点按图标查看详情。</string>
     <string name="widget_toggle_no_server">未选择服务器</string>
+    <string name="state_read_error">读取数据失败，原数据已保留。请重新启动应用后重试。</string>
+    <string name="state_save_error">更改未保存，请检查存储空间后重试。</string>
+    <string name="common_go_back">返回</string>
+    <string name="list_no_match">暂无匹配结果</string>
+    <string name="proxy_empty_nodes">暂无代理节点</string>
+    <string name="apps_empty">暂无应用</string>
+    <string name="logs_empty">暂无日志</string>
+    <string name="unsaved_discard">放弃修改</string>
+    <string name="unsaved_close">放弃当前修改并退出编辑？</string>
+    <string name="subscription_source_count">{source} · {count} 个节点</string>
+    <string name="logs_core">核心</string>
+    <string name="logs_access">访问</string>
+    <string name="logs_system">系统</string>
 </resources>

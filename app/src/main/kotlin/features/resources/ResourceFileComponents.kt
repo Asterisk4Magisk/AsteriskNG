@@ -116,9 +116,7 @@ internal fun ResourceFileSourceCard(
     val directCidrIpv6UrlDraftState = rememberTextFieldState(initialText = customDirectCidrIpv6Url)
     val selectedIndex = selectedSource.takeIf { it in sourceOptions.indices } ?: 0
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(bottom = 12.dp),
+        modifier = modifier.fillMaxWidth(),
     ) {
         CustomResourceFileSourceDialog(
             show = showCustomSourceDialog,

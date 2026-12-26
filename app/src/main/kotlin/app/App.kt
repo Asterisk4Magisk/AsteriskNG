@@ -7,34 +7,37 @@ import android.net.Uri
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.effects.EnhancementModuleUpgradeChecker
 import app.effects.ProxyStatusSynchronizer
 import app.effects.ResourceFileSynchronizer
-import app.effects.EnhancementModuleUpgradeChecker
+import data.backup.AppBackupUseCase
+import engine.proxy.ProxyServiceUseCase
+import engine.proxy.VpnPermissionRequester
+import engine.proxy.latency.AndroidProxyLatencyTester
 import features.enhancement.AndroidEnhancementModuleBackend
 import features.enhancement.EnhancementModuleCoordinator
 import features.logs.AndroidAccessLogRepository
 import features.logs.AndroidCoreLogRepository
 import features.logs.AndroidLogcatRepository
-import data.backup.AppBackupUseCase
-import engine.proxy.VpnPermissionRequester
-import engine.proxy.latency.AndroidProxyLatencyTester
 import features.proxy.server.usecase.ProxyServerImportFileUseCase
-import engine.proxy.ProxyServiceUseCase
 import features.resources.ResourceFileUseCase
 import features.settings.locale.ProvideAppLanguage
-import features.settings.usecase.SwitchRunModeUseCase
 import features.settings.usecase.ApplyServiceControlUseCase
+import features.settings.usecase.SwitchRunModeUseCase
 import system.AndroidPackageProvider
 import system.AndroidRootShellGateway
 import system.AndroidUserSpaceProvider
+import system.currentSystemUiSnapshot
 import ui.AppTheme
 import ui.feedback.AndroidToastTipNotifier
 import ui.keyColorFor
-import system.currentSystemUiSnapshot
+import ui.layout.PageNotice
 
 @Composable
 fun App(
@@ -56,11 +59,10 @@ fun App(
             rootAccess = rootAccess,
         )
     }
-    val packageCatalog = remember(appContext, rootAccess, userSpaces) {
+    val packageCatalog = remember(appContext, rootAccess) {
         AndroidPackageProvider(
             context = appContext,
             rootAccess = rootAccess,
-            userSpaces = userSpaces,
         )
     }
     val resourceFileUseCase = remember(appContext, resourceFilePicker, rootAccess, stateStore) {
@@ -163,6 +165,15 @@ fun App(
         { transform -> stateStore.update(transform) }
     }
     val keyColor = keyColorFor(chromeState.seedIndex)
+    if (stateStore.loadFailed) {
+        AppTheme(colorMode = chromeState.colorMode, keyColor = keyColor, systemDark = systemUiSnapshot.isDark) {
+            PageNotice(stringResource(R.string.state_read_error), padding)
+        }
+        return
+    }
+    LaunchedEffect(stateStore) {
+        stateStore.saveFailures.collect { tipNotifier.show(appContext.getString(R.string.state_save_error)) }
+    }
     ProxyStatusSynchronizer(
         stateStore = stateStore,
         proxyEngine = proxyEngine,

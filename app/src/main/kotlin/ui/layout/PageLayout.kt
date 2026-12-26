@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalContext
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.currentCompositionLocalContext
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -164,12 +165,16 @@ private class PopupBackdrop(private val layer: LayerBackdrop, color: Color) : Ba
 @Composable
 internal fun PageScaffold(
     topBar: @Composable () -> Unit,
+    floatingToolbar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val backdrop = rememberPageBackdrop()
     val topBarState = remember(backdrop) { PageTopBarState(backdrop) }
     val focusManager = LocalFocusManager.current
     Scaffold(
+        floatingToolbar = {
+            CompositionLocalProvider(LocalPageBackdrop provides backdrop, content = floatingToolbar)
+        },
         topBar = {
             CompositionLocalProvider(
                 LocalPageTopBar provides topBarState,
@@ -216,13 +221,13 @@ internal fun BoxScope.PageScrollBar(
     )
 }
 
-fun Modifier.pageReadableWidth(maxWidth: Dp = 1120.dp): Modifier = this
+fun Modifier.pageReadableWidth(maxWidth: Dp = PageWidth): Modifier = this
     .fillMaxWidth()
     .wrapContentWidth(Alignment.CenterHorizontally)
     .widthIn(max = maxWidth)
     .fillMaxWidth()
 
-internal fun Modifier.singleColumnPageWidth(): Modifier = pageReadableWidth(maxWidth = 760.dp)
+internal fun Modifier.singleColumnPageWidth(): Modifier = pageReadableWidth(maxWidth = SinglePaneWidth)
 
 fun Modifier.pageScrollModifiers(
     topAppBarScrollBehavior: ScrollBehavior,
@@ -244,57 +249,32 @@ fun Modifier.pageWindowPadding(
 }
 
 @Composable
-fun pageContentPadding(
+internal fun pageContentPaddingWithCutout(
     innerPadding: PaddingValues,
     outerPadding: PaddingValues,
-    isWideScreen: Boolean,
-    extraTop: Dp = 0.dp,
-    extraStart: Dp = 0.dp,
-    extraEnd: Dp = 0.dp,
 ): PaddingValues {
-    val topPadding = innerPadding.calculateTopPadding() + extraTop
-    val bottomPadding = if (isWideScreen) {
-        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + outerPadding.calculateBottomPadding()
-    } else {
-        outerPadding.calculateBottomPadding()
-    }
-    return remember(topPadding, bottomPadding, extraStart, extraEnd) {
-        PaddingValues(
-            top = topPadding,
-            start = extraStart,
-            end = extraEnd,
-            bottom = bottomPadding,
-        )
-    }
-}
-
-@Composable
-fun pageContentPaddingWithCutout(
-    innerPadding: PaddingValues,
-    outerPadding: PaddingValues,
-    isWideScreen: Boolean,
-    extraTop: Dp = 0.dp,
-): PaddingValues {
-    val cutoutPadding = if (LocalRailHandlesHorizontalInsets.current || LocalSheetHandlesHorizontalInsets.current) {
+    val cutout = if (LocalRailHandlesHorizontalInsets.current || LocalSheetHandlesHorizontalInsets.current) {
         PaddingValues()
     } else {
         WindowInsets.displayCutout.asPaddingValues()
     }
-    val layoutDirection = LocalLayoutDirection.current
-    return pageContentPadding(
-        innerPadding = innerPadding,
-        outerPadding = outerPadding,
-        isWideScreen = isWideScreen,
-        extraTop = extraTop,
-        extraStart = cutoutPadding.calculateStartPadding(layoutDirection),
-        extraEnd = cutoutPadding.calculateEndPadding(layoutDirection),
+    val direction = LocalLayoutDirection.current
+    return PaddingValues(
+        start = cutout.calculateStartPadding(direction),
+        end = cutout.calculateEndPadding(direction),
+        top = maxOf(innerPadding.calculateTopPadding(), outerPadding.calculateTopPadding()),
+        bottom = maxOf(
+            innerPadding.calculateBottomPadding(),
+            outerPadding.calculateBottomPadding(),
+            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+        ),
     )
 }
 
 @Composable
 fun pageListPadding(
     contentPadding: PaddingValues,
-    bottomExtra: Dp = 12.dp,
+    bottomExtra: Dp = PageGap,
 ): PaddingValues {
     val layoutDirection = LocalLayoutDirection.current
     return PaddingValues(
@@ -312,6 +292,7 @@ fun AdaptiveTopAppBar(
     scrollBehavior: ScrollBehavior,
     modifier: Modifier = Modifier,
     subtitle: String = "",
+    backgroundColor: Color = MiuixTheme.colorScheme.surface,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     bottomContent: @Composable () -> Unit = {},
@@ -319,14 +300,18 @@ fun AdaptiveTopAppBar(
     val backdrop = LocalPageTopBar.current?.backdrop
     val expandable = !isWideScreen && !LocalRailHandlesHorizontalInsets.current
     // The compact bar's blur band includes system insets already consumed by the host sheet.
+    val scrolled by remember(scrollBehavior) {
+        derivedStateOf {
+            val state = scrollBehavior.state
+            minOf(state.contentOffset, state.heightOffset, state.overscrollOffset) < -1f
+        }
+    }
     val barBounds = if (expandable) Modifier else Modifier.clipToBounds()
     GlassTopAppBar(
         title = title,
         subtitle = subtitle,
-        // Keep the buttons floating even while the large title is expanded.
-        isContentScrolled = true,
-        // Filtering can move list items under the expanded title before the blur band fades in.
-        modifier = barBounds.background(MiuixTheme.colorScheme.surface),
+        isContentScrolled = scrolled,
+        modifier = barBounds.background(backgroundColor),
         contentModifier = modifier,
         expandable = expandable,
         defaultWindowInsetsPadding = !isWideScreen,
@@ -336,7 +321,7 @@ fun AdaptiveTopAppBar(
         navigationIcon = navigationIcon,
         actions = {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 content = actions,
             )

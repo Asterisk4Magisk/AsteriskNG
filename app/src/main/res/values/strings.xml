@@ -280,8 +280,6 @@
     <string name="subscription_default_group">Default</string>
     <string name="subscription_delete_group">Delete subscription group</string>
     <string name="subscription_edit">Edit subscription</string>
-    <string name="subscription_edit_group">Edit subscription group</string>
-    <string name="subscription_group_list">Group list</string>
     <string name="subscription_group_list_count">{count} groups</string>
     <string name="subscription_group_list_title">Subscription groups</string>
     <string name="subscription_group_name">Group name</string>
@@ -319,7 +317,6 @@
     <string name="subscription_user_agent_custom">Custom</string>
     <string name="subscription_user_agent_custom_summary">Enter a custom value</string>
     <string name="subscription_user_agent_v2rayng">v2rayNG</string>
-    <string name="subscription_user_agent_value">User-Agent: {userAgent}</string>
 
     <!-- DNS -->
     <string name="settings_direct_dns">Direct DNS</string>
@@ -349,7 +346,6 @@
     <!-- Routing -->
     <string name="deletion_confirmation_delete_route">Delete route</string>
     <string name="routing_add_rule">Add routing rule</string>
-    <string name="routing_default_outbound_subtitle">Default outbound proxy tag: {tag}</string>
     <string name="routing_default_outbound_tag">Default outbound proxy tag</string>
     <string name="routing_default_proxy_server">Proxy server {id}</string>
     <string name="routing_delete">Delete route</string>
@@ -358,7 +354,6 @@
     <string name="routing_domain_label">Domain rules</string>
     <string name="routing_domain_policy">Domain policy</string>
     <string name="routing_domain_strategy">Domain strategy</string>
-    <string name="routing_edit">Edit route</string>
     <string name="routing_edit_rule">Edit routing rule</string>
     <string name="routing_empty">No routing rules yet. Tap the top-right button to add one.</string>
     <string name="routing_export_empty">No routing rules to export</string>
@@ -646,7 +641,7 @@
     <!-- Proxy apps -->
     <string name="proxy_app_list_clear_done">Selection cleared</string>
     <string name="proxy_app_list_clear_selection">Clear selection</string>
-    <string name="proxy_app_list_entry_summary">{package}</string>
+    <string name="proxy_app_list_help_users">VPN Service only manages apps for the current user. Use a ROOT mode to manage apps for other users, including cloned apps.</string>
     <string name="proxy_app_list_help">Help</string>
     <string name="proxy_app_list_help_blacklist">Blacklist mode: apps on the blacklist bypass the proxy; everything else uses it.</string>
     <string name="proxy_app_list_help_global">All-app mode: every app uses the proxy.</string>
@@ -813,7 +808,6 @@
     <string name="logs_export">Export logs</string>
     <string name="logs_export_failed">Failed to export logs</string>
     <string name="logs_exported">Logs exported</string>
-    <string name="logs_output">Log output</string>
     <string name="logs_pause">Pause log updates</string>
     <string name="logs_refreshing">Refreshing…</string>
     <string name="logs_resume">Resume log updates</string>
@@ -845,4 +839,17 @@
     <string name="widget_toggle_error_details">Show error details</string>
     <string name="widget_toggle_error_description">Proxy error. Tap the badge to see details.</string>
     <string name="widget_toggle_no_server">No server</string>
+    <string name="state_read_error">Cannot read saved data. No data was replaced. Restart the app to retry.</string>
+    <string name="state_save_error">Changes could not be saved. Check available storage and try again.</string>
+    <string name="common_go_back">Back</string>
+    <string name="list_no_match">No matching results</string>
+    <string name="proxy_empty_nodes">No proxy servers</string>
+    <string name="apps_empty">No apps</string>
+    <string name="logs_empty">No logs</string>
+    <string name="unsaved_discard">Discard changes</string>
+    <string name="unsaved_close">Discard your changes and close the editor?</string>
+    <string name="subscription_source_count">{source} · {count} nodes</string>
+    <string name="logs_core">Core</string>
+    <string name="logs_access">Access</string>
+    <string name="logs_system">Logcat</string>
 </resources>

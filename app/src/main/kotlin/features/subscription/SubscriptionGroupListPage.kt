@@ -7,7 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,15 +53,16 @@ import top.yukonga.miuix.kmp.icon.symbol.Add
 import ui.clipboard.setPlainText
 import ui.components.BackNavigationIcon
 import ui.components.DeleteConfirmationDialog
-import ui.components.WarningConfirmDialog
 import ui.components.NavigationIcon
 import ui.components.longPressReorderDragHandle
 import ui.components.rememberAsteriskReorderableLazyListState
+import ui.components.rememberEditorGuard
 import ui.components.rememberReorderPreview
 import ui.components.reorderByIds
 import ui.layout.AdaptiveTopAppBar
 import ui.layout.InlineEditorLayout
 import ui.layout.LocalAdaptiveWindow
+import ui.layout.PageGap
 import ui.layout.PageScaffold
 import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
@@ -98,7 +99,6 @@ fun SubscriptionGroupListPage(
     var groupEditorDirty by remember { mutableStateOf(false) }
     val useInlineEditor = LocalAdaptiveWindow.current.showTwoColumns && LocalDensity.current.fontScale <= 1.3f
     val showInlineEditor = showGroupEditor && useInlineEditor
-    var pendingGroupSwitchId by remember { mutableStateOf<Int?>(null) }
     var pendingGroupDeletion by remember { mutableStateOf<SubscriptionGroupState?>(null) }
     val editingGroup = editingGroupId?.let { id -> groups.firstOrNull { it.id == id } }
     val context = LocalContext.current
@@ -189,25 +189,14 @@ fun SubscriptionGroupListPage(
         showGroupEditor = true
     }
 
-    fun requestGroupSwitch(groupId: Int) {
-        if (!showGroupEditor) {
-            openGroupEditor(groupId)
-        } else if (useInlineEditor && groupId != editingGroupId) {
-            if (groupEditorDirty) {
-                pendingGroupSwitchId = groupId
-            } else {
-                openGroupEditor(groupId)
-            }
-        }
-    }
-
     fun closeGroupEditor() {
         if (!showGroupEditor) return
         closingGroup = editingGroup
         showGroupEditor = false
     }
 
-    BackHandler(enabled = showInlineEditor, onBack = ::closeGroupEditor)
+    val guardEditor = rememberEditorGuard(showGroupEditor, onLeave = ::closeGroupEditor) { groupEditorDirty }
+    BackHandler(enabled = showInlineEditor, onBack = { guardEditor(::closeGroupEditor) })
 
     fun saveGroup(group: SubscriptionGroupState, isNew: Boolean) {
         val previous = appState.subscriptionGroups.firstOrNull { it.id == group.id }
@@ -260,33 +249,25 @@ fun SubscriptionGroupListPage(
         topBar = {
             AdaptiveTopAppBar(
                 title = stringResource(R.string.subscription_group_list_title),
-                subtitle = stringResource(R.string.subscription_group_list_count).formatTemplate("count" to groups.size),
                 isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 navigationIcon = {
                     BackNavigationIcon(
-                        onClick = { if (showInlineEditor) closeGroupEditor() else navigator.pop() },
+                        onClick = { if (showInlineEditor) guardEditor(::closeGroupEditor) else navigator.pop() },
                     )
                 },
                 actions = {
                     NavigationIcon(
-                        onClick = {
-                            if (!showInlineEditor || !groupEditorDirty) {
-                                openGroupEditor(null)
-                            }
-                        },
+                        onClick = { guardEditor { openGroupEditor(null) } },
                         symbol = MiuixIcons.Symbol.Add,
+                        contentDescription = stringResource(R.string.subscription_add),
                     )
                 },
             )
         },
     ) { innerPadding ->
         val lazyListState = rememberLazyListState()
-        val contentPadding = pageContentPaddingWithCutout(
-            innerPadding = innerPadding,
-            outerPadding = padding,
-            isWideScreen = isWideScreen,
-        )
+        val contentPadding = pageContentPaddingWithCutout(innerPadding, padding)
         val listPadding = pageListPadding(contentPadding)
         val preview = rememberReorderPreview(groups, SubscriptionGroupState::id) { ids ->
             updateAppState { state ->
@@ -314,15 +295,19 @@ fun SubscriptionGroupListPage(
                     contentPadding = listPadding,
                 ) {
                     item(key = "subscription_title") {
-                        SmallTitle(text = stringResource(R.string.subscription_group_list))
+                        SmallTitle(
+                            text = stringResource(R.string.subscription_group_list_count)
+                                .formatTemplate("count" to groups.size),
+                        )
                     }
-                    items(
+                    itemsIndexed(
                         items = preview.items,
-                        key = { it.id },
-                    ) { group ->
+                        key = { _, group -> group.id },
+                    ) { index, group ->
                         ReorderableItem(reorderableLazyListState.reorderableState, key = group.id) { isDragging ->
                             SubscriptionGroupCard(
                                 group = group,
+                                serverCount = serverCountsByGroup[group.id] ?: 0,
                                 isDragging = isDragging,
                                 dragModifier = Modifier.longPressReorderDragHandle(
                                     scope = this,
@@ -361,13 +346,18 @@ fun SubscriptionGroupListPage(
                                     serverCount = serverCountsByGroup[group.id] ?: 0,
                                 ),
                                 onShareAction = { action -> shareGroup(group, action) },
-                                onEdit = { requestGroupSwitch(group.id) },
+                                onEdit = {
+                                    guardEditor {
+                                        if (stateStore.state.value.subscriptionGroups.any { it.id == group.id }) {
+                                            openGroupEditor(group.id)
+                                        }
+                                    }
+                                },
                                 editing = showInlineEditor && group.id == editingGroupId,
                                 editEnabled = !showGroupEditor || (useInlineEditor && group.id != editingGroupId),
-                                quickSelection = useInlineEditor,
                                 deleteEnabled = !showInlineEditor || group.id != editingGroupId,
                                 onDelete = { requestGroupDeletion(group) },
-                                modifier = Modifier.animateItem(
+                                modifier = Modifier.padding(top = if (index > 0) PageGap else 0.dp).animateItem(
                                     fadeInSpec = null,
                                     fadeOutSpec = null,
                                     placementSpec = folmeSpring(damping = 0.9f, response = 0.38f),
@@ -384,7 +374,7 @@ fun SubscriptionGroupListPage(
                     editorSession = editorSession,
                     group = if (showGroupEditor) editingGroup else closingGroup,
                     appState = appState,
-                    onDismissRequest = ::closeGroupEditor,
+                    onDismissRequest = { guardEditor(::closeGroupEditor) },
                     onDirtyChanged = { groupEditorDirty = it },
                     inline = useInlineEditor,
                     modifier = modifier.padding(
@@ -392,7 +382,10 @@ fun SubscriptionGroupListPage(
                         end = 12.dp,
                         bottom = listPadding.calculateBottomPadding(),
                     ),
-                    onSave = ::saveGroup,
+                    onSave = { group, isNew ->
+                        saveGroup(group, isNew)
+                        closeGroupEditor()
+                    },
                     onInvalidUrl = {
                         scope.launch { services.tipNotifier.show(invalidSubscriptionUrlMessage) }
                     },
@@ -404,22 +397,6 @@ fun SubscriptionGroupListPage(
                 title = state.title,
                 text = state.url,
                 onDismissRequest = { shareQrCodeState = null },
-            )
-        }
-        pendingGroupSwitchId?.let { targetId ->
-            WarningConfirmDialog(
-                show = true,
-                title = stringResource(R.string.editor_switch_unsaved_title),
-                summary = stringResource(R.string.editor_switch_unsaved_message),
-                dismissText = stringResource(R.string.editor_switch_cancel),
-                confirmText = stringResource(R.string.editor_switch_discard),
-                onDismissRequest = { pendingGroupSwitchId = null },
-                onConfirm = {
-                    pendingGroupSwitchId = null
-                    if (stateStore.state.value.subscriptionGroups.any { it.id == targetId }) {
-                    openGroupEditor(targetId)
-                    }
-                },
             )
         }
         pendingGroupDeletion?.let { group ->

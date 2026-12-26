@@ -3,18 +3,18 @@
 
 package features.proxy.server.list
 
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.fillMaxSize
-import ui.layout.pageReadableWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,10 +27,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import app.LocalAppServices
 import app.LocalAppStateStore
 import app.LocalIsWideScreen
@@ -44,10 +45,10 @@ import app.modes.ProxyServerListLayoutDouble
 import app.navigation.Navigator
 import engine.proxy.AndroidProxyEngine
 import engine.proxy.DenyVpnPermission
+import engine.proxy.ProxyServiceResult
 import engine.proxy.VpnPermissionRequester
 import engine.proxy.latency.AndroidProxyLatencyTester
 import engine.proxy.latency.ProxyServerLatencyTestMode
-import engine.proxy.ProxyServiceResult
 import features.proxy.server.usecase.restartProxyServiceAfterSelection
 import features.proxy.server.usecase.runProxyServerLatencyTest
 import features.subscription.DefaultSubscriptionGroupId
@@ -57,11 +58,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import ui.layout.PageScaffold
-import ui.layout.pageContentPaddingWithCutout
-import ui.layout.pageListPadding
 import ui.components.DeleteConfirmationDialog
 import ui.feedback.AndroidToastTipNotifier
+import ui.layout.PageGap
+import ui.layout.PageScaffold
+import ui.layout.PageWidth
+import ui.layout.SinglePaneWidth
+import ui.layout.pageContentPaddingWithCutout
+import ui.layout.pageListPadding
+import ui.layout.pageReadableWidth
 import ui.text.formatTemplate
 
 private const val ProxyServerEditResultKey = "proxy-server-edit-result"
@@ -181,7 +186,6 @@ internal fun ProxyServerListContent(
             showSingleResult = showSingleResult,
             scope = appScope,
             stateStore = stateStore,
-            updateAppState = updateAppState,
             proxyLatencyTester = proxyLatencyTester,
             tipNotifier = tipNotifier,
             noTestableServersMessage = messages.noTestableServers,
@@ -288,13 +292,9 @@ internal fun ProxyServerListContent(
         onSelectedGroupIdChange = { selectedGroupId = it },
     )
 
-    val groupState = proxyServerListGroups(
-        state = proxyListState,
-        selectedGroupId = selectedGroupId,
-        searchValue = searchValue,
-        allGroupName = allGroupName,
-        defaultGroupName = defaultGroupName,
-    )
+    val groupState = remember(proxyListState, selectedGroupId, searchValue, allGroupName, defaultGroupName) {
+        proxyServerListGroups(proxyListState, selectedGroupId, searchValue, allGroupName, defaultGroupName)
+    }
     val itemTextFormatter = rememberProxyServerListItemTextFormatter(
         groupNames = groupState.groupNames,
         unknownGroupName = unknownGroupName,
@@ -306,10 +306,6 @@ internal fun ProxyServerListContent(
             pageCount = { groupTabIds.size.coerceAtLeast(1) },
         )
     }
-    val groupPagerOffsetFraction by remember(groupPagerState) {
-        derivedStateOf { groupPagerState.currentPageOffsetFraction }
-    }
-
     LaunchedEffect(groupTabIds) {
         val lastIndex = groupTabIds.lastIndex
         if (lastIndex >= 0 && groupPagerState.currentPage > lastIndex) {
@@ -338,17 +334,71 @@ internal fun ProxyServerListContent(
             }
     }
 
+    val pageWidth = if (preferredColumns == 1) SinglePaneWidth else PageWidth
     PageScaffold(
+        floatingToolbar = {
+            if (proxyServiceUseCase != null) {
+                val systemBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                Box(Modifier.pageReadableWidth(maxWidth = pageWidth), contentAlignment = Alignment.BottomEnd) {
+                    ProxyServerListFloatingToolbar(
+                        running = proxyRunning,
+                        serviceOperationInProgress = serviceOperationInProgress,
+                        bottomPadding = (padding.calculateBottomPadding() - systemBottom).coerceAtLeast(0.dp),
+                        onToggleRunning = {
+                            runProxyServiceOperation {
+                                val snapshot = stateStore.state.value
+                                when (
+                                    val result = proxyServiceUseCase.toggle(
+                                        state = snapshot,
+                                        selectedServer = selectedServer,
+                                    )
+                                ) {
+                                    is ProxyServiceResult.Success -> {
+                                        updateAppState { state ->
+                                            state.copy(
+                                                proxyRunning = result.proxyRunning,
+                                                localProxyPort = result.appState?.localProxyPort ?: state.localProxyPort,
+                                            )
+                                        }
+                                        tipNotifier.show(
+                                            if (result.proxyRunning) messages.serviceStarted else messages.serviceStopped,
+                                        )
+                                    }
+
+                                    ProxyServiceResult.MissingServer -> {
+                                        tipNotifier.show(messages.selectServerFirst)
+                                    }
+
+                                    is ProxyServiceResult.Failed -> {
+                                        updateAppState { state -> state.copy(proxyRunning = false) }
+                                        if (result.stopping) {
+                                            tipNotifier.showError(result.error, messages.serviceStopped)
+                                        } else {
+                                            tipNotifier.showStartFailure(result.error, snapshot.runMode)
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        onRealConnectionTest = {
+                            if (selectedServer == null) {
+                                scope.launch { tipNotifier.show(messages.selectServerFirst) }
+                            } else {
+                                testServer(selectedServer)
+                            }
+                        },
+                    )
+                }
+            }
+        },
         topBar = {
             ProxyServerListTopBar(
-                contentWidth = if (preferredColumns == 1) 800.dp else 1200.dp,
+                contentWidth = pageWidth,
                 isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 searchValue = searchValue,
                 onSearchValueChange = { searchValue = it },
                 groupState = groupState,
-                groupPagerPage = groupPagerState.currentPage,
-                groupPagerOffsetFraction = groupPagerOffsetFraction,
                 selectedServer = selectedServer,
                 proxyListState = proxyListState,
                 stateStore = stateStore,
@@ -370,15 +420,10 @@ internal fun ProxyServerListContent(
             )
         },
     ) { innerPadding ->
-        val contentPadding = pageContentPaddingWithCutout(
-            innerPadding = innerPadding,
-            outerPadding = padding,
-            isWideScreen = isWideScreen,
-        )
-        val floatingToolbarBottomPadding = contentPadding.calculateBottomPadding()
+        val contentPadding = pageContentPaddingWithCutout(innerPadding, padding)
         val listPadding = pageListPadding(
             contentPadding = contentPadding,
-            bottomExtra = if (navigator == null) 12.dp else ProxyServerListFloatingToolbarReservedBottomPadding,
+            bottomExtra = if (proxyServiceUseCase == null) PageGap else ProxyServerListFloatingToolbarReservedBottomPadding,
         )
         val dragScrollThresholdBottomPadding = pageListPadding(contentPadding).calculateBottomPadding()
 
@@ -387,13 +432,13 @@ internal fun ProxyServerListContent(
             val availableWidth = maxWidth - listPadding.calculateStartPadding(direction) -
                 listPadding.calculateEndPadding(direction)
             val minCardWidth = 208.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
-            val fittingColumns = ((availableWidth - 12.dp) / (minCardWidth + 12.dp)).toInt().coerceAtLeast(1)
+            val fittingColumns = ((availableWidth - PageGap) / (minCardWidth + PageGap)).toInt().coerceAtLeast(1)
             val columns = if (listLayout == ProxyServerListLayoutAuto) {
                 minOf(preferredColumns, fittingColumns)
             } else {
                 preferredColumns
             }
-            val contentWidth = if (columns == 1) 800.dp else 1200.dp
+            val contentWidth = if (columns == 1) SinglePaneWidth else PageWidth
             Box(Modifier.pageReadableWidth(maxWidth = contentWidth).fillMaxSize()) {
                 ProxyServerListPager(
                     groupPagerState = groupPagerState,
@@ -421,55 +466,6 @@ internal fun ProxyServerListContent(
                     testingServerIds = testingServers.keys,
                     onTestServer = ::testServer,
                     onDeleteServer = ::requestProxyServerDeletion,
-                )
-                if (proxyServiceUseCase != null) ProxyServerListFloatingToolbar(
-                    running = proxyRunning,
-                    serviceOperationInProgress = serviceOperationInProgress,
-                    bottomPadding = floatingToolbarBottomPadding,
-                    onToggleRunning = {
-                        runProxyServiceOperation {
-                            val snapshot = stateStore.state.value
-                            when (
-                                val result = proxyServiceUseCase.toggle(
-                                    state = snapshot,
-                                    selectedServer = selectedServer,
-                                )
-                            ) {
-                                is ProxyServiceResult.Success -> {
-                                    updateAppState { state ->
-                                        state.copy(
-                                            proxyRunning = result.proxyRunning,
-                                            localProxyPort = result.appState?.localProxyPort ?: state.localProxyPort,
-                                        )
-                                    }
-                                    tipNotifier.show(
-                                        if (result.proxyRunning) messages.serviceStarted else messages.serviceStopped,
-                                    )
-                                }
-
-                                ProxyServiceResult.MissingServer -> {
-                                    tipNotifier.show(messages.selectServerFirst)
-                                }
-
-                                is ProxyServiceResult.Failed -> {
-                                    updateAppState { state -> state.copy(proxyRunning = false) }
-                                    if (result.stopping) {
-                                        tipNotifier.showError(result.error, messages.serviceStopped)
-                                    } else {
-                                        tipNotifier.showStartFailure(result.error, snapshot.runMode)
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    onRealConnectionTest = {
-                        if (selectedServer == null) {
-                            scope.launch { tipNotifier.show(messages.selectServerFirst) }
-                        } else {
-                            testServer(selectedServer)
-                        }
-                    },
-                    modifier = Modifier.align(Alignment.BottomEnd),
                 )
             }
         }

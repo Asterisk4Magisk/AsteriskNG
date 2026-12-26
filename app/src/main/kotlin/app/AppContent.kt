@@ -3,17 +3,16 @@
 
 package app
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.windowInsetsPadding
+import top.yukonga.miuix.kmp.basic.NavigationRailValue
+import top.yukonga.miuix.kmp.basic.rememberNavigationRailState
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.EaseInOut
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,14 +20,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -56,7 +51,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
@@ -69,9 +63,8 @@ import app.navigation.Route
 import features.about.AboutPage
 import features.about.LicensePage
 import features.enhancement.EnhancementModulePrompt
-import features.logs.AccessLogsPage
-import features.logs.CoreLogsPage
-import features.logs.LogcatLogsPage
+import features.logs.LogSource
+import features.logs.LogsPage
 import features.proxy.app.ProxyAppListPage
 import features.proxy.server.editor.ProxyServerPage
 import features.proxy.server.list.ProxyServerListPage
@@ -79,7 +72,6 @@ import features.resources.ResourceManagementPage
 import features.routing.RoutingPage
 import features.settings.SettingsPage
 import features.subscription.SubscriptionGroupListPage
-import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.job
@@ -178,71 +170,79 @@ fun AppContent(
         }
 
         AppPopupHost {
-            NavDisplay(
-                backStack = backStack,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MiuixTheme.colorScheme.surface)
-                    .avoidFold(window)
-                    .clipToBounds()
-                    .imePadding(),
-                onBack = { navigator.pop() },
-                effects = effects,
-            ) {
-                entry<Route.Main> {
-                    // LocalResources updates labels in place. Replacing Home also discards open menus.
-                    PageMenuHost {
-                        Home(
-                            padding = padding,
-                            mainPagerState = mainPagerState,
-                        )
-                    }
-                }
-                entry<Route.About> {
-                    key(languageMode) {
-                        AboutPage(padding = padding)
-                    }
-                }
-                entry<Route.License> {
-                    key(languageMode) {
-                        LicensePage(padding = padding)
-                    }
-                }
-                entry<Route.CoreLogs> {
-                    key(languageMode) {
-                        CoreLogsPage(padding = padding)
-                    }
-                }
-                entry<Route.AccessLogs> {
-                    key(languageMode) {
-                        AccessLogsPage(padding = padding)
-                    }
-                }
-                entry<Route.LogcatLogs> {
-                    key(languageMode) {
-                        LogcatLogsPage(padding = padding)
-                    }
-                }
-                entry<Route.ResourceManagement> {
-                    key(languageMode) {
-                        ResourceManagementPage(padding = padding)
-                    }
-                }
-                entry<Route.SubscriptionGroupList> {
-                    key(languageMode) {
-                        SubscriptionGroupListPage(padding = padding)
-                    }
-                }
-                entry<Route.ProxyServerEditor>(contentKey = { it.entryId }) {
-                    key(languageMode) {
-                        ProxyServerPage(
-                            padding = padding,
-                            ps = it.ps,
-                            serverId = it.serverId,
-                            groupId = it.groupId,
-                            returnGroupId = it.returnGroupId,
-                            resultKey = it.resultKey,
-                        )
+            Row(Modifier.fillMaxSize().background(MiuixTheme.colorScheme.surface).avoidFold(window)) {
+                if (window.showNavigationRail) MainRail(mainPagerState, window.width >= 1200.dp)
+                val endInset = if (window.showNavigationRail) {
+                    Modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.End))
+                } else Modifier
+                BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().then(endInset)) {
+                    val pane = window.copy(width = maxWidth)
+                    CompositionLocalProvider(
+                        LocalAdaptiveWindow provides pane,
+                        LocalIsWideScreen provides pane.supportsWideContent,
+                        LocalRailHandlesHorizontalInsets provides window.showNavigationRail,
+                    ) {
+                        NavDisplay(
+                            backStack = backStack,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(MiuixTheme.colorScheme.surface)
+                                .clipToBounds()
+                                .imePadding(),
+                            onBack = { navigator.pop() },
+                            effects = effects,
+                        ) {
+                            entry<Route.Main> {
+                                // LocalResources updates labels in place. Replacing Home also discards open menus.
+                                PageMenuHost {
+                                    Home(
+                                        padding = padding,
+                                        mainPagerState = mainPagerState,
+                                    )
+                                }
+                            }
+                            entry<Route.About> {
+                                key(languageMode) {
+                                    AboutPage(padding = padding)
+                                }
+                            }
+                            entry<Route.License> {
+                                key(languageMode) {
+                                    LicensePage(padding = padding)
+                                }
+                            }
+                            entry<Route.CoreLogs> {
+                                LogsPage(padding, LogSource.Core)
+                            }
+                            entry<Route.AccessLogs> {
+                                LogsPage(padding, LogSource.Access)
+                            }
+                            entry<Route.LogcatLogs> {
+                                LogsPage(padding, LogSource.System)
+                            }
+                            entry<Route.ResourceManagement> {
+                                key(languageMode) {
+                                    ResourceManagementPage(padding = padding)
+                                }
+                            }
+                            entry<Route.SubscriptionGroupList> {
+                                key(languageMode) {
+                                    SubscriptionGroupListPage(padding = padding)
+                                }
+                            }
+                            entry<Route.ProxyServerEditor>(contentKey = { it.entryId }) {
+                                key(languageMode) {
+                                    ProxyServerPage(
+                                        padding = padding,
+                                        ps = it.ps,
+                                        serverId = it.serverId,
+                                        groupId = it.groupId,
+                                        returnGroupId = it.returnGroupId,
+                                        resultKey = it.resultKey,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -293,92 +293,82 @@ private fun AppFoldOverview() {
 }
 
 @Composable
+private fun MainRail(mainPagerState: MainPagerState, expanded: Boolean) {
+    val navigator = LocalNavigator.current
+    val focus = LocalFocusManager.current
+    val state = rememberNavigationRailState(
+        initialValue = if (expanded) NavigationRailValue.Expanded else NavigationRailValue.Collapsed,
+    )
+    LaunchedEffect(expanded) {
+        if (expanded) state.expand() else state.collapse()
+    }
+    NavigationRail(state = state) {
+        MainNavigation.navigationItems().forEachIndexed { index, item ->
+            NavigationRailItem(
+                selected = navigator.current() == Route.Main && mainPagerState.selectedPage == index,
+                onClick = {
+                    focus.clearFocus()
+                    if (navigator.current() != Route.Main || mainPagerState.selectedPage != index) {
+                        navigator.selectMainPage { mainPagerState.animateToPage(index) }
+                    }
+                },
+                icon = item.icon,
+                label = item.label.orEmpty(),
+            )
+        }
+    }
+}
+
+@Composable
 private fun Home(
     padding: PaddingValues,
     mainPagerState: MainPagerState,
 ) {
-    val showNavigationRail = LocalAdaptiveWindow.current.showNavigationRail
-    val layoutDirection = LocalLayoutDirection.current
+    val showNavigationRail = LocalRailHandlesHorizontalInsets.current
     val navigationItems = MainNavigation.navigationItems()
     val navigationBackdrop = if (showNavigationRail) null else rememberPageBackdrop()
     val focusManager = LocalFocusManager.current
+    val navigator = LocalNavigator.current
     val selectPage: (Int) -> Unit = { page ->
         focusManager.clearFocus()
-        mainPagerState.animateToPage(page)
+        if (page != mainPagerState.selectedPage) navigator.selectMainPage { mainPagerState.animateToPage(page) }
     }
     val sizeMotion = remember { folmeSpring<IntSize>(damping = 0.95f, response = 0.4f) }
     val fadeMotion = remember { folmeSpring<Float>(damping = 0.95f, response = 0.4f) }
 
-    Row(Modifier.fillMaxSize()) {
-        AnimatedVisibility(
-            visible = showNavigationRail,
-            enter = expandHorizontally(sizeMotion, expandFrom = Alignment.Start) + fadeIn(fadeMotion),
-            exit = shrinkHorizontally(sizeMotion, shrinkTowards = Alignment.Start) + fadeOut(fadeMotion),
-        ) {
-            NavigationRail {
-                navigationItems.forEachIndexed { index, item ->
-                    NavigationRailItem(
-                        selected = mainPagerState.selectedPage == index,
-                        onClick = { selectPage(index) },
-                        icon = item.icon,
-                        label = item.label.orEmpty(),
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = {
+            AnimatedVisibility(
+                visible = !showNavigationRail,
+                enter = expandVertically(sizeMotion, expandFrom = Alignment.Bottom) + fadeIn(fadeMotion),
+                exit = shrinkVertically(sizeMotion, shrinkTowards = Alignment.Bottom) + fadeOut(fadeMotion),
+            ) {
+                val surface = MiuixTheme.colorScheme.surface
+                val fade = remember(surface) {
+                    Brush.verticalGradient(
+                        0f to surface.copy(alpha = 0f),
+                        0.8f to surface.copy(alpha = 0.9f),
+                        1f to surface,
                     )
                 }
-            }
-        }
-        Scaffold(
-            modifier = Modifier.weight(1f).fillMaxSize(),
-            contentWindowInsets = if (showNavigationRail) {
-                WindowInsets.systemBars.union(
-                    WindowInsets.displayCutout.exclude(
-                        WindowInsets.displayCutout.only(WindowInsetsSides.Start),
-                    ),
-                )
-            } else {
-                WindowInsets.systemBars.union(WindowInsets.displayCutout)
-            },
-            bottomBar = {
-                AnimatedVisibility(
-                    visible = !showNavigationRail,
-                    enter = expandVertically(sizeMotion, expandFrom = Alignment.Bottom) + fadeIn(fadeMotion),
-                    exit = shrinkVertically(sizeMotion, shrinkTowards = Alignment.Bottom) + fadeOut(fadeMotion),
-                ) {
-                    val surface = MiuixTheme.colorScheme.surface
-                    val fade = remember(surface) {
-                        Brush.verticalGradient(
-                            0f to surface.copy(alpha = 0f),
-                            0.8f to surface.copy(alpha = 0.9f),
-                            1f to surface,
-                        )
-                    }
-                    GlassNavigationBar(
-                        items = navigationItems,
-                        selectedIndex = mainPagerState.selectedPage,
-                        onSelect = selectPage,
-                        backdrop = navigationBackdrop,
-                        selectedColor = MiuixTheme.colorScheme.primary,
-                        modifier = Modifier.fillMaxWidth().background(fade).padding(horizontal = 24.dp),
-                    )
-                }
-            },
-        ) { innerPadding ->
-            CompositionLocalProvider(LocalRailHandlesHorizontalInsets provides showNavigationRail) {
-                AppPager(
-                    padding = if (showNavigationRail) PaddingValues(top = innerPadding.calculateTopPadding()) else innerPadding,
-                    pagerState = mainPagerState.pagerState,
-                    modifier = if (showNavigationRail) {
-                        Modifier.padding(end = innerPadding.calculateEndPadding(layoutDirection))
-                            .consumeWindowInsets(
-                                WindowInsets.displayCutout.union(WindowInsets.navigationBars)
-                                    .only(WindowInsetsSides.Horizontal),
-                            )
-                    } else {
-                        Modifier.pageWindowPadding(padding)
-                            .then(if (navigationBackdrop != null) Modifier.layerBackdrop(navigationBackdrop) else Modifier)
-                    },
+                GlassNavigationBar(
+                    items = navigationItems,
+                    selectedIndex = mainPagerState.selectedPage,
+                    onSelect = selectPage,
+                    backdrop = navigationBackdrop,
+                    selectedColor = MiuixTheme.colorScheme.primary,
+                    modifier = Modifier.fillMaxWidth().background(fade).padding(horizontal = 24.dp),
                 )
             }
-        }
+        },
+    ) { innerPadding ->
+        AppPager(
+            padding = innerPadding,
+            pagerState = mainPagerState.pagerState,
+            modifier = if (showNavigationRail) Modifier else Modifier.pageWindowPadding(padding)
+                .then(if (navigationBackdrop != null) Modifier.layerBackdrop(navigationBackdrop) else Modifier),
+        )
     }
 }
 
@@ -428,7 +418,7 @@ private fun MainScreenBackHandler(
         state = navEventState,
         isBackEnabled = isPagerBackHandlerEnabled,
         onBackCompleted = {
-            mainState.animateToPage(0)
+            navigator.selectMainPage { mainState.animateToPage(0) }
         },
     )
 }
@@ -457,28 +447,10 @@ class MainPagerState(
         navJob = coroutineScope.launch {
             val myJob = coroutineContext.job
             try {
-                pagerState.scroll(MutatePriority.UserInput) {
-                    val distance = abs(targetIndex - pagerState.currentPage).coerceAtLeast(2)
-                    val duration = 100 * distance + 100
-                    val layoutInfo = pagerState.layoutInfo
-                    val pageSize = layoutInfo.pageSize + layoutInfo.pageSpacing
-                    val currentDistanceInPages =
-                        targetIndex - pagerState.currentPage - pagerState.currentPageOffsetFraction
-                    val scrollPixels = currentDistanceInPages * pageSize
-
-                    var previousValue = 0f
-                    animate(
-                        initialValue = 0f,
-                        targetValue = scrollPixels,
-                        animationSpec = tween(easing = EaseInOut, durationMillis = duration),
-                    ) { currentValue, _ ->
-                        previousValue += scrollBy(currentValue - previousValue)
-                    }
-                }
-
-                if (pagerState.currentPage != targetIndex) {
-                    pagerState.scrollToPage(targetIndex)
-                }
+                pagerState.animateScrollToPage(
+                    targetIndex,
+                    animationSpec = folmeSpring(damping = 0.95f, response = 0.4f),
+                )
             } finally {
                 if (navJob == myJob) {
                     isNavigating = false

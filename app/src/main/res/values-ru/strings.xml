@@ -281,8 +281,6 @@
     <string name="subscription_default_group">По умолчанию</string>
     <string name="subscription_delete_group">Удалить группу подписки</string>
     <string name="subscription_edit">Редактировать подписку</string>
-    <string name="subscription_edit_group">Редактировать группу подписки</string>
-    <string name="subscription_group_list">Список групп</string>
     <string name="subscription_group_list_count">Групп: {count}</string>
     <string name="subscription_group_list_title">Группы подписок</string>
     <string name="subscription_group_name">Имя группы</string>
@@ -320,7 +318,6 @@
     <string name="subscription_user_agent_custom">Кастомный User-Agent</string>
     <string name="subscription_user_agent_custom_summary">Введите собственное значение заголовка User-Agent</string>
     <string name="subscription_user_agent_v2rayng">v2rayNG</string>
-    <string name="subscription_user_agent_value">User-Agent: {userAgent}</string>
 
     <!-- DNS -->
     <string name="settings_direct_dns">Прямой DNS (Direct DNS)</string>
@@ -350,7 +347,6 @@
     <!-- Routing -->
     <string name="deletion_confirmation_delete_route">Удалить правило маршрутизации</string>
     <string name="routing_add_rule">Добавить правило маршрутизации</string>
-    <string name="routing_default_outbound_subtitle">Исходящий тег по умолчанию: {tag}</string>
     <string name="routing_default_outbound_tag">Тег прокси по умолчанию</string>
     <string name="routing_default_proxy_server">Прокси-сервер {id}</string>
     <string name="routing_delete">Удалить правило</string>
@@ -359,7 +355,6 @@
     <string name="routing_domain_label">Правила доменов</string>
     <string name="routing_domain_policy">Политика доменов</string>
     <string name="routing_domain_strategy">Стратегия доменов</string>
-    <string name="routing_edit">Редактировать правило</string>
     <string name="routing_edit_rule">Редактировать</string>
     <string name="routing_empty">Правила маршрутизации отсутствуют. Нажмите кнопку в правом верхнем углу для их создания.</string>
     <string name="routing_export_empty">Нет правил маршрутизации для экспорта</string>
@@ -647,7 +642,7 @@
     <!-- Proxy apps -->
     <string name="proxy_app_list_clear_done">Выбор очищен</string>
     <string name="proxy_app_list_clear_selection">Очистить выбор</string>
-    <string name="proxy_app_list_entry_summary">{package}</string>
+    <string name="proxy_app_list_help_users">VPN Service управляет только приложениями текущего пользователя. Для управления клонами и приложениями других пользователей выберите режим ROOT.</string>
     <string name="proxy_app_list_help">Справка</string>
     <string name="proxy_app_list_help_blacklist">Черный список: приложения из списка обходят прокси, остальные используют его.</string>
     <string name="proxy_app_list_help_global">Глобальный режим: все приложения используют прокси.</string>
@@ -814,7 +809,6 @@
     <string name="logs_export">Экспорт логов</string>
     <string name="logs_export_failed">Не удалось экспортировать логи</string>
     <string name="logs_exported">Логи успешно экспортированы</string>
-    <string name="logs_output">Вывод журнала</string>
     <string name="logs_pause">Приостановить обновление журнала</string>
     <string name="logs_refreshing">Обновление…</string>
     <string name="logs_resume">Возобновить обновление журнала</string>
@@ -846,4 +840,17 @@
     <string name="widget_toggle_error_details">Показать подробности ошибки</string>
     <string name="widget_toggle_error_description">Ошибка прокси. Нажмите на значок, чтобы посмотреть подробности.</string>
     <string name="widget_toggle_no_server">Нет сервера</string>
+    <string name="state_read_error">Не удалось прочитать данные. Они сохранены. Перезапустите приложение.</string>
+    <string name="state_save_error">Изменения не сохранены. Проверьте свободное место и повторите попытку.</string>
+    <string name="common_go_back">Назад</string>
+    <string name="list_no_match">Нет совпадений</string>
+    <string name="proxy_empty_nodes">Нет прокси-серверов</string>
+    <string name="apps_empty">Нет приложений</string>
+    <string name="logs_empty">Нет записей</string>
+    <string name="unsaved_discard">Отменить изменения</string>
+    <string name="unsaved_close">Отменить изменения и закрыть редактор?</string>
+    <string name="subscription_source_count">{source} · узлов: {count}</string>
+    <string name="logs_core">Ядро</string>
+    <string name="logs_access">Доступ</string>
+    <string name="logs_system">Logcat</string>
 </resources>

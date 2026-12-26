@@ -3,29 +3,14 @@
 
 package features.proxy.app
 
-import ui.layout.pageReadableWidth
 import android.content.pm.PackageManager
-import app.modes.ProxyAppListModeBlacklist
-import app.modes.ProxyAppListModeGlobal
-import app.modes.ProxyAppListModeWhitelist
-import features.logs.AndroidAppLogger
-import features.proxy.app.model.name
-import features.proxy.app.model.selectionKey
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.Dispatchers
-
-import android.os.SystemClock
 import androidx.compose.foundation.background
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import ui.layout.LocalAdaptiveWindow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,8 +24,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -60,16 +46,24 @@ import app.LocalIsWideScreen
 import app.LocalUpdateAppState
 import app.R
 import app.collectAppState
-import app.requiresGlobalProxyAppMode
+import app.modes.ProxyAppListModeBlacklist
+import app.modes.ProxyAppListModeGlobal
+import app.modes.ProxyAppListModeWhitelist
 import app.modes.RunModeVpnService
+import app.requiresGlobalProxyAppMode
+import features.logs.AndroidAppLogger
 import features.proxy.app.model.ProxyAppListItem
 import features.proxy.app.model.ProxyAppListUserSpaceTabUi
+import features.proxy.app.model.name
+import features.proxy.app.model.selectionKey
 import features.proxy.app.usecase.ProxyAppListClipboardData
 import features.proxy.app.usecase.applyProxyAppListClipboardImport
 import features.proxy.app.usecase.decodeProxyAppListFromClipboard
 import features.proxy.app.usecase.encodeProxyAppListForClipboard
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import system.ANDROID_APP_ICON_SIZE_DP
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
@@ -77,8 +71,8 @@ import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.clipboard.ClipboardImportException
 import ui.clipboard.ClipboardImportFailure
 import ui.clipboard.ClipboardImportMode
@@ -87,15 +81,19 @@ import ui.clipboard.setPlainText
 import ui.components.ImportModeDialog
 import ui.components.PageSearchBar
 import ui.layout.AdaptiveTopAppBar
+import ui.layout.CenterListNotice
+import ui.layout.LocalAdaptiveWindow
+import ui.layout.PageGap
+import ui.layout.PageNotice
 import ui.layout.PageScaffold
 import ui.layout.PageScrollBar
+import ui.layout.PageWidth
+import ui.layout.SinglePaneWidth
 import ui.layout.pageContentPaddingWithCutout
 import ui.layout.pageListPadding
+import ui.layout.pageReadableWidth
 import ui.layout.pageScrollModifiers
 import ui.text.formatTemplate
-import kotlin.time.Duration.Companion.milliseconds
-
-private const val ProxyAppListAutomaticLoadingMinVisibleMillis = 500L
 
 @Composable
 fun ProxyAppListPage(
@@ -151,11 +149,6 @@ fun ProxyAppListPage(
     val selectedAppKeys = remember(appState.proxyAppListSelectedApps) {
         appState.proxyAppListSelectedApps.toSet()
     }
-    val vpnServiceUserId = if (isVpnServiceMode) {
-        pageState.userSpaces.firstOrNull()?.id
-    } else {
-        null
-    }
     val userTabIds = remember(pageState.userTabs) {
         pageState.userTabs.map { tab -> tab.id }
     }
@@ -181,7 +174,6 @@ fun ProxyAppListPage(
         selectedApps = appState.proxyAppListSelectedApps,
         selectedAppKeys = selectedAppKeys,
         isVpnServiceMode = isVpnServiceMode,
-        vpnServiceUserId = vpnServiceUserId,
         selfPackageName = selfPackageName,
         selectedUserIndex = selectedUserIndex,
         userTabIds = userTabIds,
@@ -378,11 +370,7 @@ fun ProxyAppListPage(
             )
         },
     ) { innerPadding ->
-        val contentPadding = pageContentPaddingWithCutout(
-            innerPadding = innerPadding,
-            outerPadding = padding,
-            isWideScreen = isWideScreen,
-        )
+        val contentPadding = pageContentPaddingWithCutout(innerPadding, padding)
         val listPadding = pageListPadding(contentPadding)
 
         ProxyAppListContent(
@@ -467,6 +455,7 @@ fun ProxyAppListPage(
                     stringResource(R.string.proxy_app_list_help_blacklist),
                     stringResource(R.string.proxy_app_list_help_global),
                     stringResource(R.string.proxy_app_list_help_whitelist),
+                    stringResource(R.string.proxy_app_list_help_users),
                 ).joinToString("\n\n"),
                 modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
                 style = MiuixTheme.textStyles.body2,
@@ -480,7 +469,6 @@ fun ProxyAppListPage(
         }
     }
 }
-
 @Composable
 private fun ProxyAppListTopBar(
     modes: List<String>,
@@ -499,7 +487,6 @@ private fun ProxyAppListTopBar(
 ) {
     AdaptiveTopAppBar(
         title = stringResource(R.string.proxy_app_list_title),
-        subtitle = modes[modeIndex],
         isWideScreen = isWideScreen,
         scrollBehavior = scrollBehavior,
         actions = {
@@ -515,7 +502,7 @@ private fun ProxyAppListTopBar(
             )
         },
         bottomContent = {
-            Column(Modifier.pageReadableWidth(maxWidth = ProxyAppListContentWidth)) {
+            Column(Modifier.pageReadableWidth(maxWidth = SinglePaneWidth)) {
                 PageSearchBar(
                     searchValue = searchValue,
                     onSearchValueChange = onSearchValueChange,
@@ -526,7 +513,7 @@ private fun ProxyAppListTopBar(
                         tabs = userTabs,
                         selectedUserId = selectedUserId,
                         onSelectedUserIdChange = onSelectedUserIdChange,
-                        modifier = Modifier.padding(bottom = 12.dp),
+                        modifier = Modifier.padding(bottom = PageGap),
                     )
                 }
             }
@@ -546,42 +533,13 @@ private fun ProxyAppListContent(
     userPagerState: PagerState,
     onAppCheckedChange: (ProxyAppListItem, Boolean) -> Unit,
 ) {
-    var showAutomaticLoading by remember { mutableStateOf(false) }
-    var automaticLoadingStartedAtMillis by remember { mutableStateOf<Long?>(null) }
-    val automaticLoading = pageState.loadingApps && !pageState.refreshingApps
-
-    LaunchedEffect(pageState.loadingApps, pageState.refreshingApps) {
-        when {
-            automaticLoading -> {
-                automaticLoadingStartedAtMillis = SystemClock.elapsedRealtime()
-                showAutomaticLoading = true
-            }
-
-            pageState.refreshingApps -> {
-                automaticLoadingStartedAtMillis = null
-                showAutomaticLoading = false
-            }
-
-            showAutomaticLoading -> {
-                val startedAt = automaticLoadingStartedAtMillis
-                val elapsed = if (startedAt == null) {
-                    ProxyAppListAutomaticLoadingMinVisibleMillis
-                } else {
-                    SystemClock.elapsedRealtime() - startedAt
-                }
-                val remaining = ProxyAppListAutomaticLoadingMinVisibleMillis - elapsed
-                if (remaining > 0L) {
-                    delay(remaining.milliseconds)
-                }
-                automaticLoadingStartedAtMillis = null
-                showAutomaticLoading = false
-            }
-        }
-    }
-
     val wide = LocalAdaptiveWindow.current.showTwoColumns && LocalDensity.current.fontScale <= 1.3f
-    val maxListWidth = if (wide) 1180.dp else ProxyAppListContentWidth
+    val maxListWidth = if (wide) PageWidth else SinglePaneWidth
     Box(Modifier.pageReadableWidth(maxWidth = maxListWidth).fillMaxSize()) {
+        if (pageState.loadingApps && !pageState.refreshingApps && pageState.appPackages.isEmpty()) {
+            ProxyAppListLoadingState(modifier = Modifier.fillMaxSize().padding(contentPadding))
+            return@Box
+        }
         PullToRefresh(
             isRefreshing = pageState.refreshingApps,
             onRefresh = pageState::requestRefresh,
@@ -615,9 +573,6 @@ private fun ProxyAppListContent(
                     wide = wide,
                 )
             }
-        }
-        if (showAutomaticLoading) {
-            ProxyAppListLoadingState(modifier = Modifier.fillMaxSize())
         }
     }
 }
@@ -664,9 +619,10 @@ private fun ProxyAppListUserPage(
     }.orEmpty()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val showSelected = wide && maxWidth >= 760.dp
-        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxSize()) {
             ProxyAppListRows(
                 apps = visibleApps,
+                searching = pageState.searchValue.isNotBlank(),
                 selectedAppKeys = selectedAppKeys,
                 modeIndex = modeIndex,
                 iconSizePx = iconSizePx,
@@ -710,6 +666,7 @@ private fun ProxyAppListRows(
     onAppCheckedChange: (ProxyAppListItem, Boolean) -> Unit,
     modifier: Modifier,
     selectedTitle: String? = null,
+    searching: Boolean = false,
 ) {
     val lazyListState = rememberLazyListState()
 
@@ -719,6 +676,7 @@ private fun ProxyAppListRows(
             modifier = if (selectedTitle == null) Modifier.pageScrollModifiers(scrollBehavior)
                 else Modifier.fillMaxSize(),
             contentPadding = listPadding,
+            verticalArrangement = if (apps.isEmpty()) CenterListNotice else Arrangement.spacedBy(PageGap),
         ) {
             if (selectedTitle != null) {
                 item(key = "selected_apps_title", contentType = "title") {
@@ -731,7 +689,7 @@ private fun ProxyAppListRows(
             }
             when {
                 apps.isEmpty() -> item(key = "app_empty", contentType = "empty") {
-                    ProxyAppListEmptyState()
+                    PageNotice(stringResource(if (searching) R.string.list_no_match else R.string.apps_empty))
                 }
 
                 else -> items(
@@ -746,7 +704,6 @@ private fun ProxyAppListRows(
                         app = item.app,
                         checked = checked,
                         enabled = modeIndex != ProxyAppListGlobalModeIndex,
-                        sharedUid = item.sharedUid,
                         iconSizePx = iconSizePx,
                         onCheckedChange = { isChecked ->
                             onAppCheckedChange(item, isChecked)
@@ -786,5 +743,3 @@ private fun Throwable.proxyAppListClipboardImportMessage(
         else -> unsupportedFormat
     }
 }
-
-private val ProxyAppListContentWidth = 840.dp

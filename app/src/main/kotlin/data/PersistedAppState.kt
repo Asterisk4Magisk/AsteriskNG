@@ -19,7 +19,10 @@ internal data class PersistedAppState(
     }
 
     fun toAppState(settings: AppState): AppState {
-        val restoredProxyServerList = proxyServers.mapNotNull { server -> server.toState() }
+        check(subscriptionGroups.isNotEmpty()) { "Missing subscription groups" }
+        val restoredProxyServerList = proxyServers.map { server ->
+            checkNotNull(server.toState()) { "Unreadable server id=${server.id}" }
+        }
         val restoredSelectedProxyServerId = settings.selectedProxyServerId
             .takeIf { serverId -> restoredProxyServerList.any { server -> server.id == serverId } }
             ?: restoredProxyServerList.firstOrNull()?.id

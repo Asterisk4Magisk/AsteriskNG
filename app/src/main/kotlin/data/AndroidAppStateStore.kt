@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,26 +28,35 @@ class AndroidAppStateStore private constructor(
     context: Context,
 ) {
     private val appContext = context.applicationContext
-    private var database = buildDatabase()
-    private var dao = database.appStateDao()
+    private val dao by lazy { buildDatabase().appStateDao() }
     private val settingsPreferences = AppSettingsPreferences(appContext)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val updateLock = Any()
     private val saveMutex = Mutex()
     private val saveRevision = AtomicLong(0)
     private val hasPersistedState = AtomicBoolean(false)
-    private val loadedState = loadInitialState()
-    private val persistenceTracker = AppStatePersistenceTracker(loadedState.state)
-    private val mutableState = MutableStateFlow(loadedState.state)
+    internal val loadFailed: Boolean
+    internal val saveFailures = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val mutableState: MutableStateFlow<AppState>
+    private val persistenceTracker: AppStatePersistenceTracker
 
     init {
-        hasPersistedState.set(loadedState.loadedFromDatabase)
-        update { appContext.synchronizeResourceAssets(it) }
+        val loadedState = runCatching { loadInitialState() }.onFailure {
+            AndroidAppLogger.error(LogTag, "Failed to read app state; writes blocked", it)
+        }.getOrNull()
+        loadFailed = loadedState == null
+        mutableState = MutableStateFlow(loadedState?.state ?: AppState())
+        persistenceTracker = AppStatePersistenceTracker(mutableState.value)
+        if (loadedState != null) {
+            hasPersistedState.set(loadedState.loadedFromDatabase)
+            update { appContext.synchronizeResourceAssets(it) }
+        }
     }
 
     val state: StateFlow<AppState> = mutableState.asStateFlow()
 
     fun update(transform: (AppState) -> AppState) {
+        if (loadFailed) return
         val pendingSave = synchronized(updateLock) {
             val previousState = mutableState.value
             val nextState = transform(previousState).withCompatibleProxyAppListMode()
@@ -66,14 +76,9 @@ class AndroidAppStateStore private constructor(
 
     private fun loadInitialState(): LoadedAppState {
         return runBlocking(Dispatchers.IO) {
-            val persistedState = runCatching {
-                dao.loadState()
-            }.onFailure { error ->
-                AndroidAppLogger.error(LogTag, "Failed to load app state", error)
-                resetDatabase()
-            }.getOrNull()
+            val persistedState = dao.loadState()
             val settingsState = settingsPreferences.load()
-            if (persistedState?.hasRoomContent() == true) {
+            if (persistedState.hasRoomContent()) {
                 LoadedAppState(
                     state = persistedState.toAppState(settingsState),
                     loadedFromDatabase = true,
@@ -107,25 +112,14 @@ class AndroidAppStateStore private constructor(
                 persistenceTracker.markPersisted(plan.nextState)
             }.onFailure { error ->
                 AndroidAppLogger.error(LogTag, "Failed to persist app state", error)
-                resetDatabase()
-                runCatching {
-                    settingsPreferences.save(nextState)
-                    dao.saveState(
-                        previousState = AppState(),
-                        nextState = nextState,
-                        replaceAll = true,
-                    )
-                    hasPersistedState.set(true)
-                    persistenceTracker.markPersisted(nextState)
-                }.onFailure { retryError ->
-                    AndroidAppLogger.error(LogTag, "Failed to persist app state after database reset", retryError)
-                    throw retryError
-                }
+                saveFailures.tryEmit(Unit)
+                throw error
             }
         }
     }
 
     internal suspend fun awaitPersistence() {
+        check(!loadFailed) { "Application state unavailable" }
         while (true) {
             val snapshot = synchronized(updateLock) {
                 PendingStateSave(state.value, saveRevision.get())
@@ -144,18 +138,7 @@ class AndroidAppStateStore private constructor(
             // Keep committed state in the main DB file for file-based backup tools.
             .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
             .addMigrations(Migration1To2, Migration2To3, Migration3To4)
-            .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
-    }
-
-    private fun resetDatabase() {
-        runCatching { database.close() }
-            .onFailure { error -> AndroidAppLogger.warn(LogTag, "Failed to close app state database before reset", error) }
-        runCatching { appContext.deleteDatabase(AsteriskDatabaseName) }
-            .onFailure { error -> AndroidAppLogger.warn(LogTag, "Failed to delete app state database during reset", error) }
-        database = buildDatabase()
-        dao = database.appStateDao()
-        hasPersistedState.set(false)
     }
 
     companion object {

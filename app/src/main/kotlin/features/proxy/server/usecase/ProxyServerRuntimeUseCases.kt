@@ -92,7 +92,6 @@ internal fun runProxyServerLatencyTest(
     showSingleResult: Boolean,
     scope: CoroutineScope,
     stateStore: AndroidAppStateStore,
-    updateAppState: ((AppState) -> AppState) -> Unit,
     proxyLatencyTester: AndroidProxyLatencyTester,
     tipNotifier: AndroidToastTipNotifier,
     noTestableServersMessage: String,
@@ -115,14 +114,8 @@ internal fun runProxyServerLatencyTest(
         }.toMap()
         val testedServers = (targetServers.filter { server -> server.id !in groupMembers } + groupMembers.values.flatten())
             .distinctBy(ProxyServerState::id)
-        val clearedIds = targetIds + testedServers.map(ProxyServerState::id)
-        updateAppState { state ->
-            state.copy(
-                proxyServers = state.proxyServers.map { server ->
-                    if (server.id in clearedIds) server.copy(latency = "") else server
-                },
-            )
-        }
+        val reportedServers = (testedServers + targetServers).distinctBy(ProxyServerState::id)
+        reportedServers.forEach { it.latency = "" }
 
         val concurrency = when (mode) {
             ProxyServerLatencyTestMode.Handshake -> HandshakeLatencyTestConcurrency
@@ -141,12 +134,12 @@ internal fun runProxyServerLatencyTest(
                                 mode = mode,
                             )
                         }.getOrElse {
+                            if (it is CancellationException) throw it
                             ProxyServerLatencyTestResult.Failed
                         }
                     }
                 }
             }
-            val reportedServers = (testedServers + targetServers).distinctBy(ProxyServerState::id)
             val outcomes = reportedServers.map { server ->
                 async {
                     val result = groupMembers[server.id]
@@ -154,13 +147,7 @@ internal fun runProxyServerLatencyTest(
                         ?.bestStrategyGroupLatencyResult()
                         ?: results.getValue(server.id).await()
                     val latency = result.toLatencyText(latencyFailedMessage, latencyUnsupportedMessage)
-                    updateAppState { state ->
-                        state.copy(
-                            proxyServers = state.proxyServers.map {
-                                if (it.id == server.id) it.copy(latency = latency) else it
-                            },
-                        )
-                    }
+                    server.latency = latency
                     if (showSingleResult && server.id in targetIds) {
                         tipNotifier.show(
                             latencyResultTemplate.formatTemplate(

@@ -3,6 +3,8 @@
 
 package features.proxy.server.editor
 
+import androidx.activity.compose.BackHandler
+import ui.components.rememberEditorGuard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -138,6 +140,16 @@ fun ProxyServerPage(
     fun syncCustomDraft() {
         if (serverDraft is Custom && configJsonState != null) serverDraft.configJson = configJsonState.snapshotText()
     }
+    val guardEditor = rememberEditorGuard(active = true) {
+        syncCustomDraft()
+        serverDraft != initialProxy
+    }
+    fun closeEditor() {
+        if (saving) return
+        if (editorFocus.expanded) editorFocus.exit() else guardEditor(navigator::pop)
+    }
+    BackHandler(onBack = ::closeEditor)
+
     fun switchTo(targetId: Int) {
         if (stateStore.state.value.proxyServers.none { it.id == targetId }) {
             scope.launch { tipNotifier.show(targetUnavailableMessage) }
@@ -259,13 +271,7 @@ fun ProxyServerPage(
                 isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 navigationIcon = {
-                    BackNavigationIcon(
-                        onClick = {
-                            if (!saving) {
-                                if (editorFocus.expanded) editorFocus.exit() else navigator.pop()
-                            }
-                        },
-                    )
+                    BackNavigationIcon(onClick = ::closeEditor)
                 },
                 actions = {
                     NavigationIcon(
@@ -307,20 +313,18 @@ fun ProxyServerPage(
                             }
                         },
                         symbol = MiuixIcons.Symbol.Copy,
+                        contentDescription = stringResource(R.string.common_share),
                     )
                     NavigationIcon(
                         onClick = { validateAndSave() },
                         symbol = MiuixIcons.Symbol.Ok,
+                        contentDescription = stringResource(R.string.common_save),
                     )
                 },
             )
         },
     ) { innerPadding ->
-        val contentPadding = pageContentPaddingWithCutout(
-            innerPadding = innerPadding,
-            outerPadding = padding,
-            isWideScreen = isWideScreen,
-        )
+        val contentPadding = pageContentPaddingWithCutout(innerPadding, padding)
         val editorGroup = groupId ?: editingEntry?.groupId
         val entries = remember(appState.proxyServers, editorGroup) {
             appState.proxyServers.filter { editorGroup == null || it.groupId == editorGroup }

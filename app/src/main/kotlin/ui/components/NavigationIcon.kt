@@ -6,6 +6,8 @@ package ui.components
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import app.R
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -33,7 +35,7 @@ internal fun NavigationIcon(
     ) {
         Icon(
             modifier = iconModifier.size(26.dp).graphicsLayer {
-                if (layoutDirection == LayoutDirection.Rtl) scaleX = -1f
+                if (symbol == MiuixIcons.Symbol.Back && layoutDirection == LayoutDirection.Rtl) scaleX = -1f
             },
             painter = rememberSymbolPainter(symbol),
             contentDescription = contentDescription,
@@ -50,6 +52,7 @@ internal fun BackNavigationIcon(
     NavigationIcon(
         onClick = onClick,
         symbol = MiuixIcons.Symbol.Back,
+        contentDescription = stringResource(R.string.common_go_back),
         modifier = modifier,
     )
 }

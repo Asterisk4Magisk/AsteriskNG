@@ -94,7 +94,6 @@ private fun SettingsContent(
     topAppBarScrollBehavior: ScrollBehavior,
 ) {
     val appState by LocalAppStateStore.current.collectAppState()
-    val isWideScreen = LocalIsWideScreen.current
     val updateAppState = LocalUpdateAppState.current
     val navigator = LocalNavigator.current
     val services = LocalAppServices.current
@@ -115,7 +114,6 @@ private fun SettingsContent(
     val contentPadding = pageContentPaddingWithCutout(
         innerPadding = innerPadding,
         outerPadding = outerPadding,
-        isWideScreen = isWideScreen,
     )
     val listPadding = pageListPadding(contentPadding)
 

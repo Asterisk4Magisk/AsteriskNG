@@ -56,6 +56,9 @@ import ui.components.IconDropdownMenuEntry
 import ui.components.NavigationIcon
 import ui.components.PageSearchBar
 import ui.layout.AdaptiveTopAppBar
+import ui.layout.CenterListNotice
+import ui.layout.PageGap
+import ui.layout.PageNotice
 import ui.layout.PageScaffold
 import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
@@ -123,7 +126,6 @@ internal fun AppPackagePickerDialog(
         try {
             apps = packageCatalog.loadProxyAppListPackages(
                 showSystemApps = showSystemApps,
-                currentUserOnly = true,
                 excludedPackageName = excludedPackageName,
             )
                 .distinctBy(AppPackageEntry::packageName)
@@ -196,11 +198,7 @@ internal fun AppPackagePickerDialog(
                 )
             },
         ) { innerPadding ->
-            val contentPadding = pageContentPaddingWithCutout(
-                innerPadding = innerPadding,
-                outerPadding = PaddingValues(),
-                isWideScreen = isWideScreen,
-            )
+            val contentPadding = pageContentPaddingWithCutout(innerPadding, PaddingValues())
             val listPadding = pageListPadding(contentPadding)
             val lazyListState = rememberLazyListState()
             Box(Modifier.fillMaxSize()) {
@@ -208,10 +206,11 @@ internal fun AppPackagePickerDialog(
                     state = lazyListState,
                     modifier = Modifier.pageScrollModifiers(topAppBarScrollBehavior),
                     contentPadding = listPadding,
+                    verticalArrangement = if (visibleApps.isEmpty()) CenterListNotice else Arrangement.spacedBy(PageGap),
                 ) {
                     if (visibleApps.isEmpty() && !loading) {
                         item(key = "app_empty", contentType = "empty") {
-                            ProxyAppListEmptyState()
+                            PageNotice(stringResource(if (searchQuery.isBlank()) R.string.apps_empty else R.string.list_no_match))
                         }
                     } else {
                         items(
@@ -223,7 +222,6 @@ internal fun AppPackagePickerDialog(
                                 app = app,
                                 checked = app.packageName in selectedPackages,
                                 enabled = true,
-                                sharedUid = false,
                                 iconSizePx = iconSizePx,
                                 onCheckedChange = { checked ->
                                     selectedPackages = togglePickedPackage(

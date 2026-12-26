@@ -98,7 +98,7 @@ internal data class ProxyServerEntity(
                 groupId = groupId,
             )
         }.onFailure { error ->
-            AndroidAppLogger.warn(LogTag, "Failed to parse persisted proxy server id=$id", error)
+            AndroidAppLogger.warn(LogTag, "Failed to parse persisted proxy server id=$id: ${error.javaClass.simpleName}")
         }.getOrNull()
     }
 
@@ -175,10 +175,13 @@ internal data class ProxyAppListSelectedAppEntity(
 )
 
 internal fun List<ProxyServerState>.hasSamePersistedContent(other: List<ProxyServerState>): Boolean {
-    return size == other.size && zip(other).all { [previous, next] ->
-        previous.id == next.id &&
-            previous.groupId == next.groupId &&
-            previous.server.encodePersistedProxyServer() == next.server.encodePersistedProxyServer()
+    if (this === other) return true
+    return size == other.size && indices.all { index ->
+        val previous = this[index]
+        val next = other[index]
+        previous === next || (previous.id == next.id && previous.groupId == next.groupId &&
+            (previous.server === next.server ||
+                previous.server.encodePersistedProxyServer() == next.server.encodePersistedProxyServer()))
     }
 }
 

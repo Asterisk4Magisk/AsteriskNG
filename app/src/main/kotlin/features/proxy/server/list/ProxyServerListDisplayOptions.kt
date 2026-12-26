@@ -27,15 +27,18 @@ internal fun List<ProxyServerState>.sortedForProxyServerList(
         ProxyServerListSortName -> sortedWith(
             compareBy(String.CASE_INSENSITIVE_ORDER) { server -> server.displayTitle() },
         )
-        ProxyServerListSortLatency -> sortedWith(
-            compareBy<ProxyServerState> { server -> server.latency.proxyServerListLatencySortKey() }
-                .thenBy(String.CASE_INSENSITIVE_ORDER) { server -> server.displayTitle() },
-        )
+        ProxyServerListSortLatency -> {
+            val delays = associate { it.id to it.latency.proxyServerListLatencySortKey() }
+            sortedWith(
+                compareBy<ProxyServerState> { delays.getValue(it.id) }
+                    .thenBy(String.CASE_INSENSITIVE_ORDER) { it.displayTitle() },
+            )
+        }
         else -> this
     }
 }
 
-private fun String.proxyServerListLatencySortKey(): Int {
+internal fun String.proxyServerListLatencySortKey(): Int {
     val number = latencyNumberRegex.find(this)?.value?.toIntOrNull()
     return when {
         number != null -> number

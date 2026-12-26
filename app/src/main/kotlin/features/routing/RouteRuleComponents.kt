@@ -3,27 +3,28 @@
 
 package features.routing
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.activity.compose.BackHandler
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -35,17 +36,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.DefaultRouteOutboundTag
 import app.R
 import engine.network.isIpOrCidrAddress
@@ -57,6 +56,7 @@ import features.routing.model.RouteRule
 import features.routing.model.RouteRuleNetwork
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
@@ -67,14 +67,11 @@ import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.CallOutMenu
 import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Edit
-import ui.components.DropdownPreference
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.components.AdaptiveBottomSheet
 import ui.components.AnimatedFieldMessage
-import ui.layout.EditorEntryTransition
-import ui.layout.InlineEditorPane
+import ui.components.DropdownPreference
 import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
 import ui.components.StringListEditor
@@ -82,6 +79,9 @@ import ui.components.StringListStatusText
 import ui.components.animateDraggedCardLift
 import ui.components.draggedCardLift
 import ui.components.sheetBottomInsetPadding
+import ui.layout.EditorEntryTransition
+import ui.layout.InlineEditorPane
+import ui.layout.PageGap
 import utils.toTrimmedNonEmptyDistinctList
 
 internal data class RouteRuleOutboundOption(
@@ -91,6 +91,9 @@ internal data class RouteRuleOutboundOption(
 
 @Composable
 internal fun RoutingPolicyCard(
+    outboundOptions: List<RouteRuleOutboundOption>,
+    defaultOutboundTag: String,
+    onDefaultChange: (String) -> Unit,
     domainStrategyOptions: List<String>,
     selectedDomainStrategy: Int,
     onDomainStrategyChange: (Int) -> Unit,
@@ -99,7 +102,7 @@ internal fun RoutingPolicyCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
+            .padding(horizontal = PageGap)
             .padding(bottom = 12.dp),
     ) {
         DropdownPreference(
@@ -107,6 +110,12 @@ internal fun RoutingPolicyCard(
             items = domainStrategyOptions,
             selectedIndex = selectedDomainStrategy,
             onSelectedIndexChange = onDomainStrategyChange,
+        )
+        DropdownPreference(
+            title = stringResource(R.string.routing_default_outbound_tag),
+            items = outboundOptions.map { it.label },
+            selectedIndex = outboundOptions.indexOfFirst { it.tag == defaultOutboundTag }.coerceAtLeast(0),
+            onSelectedIndexChange = { onDefaultChange(outboundOptions[it].tag) },
         )
     }
 }
@@ -122,7 +131,6 @@ internal fun RouteRuleCard(
     modifier: Modifier = Modifier,
     editEnabled: Boolean = true,
     dragModifier: Modifier = Modifier,
-    quickSelection: Boolean = false,
     editing: Boolean = false,
 ) {
     val dragLift = animateDraggedCardLift(isDragging, label = "routeRuleDrag")
@@ -130,75 +138,49 @@ internal fun RouteRuleCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(bottom = 12.dp)
+            .padding(horizontal = PageGap)
             .draggedCardLift(dragLift)
             .then(dragModifier)
-            .then(
-                if (quickSelection) {
-                    Modifier.selectable(
-                        selected = editing,
-                        enabled = editEnabled,
-                        role = Role.Button,
-                        onClick = onEdit,
-                    )
-                } else Modifier,
-            ),
-        insideMargin = PaddingValues(16.dp),
+            .selectable(selected = editing, enabled = editEnabled, role = Role.Button, onClick = onEdit),
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = rule.remarks,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (editing) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = "${stringResource(R.string.routing_outbound_tag_label)}: $outboundLabel",
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.primary,
-                    )
+        val summary = remember(rule, outboundLabel) {
+            listOfNotNull(
+                outboundLabel, rule.domain.firstOrNull(), rule.ip.firstOrNull(),
+                rule.process.firstOrNull(), rule.port, rule.protocol, rule.network,
+            ).filter { it.isNotBlank() }.joinToString(" · ")
+        }
+        BasicComponent(
+            endActions = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = onDelete) {
+                        Icon(
+                            painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
+                            contentDescription = stringResource(R.string.routing_delete),
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                        )
+                    }
+                    Switch(checked = rule.enabled, onCheckedChange = onToggle)
                 }
-                Switch(
-                    checked = rule.enabled,
-                    onCheckedChange = onToggle,
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            RouteRuleLine(label = stringResource(R.string.routing_domain_label), values = rule.domain)
-            RouteRuleLine(label = stringResource(R.string.routing_ip_label), values = rule.ip)
-            RouteRuleLine(label = stringResource(R.string.routing_process_label), values = rule.process)
-            RouteRuleLine(label = stringResource(R.string.routing_port_label), value = rule.port)
-            RouteRuleLine(label = stringResource(R.string.routing_protocol_label), value = rule.protocol)
-            RouteRuleLine(label = stringResource(R.string.routing_network_label), value = rule.network)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onEdit, enabled = editEnabled) {
-                    Icon(
-                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit),
-                        contentDescription = stringResource(R.string.routing_edit),
-                        tint = MiuixTheme.colorScheme.onSurface,
-                    )
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                        contentDescription = stringResource(R.string.routing_delete),
-                        tint = MiuixTheme.colorScheme.onSurface,
-                    )
-                }
-            }
+            },
+        ) {
+            Text(
+                text = rule.remarks,
+                style = MiuixTheme.textStyles.headline1,
+                fontWeight = FontWeight.Medium,
+                color = if (editing) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = summary,
+                style = MiuixTheme.textStyles.body2,
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -392,47 +374,6 @@ private fun RouteRuleEditorHeader(
             end.placeRelative(width - end.width, (height - end.height) / 2)
         }
     }
-}
-
-@Composable
-internal fun RoutingEmptyCard(
-    modifier: Modifier = Modifier,
-) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(bottom = 12.dp),
-        insideMargin = PaddingValues(18.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.routing_empty),
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-        )
-    }
-}
-
-@Composable
-private fun RouteRuleLine(
-    label: String,
-    values: List<String>,
-) {
-    RouteRuleLine(label, values.toTrimmedNonEmptyDistinctList().joinToString(", "))
-}
-
-@Composable
-private fun RouteRuleLine(
-    label: String,
-    value: String,
-) {
-    if (value.isBlank()) return
-    Text(
-        text = "$label: $value",
-        style = MiuixTheme.textStyles.body2,
-        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-    )
 }
 
 @Composable

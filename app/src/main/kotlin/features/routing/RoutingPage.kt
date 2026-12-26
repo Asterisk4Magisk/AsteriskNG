@@ -3,6 +3,11 @@
 
 package features.routing
 
+import androidx.compose.foundation.layout.Arrangement
+import ui.layout.CenterListNotice
+import ui.layout.PageNotice
+import ui.layout.PageGap
+import ui.components.rememberEditorGuard
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
@@ -45,14 +50,12 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.More
-import top.yukonga.miuix.kmp.icon.symbol.Tune
 import ui.clipboard.ClipboardImportException
 import ui.clipboard.ClipboardImportFailure
 import ui.clipboard.ClipboardImportMode
 import ui.clipboard.getPlainText
 import ui.clipboard.setPlainText
 import ui.components.DeleteConfirmationDialog
-import ui.components.WarningConfirmDialog
 import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
 import ui.components.ImportModeDialog
@@ -138,14 +141,13 @@ fun RoutingPage(
         outboundOptions.associate { option -> option.tag to option.label }
     }
     val defaultOutboundTag = appState.defaultRouteOutboundTag.effectiveDefaultOutboundTag(outboundOptions)
-    val defaultOutboundLabel = outboundLabels[defaultOutboundTag] ?: defaultOutboundTag
 
     val useInlineEditor = LocalAdaptiveWindow.current.showTwoColumns && LocalDensity.current.fontScale <= 1.3f
     var editingRule by remember { mutableStateOf<RouteRule?>(null) }
     var showRuleEditor by remember { mutableStateOf(false) }
     var editorSession by remember { mutableIntStateOf(0) }
     var ruleEditorDirty by remember { mutableStateOf(false) }
-    var pendingRuleSwitchId by remember { mutableStateOf<Int?>(null) }
+    val guardEditor = rememberEditorGuard(showRuleEditor, onLeave = { showRuleEditor = false }) { ruleEditorDirty }
     var pendingRouteImport by remember { mutableStateOf<List<RouteRuleClipboardItem>?>(null) }
     var pendingRouteDeletion by remember { mutableStateOf<RouteRule?>(null) }
     val rules = appState.routeRules
@@ -155,18 +157,6 @@ fun RoutingPage(
         ruleEditorDirty = false
         editorSession += 1
         showRuleEditor = true
-    }
-
-    fun requestRuleSwitch(rule: RouteRule) {
-        if (!showRuleEditor) {
-            openRule(rule)
-        } else if (useInlineEditor && editingRule?.id != rule.id) {
-            if (ruleEditorDirty) {
-                pendingRuleSwitchId = rule.id
-            } else {
-                openRule(rule)
-            }
-        }
     }
 
     fun deleteRoute(rule: RouteRule) {
@@ -198,7 +188,7 @@ fun RoutingPage(
             initialRule = editingRule,
             nextRuleId = appState.nextRouteRuleId,
             outboundOptions = outboundOptions,
-            onDismissRequest = { showRuleEditor = false },
+            onDismissRequest = { guardEditor { showRuleEditor = false } },
             onDirtyChanged = { ruleEditorDirty = it },
             onSave = { savedRule ->
                 updateAppState { state ->
@@ -228,20 +218,11 @@ fun RoutingPage(
         topBar = {
             AdaptiveTopAppBar(
                 title = stringResource(R.string.routing_title),
-                subtitle = stringResource(R.string.routing_default_outbound_subtitle)
-                    .formatTemplate("tag" to defaultOutboundLabel),
                 isWideScreen = isWideScreen,
                 scrollBehavior = topAppBarScrollBehavior,
                 actions = {
-                    RoutingDefaultOutboundMenu(
-                        outboundOptions = outboundOptions,
-                        selectedTag = defaultOutboundTag,
-                        onSelectedTagChange = { tag ->
-                            updateAppState { state -> state.copy(defaultRouteOutboundTag = tag) }
-                        },
-                    )
                     NavigationIcon(
-                        onClick = { if (!showRuleEditor) openRule(null) },
+                        onClick = { guardEditor { openRule(null) } },
                         symbol = MiuixIcons.Symbol.Add,
                         contentDescription = stringResource(R.string.routing_add_rule),
                     )
@@ -281,11 +262,7 @@ fun RoutingPage(
             )
         },
     ) { innerPadding ->
-        val contentPadding = pageContentPaddingWithCutout(
-            innerPadding = innerPadding,
-            outerPadding = padding,
-            isWideScreen = isWideScreen,
-        )
+        val contentPadding = pageContentPaddingWithCutout(innerPadding, padding)
         val listPadding = pageListPadding(contentPadding)
         val lazyListState = rememberLazyListState()
         val preview = rememberReorderPreview(rules, { it.id }) { ids ->
@@ -311,10 +288,14 @@ fun RoutingPage(
                     state = lazyListState,
                     modifier = Modifier.pageScrollModifiers(topAppBarScrollBehavior),
                     contentPadding = listPadding,
+                    verticalArrangement = if (rules.isEmpty()) CenterListNotice else Arrangement.Top,
                 ) {
                     item(key = RoutingPolicyItemKey) {
                         SmallTitle(text = stringResource(R.string.routing_domain_policy))
                         RoutingPolicyCard(
+                            outboundOptions = outboundOptions,
+                            defaultOutboundTag = defaultOutboundTag,
+                            onDefaultChange = { tag -> updateAppState { it.copy(defaultRouteOutboundTag = tag) } },
                             domainStrategyOptions = DomainStrategyOptions,
                             selectedDomainStrategy = appState.routeDomainStrategy,
                             onDomainStrategyChange = { index ->
@@ -328,7 +309,7 @@ fun RoutingPage(
                     itemsIndexed(
                         items = preview.items,
                         key = { _, rule -> rule.id },
-                    ) { _, rule ->
+                    ) { index, rule ->
                         ReorderableItem(reorderableLazyListState.reorderableState, key = rule.id) { isDragging ->
                             RouteRuleCard(
                                 rule = rule,
@@ -350,12 +331,15 @@ fun RoutingPage(
                                         )
                                     }
                                 },
-                                onEdit = { requestRuleSwitch(rule) },
+                                onEdit = {
+                                    guardEditor {
+                                        stateStore.state.value.routeRules.firstOrNull { it.id == rule.id }?.let(::openRule)
+                                    }
+                                },
                                 onDelete = { requestRouteDeletion(rule) },
                                 editEnabled = !showRuleEditor || (useInlineEditor && editingRule?.id != rule.id),
-                                quickSelection = useInlineEditor,
                                 editing = showInlineEditor && editingRule?.id == rule.id,
-                                modifier = Modifier.animateItem(
+                                modifier = Modifier.padding(top = if (index > 0) PageGap else 0.dp).animateItem(
                                     fadeInSpec = null,
                                     fadeOutSpec = null,
                                     placementSpec = folmeSpring(damping = 0.9f, response = 0.38f),
@@ -363,10 +347,8 @@ fun RoutingPage(
                             )
                         }
                     }
-                    item(key = "routing_empty") {
-                        if (rules.isEmpty()) {
-                            RoutingEmptyCard()
-                        }
+                    if (rules.isEmpty()) {
+                        item(key = "routing_empty") { PageNotice(stringResource(R.string.routing_empty)) }
                     }
                 }
                 PageScrollBar(lazyListState, contentPadding, topAppBarScrollBehavior)
@@ -383,20 +365,6 @@ fun RoutingPage(
         )
     }
 
-    pendingRuleSwitchId?.let { targetId ->
-        WarningConfirmDialog(
-            show = true,
-            title = stringResource(R.string.editor_switch_unsaved_title),
-            summary = stringResource(R.string.editor_switch_unsaved_message),
-            dismissText = stringResource(R.string.editor_switch_cancel),
-            confirmText = stringResource(R.string.editor_switch_discard),
-            onDismissRequest = { pendingRuleSwitchId = null },
-            onConfirm = {
-                pendingRuleSwitchId = null
-                stateStore.state.value.routeRules.firstOrNull { it.id == targetId }?.let(::openRule)
-            },
-        )
-    }
     pendingRouteDeletion?.let { rule ->
         DeleteConfirmationDialog(
             show = true,
@@ -448,26 +416,6 @@ private fun fixedRouteRuleOutboundOptions(): List<RouteRuleOutboundOption> {
         RouteRuleOutboundOption(tag = DefaultRouteOutboundTag, label = stringResource(R.string.routing_outbound_proxy)),
         RouteRuleOutboundOption(tag = "direct", label = stringResource(R.string.routing_outbound_direct)),
         RouteRuleOutboundOption(tag = "block", label = stringResource(R.string.routing_outbound_block)),
-    )
-}
-
-@Composable
-private fun RoutingDefaultOutboundMenu(
-    outboundOptions: List<RouteRuleOutboundOption>,
-    selectedTag: String,
-    onSelectedTagChange: (String) -> Unit,
-) {
-    IconDropdownMenu(
-        symbol = MiuixIcons.Symbol.Tune,
-        contentDescription = stringResource(R.string.routing_default_outbound_tag),
-        entries = outboundOptions.map { option ->
-            IconDropdownMenuEntry(
-                title = option.label,
-                selected = option.tag == selectedTag,
-                action = option.tag,
-            )
-        },
-        onAction = onSelectedTagChange,
     )
 }
 

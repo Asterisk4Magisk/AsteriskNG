@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,31 +41,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.R
 import app.modes.ProxyAppListModeGlobal
-import system.ANDROID_APP_ICON_SIZE_DP
 import coil3.compose.AsyncImage
-import androidx.compose.ui.res.stringResource
+import features.proxy.app.model.AppPackageEntry
+import features.proxy.app.model.ProxyAppIconRequest
+import features.proxy.app.model.ProxyAppListUserSpaceTabUi
+import features.proxy.app.model.name
+import system.ANDROID_APP_ICON_SIZE_DP
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Checkbox
-import top.yukonga.miuix.kmp.basic.TabRowDefaults
-import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import top.yukonga.miuix.kmp.glass.GlassTransformPopup
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.icon.symbol.Tune
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import features.proxy.app.model.AppPackageEntry
-import features.proxy.app.model.ProxyAppIconRequest
-import features.proxy.app.model.ProxyAppListUserSpaceTabUi
-import ui.text.formatTemplate
-import features.proxy.app.model.name
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
-import top.yukonga.miuix.kmp.glass.GlassTransformPopup
-import ui.components.MenuButton
-import ui.components.menuPopupVisuals
-import ui.layout.LocalPageBackdrop
 import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
+import ui.components.MenuButton
+import ui.components.PageTabs
+import ui.components.menuPopupVisuals
+import ui.layout.LocalPageBackdrop
 
 internal enum class ProxyAppListMoreAction {
     ToggleSystemApps,
@@ -85,24 +83,11 @@ internal fun ProxyAppListUserSpaceTabs(
 ) {
     if (tabs.isEmpty()) return
 
-    val hapticFeedback = LocalHapticFeedback.current
-    val selectedIndex = tabs.indexOfFirst { tab -> tab.id == selectedUserId }
-        .coerceAtLeast(0)
-    TabRowWithContour(
-        tabs = tabs.map { tab -> "${tab.label} (${tab.checkedCount})" },
-        selectedTabIndex = selectedIndex,
-        onTabSelected = { index ->
-            hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
-            onSelectedUserIdChange(tabs[index].id)
-        },
-        colors = TabRowDefaults.tabRowColors(
-            selectedBackgroundColor = MiuixTheme.colorScheme.primary.copy(alpha = 0.16f),
-            selectedContentColor = MiuixTheme.colorScheme.primary,
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp),
-        maxWidth = 132.dp,
+    PageTabs(
+        tabs = tabs.map { "${it.label} (${it.checkedCount})" },
+        selectedIndex = tabs.indexOfFirst { it.id == selectedUserId },
+        onSelect = { onSelectedUserIdChange(tabs[it].id) },
+        modifier = modifier,
     )
 }
 
@@ -197,7 +182,6 @@ internal fun ProxyAppListItemCard(
     app: AppPackageEntry,
     checked: Boolean,
     enabled: Boolean,
-    sharedUid: Boolean,
     iconSizePx: Int,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -211,8 +195,7 @@ internal fun ProxyAppListItemCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(bottom = 8.dp),
+            .padding(horizontal = 12.dp),
         colors = CardDefaults.defaultColors(
             color = if (app.system) {
                 MiuixTheme.colorScheme.primary.copy(alpha = 0.08f)
@@ -233,41 +216,29 @@ internal fun ProxyAppListItemCard(
                 iconSizePx = iconSizePx,
             )
             Spacer(Modifier.width(12.dp))
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = app.name,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = if (enabled) {
-                            MiuixTheme.colorScheme.onSurface
-                        } else {
-                            MiuixTheme.colorScheme.disabledOnSecondaryVariant
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = stringResource(R.string.proxy_app_list_entry_summary)
-                            .formatTemplate("package" to app.packageName),
-                        style = MiuixTheme.textStyles.body2,
-                        color = if (enabled) {
-                            MiuixTheme.colorScheme.onSurfaceVariantSummary
-                        } else {
-                            MiuixTheme.colorScheme.disabledOnSecondaryVariant
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                UidChip(
-                    uid = app.uid,
-                    enabled = enabled,
-                    sharedUid = sharedUid,
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = app.name,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = if (enabled) {
+                        MiuixTheme.colorScheme.onSurface
+                    } else {
+                        MiuixTheme.colorScheme.disabledOnSecondaryVariant
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = app.packageName,
+                    style = MiuixTheme.textStyles.body2,
+                    color = if (enabled) {
+                        MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    } else {
+                        MiuixTheme.colorScheme.disabledOnSecondaryVariant
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.width(12.dp))
@@ -277,62 +248,6 @@ internal fun ProxyAppListItemCard(
                 enabled = enabled,
             )
         }
-    }
-}
-
-@Composable
-internal fun ProxyAppListEmptyState(
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(vertical = 28.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(R.string.common_empty),
-            style = MiuixTheme.textStyles.body2,
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-        )
-    }
-}
-
-@Composable
-private fun UidChip(
-    uid: Int?,
-    enabled: Boolean,
-    sharedUid: Boolean,
-) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (!enabled) {
-                    MiuixTheme.colorScheme.disabledOnSecondaryVariant.copy(alpha = 0.10f)
-                } else if (sharedUid) {
-                    MiuixTheme.colorScheme.primary
-                } else {
-                    MiuixTheme.colorScheme.primary.copy(alpha = 0.14f)
-                },
-            )
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-    ) {
-        Text(
-            text = uid?.toString() ?: "...",
-            fontSize = 12.sp,
-            fontWeight = if (sharedUid) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (!enabled) {
-                MiuixTheme.colorScheme.disabledOnSecondaryVariant
-            } else if (sharedUid) {
-                MiuixTheme.colorScheme.onPrimary
-            } else {
-                MiuixTheme.colorScheme.primary
-            },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 

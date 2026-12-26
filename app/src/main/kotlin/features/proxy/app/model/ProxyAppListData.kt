@@ -4,17 +4,15 @@
 package features.proxy.app.model
 
 import androidx.compose.runtime.Immutable
-import system.ANDROID_PACKAGE_SCOPE_ALL
-import system.ANDROID_PACKAGE_SCOPE_USER
-import system.toAndroidAppId
-import system.toAndroidUserId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import system.ANDROID_PACKAGE_SCOPE_ALL
+import system.ANDROID_PACKAGE_SCOPE_USER
 import system.AndroidPackageProvider
 import system.AndroidUser
 import system.InstalledPackageInfo
+import system.toAndroidUserId
 import system.user.AndroidUserSpace
-import utils.toTrimmedNonEmptyDistinctList
 
 @Immutable
 data class ProxyAppIconRequest(
@@ -42,7 +40,6 @@ internal data class ProxyAppListUserSpaceTabUi(
 internal data class ProxyAppListItem(
     val key: String,
     val app: AppPackageEntry,
-    val sharedUid: Boolean,
     val selectionKeys: List<String>,
 )
 
@@ -59,29 +56,16 @@ internal data class ProxyAppListPreparedData(
 
 internal suspend fun AndroidPackageProvider.loadProxyAppListPackages(
     showSystemApps: Boolean,
-    currentUserOnly: Boolean,
     excludedPackageName: String,
+    rootUserIds: List<Int>? = null,
 ): List<AppPackageEntry> = withContext(Dispatchers.Default) {
     val scope = if (showSystemApps) ANDROID_PACKAGE_SCOPE_ALL else ANDROID_PACKAGE_SCOPE_USER
-    if (currentUserOnly) {
-        return@withContext getCurrentUserPackagesInfo(scope)
-            .map(InstalledPackageInfo::toAppPackageEntry)
-            .filterNot { entry -> entry.packageName == excludedPackageName }
-            .distinctBy { entry -> "${entry.userId}:${entry.uid}:${entry.packageName}" }
-            .sortedWith(
-                compareBy<AppPackageEntry> { entry -> entry.userId ?: 0 }
-                    .thenBy { entry -> entry.name },
-            )
+    val packages = if (rootUserIds == null) {
+        getCurrentUserPackagesInfo(scope)
+    } else {
+        getRootPackagesInfo(scope, rootUserIds)
     }
-
-    val packageNames = listPackages(scope)
-        .normalizedPackageNames()
-
-    if (packageNames.isEmpty()) {
-        return@withContext emptyList()
-    }
-
-    getPackagesInfo(packageNames)
+    packages
         .map(InstalledPackageInfo::toAppPackageEntry)
         .filterNot { entry -> entry.packageName == excludedPackageName }
         .distinctBy { entry -> "${entry.userId}:${entry.uid}:${entry.packageName}" }
@@ -102,14 +86,8 @@ internal suspend fun prepareProxyAppListData(
     userSpaces: List<AndroidUserSpace>,
     appPackages: List<AppPackageEntry>,
     searchValue: String,
-    fixedUserId: Int?,
 ): ProxyAppListPreparedData = withContext(Dispatchers.Default) {
-    val appsByUser = appPackages.groupByUserSpace(fixedUserId = fixedUserId)
-    val displayedUserSpaces = if (fixedUserId == null) {
-        userSpaces.withAppPackageUserSpaces(appsByUser)
-    } else {
-        userSpaces
-    }
+    val appsByUser = appPackages.groupBy { it.userId ?: 0 }
     val keyword = searchValue.trim()
     val allItemsByUser = LinkedHashMap<Int, List<ProxyAppListItem>>(appsByUser.size)
     val visibleItemsByUser = if (keyword.isEmpty()) {
@@ -134,7 +112,7 @@ internal suspend fun prepareProxyAppListData(
     }
 
     ProxyAppListPreparedData(
-        displayedUserSpaces = displayedUserSpaces,
+        displayedUserSpaces = userSpaces,
         allItemsByUser = allItemsByUser,
         visibleItemsByUser = visibleItemsByUser,
     )
@@ -153,39 +131,6 @@ internal suspend fun ProxyAppListPreparedData.toUserSpaceTabs(
     }
 }
 
-private fun List<AppPackageEntry>.groupByUserSpace(
-    fixedUserId: Int? = null,
-): Map<Int, List<AppPackageEntry>> {
-    if (fixedUserId == null) {
-        return groupBy { entry -> entry.userId ?: 0 }
-    }
-    return mapOf(
-        fixedUserId to map { entry ->
-            if (entry.userId == fixedUserId) {
-                entry
-            } else {
-                entry.copy(
-                    userId = fixedUserId,
-                    uid = entry.uid?.toAndroidAppId(),
-                )
-            }
-        }.distinctBy { entry -> entry.packageName },
-    )
-}
-
-private fun List<AndroidUserSpace>.withAppPackageUserSpaces(
-    appPackagesByUser: Map<Int, List<AppPackageEntry>>,
-): List<AndroidUserSpace> {
-    val knownUserIds = map { user -> user.id }.toSet()
-    val fallbackUsers = appPackagesByUser.keys
-        .filterNot { userId -> userId in knownUserIds }
-        .sorted()
-        .map { userId -> AndroidUserSpace(id = userId, name = "User $userId") }
-    return (this + fallbackUsers)
-        .distinctBy { user -> user.id }
-        .sortedBy { user -> user.id }
-}
-
 private fun List<AppPackageEntry>.toListItems(
     searchValue: String,
     selectionInfo: AppSelectionInfo,
@@ -202,7 +147,6 @@ private fun List<AppPackageEntry>.toListItems(
             ProxyAppListItem(
                 key = app.selectionKey(),
                 app = app,
-                sharedUid = app.uid in selectionInfo.sharedUids,
                 selectionKeys = selectionKeys,
             )
         }
@@ -223,10 +167,6 @@ internal fun List<AppPackageEntry>.sortedForProxyAppListRefresh(
             .thenBy { app -> app.name.normalizedSortText() }
             .thenBy { app -> app.packageName },
     )
-}
-
-private fun List<String>.normalizedPackageNames(): List<String> {
-    return toTrimmedNonEmptyDistinctList().sorted()
 }
 
 private fun InstalledPackageInfo.toAppPackageEntry(
@@ -252,7 +192,6 @@ private fun AndroidUserSpace.toUserSpaceTab(
 
 private data class AppSelectionInfo(
     val keysByUid: Map<Int, List<String>>,
-    val sharedUids: Set<Int>,
     val sortNamesByUid: Map<Int, String>,
 )
 
@@ -263,9 +202,6 @@ private fun List<AppPackageEntry>.selectionInfo(): AppSelectionInfo {
         keysByUid = appsByUid.mapValues { [_, apps] ->
             apps.map { app -> app.selectionKey() }.distinct()
         },
-        sharedUids = appsByUid
-            .filterValues { apps -> apps.size > 1 }
-            .keys,
         sortNamesByUid = appsByUid.mapValues { [_, apps] ->
             apps.minOf { app -> app.name.normalizedSortText() }
         },
@@ -292,7 +228,7 @@ private fun AppPackageEntry.groupSortKey(
     selectionInfo: AppSelectionInfo,
 ): String {
     val currentUid = uid
-    return if (currentUid != null && currentUid in selectionInfo.sharedUids) {
+    return if (currentUid != null && (selectionInfo.keysByUid[currentUid]?.size ?: 0) > 1) {
         "uid:$currentUid"
     } else {
         "app:${selectionKey()}"
