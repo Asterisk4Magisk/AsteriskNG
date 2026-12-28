@@ -34,7 +34,7 @@ internal data class RootStartConfig(
     val fakeDnsIpv4Pool: String,
     val enableBoot: Boolean,
     val serviceControl: ServiceControlSettings,
-    val deepSleep: Boolean,
+    val sleepSupport: Boolean,
     val runtimeEventReceiver: String,
     val statsApiPort: Int?,
 )

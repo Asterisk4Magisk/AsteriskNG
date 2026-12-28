@@ -10,7 +10,7 @@ import app.modes.RunModeVpnService
 import features.enhancement.EnhancementModulePreference
 import app.modes.supportsAppListEnhancement
 import app.modes.isRootRunMode
-import app.modes.supportsRootDeepSleep
+import app.modes.isRootSleepSupportAvailable
 import app.modes.supportsRootEbpfMatcher
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
@@ -295,7 +295,7 @@ internal fun SettingsProxyModeSections(
     enableRootBootScript: Boolean,
     enableRootEbpfRules: Boolean,
     enableRootEbpfDirectCidrBypass: Boolean,
-    enableRootDeepSleep: Boolean,
+    enableRootSleepSupport: Boolean,
     enableRootFakeIcmp: Boolean,
     enableRootIpv6Disabler: Boolean,
     externalInterfacesSummary: String,
@@ -311,7 +311,7 @@ internal fun SettingsProxyModeSections(
     onEnableRootBootScriptChange: (Boolean) -> Unit,
     onEnableRootEbpfRulesChange: (Boolean) -> Unit,
     onEnableRootEbpfDirectCidrBypassChange: (Boolean) -> Unit,
-    onEnableRootDeepSleepChange: (Boolean) -> Unit,
+    onEnableRootSleepSupportChange: (Boolean) -> Unit,
     onEnableRootFakeIcmpChange: (Boolean) -> Unit,
     onEnableRootIpv6DisablerChange: (Boolean) -> Unit,
     onOpenExternalInterfaces: () -> Unit,
@@ -405,12 +405,12 @@ internal fun SettingsProxyModeSections(
                     summary = stringResource(R.string.settings_service_control_summary),
                     onClick = onOpenServiceControl,
                 )
-                if (runMode.supportsRootDeepSleep()) {
+                if (runMode.isRootSleepSupportAvailable()) {
                     SwitchPreference(
-                        title = stringResource(R.string.settings_root_deep_sleep),
-                        summary = stringResource(R.string.settings_root_deep_sleep_summary),
-                        checked = enableRootDeepSleep,
-                        onCheckedChange = onEnableRootDeepSleepChange,
+                        title = stringResource(R.string.settings_root_sleep_support),
+                        summary = stringResource(R.string.settings_root_sleep_support_summary),
+                        checked = enableRootSleepSupport,
+                        onCheckedChange = onEnableRootSleepSupportChange,
                     )
                 }
                 SwitchPreference(

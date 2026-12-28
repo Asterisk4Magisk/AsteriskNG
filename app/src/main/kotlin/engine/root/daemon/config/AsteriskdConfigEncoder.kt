@@ -20,7 +20,7 @@ internal object AsteriskdConfigEncoder {
 }
 
 private fun AsteriskdConfig.toJsonObject(): JsonObject = buildJsonObject {
-    put("schemaVersion", 8)
+    put("schemaVersion", 9)
     put("owner", owner.wireValue)
     put("coreType", coreType.wireValue)
     put("coreExecutablePath", coreExecutablePath)
@@ -34,7 +34,7 @@ private fun AsteriskdConfig.toJsonObject(): JsonObject = buildJsonObject {
     put("matcher", matcher?.toJsonObject() ?: JsonNull)
     put("helper", helper?.toJsonObject() ?: JsonNull)
     put("serviceControl", serviceControl.toJsonObject())
-    if (deepSleep) put("deepSleep", true)
+    if (sleepSupport) put("sleepSupport", true)
     statsApi?.let { stats ->
         put("statsApi", buildJsonObject {
             put("port", stats.port)

@@ -269,7 +269,7 @@ private fun SettingsContent(
                     enableRootBootScript = appState.enableRootBootScript,
                     enableRootEbpfRules = appState.enableRootEbpfRules,
                     enableRootEbpfDirectCidrBypass = appState.enableRootEbpfDirectCidrBypass,
-                    enableRootDeepSleep = appState.enableRootDeepSleep,
+                    enableRootSleepSupport = appState.enableRootSleepSupport,
                     enableRootFakeIcmp = appState.enableRootFakeIcmp,
                     enableRootIpv6Disabler = appState.enableRootIpv6Disabler,
                     externalInterfacesSummary = externalInterfacesSummary,
@@ -371,8 +371,8 @@ private fun SettingsContent(
                     onEnableRootEbpfDirectCidrBypassChange = { enabled ->
                         updateAppState { state -> state.copy(enableRootEbpfDirectCidrBypass = enabled) }
                     },
-                    onEnableRootDeepSleepChange = { enabled ->
-                        updateAppState { state -> state.copy(enableRootDeepSleep = enabled) }
+                    onEnableRootSleepSupportChange = { enabled ->
+                        updateAppState { state -> state.copy(enableRootSleepSupport = enabled) }
                     },
                     onEnableRootFakeIcmpChange = { enabled ->
                         updateAppState { state -> state.copy(enableRootFakeIcmp = enabled) }

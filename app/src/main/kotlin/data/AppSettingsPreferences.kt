@@ -237,9 +237,9 @@ internal class AppSettingsPreferences(
                 KeyEnableRootEbpfDirectCidrBypass,
                 defaults.enableRootEbpfDirectCidrBypass,
             ),
-            enableRootDeepSleep = preferences.getBoolean(
-                KeyEnableRootDeepSleep,
-                defaults.enableRootDeepSleep,
+            enableRootSleepSupport = preferences.getBoolean(
+                KeyEnableRootSleepSupport,
+                defaults.enableRootSleepSupport,
             ),
             enableRootFakeIcmp = preferences.getBoolean(
                 KeyEnableRootFakeIcmp,
@@ -350,7 +350,7 @@ internal class AppSettingsPreferences(
             .putBoolean(KeyEnableAppListEnhancement, state.enableAppListEnhancement)
             .putBoolean(KeyEnableRootEbpfRules, state.enableRootEbpfRules)
             .putBoolean(KeyEnableRootEbpfDirectCidrBypass, state.enableRootEbpfDirectCidrBypass)
-            .putBoolean(KeyEnableRootDeepSleep, state.enableRootDeepSleep)
+            .putBoolean(KeyEnableRootSleepSupport, state.enableRootSleepSupport)
             .putBoolean(KeyEnableRootFakeIcmp, state.enableRootFakeIcmp)
             .putBoolean(KeyEnableRootIpv6Disabler, state.enableRootIpv6Disabler)
             .putString(KeyBpf2SocksBridgePort, state.bpf2SocksBridgePort)
@@ -578,7 +578,7 @@ private const val KeyEnableRootBootScript = "enable_root_boot_script"
 private const val KeyEnableAppListEnhancement = "enable_app_list_enhancement"
 private const val KeyEnableRootEbpfRules = "enable_root_ebpf_rules"
 private const val KeyEnableRootEbpfDirectCidrBypass = "enable_root_ebpf_direct_cidr_bypass"
-private const val KeyEnableRootDeepSleep = "enable_root_deep_sleep"
+private const val KeyEnableRootSleepSupport = "enable_root_sleep_support"
 private const val KeyEnableRootFakeIcmp = "enable_root_fake_icmp"
 private const val KeyEnableRootIpv6Disabler = "enable_root_ipv6_disabler"
 private const val KeyBpf2SocksBridgePort = "bpf2socks_bridge_port"

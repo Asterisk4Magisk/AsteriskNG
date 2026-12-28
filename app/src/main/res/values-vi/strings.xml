@@ -431,8 +431,8 @@
     <string name="settings_app_list_enhancement_summary">DNS hệ thống theo danh sách ứng dụng, cách ly bộ đệm</string>
     <string name="settings_root_boot_script_failed">Thiết lập tự khởi động thất bại</string>
     <string name="settings_root_boot_script_summary">Tạo script khởi động service.d</string>
-    <string name="settings_root_deep_sleep">Bật chế độ ngủ sâu</string>
-    <string name="settings_root_deep_sleep_summary">Tạm dừng lõi khi hệ thống chuyển sang chế độ ngủ sâu (thử nghiệm)</string>
+    <string name="settings_root_sleep_support">Bật hỗ trợ chế độ ngủ</string>
+    <string name="settings_root_sleep_support_summary">Giảm hoạt động nền của lõi khi hệ thống ngủ (thử nghiệm)</string>
     <string name="settings_root_ebpf_bypass_direct_cidrs">Bỏ qua địa chỉ kết nối trực tiếp</string>
     <string name="settings_root_ebpf_bypass_direct_cidrs_summary">Mặc định danh sách Trung Quốc, sửa ở quản lý tài nguyên</string>
     <string name="settings_root_ebpf_matcher">Bật bộ khớp eBPF</string>

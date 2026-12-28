@@ -20,7 +20,7 @@ fun Int.supportsRootEbpfMatcher(): Boolean {
     return this == RunModeTproxy || this == RunModeTun2Socks
 }
 
-fun Int.supportsRootDeepSleep(): Boolean =
+fun Int.isRootSleepSupportAvailable(): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isRootRunMode()
 
 // AEN1 mode bits are independent of the application's run-mode identifiers.
