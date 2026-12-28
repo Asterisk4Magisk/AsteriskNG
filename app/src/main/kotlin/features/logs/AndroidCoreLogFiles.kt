@@ -4,6 +4,7 @@
 package features.logs
 
 import android.content.Context
+import features.resources.runtime.xrayResourceFilesDir
 import java.io.File
 
 internal fun Context.androidXrayAccessLog(): CoreLogFile {
@@ -27,9 +28,7 @@ internal fun Context.androidAppLogcatFile(): File {
 }
 
 internal fun Context.androidXrayLogDirectory(): File {
-    return File(filesDir, AndroidXrayLogDirectoryPath).apply {
+    return File(xrayResourceFilesDir(), "logs").apply {
         mkdirs()
     }
 }
-
-private const val AndroidXrayLogDirectoryPath = "xray/logs"
