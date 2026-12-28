@@ -23,6 +23,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
+import ui.layout.PageNotice
 
 @Composable
 internal fun ScanChinaAppsDialog(
@@ -57,7 +58,7 @@ internal fun ScanChinaAppsDialog(
                 state = listState,
             ) {
                 if (progress.matched.isEmpty()) {
-                    item { Text(stringResource(R.string.common_empty)) }
+                    item { PageNotice() }
                 }
                 items(progress.matched, key = { it.key }) { item ->
                     Text(

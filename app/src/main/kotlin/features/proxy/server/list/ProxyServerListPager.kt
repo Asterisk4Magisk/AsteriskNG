@@ -245,7 +245,7 @@ private fun ProxyServerLazyGrid(
             state = gridState,
             modifier = Modifier.pageScrollModifiers(topAppBarScrollBehavior),
             contentPadding = gridContentPadding,
-            verticalArrangement = if (pageServers.isEmpty()) Arrangement.Center else Arrangement.spacedBy(PageGap),
+            verticalArrangement = Arrangement.spacedBy(PageGap),
             horizontalArrangement = Arrangement.spacedBy(PageGap),
         ) {
             if (pageServers.isEmpty()) {

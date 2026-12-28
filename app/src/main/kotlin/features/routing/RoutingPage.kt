@@ -3,9 +3,7 @@
 
 package features.routing
 
-import androidx.compose.foundation.layout.Arrangement
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import ui.layout.CenterListNotice
 import ui.layout.PageNotice
 import ui.layout.PageGap
 import androidx.compose.foundation.layout.PaddingValues
@@ -297,7 +295,6 @@ fun RoutingPage(
                     state = lazyListState,
                     modifier = Modifier.pageScrollModifiers(topAppBarScrollBehavior),
                     contentPadding = listPadding,
-                    verticalArrangement = if (rules.isEmpty()) CenterListNotice else Arrangement.Top,
                 ) {
                     item(key = RoutingPolicyItemKey) {
                         SmallTitle(text = stringResource(R.string.routing_domain_policy))

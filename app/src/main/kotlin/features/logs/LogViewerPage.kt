@@ -43,6 +43,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Share
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import ui.layout.AdaptiveTopAppBar
 import ui.text.formatTemplate
+import ui.layout.PageNotice
 import ui.layout.PageScaffold
 import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
@@ -230,9 +231,7 @@ private fun LogViewerPage(
                             contentPadding = listPadding,
                         ) {
                             if (displayedLogEntries.isEmpty()) {
-                                item(key = "log_empty") {
-                                    LogEmptyCard()
-                                }
+                                item(key = "log_empty") { PageNotice() }
                             } else {
                                 items(
                                     items = displayedLogEntries,

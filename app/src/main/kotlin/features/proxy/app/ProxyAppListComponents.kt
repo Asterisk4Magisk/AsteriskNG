@@ -70,7 +70,6 @@ import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
 import ui.components.MenuButton
 import ui.components.menuPopupVisuals
-import ui.layout.CenterListNotice
 import ui.layout.LocalPageBackdrop
 import ui.layout.PageGap
 import ui.layout.PageNotice
@@ -218,9 +217,9 @@ private fun <T> AppPackageList(
     key: (T) -> String,
     contentPadding: PaddingValues,
     modifier: Modifier,
+    showEmpty: Boolean,
     scrollBehavior: ScrollBehavior? = null,
     title: String? = null,
-    showEmpty: Boolean = true,
     itemContent: @Composable (T) -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -229,7 +228,7 @@ private fun <T> AppPackageList(
             state = listState,
             modifier = if (scrollBehavior != null) Modifier.pageScrollModifiers(scrollBehavior) else Modifier.fillMaxSize(),
             contentPadding = pageListPadding(contentPadding),
-            verticalArrangement = if (apps.isEmpty()) CenterListNotice else Arrangement.spacedBy(PageGap),
+            verticalArrangement = if (apps.isEmpty()) Arrangement.Top else Arrangement.spacedBy(PageGap),
         ) {
             if (title != null) {
                 item(key = "selected_apps_title", contentType = "title") {
