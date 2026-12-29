@@ -71,6 +71,19 @@ class AndroidProxyEngine(
         shutdownRunModeUnlocked(runMode)
     }
 
+    // Never carry a ROOT engine or its local proxy into VPN, even if ROOT access was lost.
+    internal suspend fun leaveRootForVpn(runMode: Int, shutdown: Boolean) {
+        operationMutex.withLock {
+            try {
+                if (shutdown) rootEnginesByRunMode.getValue(runMode).shutdown()
+            } finally {
+                if (activeEngine is RootModeEngine) activeEngine = null
+                LocalProxyRuntime.clear()
+                ProxyTrafficStatsService.reconcile(appContext, null)
+            }
+        }
+    }
+
     override suspend fun <T> withLifecycleLock(action: suspend () -> T): T =
         operationMutex.withLock { action() }
 
