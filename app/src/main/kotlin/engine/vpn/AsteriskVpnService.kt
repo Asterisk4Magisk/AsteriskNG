@@ -318,6 +318,7 @@ class AsteriskVpnService : VpnService() {
 
         builder.applyApplicationPolicy(config)
         builder.applyAppendHttpProxy(config)
+        if (config.allowBypass) builder.allowBypass()
 
         return builder.establish() ?: error(getString(R.string.error_vpn_tunnel_establish_failed))
     }

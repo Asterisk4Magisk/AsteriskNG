@@ -412,6 +412,8 @@
     <string name="settings_vpn_append_http_proxy_summary">Cho phép ứng dụng được hỗ trợ sử dụng trực tiếp proxy HTTP</string>
     <string name="settings_vpn_bypass_private_addresses">Bỏ qua địa chỉ riêng tư</string>
     <string name="settings_vpn_bypass_private_addresses_summary">Lưu lượng đến địa chỉ riêng tư không đi qua lõi proxy</string>
+    <string name="settings_vpn_allow_bypass">Cho phép ứng dụng bỏ qua VPN</string>
+    <string name="settings_vpn_allow_bypass_summary">Ứng dụng có thể chủ động liên kết với mạng khác</string>
     <string name="settings_vpn_hev_tun">Sử dụng Hev TUN</string>
     <string name="settings_vpn_hev_tun_summary">Sử dụng hev-socks5-tunnel để tạo thiết bị TUN</string>
     <string name="settings_vpn_local_dns">Bật chuyển hướng DNS</string>

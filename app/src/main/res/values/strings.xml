@@ -417,6 +417,8 @@
     <string name="settings_vpn_append_http_proxy_summary">Supported apps use HTTP proxy directly</string>
     <string name="settings_vpn_bypass_private_addresses">Bypass private addresses</string>
     <string name="settings_vpn_bypass_private_addresses_summary">Exclude private addresses from the proxy core</string>
+    <string name="settings_vpn_allow_bypass">Allow apps to bypass VPN</string>
+    <string name="settings_vpn_allow_bypass_summary">Apps can bind to other networks</string>
     <string name="settings_vpn_hev_tun">Use Hev TUN</string>
     <string name="settings_vpn_hev_tun_summary">Use hev-socks5-tunnel to create the TUN device</string>
     <string name="settings_vpn_local_dns">Enable DNS hijacking</string>

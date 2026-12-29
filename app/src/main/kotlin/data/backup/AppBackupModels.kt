@@ -52,6 +52,7 @@ internal data class AppBackupSettings(
     val localProxyUsername: String = BackupDefaults.localProxyUsername,
     val localProxyPassword: String = BackupDefaults.localProxyPassword,
     val enableVpnPrivateAddressBypass: Boolean = BackupDefaults.enableVpnPrivateAddressBypass,
+    val enableVpnAppBypass: Boolean = BackupDefaults.enableVpnAppBypass,
     val enableVpnAppendHttpProxy: Boolean = BackupDefaults.enableVpnAppendHttpProxy,
     val enableVpnHevTun: Boolean = BackupDefaults.enableVpnHevTun,
     val enableAutoConnect: Boolean = BackupDefaults.enableAutoConnect,

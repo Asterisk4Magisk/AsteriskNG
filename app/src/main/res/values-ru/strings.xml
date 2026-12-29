@@ -413,6 +413,8 @@
     <string name="settings_vpn_append_http_proxy_summary">Поддерживаемые приложения будут использовать HTTP-прокси напрямую</string>
     <string name="settings_vpn_bypass_private_addresses">Обход приватных адресов</string>
     <string name="settings_vpn_bypass_private_addresses_summary">Трафик к приватным адресам не проходит через ядро прокси</string>
+    <string name="settings_vpn_allow_bypass">Разрешить приложениям обходить VPN</string>
+    <string name="settings_vpn_allow_bypass_summary">Приложения могут привязывать соединения к другим сетям</string>
     <string name="settings_vpn_hev_tun">Использовать Hev TUN</string>
     <string name="settings_vpn_hev_tun_summary">Использовать стек hev-socks5-tunnel для создания интерфейса TUN</string>
     <string name="settings_vpn_local_dns">Включить перехват DNS</string>
