@@ -65,7 +65,7 @@ internal fun <T> IconDropdownMenu(
             modifier = popup.surfaceModifier,
             anchor = anchor,
             anchorContent = icon,
-            entries = listOf(DropdownEntry(items = entries.toDropdownItems(hapticFeedback, onAction))),
+            entry = DropdownEntry(items = entries.toDropdownItems(hapticFeedback, onAction)),
             backdrop = LocalPageBackdrop.current,
             visuals = menuPopupVisuals(),
         )
@@ -111,7 +111,7 @@ internal fun MenuButton(
         }
     }
     if (!popup.mounted) return
-    MenuPopup {
+    MenuPopup(enableTouchBlocking = popup.expanded) {
         menu(popup, anchor) { icon(Modifier) }
     }
 }
@@ -149,13 +149,17 @@ internal class MenuPopupState {
 }
 
 @Composable
-internal fun MenuPopup(content: @Composable BoxScope.() -> Unit) {
+internal fun MenuPopup(
+    enableTouchBlocking: Boolean,
+    content: @Composable BoxScope.() -> Unit,
+) {
     WithMenuHost {
         val backdrop = LocalPageBackdrop.current
         PopupLayout(
             visible = remember { mutableStateOf(true) },
             enableWindowDim = false,
             enableBackHandler = false,
+            enableTouchBlocking = enableTouchBlocking,
             enterTransition = EnterTransition.None,
             exitTransition = ExitTransition.None,
             renderInRootScaffold = false,

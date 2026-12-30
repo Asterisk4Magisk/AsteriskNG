@@ -339,14 +339,14 @@ private fun ProxyServerListCompactItemCard(
                     .glassPopupAnchor(anchor, cornerRadius = GlassPopupDefaults.CornerRadius),
             )
             val entry = proxyServerListCardMenuEntry(copyActions, onCopyAction, onEdit, onDelete)
-            MenuPopup {
+            MenuPopup(enableTouchBlocking = actionMenu.expanded) {
                 GlassIconDropdownMenu(
                     show = actionMenu.expanded,
                     onDismissRequest = actionMenu::dismiss,
                     modifier = actionMenu.surfaceModifier,
                     anchor = anchor,
                     anchorContent = {},
-                    entries = listOf(entry),
+                    entry = entry,
                     backdrop = LocalPageBackdrop.current,
                     visuals = menuPopupVisuals(),
                     horizontalAlignment = Alignment.Start,

@@ -60,7 +60,7 @@ import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.icon.symbol.Ok
@@ -377,7 +377,7 @@ private fun StringListItem(
                         onClick = onSaveEdit,
                     )
                     StringListItemActionButton(
-                        symbol = MiuixIcons.Symbol.Close1,
+                        symbol = MiuixIcons.Symbol.Close,
                         contentDescription = stringResource(R.string.common_cancel),
                         onClick = onCancelEdit,
                     )

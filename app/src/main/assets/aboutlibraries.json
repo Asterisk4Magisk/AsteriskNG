@@ -288,7 +288,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-glass",
-            "artifactVersion": "0.9.5-rc06",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-glass",
             "description": "Glass material library for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -301,7 +301,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-icons-symbol",
-            "artifactVersion": "0.9.5-rc06",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-icons-symbol",
             "description": "Built-in variable symbol icon library for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -314,7 +314,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-nav",
-            "artifactVersion": "0.9.5-rc06",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-nav",
             "description": "Self-contained navigation runtime for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -327,7 +327,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-preference",
-            "artifactVersion": "0.9.5-rc06",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-preference",
             "description": "Preference components for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -340,7 +340,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-ui",
-            "artifactVersion": "0.9.5-rc06",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-ui",
             "description": "A UI library for Compose Multiplatform",
             "website": "https://github.com/compose-miuix-ui/miuix",

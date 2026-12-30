@@ -42,7 +42,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -278,8 +277,6 @@ internal fun ProxyAppListItemCard(
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    val toggle = if (enabled) ({ onCheckedChange(!checked) }) else null
-
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = PageGap),
         colors = CardDefaults.defaultColors(
@@ -290,7 +287,7 @@ internal fun ProxyAppListItemCard(
             },
         ),
         insideMargin = PaddingValues(14.dp),
-        onClick = toggle,
+        onClick = if (enabled) ({ onCheckedChange(!checked) }) else null,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -325,8 +322,8 @@ internal fun ProxyAppListItemCard(
             }
             Spacer(Modifier.width(12.dp))
             Checkbox(
-                state = ToggleableState(checked),
-                onClick = toggle,
+                checked = checked,
+                onCheckedChange = onCheckedChange,
                 enabled = enabled,
             )
         }

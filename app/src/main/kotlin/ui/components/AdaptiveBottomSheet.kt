@@ -69,15 +69,16 @@ import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.layout.BottomSheetDefaults
+import top.yukonga.miuix.kmp.material.GlassCapsule
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
+import top.yukonga.miuix.kmp.squircle.rememberSquircleShape
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.DialogLayout
-import ui.GlassCapsuleShape
 import ui.layout.EditorEntryTransition
 import ui.layout.InlineEditorPane
 import ui.layout.LocalAdaptiveWindow
@@ -213,7 +214,7 @@ private fun EditorHeader(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         SheetActionButton(
-            symbol = MiuixIcons.Symbol.Close1,
+            symbol = MiuixIcons.Symbol.Close,
             label = stringResource(R.string.common_cancel),
             enabled = savingLabel == null,
             onClick = onDismissRequest,
@@ -282,7 +283,7 @@ internal fun SheetActionButton(
             onClick = onClick,
             modifier = modifier,
             size = SheetActionSize,
-            shape = GlassCapsuleShape,
+            shape = GlassCapsule,
             content = icon,
         )
     } else {
@@ -291,9 +292,11 @@ internal fun SheetActionButton(
 }
 
 @Composable
-private fun Modifier.inactiveSheetAction(): Modifier = this
-    .background(MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f), GlassCapsuleShape)
-    .border(1.dp, MiuixTheme.colorScheme.onSurface.copy(alpha = 0.08f), GlassCapsuleShape)
+private fun Modifier.inactiveSheetAction(): Modifier {
+    val shape = rememberSquircleShape(GlassCapsule)
+    return background(MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f), shape)
+        .border(1.dp, MiuixTheme.colorScheme.onSurface.copy(alpha = 0.08f), shape)
+}
 
 @Composable
 internal fun AnimatedFoldDialog(
