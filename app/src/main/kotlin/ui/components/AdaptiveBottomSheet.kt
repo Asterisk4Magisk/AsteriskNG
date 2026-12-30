@@ -72,12 +72,12 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.layout.BottomSheetDefaults
-import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.DialogLayout
+import ui.GlassCapsuleShape
 import ui.layout.EditorEntryTransition
 import ui.layout.InlineEditorPane
 import ui.layout.LocalAdaptiveWindow
@@ -87,7 +87,6 @@ import ui.layout.PopupLayer
 import ui.layout.avoidFold
 
 private val SheetActionSize = 48.dp
-private val SheetActionShape = GlassShape(SheetActionSize / 2)
 
 @Composable
 internal fun Modifier.sheetHorizontalInsets(insideMargin: Dp): Modifier {
@@ -283,7 +282,7 @@ internal fun SheetActionButton(
             onClick = onClick,
             modifier = modifier,
             size = SheetActionSize,
-            shape = SheetActionShape,
+            shape = GlassCapsuleShape,
             content = icon,
         )
     } else {
@@ -293,8 +292,8 @@ internal fun SheetActionButton(
 
 @Composable
 private fun Modifier.inactiveSheetAction(): Modifier = this
-    .background(MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f), SheetActionShape)
-    .border(1.dp, MiuixTheme.colorScheme.onSurface.copy(alpha = 0.08f), SheetActionShape)
+    .background(MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f), GlassCapsuleShape)
+    .border(1.dp, MiuixTheme.colorScheme.onSurface.copy(alpha = 0.08f), GlassCapsuleShape)
 
 @Composable
 internal fun AnimatedFoldDialog(

@@ -24,9 +24,9 @@ import top.yukonga.miuix.kmp.basic.InputField
 import top.yukonga.miuix.kmp.basic.SearchBarDefaults
 import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
 import top.yukonga.miuix.kmp.glass.glassPanel
-import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.hasFocusReassignBug
+import ui.GlassCapsuleShape
 import ui.layout.LocalPageTopBar
 import ui.layout.PageGap
 
@@ -59,7 +59,7 @@ internal fun PageSearchBar(
     val glass = if (backdrop != null) {
         Modifier.glassPanel(
             backdrop = backdrop,
-            shape = remember { GlassShape(SearchBarDefaults.InputFieldMinHeight / 2) },
+            shape = GlassCapsuleShape,
             material = GlassSearchOverlayDefaults.material(),
             stroke = GlassSearchOverlayDefaults.stroke(),
             shadow = GlassSearchOverlayDefaults.shadow(),

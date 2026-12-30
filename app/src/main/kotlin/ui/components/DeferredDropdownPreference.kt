@@ -45,16 +45,6 @@ internal fun DeferredDropdownPreference(
     val haptics = LocalHapticFeedback.current
     var pendingIndex by remember { mutableStateOf<Int?>(null) }
 
-    // Switching language or opening a second editor can move the anchor mid-transition.
-    if (!popup.mounted) {
-        pendingIndex?.let { index ->
-            LaunchedEffect(index) {
-                pendingIndex = null
-                onSelectedIndexChange(index)
-            }
-        }
-    }
-
     BasicComponent(
         title = title,
         summary = summary,
@@ -80,7 +70,17 @@ internal fun DeferredDropdownPreference(
             }
         },
     )
-    MenuPopup(popup) {
+    // Switching language or opening a second editor can move the anchor mid-transition.
+    if (!popup.mounted) {
+        pendingIndex?.let { index ->
+            LaunchedEffect(index) {
+                pendingIndex = null
+                onSelectedIndexChange(index)
+            }
+        }
+        return
+    }
+    MenuPopup {
         GlassDropdownPopup(
             show = popup.expanded,
             onDismissRequest = popup::dismiss,

@@ -110,13 +110,13 @@ internal fun MenuButton(
             icon(Modifier.glassPopupAnchorContent(anchor))
         }
     }
-    MenuPopup(popup) {
+    if (!popup.mounted) return
+    MenuPopup {
         menu(popup, anchor) { icon(Modifier) }
     }
 }
 
-// MIUIX keeps the surface attached throughout its closing animation. Keep the host and
-// the anchor alive until then, even after the menu has stopped accepting input.
+// Keep the host and anchor alive until the panel detaches at the end of the closing animation.
 internal class MenuPopupState {
     var expanded by mutableStateOf(false)
         private set
@@ -149,11 +149,7 @@ internal class MenuPopupState {
 }
 
 @Composable
-internal fun MenuPopup(
-    popup: MenuPopupState,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    if (!popup.mounted) return
+internal fun MenuPopup(content: @Composable BoxScope.() -> Unit) {
     WithMenuHost {
         val backdrop = LocalPageBackdrop.current
         PopupLayout(

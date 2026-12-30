@@ -278,11 +278,7 @@ internal fun ProxyAppListItemCard(
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    val toggle = {
-        if (enabled) {
-            onCheckedChange(!checked)
-        }
-    }
+    val toggle = if (enabled) ({ onCheckedChange(!checked) }) else null
 
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = PageGap),

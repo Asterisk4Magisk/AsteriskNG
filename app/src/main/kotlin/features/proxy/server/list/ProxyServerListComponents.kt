@@ -338,15 +338,15 @@ private fun ProxyServerListCompactItemCard(
                     .size(1.dp)
                     .glassPopupAnchor(anchor, cornerRadius = GlassPopupDefaults.CornerRadius),
             )
-            val entries = proxyServerListCardMenuEntries(copyActions, onCopyAction, onEdit, onDelete)
-            MenuPopup(actionMenu) {
+            val entry = proxyServerListCardMenuEntry(copyActions, onCopyAction, onEdit, onDelete)
+            MenuPopup {
                 GlassIconDropdownMenu(
                     show = actionMenu.expanded,
                     onDismissRequest = actionMenu::dismiss,
                     modifier = actionMenu.surfaceModifier,
                     anchor = anchor,
                     anchorContent = {},
-                    entries = entries,
+                    entries = listOf(entry),
                     backdrop = LocalPageBackdrop.current,
                     visuals = menuPopupVisuals(),
                     horizontalAlignment = Alignment.Start,
@@ -443,34 +443,32 @@ private fun proxyServerListCopyMenuEntries(
 }
 
 @Composable
-private fun proxyServerListCardMenuEntries(
+private fun proxyServerListCardMenuEntry(
     copyActions: List<ProxyServerListCopyAction>,
     onCopyAction: (ProxyServerListCopyAction) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-): List<DropdownEntry> {
+): DropdownEntry {
     val hapticFeedback = LocalHapticFeedback.current
-    return listOf(
-        DropdownEntry(
-            items = listOf(
-                DropdownItem(
-                    text = stringResource(R.string.common_share),
-                    children = proxyServerListCopyMenuEntries(copyActions).toDropdownItems(hapticFeedback, onCopyAction),
-                ),
-                DropdownItem(
-                    text = stringResource(R.string.common_edit),
-                    onClick = {
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
-                        onEdit()
-                    },
-                ),
-                DropdownItem(
-                    text = stringResource(R.string.common_delete),
-                    onClick = {
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
-                        onDelete()
-                    },
-                ),
+    return DropdownEntry(
+        items = listOf(
+            DropdownItem(
+                text = stringResource(R.string.common_share),
+                children = proxyServerListCopyMenuEntries(copyActions).toDropdownItems(hapticFeedback, onCopyAction),
+            ),
+            DropdownItem(
+                text = stringResource(R.string.common_edit),
+                onClick = {
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+                    onEdit()
+                },
+            ),
+            DropdownItem(
+                text = stringResource(R.string.common_delete),
+                onClick = {
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+                    onDelete()
+                },
             ),
         ),
     )
