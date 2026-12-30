@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalViewConfiguration
@@ -53,6 +56,7 @@ import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -72,6 +76,7 @@ import app.modes.ProxyServerListSortDefault
 import app.modes.ProxyServerListSortLatency
 import app.modes.ProxyServerListSortName
 import features.proxy.server.display.displayProxyServerProtocolName
+import sh.calvin.reorderable.ReorderableCollectionItemScope
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.DropdownEntry
@@ -100,8 +105,10 @@ import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
 import ui.components.MenuPopup
 import ui.components.MenuPopupState
+import ui.components.ReorderPreview
 import ui.components.animateDraggedCardLift
 import ui.components.draggedCardLift
+import ui.components.longPressReorderDragHandle
 import ui.components.menuPopupVisuals
 import ui.components.toDropdownItems
 import ui.isInDarkTheme
@@ -160,7 +167,7 @@ private fun proxyServerCardColor(selected: Boolean): Color {
 }
 
 @Composable
-internal fun ProxyServerListItemCard(
+internal fun ReorderableCollectionItemScope.ProxyServerListItemCard(
     latencyText: String,
     testing: Boolean,
     onTest: () -> Unit,
@@ -174,8 +181,10 @@ internal fun ProxyServerListItemCard(
     groupName: String?,
     compact: Boolean,
     isDragging: Boolean,
-    modifier: Modifier,
+    reorderEnabled: Boolean,
+    preview: ReorderPreview<*>,
 ) {
+    val dragLift = animateDraggedCardLift(isDragging, label = "proxyServerDrag")
     if (compact) {
         ProxyServerListCompactItemCard(
             latencyText = latencyText,
@@ -188,18 +197,19 @@ internal fun ProxyServerListItemCard(
             onCopyAction = onCopyAction,
             onEdit = onEdit,
             onDelete = onDelete,
+            modifier = Modifier.draggedCardLift(dragLift),
+            reorderEnabled = reorderEnabled,
+            preview = preview,
         )
         return
     }
-
-    val dragLift = animateDraggedCardLift(isDragging, label = "proxyServerDrag")
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = PageGap)
             .draggedCardLift(dragLift)
-            .then(modifier),
+            .longPressReorderDragHandle(this, reorderEnabled, preview),
         colors = CardDefaults.defaultColors(
             color = proxyServerCardColor(selected),
         ),
@@ -290,8 +300,13 @@ internal fun ProxyServerListItemCard(
     }
 }
 
+private class CompactCardGesture {
+    var dragging = false
+    var released = false
+}
+
 @Composable
-private fun ProxyServerListCompactItemCard(
+private fun ReorderableCollectionItemScope.ProxyServerListCompactItemCard(
     latencyText: String,
     testing: Boolean,
     onTest: () -> Unit,
@@ -302,20 +317,51 @@ private fun ProxyServerListCompactItemCard(
     onCopyAction: (ProxyServerListCopyAction) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    modifier: Modifier,
+    reorderEnabled: Boolean,
+    preview: ReorderPreview<*>,
 ) {
     val actionMenu = remember { MenuPopupState() }
     var actionMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
     val hapticFeedback = LocalHapticFeedback.current
+    val gesture = remember { CompactCardGesture() }
+    val currentPreview by rememberUpdatedState(preview)
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .pointerInput(Unit) {
-                // Both touch targets open the same menu at the original press position.
+            .pointerInput(reorderEnabled) {
                 awaitEachGesture {
-                    actionMenuOffset = awaitFirstDown(pass = PointerEventPass.Initial).position.round()
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    actionMenuOffset = down.position.round()
+                    gesture.released = false
+                    if (!reorderEnabled) {
+                        awaitLongPressOrCancellation(down.id) ?: return@awaitEachGesture
+                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                    }
+                    // Intercept a hold before either the card or the latency row treats it as a tap.
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                    } while (event.changes.any { it.pressed })
+                    if (!reorderEnabled || gesture.dragging) {
+                        val up = currentEvent.changes.firstOrNull { it.changedToUp() } ?: return@awaitEachGesture
+                        up.consume()
+                        if (reorderEnabled) gesture.released = true else actionMenu.open()
+                    }
                 }
-            },
+            }
+            .longPressDraggableHandle(
+                enabled = reorderEnabled,
+                onDragStarted = {
+                    gesture.dragging = true
+                    currentPreview.onDragStarted()
+                },
+                onDragStopped = {
+                    gesture.dragging = false
+                    // The library also stops on cancellation and disposal.
+                    currentPreview.onDragStopped(if (gesture.released) actionMenu::open else null)
+                },
+            ),
     ) {
         ProxyServerCompactCard(
             displayText = displayText,
@@ -324,9 +370,12 @@ private fun ProxyServerListCompactItemCard(
             onSelect = onSelect,
             testing = testing,
             onTest = onTest,
-            onLongPress = {
-                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                actionMenu.open()
+            onLongPress = null,
+            modifier = Modifier.semantics {
+                onLongClick {
+                    actionMenu.open()
+                    true
+                }
             },
         )
         if (actionMenu.mounted) {
@@ -366,7 +415,7 @@ internal fun ProxyServerCompactCard(
     onTest: () -> Unit,
     modifier: Modifier = Modifier,
     // Consume holds in the selection sheet without selecting or testing on release.
-    onLongPress: () -> Unit = {},
+    onLongPress: (() -> Unit)? = {},
 ) {
     Column(
         modifier = modifier
@@ -564,7 +613,7 @@ private fun proxyServerLatencyColor(text: String): Color {
 private fun ProxyServerProtocolRow(
     testing: Boolean,
     onTest: () -> Unit,
-    onLongPress: () -> Unit,
+    onLongPress: (() -> Unit)?,
     content: @Composable RowScope.() -> Unit,
 ) {
     // Keep the test target inside the row. The surrounding card padding selects the node.

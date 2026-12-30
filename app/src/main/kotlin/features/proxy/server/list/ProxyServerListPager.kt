@@ -49,7 +49,6 @@ import sh.calvin.reorderable.rememberReorderableLazyGridState
 import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import ui.clipboard.setPlainText
-import ui.components.longPressReorderDragHandle
 import ui.components.rememberReorderPreview
 import ui.components.reorderByIds
 import ui.feedback.AndroidToastTipNotifier
@@ -156,7 +155,7 @@ internal fun ProxyServerListPager(
         } else {
             servers.forProxyGroup(pageGroupId, groupState.visibleGroupIds).matchingRemarks(searchValue)
         }.sortedForProxyServerList(sort)
-        val reorderEnabled = navigator != null && columns == 1 && sort == ProxyServerListSortDefault
+        val reorderEnabled = navigator != null && sort == ProxyServerListSortDefault
 
         ProxyServerLazyGrid(
             pageServers = pageServers,
@@ -309,11 +308,8 @@ private fun ProxyServerLazyGrid(
                             onDelete = { onDeleteServer(server) },
                             compact = compact,
                             isDragging = isDragging && reorderEnabled,
-                            modifier = Modifier.longPressReorderDragHandle(
-                                scope = this,
-                                enabled = reorderEnabled && pageServers.size > 1,
-                                preview = preview,
-                            ),
+                            reorderEnabled = reorderEnabled && pageServers.size > 1,
+                            preview = preview,
                         )
                     }
                 }

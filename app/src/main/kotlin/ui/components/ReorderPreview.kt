@@ -24,7 +24,7 @@ internal class ReorderPreview<T>(
     val items: List<T>,
     val onDragStarted: () -> Unit,
     val onMove: (Int, Int) -> Unit,
-    val onDragStopped: () -> Unit,
+    val onDragStopped: (onUnchanged: (() -> Unit)?) -> Unit,
 )
 
 @Composable
@@ -64,9 +64,10 @@ internal fun <T, K> rememberReorderPreview(
                 session = moved
             }
         },
-        onDragStopped = {
+        onDragStopped = { onUnchanged ->
             haptics.performHapticFeedback(HapticFeedbackType.GestureEnd)
-            val [released, request] = session.stop(if (currentEnabled) currentIds else emptyList())
+            val drag = session
+            val [released, request] = drag.stop(if (currentEnabled) currentIds else emptyList())
             session = released
             if (request != null) {
                 // Capture this release's target; later recompositions may show a different group.
@@ -79,6 +80,8 @@ internal fun <T, K> rememberReorderPreview(
                         session = session.complete(request, success).reconcile(currentIds)
                     }
                 }
+            } else if (drag.dragging && !released.invalidated && drag.order == drag.dragStartOrder) {
+                onUnchanged?.invoke()
             }
         },
     )
@@ -95,7 +98,7 @@ internal fun Modifier.longPressReorderDragHandle(
         this@longPressReorderDragHandle.longPressDraggableHandle(
             enabled = enabled,
             onDragStarted = { currentPreview.onDragStarted() },
-            onDragStopped = { currentPreview.onDragStopped() },
+            onDragStopped = { currentPreview.onDragStopped(null) },
         )
     }
 }
