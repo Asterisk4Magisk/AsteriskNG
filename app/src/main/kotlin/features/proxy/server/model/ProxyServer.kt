@@ -160,7 +160,8 @@ private fun Url.hasInsecureTlsFlag(): Boolean =
     ProxyUrlInsecureKeys.any { key -> parameters.getAll(key).orEmpty().any(String::isEnabledFlag) }
 
 private fun ProxyServer<*>.withUrlPins(url: Url): ParsedProxyUrl {
-    if (!url.hasInsecureTlsFlag()) return ParsedProxyUrl(this)
+    // MASQUE ignores insecure. An automatic certificate pin would replace WARP's public key check.
+    if (this is Masque || !url.hasInsecureTlsFlag()) return ParsedProxyUrl(this)
     val parameters = url.parameters
     val pins = listOf("pcs", "pinSHA256").flatMap { key ->
         val values = parameters.getAll(key) ?: return@flatMap emptyList()
