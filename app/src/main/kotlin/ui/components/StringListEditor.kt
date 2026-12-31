@@ -260,9 +260,14 @@ internal fun StringListEditor(
             } else {
                 Spacer(Modifier.height(4.dp))
             }
-            sanitizedValues.forEachIndexed { index, value ->
+            ReorderableEditorColumn(
+                items = sanitizedValues,
+                onReorder = onValuesChange,
+                enabled = editingIndex == NoEditingIndex && !showBulkEditor,
+            ) { index, value, dragModifier ->
                 StringListItem(
                     value = value,
+                    modifier = Modifier.padding(bottom = 2.dp).then(dragModifier),
                     editing = index == editingIndex,
                     editState = editInputState,
                     editError = editError,
@@ -329,6 +334,7 @@ internal fun StringListStatusText(
 @Composable
 private fun StringListItem(
     value: String,
+    modifier: Modifier,
     editing: Boolean,
     editState: TextFieldState,
     editError: String?,
@@ -339,9 +345,8 @@ private fun StringListItem(
     onDelete: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = 2.dp)
             .clip(RoundedCornerShape(6.dp))
             .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.08f))
             .padding(start = 8.dp, end = 4.dp, top = 1.dp, bottom = 1.dp),
