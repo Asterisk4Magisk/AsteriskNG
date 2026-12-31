@@ -5,12 +5,11 @@ package features.routing
 
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import ui.layout.PageNotice
-import ui.layout.PageGap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,8 +38,6 @@ import features.routing.usecase.applyRouteRuleClipboardImport
 import features.routing.usecase.decodeRouteRulesFromClipboard
 import features.routing.usecase.encodeRouteRulesForClipboard
 import kotlinx.coroutines.launch
-import sh.calvin.reorderable.ReorderableItem
-import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -57,9 +54,10 @@ import ui.components.IconDropdownMenu
 import ui.components.IconDropdownMenuEntry
 import ui.components.ImportModeDialog
 import ui.components.NavigationIcon
-import ui.components.longPressReorderDragHandle
+import ui.components.ReorderableCard
 import ui.components.rememberReorderPreview
 import ui.components.reorderByIds
+import ui.components.verticalReorderScrollThresholdPadding
 import ui.layout.AdaptiveTopAppBar
 import ui.layout.InlineEditorLayout
 import ui.layout.canShowTwoColumns
@@ -283,7 +281,7 @@ fun RoutingPage(
         }
         val reorderableLazyListState = rememberReorderableLazyListState(
             lazyListState = lazyListState,
-            scrollThresholdPadding = listPadding,
+            scrollThresholdPadding = verticalReorderScrollThresholdPadding(contentPadding),
         ) { from, to -> preview.onMove(from.index, to.index) }
 
         val showInlineEditor = useInlineEditor && showRuleEditor
@@ -294,7 +292,7 @@ fun RoutingPage(
                 LazyColumn(
                     state = lazyListState,
                     modifier = Modifier.pageScrollModifiers(topAppBarScrollBehavior),
-                    contentPadding = listPadding,
+                    contentPadding = if (rules.isEmpty()) listPadding else contentPadding,
                 ) {
                     item(key = RoutingPolicyItemKey) {
                         SmallTitle(text = stringResource(R.string.routing_domain_policy))
@@ -312,20 +310,13 @@ fun RoutingPage(
                     item(key = RoutingRulesTitleItemKey) {
                         SmallTitle(text = stringResource(R.string.routing_title))
                     }
-                    itemsIndexed(
-                        items = preview.items,
-                        key = { _, rule -> rule.id },
-                    ) { index, rule ->
-                        ReorderableItem(reorderableLazyListState, key = rule.id) { isDragging ->
+                    items(preview.items, key = { it.id }) { rule ->
+                        ReorderableCard(reorderableLazyListState, rule.id, preview) { isDragging, dragModifier ->
                             RouteRuleCard(
                                 rule = rule,
                                 outboundLabel = outboundLabels[rule.outboundTag] ?: rule.outboundTag,
                                 isDragging = isDragging,
-                                dragModifier = Modifier.longPressReorderDragHandle(
-                                    scope = this,
-                                    enabled = rules.size > 1,
-                                    preview = preview,
-                                ),
+                                dragModifier = dragModifier,
                                 onToggle = { enabled ->
                                     updateAppState { state ->
                                         state.copy(
@@ -339,11 +330,6 @@ fun RoutingPage(
                                 onDelete = { requestRouteDeletion(rule) },
                                 editEnabled = !showRuleEditor || (useInlineEditor && editingRule?.id != rule.id),
                                 editing = showInlineEditor && editingRule?.id == rule.id,
-                                modifier = Modifier.padding(top = if (index > 0) PageGap else 0.dp).animateItem(
-                                    fadeInSpec = null,
-                                    fadeOutSpec = null,
-                                    placementSpec = folmeSpring(damping = 0.9f, response = 0.38f),
-                                ),
                             )
                         }
                     }

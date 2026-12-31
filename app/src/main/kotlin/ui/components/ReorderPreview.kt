@@ -11,14 +11,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import sh.calvin.reorderable.ReorderableCollectionItemScope
 
 internal class ReorderPreview<T>(
     val items: List<T>,
@@ -85,20 +83,4 @@ internal fun <T, K> rememberReorderPreview(
             }
         },
     )
-}
-
-@Composable
-internal fun Modifier.longPressReorderDragHandle(
-    scope: ReorderableCollectionItemScope,
-    enabled: Boolean,
-    preview: ReorderPreview<*>,
-): Modifier {
-    val currentPreview by rememberUpdatedState(preview)
-    return with(scope) {
-        this@longPressReorderDragHandle.longPressDraggableHandle(
-            enabled = enabled,
-            onDragStarted = { currentPreview.onDragStarted() },
-            onDragStopped = { currentPreview.onDragStopped(null) },
-        )
-    }
 }

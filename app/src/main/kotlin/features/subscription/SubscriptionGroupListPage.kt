@@ -7,7 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,9 +42,7 @@ import features.subscription.usecase.toSubscriptionFetchOptions
 import features.subscription.usecase.updateSubscriptions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -54,13 +52,13 @@ import ui.components.BackNavigationIcon
 import ui.components.DeleteConfirmationDialog
 import ui.components.WarningConfirmDialog
 import ui.components.NavigationIcon
-import ui.components.longPressReorderDragHandle
+import ui.components.ReorderableCard
 import ui.components.rememberReorderPreview
 import ui.components.reorderByIds
+import ui.components.verticalReorderScrollThresholdPadding
 import ui.layout.AdaptiveTopAppBar
 import ui.layout.InlineEditorLayout
 import ui.layout.canShowTwoColumns
-import ui.layout.PageGap
 import ui.layout.PageScaffold
 import ui.layout.PageScrollBar
 import ui.layout.pageContentPaddingWithCutout
@@ -295,7 +293,7 @@ fun SubscriptionGroupListPage(
         }
         val reorderableLazyListState = rememberReorderableLazyListState(
             lazyListState = lazyListState,
-            scrollThresholdPadding = listPadding,
+            scrollThresholdPadding = verticalReorderScrollThresholdPadding(contentPadding),
         ) { from, to -> preview.onMove(from.index, to.index) }
 
         InlineEditorLayout(
@@ -305,7 +303,7 @@ fun SubscriptionGroupListPage(
                 LazyColumn(
                     state = lazyListState,
                     modifier = Modifier.pageScrollModifiers(topAppBarScrollBehavior),
-                    contentPadding = listPadding,
+                    contentPadding = if (groups.isEmpty()) listPadding else contentPadding,
                 ) {
                     item(key = "subscription_title") {
                         SmallTitle(
@@ -313,20 +311,13 @@ fun SubscriptionGroupListPage(
                                 .formatTemplate("count" to groups.size),
                         )
                     }
-                    itemsIndexed(
-                        items = preview.items,
-                        key = { _, group -> group.id },
-                    ) { index, group ->
-                        ReorderableItem(reorderableLazyListState, key = group.id) { isDragging ->
+                    items(preview.items, key = { it.id }) { group ->
+                        ReorderableCard(reorderableLazyListState, group.id, preview) { isDragging, dragModifier ->
                             SubscriptionGroupCard(
                                 group = group,
                                 serverCount = serverCountsByGroup[group.id] ?: 0,
                                 isDragging = isDragging,
-                                dragModifier = Modifier.longPressReorderDragHandle(
-                                    scope = this,
-                                    enabled = groups.size > 1,
-                                    preview = preview,
-                                ),
+                                dragModifier = dragModifier,
                                 onToggle = { enabled ->
                                     updateAppState { state ->
                                         state.copy(
@@ -362,11 +353,6 @@ fun SubscriptionGroupListPage(
                                 editEnabled = !showGroupEditor || (useInlineEditor && group.id != editingGroupId),
                                 deleteEnabled = !showInlineEditor || group.id != editingGroupId,
                                 onDelete = { requestGroupDeletion(group) },
-                                modifier = Modifier.padding(top = if (index > 0) PageGap else 0.dp).animateItem(
-                                    fadeInSpec = null,
-                                    fadeOutSpec = null,
-                                    placementSpec = folmeSpring(damping = 0.9f, response = 0.38f),
-                                ),
                             )
                         }
                     }
