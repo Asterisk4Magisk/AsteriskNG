@@ -36,7 +36,6 @@ import features.proxy.server.list.ProxyServerQrCodeDialog
 import features.proxy.server.list.copyProxyServerShareUrls
 import features.proxy.server.list.emptyMessage
 import features.proxy.server.list.proxyServerShareUrls
-import features.proxy.server.usecase.withUpdatedSubscriptionServers
 import features.subscription.usecase.subscriptionUpdateMessage
 import features.subscription.usecase.toSubscriptionFetchOptions
 import features.subscription.usecase.updateSubscriptions
@@ -440,15 +439,7 @@ private fun updateSubscriptionGroup(
             subscriptionFetcher = services.subscriptionFetcher,
             fetchOptions = { updateGroup -> stateStore.state.value.toSubscriptionFetchOptions(updateGroup) },
         )
-        if (result.updates.isNotEmpty()) {
-            updateAppState { state ->
-                state.withUpdatedSubscriptionServers(
-                    updates = result.updates,
-                    updatedAtMillis = result.updatedAtMillis,
-                    duplicateNameTemplate = duplicateNameTemplate,
-                )
-            }
-        }
+        result.applyUpdates(duplicateNameTemplate, updateAppState)
         services.tipNotifier.show(
             subscriptionUpdateMessage(
                 result = result,

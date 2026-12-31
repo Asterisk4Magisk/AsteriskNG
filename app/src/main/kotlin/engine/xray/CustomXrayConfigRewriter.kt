@@ -29,24 +29,16 @@ private fun JsonObject.overwriteAsteriskInboundDns(
     } else {
         emptyList()
     }
-    val dnsPlan = request.buildXrayDnsPlan(startupProxyServerDomains)
+    val dnsPlan = request.appState.buildXrayDnsPlan(request.dnsHosts, startupProxyServerDomains)
     val outboundsRewrite = rewriteCustomDnsOutbounds(
         appState = request.appState,
         enableLocalDns = request.appState.effectiveLocalDnsEnabled,
     )
-    val routing = rewriteCustomDnsRouting(
-        CustomDnsRoutingPlan(
-            dnsHijackInboundTags = request.dnsHijackInboundTags,
-            enableLocalDns = request.appState.effectiveLocalDnsEnabled,
-            routeProxyDns = dnsPlan.routingOptions.routeProxyDns,
-            routeDirectDns = dnsPlan.routingOptions.routeDirectDns,
-            proxyDnsOutboundTag = outboundsRewrite.proxyOutboundTag,
-        ),
-    )
+    val routing = rewriteCustomDnsRouting(request, dnsPlan, outboundsRewrite.proxyOutboundTag)
 
     return updatedWithout(setOf("fakedns", "fakeDns")) {
         put("inbounds", request.inbounds.toJsonObjectArray())
-        put("dns", buildXrayDnsConfig(dnsPlan))
+        put("dns", dnsPlan.config)
         putIfNotNull("fakeDns", dnsPlan.fakeDns)
         put("outbounds", outboundsRewrite.outbounds)
         put("routing", routing)
@@ -117,29 +109,25 @@ private fun JsonArray.withProxyOutboundTag(): CustomProxyOutbounds {
     return CustomProxyOutbounds(outbounds, XrayTags.PROXY)
 }
 
-private data class CustomDnsRoutingPlan(
-    val dnsHijackInboundTags: List<String>,
-    val enableLocalDns: Boolean,
-    val routeProxyDns: Boolean,
-    val routeDirectDns: Boolean,
-    val proxyDnsOutboundTag: String?,
-)
-
-private fun JsonObject.rewriteCustomDnsRouting(plan: CustomDnsRoutingPlan): JsonObject {
+private fun JsonObject.rewriteCustomDnsRouting(
+    request: XrayConfigRequest,
+    dnsPlan: XrayDnsPlan,
+    proxyDnsOutboundTag: String?,
+): JsonObject {
     val routing = objectValue("routing") ?: buildJsonObject {}
     val existingRules = routing.arrayValue("rules") ?: buildJsonArray {}
     return routing.updated {
         put(
             "rules",
             buildJsonArray {
-                if (plan.enableLocalDns) {
-                    buildXrayDnsHijackRule(plan.dnsHijackInboundTags)?.let(::add)
+                if (request.appState.effectiveLocalDnsEnabled) {
+                    buildXrayDnsHijackRule(request.dnsHijackInboundTags)?.let(::add)
                 }
-                if (plan.routeDirectDns) {
+                if (dnsPlan.routeDirectDns) {
                     add(buildCustomDnsUpstreamRoute(XrayTags.DIRECT_DNS, XrayTags.DIRECT))
                 }
-                if (plan.routeProxyDns && !plan.proxyDnsOutboundTag.isNullOrBlank()) {
-                    add(buildCustomDnsUpstreamRoute(XrayTags.PROXY_DNS, plan.proxyDnsOutboundTag))
+                if (dnsPlan.routeProxyDns && !proxyDnsOutboundTag.isNullOrBlank()) {
+                    add(buildCustomDnsUpstreamRoute(XrayTags.PROXY_DNS, proxyDnsOutboundTag))
                 }
                 existingRules.forEach(::add)
             },

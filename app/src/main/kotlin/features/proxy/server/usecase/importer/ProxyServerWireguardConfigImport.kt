@@ -4,15 +4,14 @@
 package features.proxy.server.usecase.importer
 
 import features.proxy.server.model.Wireguard
-import features.proxy.server.usecase.EmptyProxyServerImportResult
 import features.proxy.server.usecase.ProxyServerImportContext
 import features.proxy.server.usecase.ProxyServerImportResult
 import features.proxy.server.model.parseHostPort
 
-internal suspend fun parseWireguardConfig(text: String, context: ProxyServerImportContext): ProxyServerImportResult {
+internal fun parseWireguardConfig(text: String, context: ProxyServerImportContext): ProxyServerImportResult? {
     val lines = text.removePrefix("\uFEFF").lineSequence()
         .map { it.substringBefore('#').trim() }.filter(String::isNotEmpty)
-    if (!lines.firstOrNull().equals("[Interface]", true)) return EmptyProxyServerImportResult
+    if (!lines.firstOrNull().equals("[Interface]", true)) return null
     // A recognized but invalid config must not fall through to URL extraction.
     val server = runCatching {
         val local = mutableMapOf<String, String>()

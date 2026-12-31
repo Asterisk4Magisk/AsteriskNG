@@ -128,55 +128,39 @@ data class ResourceFileUpdateSource(
     val id: Int,
     val geoIpUrl: String,
     val geoSiteUrl: String,
-    val geoIpOnlyCnPrivateUrl: String,
-    val directCidrIpv4Url: String,
-    val directCidrIpv6Url: String,
+    val geoIpOnlyCnPrivateUrl: String = ResourceFileV2FlyGeoIpOnlyCnPrivateUrl,
+    val directCidrIpv4Url: String = ResourceFileDirectCidrIpv4Url,
+    val directCidrIpv6Url: String = ResourceFileDirectCidrIpv6Url,
 )
 
-val ResourceFileUpdateSources = listOf(
+private val ResourceFileUpdateSources = listOf(
     ResourceFileUpdateSource(
         id = ResourceFileSourceLoyalsoldierGithub,
         geoIpUrl = ResourceFileLoyalsoldierGeoIpUrl,
         geoSiteUrl = ResourceFileLoyalsoldierGeoSiteUrl,
-        geoIpOnlyCnPrivateUrl = ResourceFileV2FlyGeoIpOnlyCnPrivateUrl,
-        directCidrIpv4Url = ResourceFileDirectCidrIpv4Url,
-        directCidrIpv6Url = ResourceFileDirectCidrIpv6Url,
     ),
     ResourceFileUpdateSource(
         id = ResourceFileSourceV2FlyGithub,
         geoIpUrl = ResourceFileV2FlyGeoIpUrl,
         geoSiteUrl = ResourceFileV2FlyGeoSiteUrl,
-        geoIpOnlyCnPrivateUrl = ResourceFileV2FlyGeoIpOnlyCnPrivateUrl,
-        directCidrIpv4Url = ResourceFileDirectCidrIpv4Url,
-        directCidrIpv6Url = ResourceFileDirectCidrIpv6Url,
     ),
     ResourceFileUpdateSource(
         id = ResourceFileSourceChocolate4UGithub,
         geoIpUrl = ResourceFileChocolate4UGeoIpUrl,
         geoSiteUrl = ResourceFileChocolate4UGeoSiteUrl,
-        geoIpOnlyCnPrivateUrl = ResourceFileV2FlyGeoIpOnlyCnPrivateUrl,
-        directCidrIpv4Url = ResourceFileDirectCidrIpv4Url,
-        directCidrIpv6Url = ResourceFileDirectCidrIpv6Url,
     ),
     ResourceFileUpdateSource(
         id = ResourceFileSourceRunetFreedomGithub,
         geoIpUrl = ResourceFileRunetFreedomGeoIpUrl,
         geoSiteUrl = ResourceFileRunetFreedomGeoSiteUrl,
-        geoIpOnlyCnPrivateUrl = ResourceFileV2FlyGeoIpOnlyCnPrivateUrl,
-        directCidrIpv4Url = ResourceFileDirectCidrIpv4Url,
-        directCidrIpv6Url = ResourceFileDirectCidrIpv6Url,
     ),
 )
 
-fun resourceFileUpdateSourceAt(index: Int): ResourceFileUpdateSource {
-    return ResourceFileUpdateSources.getOrElse(index) { ResourceFileUpdateSources.first() }
-}
-
 fun AppState.resourceFileUpdateSource(): ResourceFileUpdateSource {
-    if (resourceFileSource != ResourceFileSourceCustom) {
-        return resourceFileUpdateSourceAt(resourceFileSource)
-    }
     val fallback = ResourceFileUpdateSources.first()
+    if (resourceFileSource != ResourceFileSourceCustom) {
+        return ResourceFileUpdateSources.getOrElse(resourceFileSource) { fallback }
+    }
     return ResourceFileUpdateSource(
         id = ResourceFileSourceCustom,
         geoIpUrl = customResourceFileGeoIpUrl.trim().ifBlank { fallback.geoIpUrl },

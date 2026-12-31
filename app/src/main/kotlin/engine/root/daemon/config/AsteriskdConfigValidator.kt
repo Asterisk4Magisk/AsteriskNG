@@ -3,10 +3,9 @@
 
 package engine.root.daemon.config
 
-import features.settings.servicecontrol.ServiceCronParseResult
 import features.settings.servicecontrol.isValidServiceSsid
 import features.settings.servicecontrol.normalizeBssidOrNull
-import features.settings.servicecontrol.parseServiceCron
+import features.settings.servicecontrol.serviceCronError
 
 internal object AsteriskdConfigValidator {
     private val RuntimeEventReceiverPattern = Regex("^[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+$")
@@ -65,8 +64,8 @@ internal object AsteriskdConfigValidator {
         require(!(value.wifi.connectStart.enabled && value.wifi.connectStop.enabled))
         require(!(value.wifi.disconnectStart.enabled && value.wifi.disconnectStop.enabled))
         if (value.enabled && value.schedule.enabled) {
-            require(parseServiceCron(value.schedule.startCron) is ServiceCronParseResult.Valid)
-            require(parseServiceCron(value.schedule.stopCron) is ServiceCronParseResult.Valid)
+            require(serviceCronError(value.schedule.startCron) == null)
+            require(serviceCronError(value.schedule.stopCron) == null)
         }
         listOf(
             value.wifi.connectStart,

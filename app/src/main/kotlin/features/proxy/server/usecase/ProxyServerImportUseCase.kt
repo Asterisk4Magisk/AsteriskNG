@@ -4,7 +4,6 @@
 package features.proxy.server.usecase
 
 import features.proxy.server.usecase.importer.TlsPinBatch
-import features.proxy.server.usecase.importer.importPayloads
 import features.proxy.server.usecase.importer.parseProxyServersFromPayloads
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -25,10 +24,7 @@ internal suspend fun importProxyServersFromText(
         providerUrlFetcher = providerUrlFetcher,
         tlsPins = TlsPinBatch(tlsCertificatePinResolver),
     )
-    val result = parseProxyServersFromPayloads(
-        payloads = text.importPayloads(source),
-        context = context,
-    )
+    val result = parseProxyServersFromPayloads(text, context)
     return result.copy(skippedInsecureCount = context.tlsPins.skippedCount(source))
 }
 

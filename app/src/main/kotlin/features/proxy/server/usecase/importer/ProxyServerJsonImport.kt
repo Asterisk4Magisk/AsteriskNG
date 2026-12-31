@@ -7,7 +7,6 @@ import features.logs.AndroidAppLogger
 import features.proxy.server.model.Custom
 import features.proxy.server.model.ProxyServer
 import features.proxy.server.model.formatCustomXrayConfigJson
-import features.proxy.server.usecase.EmptyProxyServerImportResult
 import features.proxy.server.usecase.ProxyServerImportContext
 import features.proxy.server.usecase.ProxyServerImportResult
 import kotlinx.serialization.json.Json
@@ -27,20 +26,20 @@ private fun JsonObject.looksLikeMihomoProxy(): Boolean =
     "type" in this && "name" in this && "protocol" !in this && "outbounds" !in this &&
         ("peers" in this || ("server" in this && ("port" in this || "ports" in this)))
 
-internal suspend fun parseProxyServersFromJsonConfig(
+internal fun parseProxyServersFromJsonConfig(
     text: String,
     context: ProxyServerImportContext,
-): ProxyServerImportResult {
+): ProxyServerImportResult? {
     val source = context.source
     val root = runCatching {
         XrayImportJson.parseToJsonElement(text.trimStart(ImportByteOrderMark))
-    }.getOrNull() ?: return EmptyProxyServerImportResult
+    }.getOrNull() ?: return null
     // JSON is also valid YAML. Let the Mihomo importer convert nodes with Mihomo field names.
     if (root is JsonObject && "outbounds" !in root && "protocol" !in root &&
         ("proxies" in root || "proxy-providers" in root || root.looksLikeMihomoProxy())
-    ) return EmptyProxyServerImportResult
+    ) return null
     if (root is JsonArray && root.isNotEmpty() && root.all { it is JsonObject && it.looksLikeMihomoProxy() }) {
-        return EmptyProxyServerImportResult
+        return null
     }
     val configs = when (root) {
         is JsonObject -> listOf(root)
@@ -48,7 +47,7 @@ internal suspend fun parseProxyServersFromJsonConfig(
         else -> emptyList()
     }
     if (configs.isEmpty()) {
-        return EmptyProxyServerImportResult
+        return null
     }
 
     val servers = configs.mapIndexedNotNull { index, config ->

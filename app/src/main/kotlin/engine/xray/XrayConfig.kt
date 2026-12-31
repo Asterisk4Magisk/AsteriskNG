@@ -15,9 +15,6 @@ internal data class XrayConfigRequest(
     val appState: AppState,
     val selectedServer: ProxyServerState,
     val inbounds: List<JsonObject>,
-    val proxyDnsServers: List<String> = appState.proxyDns,
-    val directDnsServers: List<String> = appState.directDns,
-    val directDnsDomains: List<String> = appState.directDnsDomains,
     val dnsHosts: List<String> = appState.dnsHosts,
     val dnsHijackInboundTags: List<String> = listOf(XrayTags.VPN_TUN_INBOUND),
     val statsApiConfig: XrayStatsApiConfig? = null,
@@ -96,19 +93,19 @@ private fun buildGeneratedXrayConfig(
     } else {
         emptyList()
     }
-    val dnsPlan = request.buildXrayDnsPlan(startupProxyServerDomains)
+    val dnsPlan = request.appState.buildXrayDnsPlan(request.dnsHosts, startupProxyServerDomains)
     val routingPlan = request.appState.buildXrayRoutingPlan(
         routeTargets = outboundPlan.routeTargets,
         balancers = buildXrayBalancers(outboundPlan.balancers),
         failoverRoutes = outboundPlan.failoverRoutes,
-        routeProxyDns = dnsPlan.routingOptions.routeProxyDns,
-        routeDirectDns = dnsPlan.routingOptions.routeDirectDns,
+        routeProxyDns = dnsPlan.routeProxyDns,
+        routeDirectDns = dnsPlan.routeDirectDns,
         dnsHijackInboundTags = request.dnsHijackInboundTags,
     )
 
     return GeneratedXrayConfig(
         log = request.appState.buildXrayLogConfig(coreLogPaths),
-        dns = buildXrayDnsConfig(dnsPlan),
+        dns = dnsPlan.config,
         inbounds = request.inbounds.toJsonObjectArray(),
         outbounds = buildXrayOutbounds(
             appState = request.appState,
@@ -116,7 +113,7 @@ private fun buildGeneratedXrayConfig(
             primaryOutboundTag = routingPlan.primaryOutboundTag,
             failoverRoutes = outboundPlan.failoverRoutes,
         ),
-        routing = buildXrayRouting(routingPlan),
+        routing = routingPlan.config,
         fakeDns = dnsPlan.fakeDns,
         observatory = buildXrayObservatory(
             appState = request.appState,

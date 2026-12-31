@@ -44,7 +44,6 @@ import features.proxy.server.usecase.invalidServerIdsInGroup
 import features.proxy.server.usecase.updatableSubscriptionGroups
 import features.proxy.server.usecase.withDeletedProxyServers
 import features.proxy.server.usecase.withImportedProxyServers
-import features.proxy.server.usecase.withUpdatedSubscriptionServers
 import features.subscription.DefaultSubscriptionGroupId
 import features.subscription.runtime.AndroidSubscriptionFetchOptions
 import features.subscription.runtime.AndroidSubscriptionFetcher
@@ -54,6 +53,7 @@ import features.subscription.usecase.subscriptionInstallMessage
 import features.subscription.usecase.subscriptionUpdateMessage
 import features.subscription.usecase.toSubscriptionFetchOptions
 import features.subscription.usecase.updateSubscriptions
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
@@ -218,20 +218,37 @@ private fun handleProxyServerListAddAction(
     backgroundScope: CoroutineScope,
     messages: ProxyServerListMessages,
 ) {
+    fun CoroutineScope.launchImport(block: suspend () -> Unit) {
+        launch {
+            try {
+                block()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                tipNotifier.showError(error)
+            }
+        }
+    }
+
     fun importInBackground(text: String, source: ProxyServerImportSource) {
-        backgroundScope.launch {
-            runCatching {
-                if (
-                    installSubscriptionFromText(
-                        text = text,
-                        stateStore = stateStore,
-                        subscriptionFetcher = subscriptionFetcher,
-                        tipNotifier = tipNotifier,
-                        messages = messages,
-                    )
-                ) {
-                    return@runCatching
-                }
+        backgroundScope.launchImport {
+            val config = text.toSubscriptionInstallConfigOrNull()
+            if (config != null) {
+                val result = SubscriptionInstallConfigUseCase(
+                    stateStore = stateStore,
+                    subscriptionFetcher = subscriptionFetcher,
+                    duplicateNameTemplate = messages.subscriptionGroupNameDuplicateTemplate,
+                ).install(config)
+                tipNotifier.show(
+                    subscriptionInstallMessage(
+                        result = result,
+                        existingUrlTemplate = messages.subscriptionInstallExistingUrlTemplate,
+                        successTemplate = messages.subscriptionUpdateResultTemplate,
+                        failedTemplate = messages.subscriptionUpdateResultWithFailedTemplate,
+                        skippedInsecureTemplate = messages.skippedInsecureTemplate,
+                    ),
+                )
+            } else {
                 importProxyServers(
                     text = text,
                     source = source,
@@ -241,35 +258,23 @@ private fun handleProxyServerListAddAction(
                     tipNotifier = tipNotifier,
                     messages = messages,
                 )
-            }.onFailure { error -> tipNotifier.showError(error) }
+            }
         }
     }
 
     when (action) {
-        ProxyServerListAddAction.ScanQrCode -> {
-            scope.launch {
-                runCatching { qrScanner() }
-                    .onSuccess { text ->
-                        if (!text.isNullOrBlank()) importInBackground(text, ProxyServerImportSource.QrCode)
-                    }
-                    .onFailure { error -> tipNotifier.showError(error) }
-            }
+        ProxyServerListAddAction.ScanQrCode -> scope.launchImport {
+            val text = qrScanner()
+            if (!text.isNullOrBlank()) importInBackground(text, ProxyServerImportSource.QrCode)
         }
 
-        ProxyServerListAddAction.Clipboard -> {
-            scope.launch {
-                importInBackground(clipboard.getPlainText().orEmpty(), ProxyServerImportSource.Clipboard)
-            }
+        ProxyServerListAddAction.Clipboard -> scope.launchImport {
+            importInBackground(clipboard.getPlainText().orEmpty(), ProxyServerImportSource.Clipboard)
         }
 
-        ProxyServerListAddAction.File -> {
-            scope.launch {
-                runCatching { proxyServerImportFileUseCase.readText() }
-                    .onSuccess { text ->
-                        if (text != null) importInBackground(text, ProxyServerImportSource.File)
-                    }
-                    .onFailure { error -> tipNotifier.showError(error) }
-            }
+        ProxyServerListAddAction.File -> scope.launchImport {
+            val text = proxyServerImportFileUseCase.readText() ?: return@launchImport
+            importInBackground(text, ProxyServerImportSource.File)
         }
 
         else -> {
@@ -288,36 +293,6 @@ private fun handleProxyServerListAddAction(
             )
         }
     }
-}
-
-private suspend fun installSubscriptionFromText(
-    text: String,
-    stateStore: AndroidAppStateStore,
-    subscriptionFetcher: AndroidSubscriptionFetcher,
-    tipNotifier: AndroidToastTipNotifier,
-    messages: ProxyServerListMessages,
-): Boolean {
-    val config = text.toSubscriptionInstallConfigOrNull() ?: return false
-    runCatching {
-        SubscriptionInstallConfigUseCase(
-            stateStore = stateStore,
-            subscriptionFetcher = subscriptionFetcher,
-            duplicateNameTemplate = messages.subscriptionGroupNameDuplicateTemplate,
-        ).install(config)
-    }.onSuccess { result ->
-        tipNotifier.show(
-            subscriptionInstallMessage(
-                result = result,
-                existingUrlTemplate = messages.subscriptionInstallExistingUrlTemplate,
-                successTemplate = messages.subscriptionUpdateResultTemplate,
-                failedTemplate = messages.subscriptionUpdateResultWithFailedTemplate,
-                skippedInsecureTemplate = messages.skippedInsecureTemplate,
-            ),
-        )
-    }.onFailure { error ->
-        tipNotifier.showError(error)
-    }
-    return true
 }
 
 private suspend fun importProxyServers(
@@ -562,15 +537,7 @@ private fun updateSubscriptionGroups(
             subscriptionFetcher = subscriptionFetcher,
             fetchOptions = { group -> stateStore.state.value.toSubscriptionFetchOptions(group) },
         )
-        if (result.updates.isNotEmpty()) {
-            updateAppState { state ->
-                state.withUpdatedSubscriptionServers(
-                    updates = result.updates,
-                    updatedAtMillis = result.updatedAtMillis,
-                    duplicateNameTemplate = messages.subscriptionGroupNameDuplicateTemplate,
-                )
-            }
-        }
+        result.applyUpdates(messages.subscriptionGroupNameDuplicateTemplate, updateAppState)
         tipNotifier.show(
             subscriptionUpdateMessage(
                 result = result,

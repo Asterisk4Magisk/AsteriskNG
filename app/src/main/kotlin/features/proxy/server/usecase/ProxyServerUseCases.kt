@@ -34,7 +34,6 @@ internal sealed interface SubscriptionGroupUpdateResult
 internal data class ProxyServerListSubscriptionUpdate(
     val groupId: Int,
     val sourceIdentity: SubscriptionGroupFetchIdentity,
-    val urlCount: Int,
     val servers: List<ProxyServer<*>>,
     // Decoded `Content-Disposition` filename of the subscription response.
     val remoteName: String? = null,
@@ -66,7 +65,6 @@ internal fun SubscriptionGroupState.subscriptionFetchIdentity(): SubscriptionGro
 }
 
 internal data class ProxyServerListSubscriptionFailure(
-    val groupId: Int,
     val error: Throwable,
     val skippedInsecureCount: Int = 0,
 ) : SubscriptionGroupUpdateResult
@@ -76,10 +74,17 @@ internal data class ProxyServerListSubscriptionUpdateResult(
     val failures: List<ProxyServerListSubscriptionFailure>,
     val updatedAtMillis: Long,
 ) {
-    val updatedGroupCount: Int = updates.size
-    val failedGroupCount: Int = failures.size
-    val importedServerCount: Int = updates.sumOf { update -> update.servers.size }
     val skippedInsecureCount: Int = updates.sumOf { it.skippedInsecureCount } + failures.sumOf { it.skippedInsecureCount }
+
+    fun applyUpdates(
+        duplicateNameTemplate: String,
+        updateAppState: ((AppState) -> AppState) -> Unit,
+    ) {
+        if (updates.isEmpty()) return
+        updateAppState { state ->
+            state.withUpdatedSubscriptionServers(updates, updatedAtMillis, duplicateNameTemplate)
+        }
+    }
 }
 
 internal data class ProxyServerListDuplicateDeleteResult(
@@ -134,7 +139,6 @@ internal fun AppState.withSavedProxyServer(
     groupId: Int?,
 ): ProxyServerEditApplyResult {
     val index = proxyServers.indexOfFirst { it.id == serverId }
-    val wasExisting = index >= 0
     var existingGroupId = groupId
     val nextServers = if (index >= 0) {
         proxyServers.toMutableList().also { list ->
@@ -160,7 +164,7 @@ internal fun AppState.withSavedProxyServer(
             selectedProxyServerId = selectedProxyServerIdOrFirstAvailable(nextServers),
         ),
         existingGroupId = existingGroupId,
-        wasExisting = wasExisting,
+        wasExisting = index >= 0,
     )
 }
 
@@ -170,7 +174,7 @@ internal fun AppState.withSavedProxyServer(
  * AsteriskBOX); [duplicateNameTemplate] builds the `{name}({ordinal})`
  * collision suffix. A non-blank name is never changed.
  */
-internal fun AppState.withUpdatedSubscriptionServers(
+private fun AppState.withUpdatedSubscriptionServers(
     updates: List<ProxyServerListSubscriptionUpdate>,
     updatedAtMillis: Long,
     duplicateNameTemplate: String,
@@ -184,7 +188,8 @@ internal fun AppState.withUpdatedSubscriptionServers(
     if (applicableUpdates.isEmpty()) {
         return this
     }
-    val updatedGroupIds = applicableUpdates.map { update -> update.groupId }.toSet()
+    val remoteNamesByGroupId = applicableUpdates.associate { update -> update.groupId to update.remoteName }
+    val updatedGroupIds = remoteNamesByGroupId.keys
     val usedIds = proxyServers.mapTo(mutableSetOf()) { server -> server.id }
     var nextServerId = nextProxyServerId.coerceAtLeast(1)
     val importedServers = applicableUpdates.flatMap { update ->
@@ -239,7 +244,6 @@ internal fun AppState.withUpdatedSubscriptionServers(
             ?: nextServers.firstOrNull()?.id
             ?: 0
     }
-    val remoteNamesByGroupId = applicableUpdates.associate { update -> update.groupId to update.remoteName }
     val takenNames = subscriptionGroups.mapTo(mutableListOf()) { group -> group.name }
     return copy(
         subscriptionGroups = subscriptionGroups.map { group ->

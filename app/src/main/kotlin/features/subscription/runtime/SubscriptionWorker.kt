@@ -9,7 +9,6 @@ import app.R
 import androidx.work.WorkerParameters
 import app.AsteriskApplication
 import features.proxy.server.usecase.ProxyServerListSubscriptionUpdateResult
-import features.proxy.server.usecase.withUpdatedSubscriptionServers
 import features.subscription.usecase.toSubscriptionFetchOptions
 import features.subscription.usecase.updateSubscriptions
 
@@ -48,15 +47,7 @@ internal class SubscriptionWorker(
                 stateStore.state.value.toSubscriptionFetchOptions(currentGroup)
             },
         )
-        if (result.updates.isNotEmpty()) {
-            stateStore.update { state ->
-                state.withUpdatedSubscriptionServers(
-                    updates = result.updates,
-                    updatedAtMillis = result.updatedAtMillis,
-                    duplicateNameTemplate = getString(R.string.subscription_group_name_duplicate),
-                )
-            }
-        }
+        result.applyUpdates(getString(R.string.subscription_group_name_duplicate), stateStore::update)
         return result
     }
 

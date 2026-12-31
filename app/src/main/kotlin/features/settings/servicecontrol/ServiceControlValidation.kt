@@ -7,13 +7,7 @@ import java.nio.charset.StandardCharsets
 
 private const val MaxServiceControlListSize = 64
 
-sealed interface ServiceCronParseResult {
-    data class Valid(val expression: String) : ServiceCronParseResult
-
-    data class Invalid(val reason: ServiceCronError) : ServiceCronParseResult
-}
-
-enum class ServiceCronError {
+internal enum class ServiceCronError {
     FieldCount,
     EmptyTerm,
     InvalidSyntax,
@@ -21,17 +15,10 @@ enum class ServiceCronError {
     InvalidStep,
 }
 
-fun parseServiceCron(value: String): ServiceCronParseResult {
-    val expression = value.trim()
-    if (expression.isEmpty()) return ServiceCronParseResult.Invalid(ServiceCronError.FieldCount)
-    val fields = expression.split(Regex("\\s+"))
-    if (fields.size != CronField.entries.size) {
-        return ServiceCronParseResult.Invalid(ServiceCronError.FieldCount)
-    }
-    fields.zip(CronField.entries).forEach { [field, definition] ->
-        parseCronField(field, definition)?.let { return ServiceCronParseResult.Invalid(it) }
-    }
-    return ServiceCronParseResult.Valid(expression)
+internal fun serviceCronError(value: String): ServiceCronError? {
+    val fields = value.trim().split(Regex("\\s+"))
+    if (fields.size != CronField.entries.size) return ServiceCronError.FieldCount
+    return CronField.entries.firstNotNullOfOrNull { field -> parseCronField(fields[field.ordinal], field) }
 }
 
 private enum class CronField(val minimum: Int, val maximum: Int) {
@@ -90,25 +77,10 @@ fun isValidServiceSsid(value: String): Boolean {
     return size in 1..32
 }
 
-fun canSaveServiceControlDraft(
-    settings: ServiceControlSettings,
-    hasPendingEditor: Boolean,
-): Boolean {
-    if (!settings.enabled) return true
-    if (settings.schedule.enabled &&
-        (parseServiceCron(settings.schedule.startCron) is ServiceCronParseResult.Invalid ||
-            parseServiceCron(settings.schedule.stopCron) is ServiceCronParseResult.Invalid)
-    ) {
-        return false
-    }
-    if (!settings.wifi.enabled) return true
+internal fun ServiceControlWifi.canSave(hasPendingEditor: Boolean): Boolean {
     if (hasPendingEditor) return false
-    return listOf(
-        settings.wifi.connectStart,
-        settings.wifi.connectStop,
-        settings.wifi.disconnectStart,
-        settings.wifi.disconnectStop,
-    ).filter(ServiceControlWifiRule::enabled).all(ServiceControlWifiRule::isValidForSave)
+    return listOf(connectStart, connectStop, disconnectStart, disconnectStop)
+        .all { !it.enabled || it.isValidForSave() }
 }
 
 private fun ServiceControlWifiRule.isValidForSave(): Boolean =

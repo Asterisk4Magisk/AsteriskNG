@@ -60,12 +60,10 @@ fun CoreLogsPage(
     padding: PaddingValues,
 ) {
     val services = LocalAppServices.current
-    val context = LocalContext.current
     LogViewerPage(
         padding = padding,
         title = stringResource(R.string.core_logs_title),
         repository = services.coreLogRepository,
-        onClear = { context.clearCoreLogFile(XrayLogFile.Error) },
     )
 }
 
@@ -74,12 +72,10 @@ fun AccessLogsPage(
     padding: PaddingValues,
 ) {
     val services = LocalAppServices.current
-    val context = LocalContext.current
     LogViewerPage(
         padding = padding,
         title = stringResource(R.string.settings_access_logs),
         repository = services.accessLogRepository,
-        onClear = { context.clearCoreLogFile(XrayLogFile.Access) },
     )
 }
 
@@ -102,7 +98,6 @@ private fun LogViewerPage(
     title: String,
     repository: CoreLogRepository,
     showLogMetadata: Boolean = false,
-    onClear: suspend () -> Unit = {},
 ) {
     val navigator = LocalNavigator.current
     val clipboard = LocalClipboard.current
@@ -167,8 +162,7 @@ private fun LogViewerPage(
                     NavigationIcon(
                         onClick = {
                             scope.launch {
-                                onClear()
-                                repository.clear()
+                                withContext(Dispatchers.IO) { repository.clear() }
                                 logEntries = emptyList()
                             }
                         },

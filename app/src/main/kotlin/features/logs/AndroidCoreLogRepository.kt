@@ -36,6 +36,11 @@ internal abstract class AndroidXrayLogRepository(
         restorePreviousLogs()
     }
 
+    override fun clear() {
+        fileStore.clear()
+        super.clear()
+    }
+
     override suspend fun refresh() {
         val context = appContext ?: return
         val restoredLines = withContext(Dispatchers.IO) {

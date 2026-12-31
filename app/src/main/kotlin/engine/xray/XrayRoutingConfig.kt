@@ -17,9 +17,7 @@ import utils.toDistinctCsvValues
 import utils.toTrimmedNonEmptyDistinctList
 
 internal data class XrayRoutingPlan(
-    val domainStrategy: String,
-    val rules: JsonArray,
-    val balancers: List<JsonObject>,
+    val config: JsonObject,
     val primaryOutboundTag: String?,
 )
 
@@ -33,33 +31,26 @@ internal fun AppState.buildXrayRoutingPlan(
 ): XrayRoutingPlan {
     val domainStrategy = routeDomainStrategy.toXrayRoutingDomainStrategy()
     val defaultTarget = defaultRouteTarget(routeTargets)
+    val rules = routingRules(
+        routeTargets = routeTargets,
+        routeProxyDns = routeProxyDns,
+        routeDirectDns = routeDirectDns,
+        dnsHijackInboundTags = dnsHijackInboundTags,
+        defaultTarget = defaultTarget,
+        failoverRoutes = failoverRoutes,
+    )
     return XrayRoutingPlan(
-        domainStrategy = domainStrategy,
-        rules = routingRules(
-            routeTargets = routeTargets,
-            routeProxyDns = routeProxyDns,
-            routeDirectDns = routeDirectDns,
-            dnsHijackInboundTags = dnsHijackInboundTags,
-            defaultTarget = defaultTarget,
-            failoverRoutes = failoverRoutes,
-        ),
-        balancers = balancers,
+        config = buildJsonObject {
+            put("domainStrategy", domainStrategy)
+            put("rules", rules)
+            if (balancers.isNotEmpty()) put("balancers", balancers.toJsonObjectArray())
+        },
         primaryOutboundTag = when (defaultTarget?.kind) {
             XrayRouteTargetKind.Outbound -> defaultTarget.tag
             XrayRouteTargetKind.Balancer -> XrayTags.DEFAULT_ROUTE_LOOPBACK
             null -> null
         },
     )
-}
-
-internal fun buildXrayRouting(plan: XrayRoutingPlan): JsonObject {
-    return buildJsonObject {
-        put("domainStrategy", plan.domainStrategy)
-        put("rules", plan.rules)
-        if (plan.balancers.isNotEmpty()) {
-            put("balancers", plan.balancers.toJsonObjectArray())
-        }
-    }
 }
 
 private fun AppState.routingRules(

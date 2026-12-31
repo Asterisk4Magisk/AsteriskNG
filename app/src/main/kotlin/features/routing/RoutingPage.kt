@@ -37,6 +37,7 @@ import features.routing.usecase.RouteRuleClipboardItem
 import features.routing.usecase.applyRouteRuleClipboardImport
 import features.routing.usecase.decodeRouteRulesFromClipboard
 import features.routing.usecase.encodeRouteRulesForClipboard
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -234,11 +235,11 @@ fun RoutingPage(
                         when (action) {
                             RoutingClipboardAction.Import -> {
                                 scope.launch {
-                                    runCatching {
-                                        decodeRouteRulesFromClipboard(clipboard.getPlainText().orEmpty())
-                                    }.onSuccess { importedRules ->
-                                        pendingRouteImport = importedRules
-                                    }.onFailure { error ->
+                                    try {
+                                        pendingRouteImport = decodeRouteRulesFromClipboard(clipboard.getPlainText().orEmpty())
+                                    } catch (error: CancellationException) {
+                                        throw error
+                                    } catch (error: Exception) {
                                         tipNotifier.show(
                                             error.routeRuleClipboardImportMessage(
                                                 emptyClipboard = clipboardEmptyMessage,

@@ -119,13 +119,9 @@ internal fun ResourceFileSourceCard(
     Card(
         modifier = modifier.fillMaxWidth(),
     ) {
-        CustomResourceFileSourceDialog(
+        ResourceFileFormDialog(
             show = showCustomSourceDialog,
-            geoIpUrlState = geoIpUrlDraftState,
-            geoSiteUrlState = geoSiteUrlDraftState,
-            geoIpOnlyCnPrivateUrlState = geoIpOnlyCnPrivateUrlDraftState,
-            directCidrIpv4UrlState = directCidrIpv4UrlDraftState,
-            directCidrIpv6UrlState = directCidrIpv6UrlDraftState,
+            title = stringResource(R.string.settings_resource_files_source_custom_title),
             onDismissRequest = { showCustomSourceDialog = false },
             onSave = {
                 onCustomSourceChange(
@@ -141,7 +137,13 @@ internal fun ResourceFileSourceCard(
                 onSourceChange(ResourceFileSourceCustom)
                 showCustomSourceDialog = false
             },
-        )
+        ) {
+            ResourceFileTextField(geoIpUrlDraftState, ResourceFileGeoIpName)
+            ResourceFileTextField(geoSiteUrlDraftState, ResourceFileGeoSiteName)
+            ResourceFileTextField(geoIpOnlyCnPrivateUrlDraftState, ResourceFileGeoIpOnlyCnPrivateName)
+            ResourceFileTextField(directCidrIpv4UrlDraftState, ResourceFileDirectCidrIpv4Name)
+            ResourceFileTextField(directCidrIpv6UrlDraftState, ResourceFileDirectCidrIpv6Name)
+        }
         val updateAction: @Composable () -> Unit = {
             ArrowPreference(
                 title = stringResource(
@@ -213,19 +215,26 @@ private fun ResourceFilePreferenceRow(
 }
 
 @Composable
-private fun CustomResourceFileSourceDialog(
+private fun ResourceFileTextField(state: TextFieldState, label: String) {
+    TextField(
+        state = state,
+        label = label,
+        lineLimits = TextFieldLineLimits.SingleLine,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun ResourceFileFormDialog(
     show: Boolean,
-    geoIpUrlState: TextFieldState,
-    geoSiteUrlState: TextFieldState,
-    geoIpOnlyCnPrivateUrlState: TextFieldState,
-    directCidrIpv4UrlState: TextFieldState,
-    directCidrIpv6UrlState: TextFieldState,
+    title: String,
     onDismissRequest: () -> Unit,
     onSave: () -> Unit,
+    fields: @Composable () -> Unit,
 ) {
     OverlayDialog(
         show = show,
-        title = stringResource(R.string.settings_resource_files_source_custom_title),
+        title = title,
         onDismissRequest = onDismissRequest,
         content = {
             Column(
@@ -233,36 +242,12 @@ private fun CustomResourceFileSourceDialog(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
             ) {
-                TextField(
-                    state = geoIpUrlState,
-                    label = ResourceFileGeoIpName,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                )
-                TextField(
-                    state = geoSiteUrlState,
-                    label = ResourceFileGeoSiteName,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                )
-                TextField(
-                    state = geoIpOnlyCnPrivateUrlState,
-                    label = ResourceFileGeoIpOnlyCnPrivateName,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                )
-                TextField(
-                    state = directCidrIpv4UrlState,
-                    label = ResourceFileDirectCidrIpv4Name,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                )
-                TextField(
-                    state = directCidrIpv6UrlState,
-                    label = ResourceFileDirectCidrIpv6Name,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-                )
+                Column(
+                    modifier = Modifier.padding(bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    fields()
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -425,53 +410,19 @@ internal fun CustomResourceFileEditorDialog(
     onDismissRequest: () -> Unit,
     onSave: (name: String, url: String) -> Boolean,
 ) {
-    OverlayDialog(
+    ResourceFileFormDialog(
         show = show,
         title = stringResource(R.string.settings_resource_files_custom_file),
         onDismissRequest = onDismissRequest,
-        content = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                TextField(
-                    state = nameState,
-                    label = stringResource(R.string.settings_resource_files_custom_name),
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                )
-                TextField(
-                    state = urlState,
-                    label = stringResource(R.string.settings_resource_files_custom_url),
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    TextButton(
-                        text = stringResource(R.string.common_cancel),
-                        onClick = onDismissRequest,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.width(20.dp))
-                    TextButton(
-                        text = stringResource(R.string.common_save),
-                        onClick = {
-                            val name = nameState.text.toString()
-                            val url = urlState.text.toString()
-                            if (onSave(name, url)) {
-                                onDismissRequest()
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+        onSave = {
+            if (onSave(nameState.text.toString(), urlState.text.toString())) {
+                onDismissRequest()
             }
         },
-    )
+    ) {
+        ResourceFileTextField(nameState, stringResource(R.string.settings_resource_files_custom_name))
+        ResourceFileTextField(urlState, stringResource(R.string.settings_resource_files_custom_url))
+    }
 }
 
 @Composable

@@ -18,7 +18,7 @@ import kotlinx.coroutines.coroutineScope
 internal suspend fun parseProxyServersFromUrls(
     text: String,
     context: ProxyServerImportContext,
-): ProxyServerImportResult = coroutineScope {
+): ProxyServerImportResult? = coroutineScope {
     val source = context.source
     val seenUrls = linkedSetOf<String>()
     val candidates = mutableListOf<ProxyUrlImportCandidate>()
@@ -85,6 +85,8 @@ internal suspend fun parseProxyServersFromUrls(
                 importCandidate(url)
             }
     }
+
+    if (urlCount == 0) return@coroutineScope null
 
     // Resolve in input order before assigning v2rayN group and chain member indexes.
     val ready = if (pending.isEmpty()) candidates else candidates.filterIndexed { index, candidate ->

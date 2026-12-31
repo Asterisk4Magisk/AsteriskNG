@@ -30,11 +30,10 @@ import app.R
 import features.settings.servicecontrol.ServiceControlSettings
 import features.settings.servicecontrol.ServiceControlWifiRule
 import features.settings.servicecontrol.ServiceControlWifiRuleKind
-import features.settings.servicecontrol.ServiceCronParseResult
-import features.settings.servicecontrol.canSaveServiceControlDraft
+import features.settings.servicecontrol.canSave
 import features.settings.servicecontrol.isValidServiceSsid
 import features.settings.servicecontrol.normalizeBssidOrNull
-import features.settings.servicecontrol.parseServiceCron
+import features.settings.servicecontrol.serviceCronError
 import features.settings.servicecontrol.setWifiRuleEnabled
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.preference.SwitchPreference
@@ -58,10 +57,11 @@ internal fun ServiceControlBottomSheet(
     val keyguardSupported = supportsKeyguardControl(Build.VERSION.SDK_INT)
     val wifiEffective = draft.enabled && draft.wifi.enabled
     val startCronInvalid = scheduleEffective &&
-        parseServiceCron(draft.schedule.startCron) is ServiceCronParseResult.Invalid
+        serviceCronError(draft.schedule.startCron) != null
     val stopCronInvalid = scheduleEffective &&
-        parseServiceCron(draft.schedule.stopCron) is ServiceCronParseResult.Invalid
-    val canSave = canSaveServiceControlDraft(draft, pendingEditors.isNotEmpty()) && !saving
+        serviceCronError(draft.schedule.stopCron) != null
+    val canSave = !startCronInvalid && !stopCronInvalid &&
+        (!wifiEffective || draft.wifi.canSave(pendingEditors.isNotEmpty())) && !saving
 
     AdaptiveBottomSheet(
         show = show,

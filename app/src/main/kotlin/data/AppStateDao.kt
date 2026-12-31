@@ -24,32 +24,38 @@ internal abstract class AppStateDao {
 
     @Transaction
     open suspend fun saveState(previousState: AppState, nextState: AppState, replaceAll: Boolean) {
-        saveLists(previousState, nextState, replaceAll)
-    }
-
-    private suspend fun saveLists(previousState: AppState, nextState: AppState, replaceAll: Boolean) {
         if (replaceAll || previousState.subscriptionGroups != nextState.subscriptionGroups) {
-            replaceSubscriptionGroups(nextState.subscriptionGroups.mapIndexed { index, group ->
-                SubscriptionGroupEntity.from(index, group)
-            })
+            replaceList(
+                nextState.subscriptionGroups.mapIndexed(SubscriptionGroupEntity::from),
+                ::deleteSubscriptionGroups,
+                ::insertSubscriptionGroups,
+            )
         }
 
         if (replaceAll || !previousState.proxyServers.hasSamePersistedContent(nextState.proxyServers)) {
-            replaceProxyServerList(nextState.proxyServers.mapIndexed { index, server ->
-                ProxyServerEntity.from(index, server)
-            })
+            replaceList(
+                nextState.proxyServers.mapIndexed(ProxyServerEntity::from),
+                ::deleteProxyServerList,
+                ::insertProxyServerList,
+            )
         }
 
         if (replaceAll || previousState.routeRules != nextState.routeRules) {
-            replaceRoutingRules(nextState.routeRules.mapIndexed { index, rule ->
-                RouteRuleEntity.from(index, rule)
-            })
+            replaceList(
+                nextState.routeRules.mapIndexed(RouteRuleEntity::from),
+                ::deleteRoutingRules,
+                ::insertRoutingRules,
+            )
         }
 
         if (replaceAll || previousState.proxyAppListSelectedApps != nextState.proxyAppListSelectedApps) {
-            replaceProxyAppListSelectedApps(nextState.proxyAppListSelectedApps.mapIndexed { index, packageKey ->
-                ProxyAppListSelectedAppEntity(position = index, packageKey = packageKey)
-            })
+            replaceList(
+                nextState.proxyAppListSelectedApps.mapIndexed { index, packageKey ->
+                    ProxyAppListSelectedAppEntity(position = index, packageKey = packageKey)
+                },
+                ::deleteProxyAppListSelectedApps,
+                ::insertProxyAppListSelectedApps,
+            )
         }
     }
 
@@ -89,23 +95,12 @@ internal abstract class AppStateDao {
     @Query("DELETE FROM proxy_app_list_selected_apps")
     protected abstract suspend fun deleteProxyAppListSelectedApps()
 
-    private suspend fun replaceSubscriptionGroups(entities: List<SubscriptionGroupEntity>) {
-        deleteSubscriptionGroups()
-        insertSubscriptionGroups(entities)
-    }
-
-    private suspend fun replaceProxyServerList(entities: List<ProxyServerEntity>) {
-        deleteProxyServerList()
-        insertProxyServerList(entities)
-    }
-
-    private suspend fun replaceRoutingRules(entities: List<RouteRuleEntity>) {
-        deleteRoutingRules()
-        insertRoutingRules(entities)
-    }
-
-    private suspend fun replaceProxyAppListSelectedApps(entities: List<ProxyAppListSelectedAppEntity>) {
-        deleteProxyAppListSelectedApps()
-        insertProxyAppListSelectedApps(entities)
+    private suspend fun <E> replaceList(
+        entities: List<E>,
+        deleteAll: suspend () -> Unit,
+        insert: suspend (List<E>) -> Unit,
+    ) {
+        deleteAll()
+        insert(entities)
     }
 }

@@ -47,8 +47,6 @@ internal fun interface TlsCertificatePinResolver {
     suspend fun resolve(endpoint: CertificateEndpoint, timeoutMs: Long): String?
 }
 
-internal typealias ProxyServerPayloadParser = suspend (String, ProxyServerImportContext) -> ProxyServerImportResult
-
 internal val EmptyProxyServerImportResult = ProxyServerImportResult(
     urlCount = 0,
     servers = emptyList(),

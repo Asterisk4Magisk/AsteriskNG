@@ -7,12 +7,11 @@ import features.proxy.server.usecase.EmptyProxyServerImportResult
 import features.proxy.server.usecase.ProxyServerImportContext
 import features.proxy.server.usecase.ProxyServerImportResult
 import features.proxy.server.usecase.ProxyServerImportSource
-import features.proxy.server.usecase.ProxyServerPayloadParser
 import utils.decodeFlexibleBase64StringOrNull
 
 private const val MaxMihomoProviderDepth = 2
 
-internal fun String.importPayloads(source: ProxyServerImportSource): List<String> {
+private fun String.importPayloads(source: ProxyServerImportSource): List<String> {
     return if (source.decodeBase64) {
         listOfNotNull(trimStart(ImportByteOrderMark).decodeFlexibleBase64StringOrNull(), this).distinct()
     } else {
@@ -23,16 +22,16 @@ internal fun String.importPayloads(source: ProxyServerImportSource): List<String
 internal const val ImportByteOrderMark = '\uFEFF'
 
 internal suspend fun parseProxyServersFromPayloads(
-    payloads: List<String>,
+    text: String,
     context: ProxyServerImportContext,
 ): ProxyServerImportResult {
-    for (payload in payloads) {
-        for (parser in ProxyServerImportParsers) {
-            val result = parser(payload, context)
-            if (result.urlCount > 0) {
-                return result
-            }
-        }
+    for (payload in text.importPayloads(context.source)) {
+        // Recognized but invalid entries must not fall through to a different parser.
+        return parseWireguardConfig(payload, context)
+            ?: parseProxyServersFromJsonConfig(payload, context)
+            ?: parseProxyServersFromMihomoYamlConfig(payload, context)
+            ?: parseProxyServersFromUrls(payload, context)
+            ?: continue
     }
     return EmptyProxyServerImportResult
 }
@@ -50,15 +49,5 @@ internal suspend fun parseProxyServersFromMihomoProviderText(
         providerDepth = parentContext.providerDepth + 1,
         fetchedProviderUrls = parentContext.fetchedProviderUrls + providerUrl,
     )
-    return parseProxyServersFromPayloads(
-        payloads = text.importPayloads(context.source),
-        context = context,
-    )
+    return parseProxyServersFromPayloads(text, context)
 }
-
-private val ProxyServerImportParsers: List<ProxyServerPayloadParser> = listOf(
-    ::parseWireguardConfig,
-    ::parseProxyServersFromJsonConfig,
-    ::parseProxyServersFromMihomoYamlConfig,
-    ::parseProxyServersFromUrls,
-)

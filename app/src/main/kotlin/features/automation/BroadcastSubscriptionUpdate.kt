@@ -5,7 +5,6 @@ package features.automation
 
 import app.AsteriskApplication
 import app.R
-import features.proxy.server.usecase.withUpdatedSubscriptionServers
 import features.subscription.usecase.toSubscriptionFetchOptions
 import features.subscription.usecase.updateSubscriptions
 import kotlinx.coroutines.currentCoroutineContext
@@ -26,18 +25,10 @@ internal suspend fun AsteriskApplication.updateBroadcastSubscriptions(progress: 
             fetchOptions = { stateStore.state.value.toSubscriptionFetchOptions(it) },
         )
         currentCoroutineContext().ensureActive()
-        if (result.updates.isNotEmpty()) {
-            stateStore.update {
-                it.withUpdatedSubscriptionServers(
-                    updates = result.updates,
-                    updatedAtMillis = result.updatedAtMillis,
-                    duplicateNameTemplate = getString(R.string.subscription_group_name_duplicate),
-                )
-            }
-        }
+        result.applyUpdates(getString(R.string.subscription_group_name_duplicate), stateStore::update)
         stateStore.awaitPersistence()
         progress.record(id.toString(), result.failures.isEmpty())
-        failures += result.failedGroupCount
+        failures += result.failures.size
     }
     return failures == 0 && progress.succeeded()
 }

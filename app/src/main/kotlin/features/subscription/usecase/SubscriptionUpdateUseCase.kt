@@ -33,6 +33,7 @@ import ui.text.formatTemplate
 import kotlin.time.Clock
 
 private const val LogTag = "SubscriptionUpdateUseCase"
+private val subscriptionGroupLocks = ConcurrentHashMap<Int, Mutex>()
 
 internal suspend fun updateSubscriptions(
     groups: List<SubscriptionGroupState>,
@@ -43,21 +44,18 @@ internal suspend fun updateSubscriptions(
     groups = groups,
     fetchOptions = fetchOptions,
     logFailures = logFailures,
-    fetchResponse = { url, userAgent, options ->
-        subscriptionFetcher.fetchSubscription(url, userAgent, options)
-    },
+    fetchResponse = subscriptionFetcher::fetchSubscription,
 )
 
 internal suspend fun updateSubscriptions(
     groups: List<SubscriptionGroupState>,
     fetchOptions: (SubscriptionGroupState) -> AndroidSubscriptionFetchOptions,
     fetchResponse: suspend (String, String, AndroidSubscriptionFetchOptions) -> AndroidSubscriptionResponse,
-    coordinator: SubscriptionUpdateCoordinator = DefaultSubscriptionUpdateCoordinator,
     logFailures: Boolean = true,
 ): ProxyServerListSubscriptionUpdateResult = supervisorScope {
     val results = groups.map { group ->
         async {
-            coordinator.withGroup(group.id) {
+            subscriptionGroupLocks.computeIfAbsent(group.id) { Mutex() }.withLock {
                 updateSubscriptionGroup(
                     group = group,
                     fetchResponse = fetchResponse,
@@ -111,7 +109,6 @@ private suspend fun updateSubscriptionGroup(
         ProxyServerListSubscriptionUpdate(
             groupId = group.id,
             sourceIdentity = group.subscriptionFetchIdentity(),
-            urlCount = importResult.urlCount,
             servers = aliasFilter?.let(importResult.servers::filterSubscriptionAliases) ?: importResult.servers,
             remoteName = response.remoteName,
             skippedInsecureCount = skippedInsecureCount,
@@ -119,7 +116,7 @@ private suspend fun updateSubscriptionGroup(
     } catch (error: CancellationException) {
         throw error
     } catch (error: Exception) {
-        ProxyServerListSubscriptionFailure(group.id, error, skippedInsecureCount)
+        ProxyServerListSubscriptionFailure(error, skippedInsecureCount)
     }
 }
 
@@ -141,16 +138,6 @@ private fun List<ProxyServer<*>>.filterSubscriptionAliases(filter: Regex): List<
     }
 }
 
-internal class SubscriptionUpdateCoordinator {
-    private val mutexes = ConcurrentHashMap<Int, Mutex>()
-
-    suspend fun <T> withGroup(groupId: Int, block: suspend () -> T): T {
-        return mutexes.computeIfAbsent(groupId) { Mutex() }.withLock { block() }
-    }
-}
-
-private val DefaultSubscriptionUpdateCoordinator = SubscriptionUpdateCoordinator()
-
 internal fun AppState.toSubscriptionFetchOptions(group: SubscriptionGroupState): AndroidSubscriptionFetchOptions {
     return AndroidSubscriptionFetchOptions(
         useRunningProxy = group.updateViaProxy,
@@ -170,11 +157,11 @@ internal fun subscriptionUpdateMessage(
     failedTemplate: String,
     skippedInsecureTemplate: String,
 ): String {
-    val template = if (result.failedGroupCount > 0) failedTemplate else successTemplate
+    val template = if (result.failures.isNotEmpty()) failedTemplate else successTemplate
     val message = template.formatTemplate(
-        "groupCount" to result.updatedGroupCount,
-        "failedCount" to result.failedGroupCount,
-        "serverCount" to result.importedServerCount,
+        "groupCount" to result.updates.size,
+        "failedCount" to result.failures.size,
+        "serverCount" to result.updates.sumOf { it.servers.size },
     )
     val skipped = result.skippedInsecureCount
     return if (skipped > 0) message + "\n" + skippedInsecureTemplate.formatTemplate("count" to skipped) else message

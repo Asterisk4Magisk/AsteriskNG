@@ -60,26 +60,9 @@ internal class ProxyServiceUseCase(
         onlyIfRunning: Boolean,
     ): ProxyServiceResult {
         val server = selectedServer ?: return ProxyServiceResult.MissingServer
-        val live = try {
-            proxyEngine.status(state.runMode, state)
-        } catch (error: Throwable) {
-            return error.toProxyServiceFailure(RootRequestedAction.RestartSameOwner)
+        return withOwnerCheck(state.runMode, RootRequestedAction.RestartSameOwner, state) {
+            proxyEngine.restart(ProxyEngineStartRequest(state, server), requestVpnPermission, onlyIfRunning)
         }
-        classifyForeignRootConflict(
-            LocalRootOwner,
-            live,
-        )?.let { conflict -> return conflict.toProxyServiceFailure(RootRequestedAction.RestartSameOwner) }
-        return runCatching {
-            val request = ProxyEngineStartRequest(state, server)
-            if (onlyIfRunning) {
-                proxyEngine.restartIfRunning(request, requestVpnPermission)
-            } else {
-                proxyEngine.restart(request, requestVpnPermission)
-            }
-        }.fold(
-            onSuccess = { status -> ProxyServiceResult.Success(proxyRunning = status.running, appState = status.appState) },
-            onFailure = { error -> error.toProxyServiceFailure(RootRequestedAction.RestartSameOwner) },
-        )
     }
 
     /** An explicit start never turns an already running proxy off. */
@@ -96,34 +79,29 @@ internal class ProxyServiceUseCase(
         )
     }
 
-    suspend fun stop(runMode: Int): ProxyServiceResult {
-        val live = try {
-            proxyEngine.status(runMode)
-        } catch (error: Throwable) {
-            return error.toProxyServiceFailure(RootRequestedAction.StopOwn)
-        }
-        classifyForeignRootConflict(
-            LocalRootOwner,
-            live,
-        )?.let { conflict -> return conflict.toProxyServiceFailure(RootRequestedAction.StopOwn) }
-        return runCatching { proxyEngine.stop(runMode) }.fold(
-            onSuccess = { status -> ProxyServiceResult.Success(proxyRunning = status.running, appState = status.appState) },
-            onFailure = { error -> error.toProxyServiceFailure(RootRequestedAction.StopOwn) },
-        )
-    }
+    suspend fun stop(runMode: Int): ProxyServiceResult =
+        withOwnerCheck(runMode, RootRequestedAction.StopOwn) { proxyEngine.stop(runMode) }
 
-    suspend fun shutdown(runMode: Int): ProxyServiceResult {
+    suspend fun shutdown(runMode: Int): ProxyServiceResult =
+        withOwnerCheck(runMode, RootRequestedAction.StopOwn) { proxyEngine.shutdownCurrentRunMode(runMode) }
+
+    private suspend fun withOwnerCheck(
+        runMode: Int,
+        action: RootRequestedAction,
+        state: AppState? = null,
+        operation: suspend () -> ProxyEngineStatus,
+    ): ProxyServiceResult {
         val live = try {
-            proxyEngine.status(runMode)
+            proxyEngine.status(runMode, state)
         } catch (error: Throwable) {
-            return error.toProxyServiceFailure(RootRequestedAction.StopOwn)
+            return error.toProxyServiceFailure(action)
         }
         classifyForeignRootConflict(LocalRootOwner, live)?.let { conflict ->
-            return conflict.toProxyServiceFailure(RootRequestedAction.StopOwn)
+            return conflict.toProxyServiceFailure(action)
         }
-        return runCatching { proxyEngine.shutdownCurrentRunMode(runMode) }.fold(
+        return runCatching { operation() }.fold(
             onSuccess = { status -> ProxyServiceResult.Success(status.running, status.appState) },
-            onFailure = { error -> error.toProxyServiceFailure(RootRequestedAction.StopOwn) },
+            onFailure = { error -> error.toProxyServiceFailure(action) },
         )
     }
 

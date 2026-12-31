@@ -16,6 +16,18 @@ internal class BoundedLogFileStore(
 ) {
     private val lock = Any()
 
+    fun clear() {
+        val logFile = file() ?: return
+        synchronized(lock) {
+            runCatching {
+                logFile.parentFile?.mkdirs()
+                logFile.writeText("")
+            }.onFailure { error ->
+                onFailure("Failed to clear $logTag file: ${logFile.absolutePath}", error)
+            }
+        }
+    }
+
     fun readLastLines(): List<String> = synchronized(lock) {
         val logFile = file() ?: return emptyList()
         if (!logFile.exists() || !logFile.isFile || maxLines <= 0) {

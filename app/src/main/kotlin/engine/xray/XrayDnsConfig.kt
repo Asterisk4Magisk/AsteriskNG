@@ -24,70 +24,41 @@ import utils.toCsvValues
 import utils.toTrimmedNonEmptyDistinctList
 
 internal data class XrayDnsPlan(
-    val servers: JsonArray,
-    val queryStrategy: String,
-    val tag: String,
-    val hosts: JsonObject,
+    val config: JsonObject,
     val fakeDns: JsonElement?,
-    val routingOptions: XrayDnsRoutingOptions,
-    val enableParallelQuery: Boolean,
-    val serveStale: Boolean,
+    val routeProxyDns: Boolean,
+    val routeDirectDns: Boolean,
 )
 
-internal fun XrayConfigRequest.buildXrayDnsPlan(
-    startupProxyServerDomains: List<String> = emptyList(),
-): XrayDnsPlan {
-    return appState.buildXrayDnsPlan(
-        proxyDnsServers = proxyDnsServers,
-        directDnsServers = directDnsServers,
-        directDnsDomains = directDnsDomains,
-        dnsHosts = dnsHosts,
-        startupProxyServerDomains = startupProxyServerDomains,
-    )
-}
-
-private fun AppState.buildXrayDnsPlan(
-    proxyDnsServers: List<String>,
-    directDnsServers: List<String>,
-    directDnsDomains: List<String>,
+internal fun AppState.buildXrayDnsPlan(
     dnsHosts: List<String>,
     startupProxyServerDomains: List<String>,
 ): XrayDnsPlan {
     val directDomains = directDnsDomains.toTrimmedNonEmptyDistinctList()
-    val directServers = directDnsServers.toTrimmedNonEmptyDistinctList()
+    val directServers = directDns.toTrimmedNonEmptyDistinctList()
         .takeIf { directDomains.isNotEmpty() || startupProxyServerDomains.isNotEmpty() }
         .orEmpty()
-    val proxyServers = xrayProxyDnsServers(proxyDnsServers, hasDirectDns = directServers.isNotEmpty())
-    return XrayDnsPlan(
-        servers = xrayDnsServers(
-            proxyServers = proxyServers,
-            directServers = directServers,
-            directDomains = directDomains,
-            startupProxyServerDomains = startupProxyServerDomains,
-        ),
-        queryStrategy = if (enableIpv6) "UseIP" else "UseIPv4",
-        tag = XrayTags.PROXY_DNS,
-        hosts = dnsHosts.toDnsHostsJson(),
-        fakeDns = if (effectiveFakeDnsEnabled) buildXrayFakeDnsConfig() else null,
-        routingOptions = XrayDnsRoutingOptions(
-            routeProxyDns = proxyServers.isNotEmpty(),
-            routeDirectDns = directServers.isNotEmpty(),
-        ),
-        enableParallelQuery = enableDnsParallelQuery,
-        serveStale = enableDnsServeStale,
+    val proxyServers = xrayProxyDnsServers(hasDirectDns = directServers.isNotEmpty())
+    val servers = xrayDnsServers(
+        proxyServers = proxyServers,
+        directServers = directServers,
+        directDomains = directDomains,
+        startupProxyServerDomains = startupProxyServerDomains,
     )
-}
-
-internal fun buildXrayDnsConfig(plan: XrayDnsPlan): JsonObject {
-    return buildJsonObject {
-        put("servers", plan.servers)
-        put("queryStrategy", plan.queryStrategy)
-        put("tag", plan.tag)
-        put("disableFallbackIfMatch", true)
-        put("enableParallelQuery", plan.enableParallelQuery)
-        put("serveStale", plan.serveStale)
-        putIfNotEmpty("hosts", plan.hosts)
-    }
+    return XrayDnsPlan(
+        config = buildJsonObject {
+            put("servers", servers)
+            put("queryStrategy", if (enableIpv6) "UseIP" else "UseIPv4")
+            put("tag", XrayTags.PROXY_DNS)
+            put("disableFallbackIfMatch", true)
+            put("enableParallelQuery", enableDnsParallelQuery)
+            put("serveStale", enableDnsServeStale)
+            putIfNotEmpty("hosts", dnsHosts.toDnsHostsJson())
+        },
+        fakeDns = if (effectiveFakeDnsEnabled) buildXrayFakeDnsConfig() else null,
+        routeProxyDns = proxyServers.isNotEmpty(),
+        routeDirectDns = directServers.isNotEmpty(),
+    )
 }
 
 private fun AppState.buildXrayFakeDnsConfig(): JsonElement {
@@ -101,16 +72,8 @@ private fun AppState.buildXrayFakeDnsConfig(): JsonElement {
     }
 }
 
-internal data class XrayDnsRoutingOptions(
-    val routeProxyDns: Boolean,
-    val routeDirectDns: Boolean,
-)
-
-private fun AppState.xrayProxyDnsServers(
-    proxyDnsServers: List<String>,
-    hasDirectDns: Boolean,
-): List<String> {
-    val sanitizedProxyDns = proxyDnsServers.toTrimmedNonEmptyDistinctList()
+private fun AppState.xrayProxyDnsServers(hasDirectDns: Boolean): List<String> {
+    val sanitizedProxyDns = proxyDns.toTrimmedNonEmptyDistinctList()
     if (sanitizedProxyDns.isNotEmpty() || hasDirectDns) {
         return sanitizedProxyDns
     }

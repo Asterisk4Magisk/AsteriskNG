@@ -5,7 +5,6 @@ package features.widget
 
 import android.content.Context
 import androidx.core.content.edit
-import engine.proxy.ProxyErrorBus
 import engine.proxy.ProxyErrorExplanation
 import features.logs.AndroidAppLogger
 import kotlinx.serialization.Serializable
@@ -14,7 +13,7 @@ import kotlinx.serialization.json.Json
 /**
  * Persists the last error a launcher-widget toggle produced.
  *
- * [ProxyErrorBus] is an in-memory slot and is empty after the app process is
+ * [engine.proxy.ProxyErrorBus] is an in-memory slot and is empty after the app process is
  * reclaimed, but the widget must keep showing the failed state and the badge must still open the
  * technical details afterwards. The explanation is therefore stored in preferences and reused by
  * the existing [features.proxy.ProxyErrorDialog].

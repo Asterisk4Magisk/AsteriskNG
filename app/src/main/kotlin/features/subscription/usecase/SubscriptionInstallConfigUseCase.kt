@@ -7,7 +7,6 @@ import app.AppState
 import app.SubscriptionGroupState
 import data.AndroidAppStateStore
 import features.proxy.server.usecase.ProxyServerListSubscriptionUpdateResult
-import features.proxy.server.usecase.withUpdatedSubscriptionServers
 import features.subscription.DefaultSubscriptionGroupId
 import features.subscription.SubscriptionInstallConfig
 import features.subscription.runtime.AndroidSubscriptionFetcher
@@ -31,15 +30,7 @@ internal class SubscriptionInstallConfigUseCase(
             subscriptionFetcher = subscriptionFetcher,
             fetchOptions = { stateStore.state.value.toSubscriptionFetchOptions(it) },
         )
-        if (result.updates.isNotEmpty()) {
-            stateStore.update { state ->
-                state.withUpdatedSubscriptionServers(
-                    updates = result.updates,
-                    updatedAtMillis = result.updatedAtMillis,
-                    duplicateNameTemplate = duplicateNameTemplate,
-                )
-            }
-        }
+        result.applyUpdates(duplicateNameTemplate, stateStore::update)
         return SubscriptionInstallResult(
             updateResult = result,
             existingGroupName = preparedGroup.existingGroupName,
