@@ -70,6 +70,7 @@ internal class SettingsSheetState(
         probeSettingsDraft = ProbeSettingsDraft(
             url = appState.connectionTestUrl,
             concurrent = appState.connectionTestConcurrent.toString(),
+            timeoutSeconds = appState.connectionTestTimeoutSeconds.toString(),
             observatory = appState.observatorySettings,
         )
         showProbeSettings = true

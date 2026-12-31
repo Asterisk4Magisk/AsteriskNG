@@ -193,6 +193,7 @@ internal class AppSettingsPreferences(
             ) ?: defaults.fragmentInterval,
             connectionTestUrl = preferences.getString(KeyConnectionTestUrl, defaults.connectionTestUrl) ?: defaults.connectionTestUrl,
             connectionTestConcurrent = preferences.getInt(KeyConnectionTestConcurrent, defaults.connectionTestConcurrent),
+            connectionTestTimeoutSeconds = preferences.getInt(KeyConnectionTestTimeoutSeconds, defaults.connectionTestTimeoutSeconds),
             observatorySettings = XrayObservatorySettings(
                 leastPingInterval = preferences.getString(KeyObservatoryLeastPingInterval, observatoryDefaults.leastPingInterval) ?: observatoryDefaults.leastPingInterval,
                 leastLoadInterval = preferences.getString(KeyObservatoryLeastLoadInterval, observatoryDefaults.leastLoadInterval) ?: observatoryDefaults.leastLoadInterval,
@@ -331,6 +332,7 @@ internal class AppSettingsPreferences(
             .putString(KeyFragmentInterval, state.fragmentInterval)
             .putString(KeyConnectionTestUrl, state.connectionTestUrl)
             .putInt(KeyConnectionTestConcurrent, state.connectionTestConcurrent)
+            .putInt(KeyConnectionTestTimeoutSeconds, state.connectionTestTimeoutSeconds)
             .putString(KeyObservatoryLeastPingInterval, state.observatorySettings.leastPingInterval)
             .putString(KeyObservatoryLeastLoadInterval, state.observatorySettings.leastLoadInterval)
             .putString(KeyObservatoryLeastLoadMethod, state.observatorySettings.leastLoadMethod)
@@ -569,6 +571,7 @@ private const val KeyDirectDns = "direct_dns"
 private const val KeyDirectDnsDomains = "direct_dns_domains"
 private const val KeyConnectionTestUrl = "connection_test_url"
 private const val KeyConnectionTestConcurrent = "connection_test_concurrent"
+private const val KeyConnectionTestTimeoutSeconds = "connection_test_timeout_seconds"
 private const val KeyObservatoryLeastPingInterval = "observatory_least_ping_interval"
 private const val KeyObservatoryLeastLoadInterval = "observatory_least_load_interval"
 private const val KeyObservatoryLeastLoadMethod = "observatory_least_load_method"

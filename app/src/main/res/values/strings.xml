@@ -571,7 +571,8 @@
 
     <!-- Connection test -->
     <string name="settings_connection_test">Connection test</string>
-    <string name="settings_connection_test_concurrent">Real connection test concurrency</string>
+    <string name="settings_connection_test_concurrent">Concurrent tests</string>
+    <string name="settings_connection_test_timeout">Test timeout (s)</string>
     <string name="settings_connection_test_url">Real connection test URL</string>
 
     <!-- Connection observatory -->

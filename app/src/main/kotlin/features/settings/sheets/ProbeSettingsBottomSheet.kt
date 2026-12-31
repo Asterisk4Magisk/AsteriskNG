@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import app.ConnectionTestConcurrentRange
+import app.ConnectionTestTimeoutSecondsRange
 import app.DefaultConnectionTestUrl
 import app.R
 import app.isValidConnectionTestUrl
@@ -31,11 +32,12 @@ internal fun ProbeSettingsBottomSheet(
     draft: ProbeSettingsDraft,
     onDraftChange: (ProbeSettingsDraft) -> Unit,
     onDismissRequest: () -> Unit,
-    onSave: (String, Int, XrayObservatorySettings) -> Unit,
+    onSave: (String, Int, Int, XrayObservatorySettings) -> Unit,
 ) {
     val url = draft.url.trim().ifBlank { DefaultConnectionTestUrl }
     val urlValid = isValidConnectionTestUrl(url)
     val concurrent = draft.concurrent.toIntInRangeOrNull(ConnectionTestConcurrentRange)
+    val timeoutSeconds = draft.timeoutSeconds.toIntInRangeOrNull(ConnectionTestTimeoutSecondsRange)
     val sampling = draft.sampling.toIntInRangeOrNull(ObservatorySamplingRange)
     val observatory = draft.observatory
     val leastPingIntervalValid = isValidObservatoryDuration(observatory.leastPingInterval)
@@ -45,14 +47,15 @@ internal fun ProbeSettingsBottomSheet(
     )
     val timeoutValid = isValidObservatoryDuration(observatory.leastLoadTimeout)
     val fieldsValid = urlValid && leastPingIntervalValid && leastLoadIntervalValid && timeoutValid
+    val canSave = fieldsValid && concurrent != null && timeoutSeconds != null && sampling != null
     AdaptiveBottomSheet(
         show = show,
         title = stringResource(R.string.settings_probe),
         onDismissRequest = onDismissRequest,
-        saveEnabled = fieldsValid && concurrent != null && sampling != null,
+        saveEnabled = canSave,
         onSave = {
-            if (fieldsValid && concurrent != null && sampling != null) {
-                onSave(url, concurrent, observatory.copy(leastLoadSampling = sampling).normalized())
+            if (canSave) {
+                onSave(url, concurrent, timeoutSeconds, observatory.copy(leastLoadSampling = sampling).normalized())
             }
         },
     ) {
@@ -74,6 +77,18 @@ internal fun ProbeSettingsBottomSheet(
                         R.string.common_error_integer_range,
                         ConnectionTestConcurrentRange.first,
                         ConnectionTestConcurrentRange.last,
+                    ),
+                    keyboardOptions = fiveDigitKeyboardOptions(),
+                    sanitizeInput = { it.filter(Char::isDigit) },
+                )
+                SettingsTextField(
+                    value = draft.timeoutSeconds,
+                    onValueChange = { onDraftChange(draft.copy(timeoutSeconds = it)) },
+                    label = stringResource(R.string.settings_connection_test_timeout),
+                    errorText = if (timeoutSeconds != null) null else stringResource(
+                        R.string.common_error_integer_range,
+                        ConnectionTestTimeoutSecondsRange.first,
+                        ConnectionTestTimeoutSecondsRange.last,
                     ),
                     keyboardOptions = fiveDigitKeyboardOptions(),
                     sanitizeInput = { it.filter(Char::isDigit) },

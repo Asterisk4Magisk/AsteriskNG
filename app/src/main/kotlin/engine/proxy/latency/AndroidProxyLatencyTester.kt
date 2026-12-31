@@ -105,7 +105,7 @@ internal class AndroidProxyLatencyTester(
                     inbounds = emptyList(),
                 ),
             )
-            Libv2ray.measureOutboundDelay(configJson, appState.connectionTestUrl)
+            Libv2ray.measureOutboundDelay(configJson, appState.connectionTestUrl, appState.connectionTestTimeoutSeconds.toLong())
         }.getOrDefault(FailedDelayMillis)
     }
 

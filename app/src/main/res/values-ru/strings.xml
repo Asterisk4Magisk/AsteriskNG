@@ -561,7 +561,8 @@
 
     <!-- Connection test -->
     <string name="settings_connection_test">Проверка подключения</string>
-    <string name="settings_connection_test_concurrent">Параллельные проверки реального подключения</string>
+    <string name="settings_connection_test_concurrent">Параллельные проверки</string>
+    <string name="settings_connection_test_timeout">Тайм-аут проверки (с)</string>
     <string name="settings_connection_test_url">URL проверки реального подключения</string>
 
     <!-- Connection observatory -->

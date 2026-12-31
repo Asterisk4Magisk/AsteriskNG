@@ -560,7 +560,8 @@
 
     <!-- Connection test -->
     <string name="settings_connection_test">Kiểm tra kết nối</string>
-    <string name="settings_connection_test_concurrent">Số phép kiểm tra kết nối thực đồng thời</string>
+    <string name="settings_connection_test_concurrent">Số lượt kiểm tra đồng thời</string>
+    <string name="settings_connection_test_timeout">Thời gian chờ (giây)</string>
     <string name="settings_connection_test_url">URL kiểm tra kết nối thực</string>
 
     <!-- Connection observatory -->

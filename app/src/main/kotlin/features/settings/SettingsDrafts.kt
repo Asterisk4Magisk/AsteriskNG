@@ -5,6 +5,7 @@ package features.settings
 
 import app.AppState
 import app.DefaultConnectionTestConcurrent
+import app.DefaultConnectionTestTimeoutSeconds
 import app.DefaultConnectionTestUrl
 import app.effectiveFakeDnsEnabled
 import app.modes.RunModeBpf2Socks
@@ -141,6 +142,7 @@ internal data class TransportSettingsDraft(
 internal data class ProbeSettingsDraft(
     val url: String = DefaultConnectionTestUrl,
     val concurrent: String = DefaultConnectionTestConcurrent.toString(),
+    val timeoutSeconds: String = DefaultConnectionTestTimeoutSeconds.toString(),
     val observatory: XrayObservatorySettings = XrayObservatorySettings(),
     val sampling: String = observatory.leastLoadSampling.toString(),
 )

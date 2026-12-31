@@ -129,11 +129,12 @@ internal fun SettingsBottomSheetsHost(
         draft = sheetState.probeSettingsDraft,
         onDraftChange = { sheetState.probeSettingsDraft = it },
         onDismissRequest = { sheetState.showProbeSettings = false },
-        onSave = { url, concurrent, observatory ->
+        onSave = { url, concurrent, timeoutSeconds, observatory ->
             updateAppState { state ->
                 state.copy(
                     connectionTestUrl = url,
                     connectionTestConcurrent = concurrent,
+                    connectionTestTimeoutSeconds = timeoutSeconds,
                     observatorySettings = observatory,
                 )
             }

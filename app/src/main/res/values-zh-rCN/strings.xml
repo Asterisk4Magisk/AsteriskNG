@@ -561,6 +561,7 @@
     <!-- Connection test -->
     <string name="settings_connection_test">连接测试</string>
     <string name="settings_connection_test_concurrent">真连接测试并发</string>
+    <string name="settings_connection_test_timeout">真连接测试超时（秒）</string>
     <string name="settings_connection_test_url">真连接测试 URL</string>
 
     <!-- Connection observatory -->

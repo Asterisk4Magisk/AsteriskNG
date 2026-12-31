@@ -88,6 +88,7 @@ internal data class AppBackupSettings(
     val fragmentInterval: String = BackupDefaults.fragmentInterval,
     val connectionTestUrl: String = BackupDefaults.connectionTestUrl,
     val connectionTestConcurrent: Int = BackupDefaults.connectionTestConcurrent,
+    val connectionTestTimeoutSeconds: Int = BackupDefaults.connectionTestTimeoutSeconds,
     val observatorySettings: XrayObservatorySettings = BackupDefaults.observatorySettings,
     val enableTrafficStatsNotification: Boolean = BackupDefaults.enableTrafficStatsNotification,
     val enableBroadcastControl: Boolean = BackupDefaults.enableBroadcastControl,
