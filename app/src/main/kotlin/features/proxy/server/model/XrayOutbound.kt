@@ -118,9 +118,8 @@ private fun JsonObjectBuilder.putXdriveSettings(params: V2RayParameters) {
     putJsonObject("xdriveSettings") {
         put("service", DefaultXdriveService)
         extra?.forEach { [key, value] -> put(key, value) }
-        val service = params.xdriveService
-        putIfNotBlank("service", if (service == "Google Drive") DefaultXdriveService else service)
-        putIfNotBlank("remoteFolder", params.xdriveRemoteFolder)
+        putIfNotBlank("service", params.xdriveService)
+        putIfNotBlank("endpoint", params.xdriveEndpoint)
         putJsonArrayIfNotBlank("secrets", params.xdriveSecrets)
     }
 }

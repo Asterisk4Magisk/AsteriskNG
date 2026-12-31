@@ -161,7 +161,7 @@ internal fun LazyListScope.v2rayServerTransport(
                     value = params.xdriveService.orEmpty(),
                     defaultLabel = stringResource(R.string.proxy_editor_xdrive_service_default),
                 ) { params.xdriveService = it.ifEmpty { null } }
-                ProxyEditorTextField(stringResource(R.string.proxy_editor_xdrive_remote_folder), params.xdriveRemoteFolder.orEmpty()) { params.xdriveRemoteFolder = it }
+                ProxyEditorTextField(stringResource(R.string.proxy_editor_xdrive_endpoint), params.xdriveEndpoint.orEmpty()) { params.xdriveEndpoint = it }
                 ProxyEditorTextField(stringResource(R.string.proxy_editor_xdrive_secrets), params.xdriveSecrets.orEmpty()) { params.xdriveSecrets = it }
                 ProxyEditorTextField(stringResource(R.string.proxy_editor_xdrive_extra), params.xdriveExtra ?: "", multiLine = true) { params.xdriveExtra = it }
             }

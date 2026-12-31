@@ -46,7 +46,7 @@ data class VLESS(
         // VLESS query values use literal '+', which Ktor otherwise decodes as a space.
         val link = if ('+' in url.encodedQuery) Url(url.toString().replace("+", "%2B")) else url
         this.remarks = url.proxyUrlRemarks()
-        this.id = url.user ?: ""
+        this.id = url.userInfoOrNull().orEmpty()
         this.server = url.proxyUrlHost()
         this.port = url.port.toString()
         this.encryption = link.parameters["encryption"] ?: "none"

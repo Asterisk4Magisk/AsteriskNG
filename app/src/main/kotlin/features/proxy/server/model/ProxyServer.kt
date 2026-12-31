@@ -291,7 +291,7 @@ data class V2RayParameters(
     var httpMethod: String? = null,
     // XDRIVE
     var xdriveService: String? = null,
-    var xdriveRemoteFolder: String? = null,
+    var xdriveEndpoint: String? = null,
     var xdriveSecrets: String? = null,
     var xdriveExtra: String? = null,
 ) {

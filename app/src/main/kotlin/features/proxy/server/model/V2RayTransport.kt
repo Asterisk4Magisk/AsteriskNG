@@ -30,7 +30,7 @@ internal fun transportOptions(allowXdrive: Boolean): List<String> =
 internal val RawHeaderTypes = listOf("none", "http")
 internal val XhttpModes = listOf("auto", "packet-up", "stream-up", "stream-one")
 internal val GrpcModes = listOf("gun", "multi")
-internal val XdriveServices = listOf("", DefaultXdriveService, "s3", "template", "local")
+internal val XdriveServices = listOf("", DefaultXdriveService, "s3", "db", "template", "local")
 
 // Restore only transport fields. TLS and REALITY remain shared across the drafts.
 internal fun V2RayParameters.selectTransport(next: String, draft: V2RayParameters?) {
@@ -48,7 +48,7 @@ internal fun V2RayParameters.selectTransport(next: String, draft: V2RayParameter
     mode = draft?.mode
     extra = draft?.extra
     xdriveService = draft?.xdriveService
-    xdriveRemoteFolder = draft?.xdriveRemoteFolder
+    xdriveEndpoint = draft?.xdriveEndpoint
     xdriveSecrets = draft?.xdriveSecrets
     xdriveExtra = draft?.xdriveExtra
     fm = draft?.fm

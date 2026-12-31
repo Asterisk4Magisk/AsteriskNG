@@ -214,7 +214,7 @@
     <string name="proxy_editor_username_optional">Имя пользователя (опционально)</string>
     <string name="proxy_editor_wireguard_peer">Пир {index}</string>
     <string name="proxy_editor_xdrive_extra">Сырой JSON для XDRIVE Extra, формат: { XDRIVEObject }</string>
-    <string name="proxy_editor_xdrive_remote_folder">Удалённая папка</string>
+    <string name="proxy_editor_xdrive_endpoint">Адрес хранилища</string>
     <string name="proxy_editor_xdrive_secrets">Секреты (через запятую)</string>
     <string name="proxy_editor_xdrive_service">Сервис хранения</string>
     <string name="proxy_editor_xdrive_service_default">По умолчанию</string>
@@ -267,7 +267,7 @@
     <string name="proxy_validation_wireguard_remote_dns_invalid">Удалённый DNS должен содержать IPv4/IPv6 через запятую</string>
     <string name="proxy_validation_wireguard_reserved_count_invalid">Поле Reserved должно содержать три числа, разделенные запятыми</string>
     <string name="proxy_validation_wireguard_reserved_value_invalid">Каждое зарезервированное значение должно быть в диапазоне {min}–{max}</string>
-    <string name="proxy_validation_xray_user_id_invalid">User ID должен быть в формате UUID либо короче {max} байт</string>
+    <string name="proxy_validation_xray_user_id_invalid">ID пользователя должен быть UUID или строкой длиной до {max} байт. Для маршрутизации можно добавить двоеточие и четыре шестнадцатеричные цифры.</string>
 
     <!-- Subscription groups -->
     <string name="settings_group_management">Управление группами</string>

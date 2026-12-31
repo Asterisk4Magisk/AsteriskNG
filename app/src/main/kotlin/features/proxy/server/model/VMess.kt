@@ -166,7 +166,7 @@ data class VMess(
 
     override fun parse(url: Url): VMess {
         this.remarks = url.proxyUrlRemarks()
-        this.id = url.user ?: ""
+        this.id = url.userInfoOrNull().orEmpty()
         this.server = url.proxyUrlHost()
         this.port = url.port.toString()
         require(listOf("aid", "alterId", "alter-id").all { key ->

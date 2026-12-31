@@ -213,7 +213,7 @@
     <string name="proxy_editor_username_optional">Tên đăng nhập (tùy chọn)</string>
     <string name="proxy_editor_wireguard_peer">Đối tác {index}</string>
     <string name="proxy_editor_xdrive_extra">JSON gốc XDRIVE Extra, định dạng: { XDRIVEObject }</string>
-    <string name="proxy_editor_xdrive_remote_folder">Thư mục từ xa</string>
+    <string name="proxy_editor_xdrive_endpoint">Điểm cuối lưu trữ</string>
     <string name="proxy_editor_xdrive_secrets">Khóa bí mật (phân cách bằng dấu phẩy)</string>
     <string name="proxy_editor_xdrive_service">Dịch vụ lưu trữ</string>
     <string name="proxy_editor_xdrive_service_default">Mặc định</string>
@@ -266,7 +266,7 @@
     <string name="proxy_validation_wireguard_remote_dns_invalid">DNS từ xa phải chứa địa chỉ IPv4/IPv6 cách nhau bằng dấu phẩy</string>
     <string name="proxy_validation_wireguard_reserved_count_invalid">Reserved phải chứa ba số cách nhau bằng dấu phẩy</string>
     <string name="proxy_validation_wireguard_reserved_value_invalid">Mỗi giá trị Reserved phải trong phạm vi {min}–{max}</string>
-    <string name="proxy_validation_xray_user_id_invalid">ID người dùng phải là UUID hoặc chuỗi nhỏ hơn {max} byte</string>
+    <string name="proxy_validation_xray_user_id_invalid">ID người dùng phải là UUID hoặc chuỗi tối đa {max} byte. Có thể thêm dấu hai chấm và 4 chữ số thập lục phân để định tuyến.</string>
 
     <!-- Subscription groups -->
     <string name="settings_group_management">Quản lý nhóm</string>

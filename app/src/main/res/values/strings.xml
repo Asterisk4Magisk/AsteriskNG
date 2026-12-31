@@ -214,7 +214,7 @@
     <string name="proxy_editor_username_optional">Username (optional)</string>
     <string name="proxy_editor_wireguard_peer">Peer {index}</string>
     <string name="proxy_editor_xdrive_extra">XDRIVE Extra raw JSON, format: { XDRIVEObject }</string>
-    <string name="proxy_editor_xdrive_remote_folder">Remote folder</string>
+    <string name="proxy_editor_xdrive_endpoint">Storage endpoint</string>
     <string name="proxy_editor_xdrive_secrets">Secrets (comma-separated)</string>
     <string name="proxy_editor_xdrive_service">Storage service</string>
     <string name="proxy_editor_xdrive_service_default">Default</string>
@@ -267,7 +267,7 @@
     <string name="proxy_validation_wireguard_remote_dns_invalid">Remote DNS must contain comma-separated IPv4/IPv6 addresses</string>
     <string name="proxy_validation_wireguard_reserved_count_invalid">Reserved must contain three comma-separated numbers</string>
     <string name="proxy_validation_wireguard_reserved_value_invalid">Each reserved value must be {min}–{max}</string>
-    <string name="proxy_validation_xray_user_id_invalid">User ID must be a UUID or shorter than {max} bytes</string>
+    <string name="proxy_validation_xray_user_id_invalid">Use a UUID or a string of up to {max} bytes. An optional route suffix uses a colon and four hexadecimal digits.</string>
 
     <!-- Subscription groups -->
     <string name="settings_group_management">Group management</string>

@@ -15,9 +15,7 @@ private val DomainLabelRegex = Regex("[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9
 private val HexRegex = Regex("[0-9a-fA-F]+")
 private val RawUrlSafeBase64Regex = Regex("[A-Za-z0-9_-]+")
 private val UrlSafeBase64Regex = Regex("[A-Za-z0-9_-]+={0,2}")
-private val UuidRegex = Regex(
-    "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}",
-)
+private val UuidRegex = Regex("[0-9a-fA-F]{8}(?:-?[0-9a-fA-F]{4}){3}-?[0-9a-fA-F]{12}")
 private val WireguardKeyRegex = Regex("[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=")
 private val HysteriaBandwidthRegex =
     Regex("0|[1-9][0-9]*(?:\\.[0-9]+)?(?:\\s*(?:[kKmMgGtT](?:[bB](?:[pP][sS])?)?|[bB](?:[pP][sS])?))?")
@@ -335,10 +333,14 @@ private fun MutableList<ProxyServerValidationIssue>.validateRealityPublicKey(val
 }
 
 internal fun MutableList<ProxyServerValidationIssue>.validateOptionalXrayUserId(value: String) {
-    val normalized = value.trim()
-    if (normalized.isBlank()) return
-    if (UuidRegex.matches(normalized)) return
-    if (normalized.encodeToByteArray().size >= XrayUserIdMaxBytes) {
+    if (value.isBlank()) return
+    // Xray treats only a four-character suffix after the last colon as a route.
+    val suffix = value.substringAfterLast(':', "")
+    val hasRoute = suffix.codePointCount(0, suffix.length) == 4
+    val id = if (hasRoute) value.substringBeforeLast(':') else value
+    if ((hasRoute && !HexRegex.matches(suffix)) ||
+        (!UuidRegex.matches(id) && id.encodeToByteArray().size !in 1..XrayUserIdMaxBytes)
+    ) {
         addIssue(ProxyServerValidationError.XrayUserIdInvalid, XrayUserIdMaxBytes)
     }
 }
