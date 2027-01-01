@@ -61,14 +61,16 @@ data class Wireguard(
         return ProxyServerInfo(this.remarks, "${this.server}:${this.port}", "Wireguard")
     }
 
-    override fun toXrayOutbound(tag: String): OutboundObject {
+    override fun toXrayOutbound(tag: String): OutboundObject = toXrayOutbound(tag, enableIpv6 = true)
+
+    internal fun toXrayOutbound(tag: String, enableIpv6: Boolean): OutboundObject {
         return OutboundObject(
             tag = tag,
             protocol = ProxyServerConstants.PROTOCOL_WIREGUARD,
             settings = buildJsonObject {
                 put("secretKey", secretKey)
                 putJsonArray("remoteDNS") {
-                    remoteDnsAddresses().forEach { add(it) }
+                    remoteDnsAddresses(enableIpv6).forEach { add(it) }
                 }
                 putJsonArrayIfNotBlank("address", address)
                 putJsonArray("peers") {
@@ -181,7 +183,7 @@ data class Wireguard(
         validateOptionalJsonObject(finalMask, "FinalMask")
     }
 
-    fun remoteDnsAddresses(enableIpv6: Boolean = true): List<String> {
+    private fun remoteDnsAddresses(enableIpv6: Boolean): List<String> {
         val defaults = listOf("1.1.1.1", "1.0.0.1", "2606:4700:4700::1111", "2606:4700:4700::1001")
         val addresses = remoteDNS.toCsvValues().ifEmpty { defaults }
         // Xray uses MustParseAddr here; reject malformed input before handing it to the core.

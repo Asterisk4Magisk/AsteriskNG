@@ -48,7 +48,7 @@ internal fun AppState.buildXrayDnsPlan(
     return XrayDnsPlan(
         config = buildJsonObject {
             put("servers", servers)
-            put("queryStrategy", if (enableIpv6) "UseIP" else "UseIPv4")
+            put("queryStrategy", "UseIP")
             put("tag", XrayTags.PROXY_DNS)
             put("disableFallbackIfMatch", true)
             put("enableParallelQuery", enableDnsParallelQuery)
