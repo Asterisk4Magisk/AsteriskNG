@@ -140,6 +140,12 @@ internal fun DnsSettingsBottomSheet(
                 checked = draft.enableDnsValidateRegion,
                 onCheckedChange = { onDraftChange(draft.copy(enableDnsValidateRegion = it)) },
             )
+            SwitchPreference(
+                title = stringResource(R.string.settings_dns_use_system_hosts),
+                summary = stringResource(R.string.settings_dns_use_system_hosts_summary),
+                checked = draft.dnsUseSystemHosts,
+                onCheckedChange = { onDraftChange(draft.copy(dnsUseSystemHosts = it)) },
+            )
             Spacer(Modifier.height(12.dp))
             StringListEditor(
                 editorKey = "direct-dns:$show",

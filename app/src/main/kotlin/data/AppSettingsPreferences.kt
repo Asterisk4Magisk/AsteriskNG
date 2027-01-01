@@ -224,6 +224,7 @@ internal class AppSettingsPreferences(
             enableDnsParallelQuery = preferences.getBoolean(KeyEnableDnsParallelQuery, defaults.enableDnsParallelQuery),
             enableDnsServeStale = preferences.getBoolean(KeyEnableDnsServeStale, defaults.enableDnsServeStale),
             enableDnsValidateRegion = preferences.getBoolean(KeyEnableDnsValidateRegion, defaults.enableDnsValidateRegion),
+            dnsUseSystemHosts = preferences.getBoolean(KeyDnsUseSystemHosts, defaults.dnsUseSystemHosts),
             dnsHosts = preferences.getStringList(KeyDnsHosts, defaults.dnsHosts),
             transparentProxyPort = preferences.getString(
                 KeyTransparentProxyPort,
@@ -351,6 +352,7 @@ internal class AppSettingsPreferences(
             .putBoolean(KeyEnableDnsParallelQuery, state.enableDnsParallelQuery)
             .putBoolean(KeyEnableDnsServeStale, state.enableDnsServeStale)
             .putBoolean(KeyEnableDnsValidateRegion, state.enableDnsValidateRegion)
+            .putBoolean(KeyDnsUseSystemHosts, state.dnsUseSystemHosts)
             .putStringList(KeyDnsHosts, state.dnsHosts)
             .putString(KeyTransparentProxyPort, state.transparentProxyPort)
             .putBoolean(KeyEnableRootBootScript, state.enableRootBootScript)
@@ -581,6 +583,7 @@ private const val KeyEnableDnsParallelQuery = "enable_dns_parallel_query"
 private const val KeyEnableDnsServeStale = "enable_dns_serve_stale"
 private const val KeyEnableDnsValidateRegion = "enable_dns_validate_region"
 private const val KeyEnableDirectDnsForProxyServerDomains = "enable_direct_dns_for_proxy_server_domains"
+private const val KeyDnsUseSystemHosts = "dns_use_system_hosts"
 private const val KeyDnsHosts = "dns_hosts"
 private const val KeyTransparentProxyPort = "transparent_proxy_port"
 private const val KeyEnableRootBootScript = "enable_root_boot_script"

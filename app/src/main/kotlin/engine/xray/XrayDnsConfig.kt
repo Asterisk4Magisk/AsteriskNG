@@ -53,6 +53,7 @@ internal fun AppState.buildXrayDnsPlan(
             put("disableFallbackIfMatch", true)
             put("enableParallelQuery", enableDnsParallelQuery)
             put("serveStale", enableDnsServeStale)
+            put("useSystemHosts", dnsUseSystemHosts)
             putIfNotEmpty("hosts", dnsHosts.toDnsHostsJson())
         },
         fakeDns = if (effectiveFakeDnsEnabled) buildXrayFakeDnsConfig() else null,

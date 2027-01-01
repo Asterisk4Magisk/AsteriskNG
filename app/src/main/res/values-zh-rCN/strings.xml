@@ -330,6 +330,8 @@
     <string name="settings_dns_serve_stale_summary">返回过期缓存并在后台刷新</string>
     <string name="settings_dns_server_invalid">无效 Xray DNS 服务器</string>
     <string name="settings_dns_summary">FakeDNS、直连 DNS、代理 DNS、DNS hosts</string>
+    <string name="settings_dns_use_system_hosts">使用系统 hosts</string>
+    <string name="settings_dns_use_system_hosts_summary">启动时加载系统 hosts 记录</string>
     <string name="settings_dns_validate_region">校验地区</string>
     <string name="settings_dns_validate_region_summary">直连解析结果不符合地区规则时，使用代理 DNS</string>
     <string name="settings_fake_dns_pool">FakeDNS 地址池</string>

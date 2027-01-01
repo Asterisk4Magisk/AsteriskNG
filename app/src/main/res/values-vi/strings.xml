@@ -330,6 +330,8 @@
     <string name="settings_dns_serve_stale_summary">Trả về kết quả đã hết hạn trong bộ nhớ đệm và làm mới trong nền</string>
     <string name="settings_dns_server_invalid">Máy chủ DNS Xray không hợp lệ</string>
     <string name="settings_dns_summary">FakeDNS, DNS kết nối trực tiếp, DNS proxy, DNS hosts</string>
+    <string name="settings_dns_use_system_hosts">Dùng tệp hosts của hệ thống</string>
+    <string name="settings_dns_use_system_hosts_summary">Tải các mục trong tệp hosts khi khởi động</string>
     <string name="settings_dns_validate_region">Xác minh khu vực</string>
     <string name="settings_dns_validate_region_summary">Dùng DNS qua proxy nếu kết quả DNS trực tiếp không khớp quy tắc khu vực</string>
     <string name="settings_fake_dns_pool">Dải địa chỉ FakeDNS</string>

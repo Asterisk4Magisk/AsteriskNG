@@ -82,6 +82,7 @@ internal data class DnsSettingsDraft(
     val enableDnsParallelQuery: Boolean = false,
     val enableDnsServeStale: Boolean = false,
     val enableDnsValidateRegion: Boolean = true,
+    val dnsUseSystemHosts: Boolean = false,
     val dnsHosts: List<String> = emptyList(),
 )
 
@@ -98,6 +99,7 @@ internal fun AppState.toDnsSettingsDraft(): DnsSettingsDraft {
         enableDnsParallelQuery = enableDnsParallelQuery,
         enableDnsServeStale = enableDnsServeStale,
         enableDnsValidateRegion = enableDnsValidateRegion,
+        dnsUseSystemHosts = dnsUseSystemHosts,
         dnsHosts = dnsHosts,
     )
 }

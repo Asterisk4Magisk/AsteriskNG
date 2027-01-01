@@ -97,6 +97,7 @@ internal fun SettingsBottomSheetsHost(
                     enableDnsParallelQuery = draft.enableDnsParallelQuery,
                     enableDnsServeStale = draft.enableDnsServeStale,
                     enableDnsValidateRegion = draft.enableDnsValidateRegion,
+                    dnsUseSystemHosts = draft.dnsUseSystemHosts,
                     dnsHosts = draft.dnsHosts,
                 )
             }

@@ -334,6 +334,8 @@
     <string name="settings_dns_serve_stale_summary">Return expired cached answers and refresh them in the background</string>
     <string name="settings_dns_server_invalid">Invalid Xray DNS server</string>
     <string name="settings_dns_summary">FakeDNS, direct DNS, proxy DNS, DNS hosts</string>
+    <string name="settings_dns_use_system_hosts">Use system hosts</string>
+    <string name="settings_dns_use_system_hosts_summary">Load system hosts entries at startup</string>
     <string name="settings_dns_validate_region">Validate region</string>
     <string name="settings_dns_validate_region_summary">Use proxy DNS if the direct DNS answer does not match the region rule</string>
     <string name="settings_fake_dns_pool">FakeDNS pool</string>

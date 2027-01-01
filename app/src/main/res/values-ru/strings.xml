@@ -331,6 +331,8 @@
     <string name="settings_dns_serve_stale_summary">Возвращать просроченные ответы из кеша и обновлять их в фоне</string>
     <string name="settings_dns_server_invalid">Недопустимый сервер DNS Xray</string>
     <string name="settings_dns_summary">FakeDNS, прямой DNS, DNS для прокси, DNS hosts</string>
+    <string name="settings_dns_use_system_hosts">Использовать системный файл hosts</string>
+    <string name="settings_dns_use_system_hosts_summary">Загружать записи hosts при запуске</string>
     <string name="settings_dns_validate_region">Проверять регион</string>
     <string name="settings_dns_validate_region_summary">Использовать DNS через прокси, если ответ прямого DNS не соответствует региональному правилу</string>
     <string name="settings_fake_dns_pool">Пул адресов FakeDNS</string>

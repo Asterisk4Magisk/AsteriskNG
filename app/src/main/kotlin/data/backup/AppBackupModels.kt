@@ -103,6 +103,7 @@ internal data class AppBackupSettings(
     val enableDnsParallelQuery: Boolean = BackupDefaults.enableDnsParallelQuery,
     val enableDnsServeStale: Boolean = BackupDefaults.enableDnsServeStale,
     val enableDnsValidateRegion: Boolean = BackupDefaults.enableDnsValidateRegion,
+    val dnsUseSystemHosts: Boolean = BackupDefaults.dnsUseSystemHosts,
     val dnsHosts: List<String> = BackupDefaults.dnsHosts,
     val transparentProxyPort: String = BackupDefaults.transparentProxyPort,
     val enableRootEbpfRules: Boolean = BackupDefaults.enableRootEbpfRules,

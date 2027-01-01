@@ -133,6 +133,7 @@ data class AppState(
     val enableDnsParallelQuery: Boolean = false,
     val enableDnsServeStale: Boolean = false,
     val enableDnsValidateRegion: Boolean = true,
+    val dnsUseSystemHosts: Boolean = false,
     val dnsHosts: List<String> = emptyList(),
 
     val transparentProxyPort: String = RootModeEngine.DefaultTproxyPort.toString(),
